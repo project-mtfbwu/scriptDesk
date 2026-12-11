@@ -243,3 +243,88 @@ Branch `stability-pipeline`. Everything below runs **only in Stability mode** (`
 - **The Mechanism and KPI output are read-only panels** with E-ids, not new card kinds. That avoids new pick kinds and id prefixes in `keepCardDecisions`.
 - **The evidence register is a desk output, not a run step,** so `DESK_IDS` and `progress` are untouched. It is rebuilt in `run.ts` after each research desk saves.
 - **The research route returns a proposal; the founder saves it.** This follows the drafter's pattern and the "never overwrite the founder" rule. Research results and conflicts are persisted with the sheet when saved (migration 0014).
+
+## Fix round (after QC: FIX)
+QC report: `docs/build/phase-2-qc.md`. All six important items are fixed, plus M1 and M6. The other minor items are listed under "Still open after the fix round" below. Everything stays Stability-only.
+
+**I1. ICP researcher statuses** (`src/icpresearch.ts`, `src/icp.ts`, the editor)
+- Every evidence item now stores `kind`: audience, research, official or press. Items marked vendor or agency, or with no kind, are dropped. The prompt asks for `source_kind` on every item and explains what "audience" means.
+- A quote found only in a search snippet or title is kept with `snippet: true` as a lead. It never counts toward a status.
+- A status rises only from quotes on opened pages, by people in the group (`audience`) or attached by the founder (`founder`, set by the editor's Add).
+- Independent sources are counted by host and path, with no query string. Three links into one thread count once. The page uses the same rule.
+- **A rewritten value stays a hypothesis.** A new field written by the model is a hypothesis. A hypothesis that research restates keeps the new wording, but stays a hypothesis. Only an unchanged value can rise.
+- The editor shows each item's kind: "in the group", "added by you" or "research" (and so on), plus "snippet only". Items that don't count are styled apart and explained on hover.
+- "Use the research" on a conflict follows the same counting rule and never lowers a status.
+
+**I2. A real cost ceiling**
+- Each step makes exactly one `complete()` call, then parses the JSON. The old `askJson` retry is gone. A bad or cut-off answer stops the run with "the sheet is unchanged", and no second paid call is made.
+- The estimate is now the true worst case of one `complete()`, for the model and its Haiku fallback:
+  - 2 × input (at 3 characters per token, plus the stance `complete()` adds)
+  - 3 × the output allowance (the cut-off retry doubles the room)
+- Opus output is now 5,000 tokens, and the results text is cut to 45k characters (Haiku: 80k). A full Deep read step's worst case is about $0.46, which leaves room under $0.60 for the plan step and the searches.
+- The guard still runs before every step and every search.
+
+**I3. Mechanism evidence** (`desks.ts` mechanismDesk, `evidence.ts`, `desks2.ts`, the page)
+- Each support and against item needs an `excerpt` (≤25 words) that is word for word on its opened page. Items with no excerpt, or an excerpt that doesn't match, are dropped. For example, the stub's "90% of buyers…" was dropped.
+- If the page wasn't opened, an item whose excerpt is in the snippet is kept as `lead: true`. It gets no E-id, isn't in the dossier, and the panel shows "lead · not opened". The excerpt is shown under each item.
+
+**I4. Case hunter tiers set by code** (`caseTier` in `desks.ts`)
+- Tier 1 is allowed only on the registry's `CASE_SITES` hosts; otherwise the tier is at least 2. Press is at least tier 3.
+- `publisher_kind` "vendor" or "agency" means tier 4. So does a page with no publisher kind whose host isn't the brand's own.
+- The model's tier can only lower the result, never raise it. In the stub, an agency page the model called tier 1 became tier 4, labelled "vendor or agency claim" and put on hold.
+
+**I5. KPI benchmarks**
+- Any number or value word (good, healthy, average, benchmark, lift, typical, percent) in the decision rule falls back to the baseline rule.
+- In `tells`, `tests`, `eligibility`, the manual rule and the limits, a sentence with a number or value word is dropped unless it is word for word on its own opened page. An empty manual rule falls back to the default rule.
+
+**I6. Evidence-type aliases** (`stability.ts`)
+- The aliases are now ordered weakest claim first, so an off-list label never moves up:
+  - vendor or agency comes first
+  - "press release" and "brand …" are the brand's own account
+  - "case study" is a platform case, never independent research
+  - "guide" alone (for example a retailer's buying guide) is no longer platform documentation; only "platform guide", "seller guide" and help pages are
+  - research comes last
+
+**M1.** The dossier's register replacement now removes only the model's own `## Evidence register` section, up to the next heading. Later sections like "Never say" are kept.
+
+**M6.** The Reference scout, the Parallel finder and the official data scout now get the Stability block (stage-0 rules, channel rule, card, questions, registry) in their user message. The Fact checker gets the stage-0 rules and the channel rule in its system prompt. All of this is in Stability mode only.
+
+**How it was tested** (scratch harness, not committed)
+- **Off mode is still byte-identical to 256f381:** the Brief writer, all 9 research desks with stubbed replies that produce real items, and the Newsroom.
+- **Harness checks:** 64 pure checks (all passed), 11 Brief checks and 7 register and Newsroom checks. New cases:
+  - **Aliases:** 9 alias cases.
+  - **ICP merge:**
+    - A restated value stays a hypothesis.
+    - An unchanged value with 3 opened audience pages becomes Observed repeatedly.
+    - The same thread linked with a query string counts once.
+    - A snippet quote is kept as a flagged lead.
+    - Vendor, unlabelled and group B items are dropped.
+    - Research-kind evidence doesn't raise a status.
+  - **Budget:**
+    - In the worst-case simulation, every model call comes back empty and cut off: 4 calls (Opus ×2, Haiku ×2) cost $0.338, under the step's estimate of $0.346.
+    - A non-JSON answer stops after one call.
+  - **On-mode desks:**
+    - **Mechanism:** the excerpt rules hold. The vendor "against" item keeps its vendor label.
+    - **KPI:** "A healthy rate is 10–15%" and "a good lift in 2 weeks" were dropped, and "above 0.4" fell back to the baseline rule.
+    - **Case hunter:** press was raised to tier 3; agency tier 1 became tier 4.
+    - **Stage-0 rules:** the channel rule now reaches the culture, parallel, official and fact prompts.
+  - **M1:** the model's register mid-dossier was replaced, and "Never say" survived.
+- **Page:** checked on a temporary local test episode (removed afterwards; no local R2 file):
+  - Mechanism: the lead pill, the excerpts, and E-ids only on evidence.
+  - ICP editor with a stubbed research reply: the kind pills ("in the group", "snippet only", "research"), and "Use the research" kept a Verified field as Verified.
+- **Checks:** typecheck clean. Spend $0.00.
+
+**Still open after the fix round** (QC minor items, not fixed in this round)
+- **M2:** a model-written E-id in the dossier body is not checked against the register. The approve route doesn't reject unknown or gone E-ids yet.
+- **M3:** an E-id can move to different content when the same card and URL come back with a new finding. Fix: add `sig(finding)` to the key, or stamp a `changed` date.
+- **M4:** the KPI desk reads any page on a channel with no `DOC_SITES` entry. It should return "No platform doc sites are set for this channel."
+- **M5:** the Brief writer's memory line still names "What research must find" in Stability mode. It should point at "What research must answer" and the arrow format.
+- **M7:**
+  - The page keeps its own copy of the budget caps (`ICP_BUDGET_PAGE`). The route's `budget` isn't used yet.
+  - The page's URL rule now matches the server's (host and path).
+- **M8:**
+  - `syncRegister` does an unguarded read-modify-write. That's safe while desks run one at a time.
+  - Apply 0014 remotely before deploying.
+  - "Hunt deeper (Opus)" isn't built.
+  - There's still no real-model shakedown. The arrow-format questions are a hard gate.
+- **New in this round:** the snippet-only check for the ICP researcher's and Mechanism's quotes uses the search snippet text. Real Serper snippets are often cut off with "…", so expect fewer leads, not false evidence.

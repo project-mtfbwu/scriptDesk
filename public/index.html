@@ -1855,6 +1855,8 @@ function icpLibraryPanel(){
   return `<div class="panel" style="grid-column:1/-1"><div class="panel-h"><h2 class="grow">ICP Library</h2><span class="note">Stability mode reads these</span><button class="btn sm" data-icpedit="new">+ New sheet</button></div><div class="panel-b">${body}</div></div>`;
 }
 const ICP_NEEDS_EV = ["observed_once","observed_repeatedly","verified"]; // phase 1 QC M3: these need at least one evidence item
+// Who the source is. Only people in the group (audience) and what you attach yourself count toward Observed (QC I1).
+const ICP_KIND = {audience:"in the group", research:"research", official:"official", press:"press", founder:"added by you"}, ICP_COUNTS = ["audience","founder"];
 const icpUrlKey = u => { try { const x = new URL(u); return x.hostname.replace(/^www\./, "") + x.pathname.replace(/\/$/, ""); } catch { return ""; } };
 function editIcpSheet(sheet){
   const lib = ICP_LIB[state.ch]; if (!icpApi || !lib) { toast("The ICP Library needs the live app."); return; }
@@ -1866,7 +1868,7 @@ function editIcpSheet(sheet){
   const s = document.createElement("div"); s.className = "scrim"; s.id = "scrim";
   const evHTML = (k, f) => { const E = f.evidence || [];
     return `<details style="margin:4px 0 0"${E.length && changed.has(k) ? " open" : ""}><summary class="note">Evidence · ${E.length}${E.some(x => x.group === "B") ? " · their customers" : ""}</summary>
-      ${E.length ? `<ul class="note" style="margin:4px 0">${E.map((x, i) => `<li>${x.quote ? `“${esc(x.quote)}”` : ""} ${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.platform || "source")}</a>` : ""} ${esc(x.who || "")}${x.date ? ` · ${esc(x.date)}` : ""}${x.group === "B" ? ` <span class="pill">their customers</span>` : ""} <button type="button" class="ed" data-icpevdel="${k}|${i}" title="Remove this evidence">Remove</button></li>`).join("")}</ul>` : `<p class="note" style="margin:4px 0">No evidence yet. Observed and Verified need at least one item.</p>`}
+      ${E.length ? `<ul class="note" style="margin:4px 0">${E.map((x, i) => `<li>${x.quote ? `“${esc(x.quote)}”` : ""} ${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.platform || "source")}</a>` : ""} ${esc(x.who || "")}${x.date ? ` · ${esc(x.date)}` : ""}${x.group === "B" ? ` <span class="pill">their customers</span>` : ""}${x.kind ? ` <span class="pill${ICP_COUNTS.includes(x.kind) ? "" : " info"}" title="${ICP_COUNTS.includes(x.kind) ? "Counts toward Observed" : "Context: doesn't count toward Observed"}">${esc(ICP_KIND[x.kind] || x.kind)}</span>` : ""}${x.snippet ? ` <span class="pill warn" title="Only in the search snippet, not on an opened page: a lead, never counted toward Observed">snippet only</span>` : ""} <button type="button" class="ed" data-icpevdel="${k}|${i}" title="Remove this evidence">Remove</button></li>`).join("")}</ul>` : `<p class="note" style="margin:4px 0">No evidence yet. Observed and Verified need at least one item.</p>`}
       <div style="display:grid;grid-template-columns:2fr 2fr 1fr auto;gap:6px;align-items:end"><input type="text" data-icpevq="${k}" placeholder="Their exact words (max 25 words)" aria-label="Quote for ${esc(label(k))}"><input type="url" data-icpevu="${k}" placeholder="https://… where they said it" aria-label="Link for ${esc(label(k))}"><input type="text" data-icpevw="${k}" placeholder="Who (role)" aria-label="Who said it"><button type="button" class="btn sm" data-icpevadd="${k}">Add</button></div></details>`; };
   const fieldsHTML = () => { let g = ""; return F.map(([k, lab, group]) => { const f = cur.fields[k] || {value:"", status:"hypothesis"}, h = group !== g ? `<h3 style="margin:14px 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint)">${esc(group)}</h3>` : ""; g = group;
     return `${h}<div style="margin-bottom:10px"><label for="icpf-${k}" style="display:block"><span style="display:flex;align-items:center;gap:6px">${esc(lab)} ${icpPill(f.status)}${changed.has(k) ? `<span class="pill info">Changed by research</span>` : ""}<select data-icps="${k}" style="width:auto;margin-left:auto;padding:2px 6px;font-size:12px" aria-label="Status of ${esc(lab)}">${S.map(x => `<option value="${x}" ${x === f.status ? "selected" : ""}>${esc((ICP_STATUS_LABEL[x] || [,x])[1])}</option>`).join("")}</select></span><textarea id="icpf-${k}" data-icpv="${k}" rows="2">${esc(f.value)}</textarea></label>${f.value ? evHTML(k, f) : ""}</div>`; }).join(""); };
@@ -1903,12 +1905,14 @@ function editIcpSheet(sheet){
       if (u && !/^https?:\/\//i.test(u)) { toast("The link should start with http:// or https://."); return; }
       if (q.split(/\s+/).length > 25) { toast("Keep the quote to 25 words."); return; }
       const f = cur.fields[k]; if (!f) return;
-      f.evidence = [...(f.evidence || []), {quote:q, url:u, who:w, date:new Date().toISOString().slice(0, 10), platform:u ? domain(u) : "", group:k === "their_customers" ? "B" : "A"}].slice(0, 12); paint(); return; }
+      f.evidence = [...(f.evidence || []), {quote:q, url:u, who:w, date:new Date().toISOString().slice(0, 10), platform:u ? domain(u) : "", group:k === "their_customers" ? "B" : "A", kind:"founder"}].slice(0, 12); paint(); return; }
     if (t.dataset.icpevdel) { const [k, i] = t.dataset.icpevdel.split("|"), f = cur.fields[k]; if (!f) return; f.evidence = (f.evidence || []).filter((_, j) => j !== +i); evGuard(k); paint(); return; }
     if (t.dataset.icpconf) { const [i, how] = t.dataset.icpconf.split("|"), c = cur.conflicts[+i]; if (!c) return;
       if (how === "use" && c.proposed) { const f = cur.fields[c.field] || (cur.fields[c.field] = {value:"", status:"hypothesis"});
         f.evidence = [...(f.evidence || []), ...c.evidence].slice(0, 12); f.value = c.proposed;
-        const n = new Set(f.evidence.map(x => icpUrlKey(x.url)).filter(Boolean)).size; f.status = n >= 3 ? "observed_repeatedly" : "observed_once"; changed.add(c.field); }
+        // Same rule as the server: opened-page quotes from people in the group (or yours), one per page; never lowers a status.
+        const n = new Set(f.evidence.filter(x => !x.snippet && ICP_COUNTS.includes(x.kind)).map(x => icpUrlKey(x.url)).filter(Boolean)).size, R = {hypothesis:0, observed_once:1, observed_repeatedly:2, verified:3};
+        const next = n >= 3 ? "observed_repeatedly" : n >= 1 ? "observed_once" : "hypothesis"; if (f.status !== "founder" && (R[next] ?? 0) > (R[f.status] ?? 0)) f.status = next; changed.add(c.field); }
       cur.conflicts.splice(+i, 1); paint(); } });
   s.addEventListener("change", ev => { const k = ev.target.dataset?.icps; if (k) { readForm(); evGuard(k); paint(); } });
   s.querySelector("#icp-draft").addEventListener("click", async ev => { const b = ev.target, about = s.querySelector("#icp-about").value.trim(); readForm();
@@ -2219,7 +2223,7 @@ const srcLink = u => /^https?:\/\//i.test(u || "") ? ` <a class="linkish" href="
 /* Mechanism desk (spec stage 6): why the candidate method could work, what points the other way, when it fails. */
 function mechanismPanel(){
   const m = stabEp() && MECH[state.ep]; if (!m) return "";
-  const item = x => `<li>${evKey(evUrl("mechanism", x.src, x.claim))}${x.evidence_type ? `<b>${esc(x.evidence_type)}</b> · ` : ""}${esc(x.claim)}${srcLink(x.src)}${x.proves || x.doesnt_prove ? `<br><span class="note">${x.proves ? `proves: ${esc(x.proves)}` : ""}${x.doesnt_prove ? ` · <span class="limits">doesn't prove: ${esc(x.doesnt_prove)}</span>` : ""}</span>` : ""}</li>`;
+  const item = x => `<li>${x.lead ? `<span class="pill warn" title="The page wasn't opened: a lead to check, not evidence, and no evidence id">lead · not opened</span> ` : evKey(evUrl("mechanism", x.src, x.claim))}${x.evidence_type ? `<b>${esc(x.evidence_type)}</b> · ` : ""}${esc(x.claim)}${srcLink(x.src)}${x.excerpt ? `<br><span class="note"><q>${esc(x.excerpt)}</q></span>` : ""}${x.proves || x.doesnt_prove ? `<br><span class="note">${x.proves ? `proves: ${esc(x.proves)}` : ""}${x.doesnt_prove ? ` · <span class="limits">doesn't prove: ${esc(x.doesnt_prove)}</span>` : ""}</span>` : ""}</li>`;
   return `<div class="panel" style="margin-top:12px"><div class="panel-h"><h2 class="grow">Why it could work <span class="note" style="font-weight:400">· Mechanism desk</span></h2></div><div class="panel-b">
     ${m.failed ? `<div class="callout">${esc(m.failed)}</div>` : ""}${m.skipped && !m.mechanism ? `<p class="note">${esc(m.skipped)}</p>` : ""}
     ${m.mechanism ? `<p><span class="pill warn">Our reading of the evidence</span> ${esc(m.mechanism)}</p>` : ""}

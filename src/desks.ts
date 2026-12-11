@@ -19,7 +19,7 @@ import { hostOf, liveStep } from "./util";
 import { snapOf, type DraftApproval, type Snap } from "./desks2";
 import { sourceHabits } from "./memory";
 import { wwwText, WWW_RULES } from "./www";
-import { icpCard, type IcpCard } from "./icp";
+import { icpCard, stabilityRules, type IcpCard } from "./icp";
 import { CASE_SITES, DOC_SITES, EVIDENCE_ASK, cardValue, evFields, registryText, stabilityContext } from "./stability";
 import { rejectedEvidence, type Register } from "./evidence";
 
@@ -421,13 +421,20 @@ async function mechanismDesk(c: Ctx, snap: Snap) {
     episode: c.ep.key, what: "mechanism desk", model: c.env.MODEL_CHECK, maxTokens: 4000,
     system: `You are the Mechanism desk. Question: WHY could ${what} help this sub-niche reach their desired stability? Use only the search results given.
 Look for the mechanism in the buyer's or decision-maker's behaviour: independent research, platform documentation that explains how the platform evaluates or shows content, and observed behaviour that shows the question or need the method answers. Then look just as hard for contradicting evidence and for situations where it would not work (price, product quality, category, audience, stage).
-"support" and "against" items each need "src": the exact supplied URL they come from, and "claim": what that source itself says (never more). "type" is the evidence type. Separate what the source shows from what we conclude: a study shows behaviour under its conditions, not a sales result on the viewer's page. Never invent a study, a number or a quote. ${TRUTH} ${PLAIN}
+"support" and "against" items each need "src": the exact supplied URL they come from, "claim": what that source itself says (never more), and "excerpt": the passage that says it, copied word for word from the page text (max 25 words; from the snippet when the page wasn't opened). "type" is the evidence type. Separate what the source shows from what we conclude: a study shows behaviour under its conditions, not a sales result on the viewer's page. Never invent a study, a number or a quote. ${TRUTH} ${PLAIN}
 ${EVIDENCE_ASK}
-Return JSON {"mechanism": "one plain paragraph: what happens in the buyer's head and why this method helps, as our reading of the evidence", "support": [{"claim", "type", "src", "proves", "doesnt_prove"}], "against": [{"claim", "type", "src"}], "fails_when": ["…"], "our_conclusion": "one or two lines, our strategic conclusion"}. Up to 5 support and 4 against items.`,
+Return JSON {"mechanism": "one plain paragraph: what happens in the buyer's head and why this method helps, as our reading of the evidence", "support": [{"claim", "excerpt", "type", "src", "proves", "doesnt_prove"}], "against": [{"claim", "excerpt", "type", "src"}], "fails_when": ["…"], "our_conclusion": "one or two lines, our strategic conclusion"}. Up to 5 support and 4 against items.`,
     user: `${stab}\n\nSearch results:\n${hitsRead}`,
   });
+  // QC I3: an item is evidence only with a word-for-word excerpt from its opened page. A page that wasn't opened gives
+  // a lead (excerpt matched in the snippet), shown as a lead and given no evidence id. Anything else is dropped.
+  const pageOf = (url: string) => { const i = top.findIndex((h) => h.url === url); return i >= 0 ? reads[i].text : ""; };
   const item = (x: any, against: boolean) => { const hit = webHit(s.hits, x?.src), claim = String(x?.claim ?? "").trim();
-    return hit && claim && !excludesContent(snap, x) ? [{ claim, src: hit.url, date: hit.date, opened: top.some((h, i) => h.url === hit.url && !!reads[i].text), ...evFields({ ...x, evidence_type: x?.type ?? x?.evidence_type ?? (against ? "counter-evidence" : "") }, true) }] : []; };
+    const excerpt = String(x?.excerpt ?? "").replace(/^["“]|["”]$/g, "").trim();
+    if (!hit || !claim || !excerpt || excerpt.split(/\s+/).length > 25 || excludesContent(snap, x)) return [];
+    const page = pageOf(hit.url), opened = !!page;
+    if (opened ? !quoteMatches(page, excerpt) : !quoteMatches(`${hit.title} ${hit.snippet}`, excerpt)) return [];
+    return [{ claim, excerpt, src: hit.url, date: hit.date, opened, ...(opened ? {} : { lead: true }), ...evFields({ ...x, evidence_type: x?.type ?? x?.evidence_type ?? (against ? "counter-evidence" : "") }, true) }]; };
   return { ...empty, mechanism: String(r.mechanism ?? "").trim(), support: (r.support ?? []).flatMap((x) => item(x, false)).slice(0, 5),
     against: (r.against ?? []).flatMap((x) => item(x, true)).slice(0, 4), fails_when: (r.fails_when ?? []).map((x) => String(x).trim()).filter(Boolean).slice(0, 6),
     our_conclusion: String(r.our_conclusion ?? "").trim(), ...(s.skipped ? { skipped: s.skipped } : {}) };
@@ -664,7 +671,7 @@ async function official(c: Ctx) {
     episode: c.ep.key, what: "official data scout", model: c.env.MODEL_CHECK, maxTokens: 5000,
     system: `${L.role} Use only the search results given; prefer official and primary pages over press and blogs. ${TRUTH}
 Return JSON {"facts": [{"finding": the figure, rule or requirement exactly as the source says it (who, where, year), "src": exact supplied URL, "type": "fact"|"interp", "anchor": exact brief, kept draft, or listed Anjay input phrase, "briefAnchor": exact brief phrase if anchored to the draft}]}. Up to 10. Leave facts empty if they only concern the wider subject or an unrelated nearby topic.`,
-    user: `${pa}\n\nSearch results:\n${hitsText(s.hits)}`,
+    user: `${pa}${isStab(c) ? `\n\n${await stabOf(c, "official")}` : ""}\n\nSearch results:\n${hitsText(s.hits)}`,
   });
   // Stability mode: the KPI desk (spec 5b) adds how the viewer checks it worked, from the platform's own pages only.
   const kpi = isStab(c) ? await kpiDesk(c).catch((e) => ({ failed: `The KPI desk didn't finish (${String(e?.message ?? e).slice(0, 200)}).` })) : null;
@@ -679,7 +686,8 @@ const STEPS = ["seen", "clicked", "converted", "kept the margin"];
 export const BASELINE_RULE = "Keep the new version only if it beats your own before-numbers over the same length of time; if it doesn't, go back or test again.";
 export const MANUAL_RULE = "Compare your own before and after: the same length of time, the same ad budget, and no price change or sale in between.";
 /** The registry's doc sites as host/path prefixes ("site:facebook.com/business" → "facebook.com/business"). */
-const docHosts = (channel: string) => [...(DOC_SITES[channel] ?? "").matchAll(/site:(\S+?)(?=\)|\s|$)/g)].map((m) => m[1].toLowerCase());
+const siteList = (filter: string | undefined) => [...(filter ?? "").matchAll(/site:(\S+?)(?=\)|\s|$)/g)].map((m) => m[1].toLowerCase());
+const docHosts = (channel: string) => siteList(DOC_SITES[channel]);
 function onSite(url: string, site: string) {
   try {
     const u = new URL(url), host = u.hostname.toLowerCase().replace(/^www\./, ""), [sHost, ...rest] = site.split("/"), sPath = rest.length ? "/" + rest.join("/") : "";
@@ -709,13 +717,19 @@ Never give a "good" number, benchmark or expected lift. If a metric can't be con
   });
   const onPage = (url: string, words: unknown) => { const t = opened.get(url); return !!t && String(words ?? "").trim().length >= 3 && (" " + squash(t) + " ").includes(" " + squash(String(words)) + " "); };
   const pageOf = (src: unknown) => { const hit = webHit(top, src); return hit && opened.has(hit.url) ? hit.url : ""; };
+  // QC I5: no "good" number, benchmark or expected lift unless the platform's page says it word for word. A sentence
+  // with a number or a value word is kept only when it is on its own opened page; the decision rule is relative to
+  // the viewer's own baseline by definition, so any number in it means the baseline rule.
+  const NUMBERISH = /\d|percent|\blift\b|benchmark|\bgood\b|healthy|average|typical/i;
+  const clean = (t: unknown, src = "") => String(t ?? "").trim().split(/(?<=[.!?;])\s+/)
+    .filter((x) => x && (!NUMBERISH.test(x) || (src && onPage(src, x.replace(/[.!?;]+$/, ""))))).join(" ").trim();
   const metrics = (r.metrics ?? []).flatMap((m) => { const src = pageOf(m?.src), name = String(m?.name ?? "").trim();
-    return src && onPage(src, name) ? [{ name, where: String(m.where ?? "").trim(), tells: String(m.tells ?? "").trim(), step: STEPS.includes(m.step) ? m.step : "", src }] : []; }).slice(0, 8);
+    return src && onPage(src, name) ? [{ name, where: String(m.where ?? "").trim(), tells: clean(m.tells, src), step: STEPS.includes(m.step) ? m.step : "", src }] : []; }).slice(0, 8);
   const x = r.experiment, xsrc = pageOf(x?.src), xname = String(x?.name ?? "").trim();
-  const experiment = xsrc && onPage(xsrc, xname) ? { name: xname, tests: String(x.tests ?? "").trim(), eligibility: String(x.eligibility ?? "").trim(), duration: onPage(xsrc, x.duration) ? String(x.duration).trim() : "", src: xsrc } : null;
-  const noBench = (t: unknown, dflt: string) => { const v = String(t ?? "").trim(); return !v || /\d\s*%|\bbenchmark|\bindustry average|\btypical (?:rate|lift)/i.test(v) ? dflt : v; };
-  return { ...base, platform: String(r.platform ?? "").trim(), metrics, experiment, manual_rule: noBench(r.manual_rule, MANUAL_RULE), decision_rule: noBench(r.decision_rule, BASELINE_RULE),
-    limits: (r.limits ?? []).map((l) => String(l).trim()).filter((l) => l && !/\d\s*%/.test(l)).slice(0, 5), opened: [...opened.keys()] };
+  const experiment = xsrc && onPage(xsrc, xname) ? { name: xname, tests: clean(x.tests, xsrc), eligibility: clean(x.eligibility, xsrc), duration: onPage(xsrc, x.duration) ? String(x.duration).trim() : "", src: xsrc } : null;
+  const decision = String(r.decision_rule ?? "").trim();
+  return { ...base, platform: String(r.platform ?? "").trim(), metrics, experiment, manual_rule: clean(r.manual_rule) || MANUAL_RULE, decision_rule: !decision || NUMBERISH.test(decision) ? BASELINE_RULE : decision,
+    limits: (r.limits ?? []).map((l) => clean(l)).filter(Boolean).slice(0, 5), opened: [...opened.keys()] };
 }
 
 /* ---------- 4b. Case-study scout ---------- */
@@ -756,6 +770,18 @@ Return JSON {"rows": [{"name": business and type, "country", "type": what kind o
    scores 2+ on same move, the answer is "none" plus what was searched: never a stand-in. Cases stay leads (M ids) with
    Use / Skip like before; only opened tier 1–3 pages become facts for the Fact checker. ---------- */
 const CASE_CLASSES = ["implementation", "reported result", "tested result"];
+/** The tier is set by code, not the model's word (QC I4): tier 1 only on the registry's platform case sites; a
+ *  vendor or agency page, or an unlabelled page whose host isn't the brand's own, is tier 4 (never the main proof);
+ *  press is at least tier 3. The model's tier can only make it lower, never higher. */
+function caseTier(channel: string, url: string, x: any): number {
+  let tier = Math.max(1, Math.min(4, Math.round(Number(x?.tier) || 4)));
+  const kind = String(x?.publisher_kind ?? "").trim().toLowerCase();
+  if (!siteList(CASE_SITES[channel]).some((site) => onSite(url, site))) tier = Math.max(tier, 2);
+  if (kind === "press") tier = Math.max(tier, 3);
+  const brandWord = squash(String(x?.brand ?? "")).replace(/\s+/g, ""), host = (() => { try { return new URL(url).hostname.toLowerCase().replace(/[^a-z0-9]/g, ""); } catch { return ""; } })();
+  if (kind === "vendor" || kind === "agency" || (!["platform", "brand", "press"].includes(kind) && !(brandWord.length >= 3 && host.includes(brandWord)))) tier = 4;
+  return tier;
+}
 const TIER_TYPE = ["", "platform case", "brand's own account", "press report", "vendor or agency claim"];
 async function caseHunter(c: Ctx) {
   const scope = await editorialScope(c), pa = await planAsk(c, "case", scope), snap = await snapOf(c);
@@ -770,18 +796,18 @@ async function caseHunter(c: Ctx) {
     episode: c.ep.key, what: "case hunter", model: c.env.MODEL_CHECK, maxTokens: 6000,
     system: `You are the Case hunter. Find real, named ${who} connected to the candidate pattern: ${what}. Use only the search results given; a page marked "not opened" is a lead only.
 Classify each case by "class": "implementation" (they do this, e.g. their listing shows the product in use: proves the method exists in the wild, nothing about effect), "reported result" (the brand or platform states a before/after number; say what else changed at the same time), "tested result" (an A/B test or controlled comparison: the strongest kind).
-Extract: "brand", "who" (who they are), "changed" (the exact element they changed), "tool" (tool or method), "class", "result" (as stated: number, metric, period; "" if none), "other_changes" (other changes at the same time), "quote" (a short quote copied word for word from the opened page, max 20 words, or ""), "src" (exact supplied URL), "publisher", "tier" (1 the platform's own case, 2 the brand's own words, 3 credible press, 4 agency or vendor), "country", "doesnt_prove" (what this case does NOT prove).
+Extract: "brand", "who" (who they are), "changed" (the exact element they changed), "tool" (tool or method), "class", "result" (as stated: number, metric, period; "" if none), "other_changes" (other changes at the same time), "quote" (a short quote copied word for word from the opened page, max 20 words, or ""), "src" (exact supplied URL), "publisher", "publisher_kind" ("platform" | "brand" | "press" | "vendor": who published the page; an agency, tool, consultant or course seller is "vendor"), "tier" (1 the platform's own case, 2 the brand's own words, 3 credible press, 4 agency or vendor), "country", "doesnt_prove" (what this case does NOT prove).
 Score "fit" 0–3 on each: "same_move" (the same move as our pattern), "similar_business" (similar to this sub-niche), "measured". India first, then Asia, then global; say where each case is from.
 If no case scores 2+ on same move, give "none_reason": what you searched and why nothing fits. Never invent a case, a number or a quote, and never write a generic stand-in. ${TRUTH}
 ${EVIDENCE_ASK}
-Return JSON {"cases": [{"brand","who","changed","tool","class","result","other_changes","quote","src","publisher","tier","country","doesnt_prove","evidence_type","proves","fit":{"same_move","similar_business","measured"},"anchor": exact brief, kept draft, or listed Anjay input phrase,"briefAnchor": exact brief phrase if anchored to the draft}], "none_reason": ""}. Up to 6, the best fit first.`,
+Return JSON {"cases": [{"brand","who","changed","tool","class","result","other_changes","quote","src","publisher","publisher_kind","tier","country","doesnt_prove","evidence_type","proves","fit":{"same_move","similar_business","measured"},"anchor": exact brief, kept draft, or listed Anjay input phrase,"briefAnchor": exact brief phrase if anchored to the draft}], "none_reason": ""}. Up to 6, the best fit first.`,
     user: `${pa}${stab ? `\n\n${stab}` : ""}\n\nSearch results:\n${hitsRead}`,
   });
   const n03 = (v: unknown) => Math.max(0, Math.min(3, Math.round(Number(v) || 0)));
   const rows = (r.cases ?? []).flatMap((x, i) => {
     const hit = webHit(s.hits, x?.src), brand = String(x?.brand ?? "").trim();
     if (!hit || !brand || !scope.acceptsFollowUp(x.anchor, x.briefAnchor) || excludesContent(snap, x)) return [];
-    const page = text.get(hit.url) ?? "", opened = !!page, tier = Math.max(1, Math.min(4, Math.round(Number(x.tier) || 4)));
+    const page = text.get(hit.url) ?? "", opened = !!page, tier = caseTier(c.ep.channel, hit.url, x);
     const cls = CASE_CLASSES.includes(x.class) ? x.class : "implementation", result = String(x.result ?? "").trim();
     const quote = String(x.quote ?? "").replace(/^["“]|["”]$/g, "").trim();
     const fit = { same_move: n03(x.fit?.same_move), similar_business: n03(x.fit?.similar_business), measured: cls === "implementation" || !result ? 0 : n03(x.fit?.measured) };
@@ -817,7 +843,7 @@ async function culture(c: Ctx) {
     system: `You are the Reference scout (lane 3). Find famous references, India first, only the best-known names (GOAT or Strong recall; drop Niche), in one list: brand, person, film/TV, culture. The Parallel finder handles comparisons built around a specific story beat.
 Modes: Metaphor (instant shorthand), Literal (a real move the brand made: needs proof), Logic (why it worked, carried over). Every reference must include an exact supplied search-result URL in proof, including a source describing a fictional scene. A fictional scene illustrates the lesson; its occurrence still needs a source. If no supplied URL supports it, omit the reference. An approved library metaphor may keep its existing proof. Never invent what a brand did. ${TRUTH}
 Return JSON {"refs": [{"name", "type": "Brand"|"Person"|"Film/TV"|"Culture"|"Real life", "mode", "recall": "GOAT"|"Strong", "line": the sentence it would sit in, spoken plainly, "bridge": ${L.bridge}, "beat": "Hook"|"Why it matters"|"Proof"|"Fix"|"Before → After"|"Payoff", "fit": "Same field: …" or "General", "proof": exact supplied source URL, "risk": rights and tone in a few words, "rec": ["use"|"optional"|"hold", why], "then"?: string, "now"?: string}]}. Return up to 3 references, the strongest first. The Parallel finder supplies at most two more. Include one usable spoken line, why this ICP recognizes it, and the exact beat. Rank by fit to the approved teaching and audience, then by a concrete surprising detail or recognizable choice, then by provided reach signals. Skip generic guides and references that only share a topic. Give a specific action and consequence in the bridge. Engagement figures are usable only when provided as metadata. A popular video is a discovery lead; verify claims against original sources. Return none if they do not illustrate one specific point in the current episode. Include an "anchor" field with a specific exact phrase from the brief, a kept draft block, or a listed Anjay input quote. Include "briefAnchor" when anchored to a draft block. A shared audience, setting, or emotion alone is too weak. Do not reuse a reference merely because it was useful on another topic.${isStab(c) ? `\n${EVIDENCE_ASK} A metaphor or a fictional scene is "illustration".` : ""}`,
-    user: `${pa}\n\nSearch results:\n${hitsText(s.hits)}
+    user: `${pa}${isStab(c) ? `\n\n${await stabOf(c, "culture")}` : ""}\n\nSearch results:\n${hitsText(s.hits)}
 
 Opened pages:
 ${details.pages.join("\n\n") || "(none opened; search leads only)"}
@@ -860,7 +886,7 @@ Offer a funny option and a serious option when both fit. Use these types:
 Use the latest founder direction. Never reoffer a skipped comparison. Compare actions and consequences, and say where the comparison stops working. A shared reference by itself is insufficient. Return fewer if needed. ${TRUTH}
 For a new step from Anjay input, use its listed input quote and show that step on its own. For instance, show the moment someone discovers an option exists before showing how they choose it. Offer a comparison for an approved hypothesis when it explains the same response or trade-off. Include its exact B-card ID in "hypothesisId". Comparisons for other kept beats use their own anchor and leave "hypothesisId" empty.
 ${isStab(c) ? `${EVIDENCE_ASK} A "Pop culture" or "Imagine this" comparison is always "illustration": it teaches, it never proves.\n` : ""}Return JSON {"parallels": [{"type": "Pop culture"|"Imagine this"|"Sourced example", "then": the comparison scene or real example, "did": the specific move, "now": the matching move in this story, "line": one short natural spoken line, "bridge": ${L.refs.bridge}, "beat": "Hook"|"What it is"|"Why it matters"|"Proof"|"Fix"|"Before → After"|"Payoff", "proof": exact supplied URL or empty, "claim": one literal factual detail needing verification or empty, "anchor": exact brief, kept draft, or listed Anjay input phrase, "briefAnchor": exact brief phrase if anchored to the draft, "hypothesisId": exact approved B-card ID or empty, "breaks": where the comparison stops applying, "rec": ["use"|"optional"|"hold", why]}]}.`,
-    user: `${pa}${founder ? `\n\n${founder}` : ""}\n\nAvailable source leads:\n${s.hits.length ? hitsText(s.hits) : "(none)"}`,
+    user: `${pa}${founder ? `\n\n${founder}` : ""}${isStab(c) ? `\n\n${await stabOf(c, "parallel")}` : ""}\n\nAvailable source leads:\n${s.hits.length ? hitsText(s.hits) : "(none)"}`,
   });
   // Ids R101… sit next to the Reference scout's R1… so picks, folders and [R#] citations work the same way.
   const alreadySeen = new Set([
@@ -996,7 +1022,7 @@ export async function checkClaims(c: Ctx, list: any[]) {
 - "Softened": the page supports a weaker version. Rewrite the finding to what the page actually says.
 - "To verify": the page couldn't be opened, or doesn't mention it. Keep the finding and say what's missing.
 - "Dropped": the page contradicts it.
-For Verified, Softened, or Dropped, return an exact passage from the page as "excerpt". Keep participants’ reported outcomes attributed. An institution’s rules apply to that institution. Never add numbers the page does not state. Return JSON {"checks": [{"n": claim number, "verdict", "finding", "excerpt": exact supporting or contradicting text, "note": one line${stabOn ? `, "evidence_type", "proves", "doesnt_prove"` : ""}}]}.${stabOn ? `\n${EVIDENCE_ASK} Label what the page is (its publisher and kind), not what the claim hopes it is.` : ""}`,
+For Verified, Softened, or Dropped, return an exact passage from the page as "excerpt". Keep participants’ reported outcomes attributed. An institution’s rules apply to that institution. Never add numbers the page does not state. Return JSON {"checks": [{"n": claim number, "verdict", "finding", "excerpt": exact supporting or contradicting text, "note": one line${stabOn ? `, "evidence_type", "proves", "doesnt_prove"` : ""}}]}.${stabOn ? `\n${EVIDENCE_ASK} Label what the page is (its publisher and kind), not what the claim hopes it is.\n\n${stabilityRules(c.ep.channel)}` : ""}`,
       user: batch.map((f, j) => `Claim ${j + 1}: ${f.finding}\nSource: ${f.src || "none"}\nPage text: ${pages[j]}`).join("\n\n---\n\n"),
     });
     for (const ch of r.checks ?? []) {

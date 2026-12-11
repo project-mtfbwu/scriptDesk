@@ -15,20 +15,22 @@ export const EVIDENCE_TYPES = [
 ] as const;
 /** What an item with no source may be called. Anything stronger needs a source. */
 const UNSOURCED = new Set(["founder observation", "our strategic conclusion", "illustration", "hypothesis"]);
+// Ordered weakest-claim first, so an off-list label never moves upward (QC I6): the first rule that matches wins.
+// "agency case study" is a vendor claim, "brand case study" and "press release" are the brand's own account, "case
+// study" is a platform case, never independent research, and "guide" alone (a retailer's buying guide) isn't platform documentation.
 const ALIASES: [RegExp, string][] = [
-  // First: a vendor or agency source is that, whatever else it calls itself ("agency case study", "vendor research").
   [/vendor|agency/, "vendor or agency claim"],
-  [/official|regulat|government|requirement|rule/, "official requirement"],
-  [/platform doc|documentation|help page|help centre|help center|seller university|guide/, "platform documentation"],
-  [/independent|study|usability|academic|peer|survey|research/, "independent research"],
-  [/observed|forum|review|comment|reddit|q&a|behaviou?r/, "observed behaviour"],
+  [/press release|brand/, "brand's own account"],
   [/platform case|case study|success stor/, "platform case"],
-  [/brand/, "brand's own account"],
   [/press|news|journalis/, "press report"],
   [/founder/, "founder observation"],
   [/counter|contradict|against/, "counter-evidence"],
   [/conclusion|interpretation|inference/, "our strategic conclusion"],
   [/illustrat|imagin|fiction|metaphor|pop culture/, "illustration"],
+  [/observed|forum|review|comment|reddit|q&a|behaviou?r/, "observed behaviour"],
+  [/official|regulat|government|requirement|rule/, "official requirement"],
+  [/platform doc|documentation|platform guide|seller guide|help page|help cent(?:re|er)|seller university/, "platform documentation"],
+  [/independent|study|usability|academic|peer|survey|research/, "independent research"],
 ];
 
 /** One of EVIDENCE_TYPES. Unknown means "hypothesis" (never a guess upward); with no source it can't be stronger than that. */

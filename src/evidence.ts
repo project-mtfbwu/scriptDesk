@@ -45,8 +45,9 @@ export function candidates(o: Record<string, any>): Cand[] {
   for (const x of [...(o.culture?.refs ?? []), ...(o.parallel?.parallels ?? [])]) add("refs", x.id, x.mode === "Parallel" ? "parallel" : "culture", x, urlOf(x.proof), `${x.name}: ${x.line ?? ""}`);
   for (const x of o.counter?.counter ?? []) add("counter", x.id, "counter", x, urlOf(x.src), x.says || x.text);
   const m = o.data?.mechanism;
-  for (const x of m?.support ?? []) add("mechanism", "", "data", x, urlOf(x.src), x.claim);
-  for (const x of m?.against ?? []) add("mechanism", "", "data", { ...x, evidence_type: x.evidence_type || "counter-evidence" }, urlOf(x.src), x.claim);
+  // Snippet-only mechanism items are leads, not evidence: no id (QC I3).
+  for (const x of m?.support ?? []) if (!x.lead) add("mechanism", "", "data", x, urlOf(x.src), x.claim);
+  for (const x of m?.against ?? []) if (!x.lead) add("mechanism", "", "data", { ...x, evidence_type: x.evidence_type || "counter-evidence" }, urlOf(x.src), x.claim);
   const k = o.official?.kpi;
   for (const x of k?.metrics ?? []) add("kpi", "", "official", { evidence_type: "platform documentation", proves: `what ${x.name} measures and where to find it`, doesnt_prove: "that the change will improve it" }, urlOf(x.src), `${x.name}: ${x.tells ?? ""}`);
   if (k?.experiment?.src) add("kpi", "", "official", { evidence_type: "platform documentation", proves: "that the platform offers this test and who can use it", doesnt_prove: "that a test will win" }, urlOf(k.experiment.src), `${k.experiment.name}: ${k.experiment.tests ?? ""}`);

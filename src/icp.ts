@@ -43,7 +43,9 @@ const FIELD_KEYS = new Set(ICP_FIELDS.map(([k]) => k));
 /** Evidence status on every field (formula §3). The drafter only uses the first two; research upgrades them (phase 2). */
 export const ICP_STATUS = ["founder", "hypothesis", "observed_once", "observed_repeatedly", "verified"] as const;
 export type IcpStatus = (typeof ICP_STATUS)[number];
-export type IcpEvidence = { quote?: string; url?: string; date?: string; platform?: string; who?: string; group?: string };
+/** kind: who the source is (audience, research, official, press, founder); snippet: the quote was only in a search
+ *  snippet, not on an opened page, so it is a lead and never raises a status (phase 2 QC I1). */
+export type IcpEvidence = { quote?: string; url?: string; date?: string; platform?: string; who?: string; group?: string; kind?: string; snippet?: boolean };
 export type IcpField = { value: string; status: IcpStatus; evidence?: IcpEvidence[] };
 /** Evidence that disagrees with a sheet value (spec stage 2: "don't change it: add it under conflicts"). The founder resolves it. */
 export type IcpConflict = { field: string; current: string; proposed: string; why: string; evidence: IcpEvidence[] };
@@ -57,6 +59,7 @@ const statusOf = (v: unknown): IcpStatus => (ICP_STATUS as readonly string[]).in
 export const NEEDS_EVIDENCE: IcpStatus[] = ["observed_once", "observed_repeatedly", "verified"];
 const cleanEvidence = (v: unknown): IcpEvidence[] => (Array.isArray(v) ? v : []).slice(0, 12).map((e: any) => ({
   quote: str(e?.quote, 300), url: /^https?:\/\//i.test(str(e?.url, 500)) ? str(e?.url, 500) : "", date: str(e?.date, 40), platform: str(e?.platform, 80), who: str(e?.who, 120), group: str(e?.group, 4),
+  ...(str(e?.kind, 20) ? { kind: str(e?.kind, 20) } : {}), ...(e?.snippet === true ? { snippet: true } : {}),
 })).filter((e: IcpEvidence) => e.quote || e.url);
 
 /** Keeps only the known fields, each as {value, status, evidence?}. Unknown keys and empty values are dropped. */
