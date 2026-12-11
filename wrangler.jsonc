@@ -1,0 +1,62 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "oas-script-desk",
+  "account_id": "ea727c54fbf89475c786b8f4ff894bf9",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  // @cloudflare/puppeteer (the page reader's browser fallback) needs Node APIs.
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  // Prompt files (docs/prompts/*.md) are bundled as text.
+  "rules": [{ "type": "Text", "globs": ["**/*.md"], "fallthrough": true }],
+  // Claude through the AI binding and AI Gateway (Unified Billing), the same way as Prospect Desk.
+  "ai": { "binding": "AI" },
+  // Browser Rendering: the page reader opens a source in a real browser when a plain fetch is blocked or the page
+  // is built with JavaScript, so the Fact checker and case scout read the whole page, not Google's snippet.
+  "browser": { "binding": "BROWSER" },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "oas-script-db",
+      // Created 2026-11-24.
+      "database_id": "2cfb0149-adeb-4157-a129-69902e20bdff",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Episode folders (01-brief.json …), History snapshots, the References library and final scripts.
+  "r2_buckets": [{ "binding": "FILES", "bucket_name": "oas-script-files" }],
+  // The References library: one embedding per reference you marked Use (bge-base, 768 dims, cosine).
+  // Create once: wrangler vectorize create oas-script-refs --dimensions=768 --metric=cosine
+  "vectorize": [{ "binding": "REFS", "index_name": "oas-script-refs" }],
+  // The Script Desk page. /api/* runs the Worker first; so do the page and live.js, so they're sent with no-cache (a deploy shows on the next load).
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/", "/index.html", "/live.js"]
+  },
+  "vars": {
+    // Cloudflare Access (email one-time PIN), the same team as Prospect Desk. Set ACCESS_AUD from the Access app.
+    "ACCESS_TEAM_DOMAIN": "mtfbwu.cloudflareaccess.com",
+    "ACCESS_AUD": "1a912abcfbf6b34cfd7353b664aa8817a00568dbf251ffb3a72a97899ec93618",
+    // Scouts, premise and fact checks.
+    "MODEL_CHECK": "anthropic/claude-haiku-5.5",
+    // Brief, dossier, story-order previews, references, and packaging.
+    "MODEL_WRITE": "anthropic/claude-haiku-5.5",
+    // The first draft establishes the voice. It also backs up the final Writer.
+    "MODEL_DRAFT": "@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+    // Final changes to an approved draft.
+    "MODEL_SCRIPT": "openai/gpt-6-luna",
+    "AI_GATEWAY_ID": "default",
+    "INR_PER_USD": "88",
+    // The Board syncs with this table (Season 1) unless the channel has its own link. Needs AIRTABLE_TOKEN (secret).
+    // Columns are matched by name; AIRTABLE_MAP (JSON, e.g. {"title":"Hook"}) overrides any of them.
+    "AIRTABLE_BASE": "app69UAupdQgWv3UH",
+    "AIRTABLE_TABLE": "tbl9BuukDzcrZ8NJu",
+    "AIRTABLE_MAP": ""
+  },
+  // One run per episode: each desk is a step, and the run stops at every "your turn" step.
+  // The Board's Airtable pull.
+  "triggers": { "crons": ["*/15 * * * *"] },
+  "workflows": [{ "name": "oas-episode-run", "binding": "RUN", "class_name": "EpisodeWorkflow" }]
+}

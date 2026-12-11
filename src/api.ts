@@ -1,0 +1,505 @@
+import { requireCurrentHandoff } from "./brief-scope";
+// The page's API. Everything the page shows comes from /api/bootstrap; run controls start, pause and stop the
+// episode's Workflow; History (every choice you make on the page) is saved to R2 per episode.
+
+import { learnEpisode, memoryText, memoryList, memoryForget } from "./memory";
+import { readLeads } from "./leadread";
+import { FOCUS_DESK, type Focus } from "./run";
+import { complete, parseJson } from "./ai";
+import { addDeskColumns, addExtra, airtableReady, editField, getBoard, parseUrl, pull, pushQuiet, startFromRecord, writeApproval } from "./airtable";
+import { findFor } from "./desks3";
+import { buildAngle, type BuildIn } from "./anglebuild";
+import { listBlocks, listRefs, saveBlock, saveRef } from "./library";
+import { scriptText, snapOf, type Snap } from "./desks2";
+import { runInputRead } from "./inputread";
+import { runBriefWrite } from "./briefwrite";
+import { runWww } from "./www";
+import { runAttention } from "./attention";
+import { draftChannel } from "./chdraft";
+import { lensFor } from "./lens";
+import { DESK_IDS, RESEARCH_SCOPE, SERVER, STAGE1, approvedResearchBrief, exclusionRules, excludesContent, type Ctx, type DeskId } from "./desks";
+import { channelExists, costOf, createEpisode, getChannel, getEpisode, getOutput, setRun } from "./store";
+import { istDay, json } from "./util";
+
+const histKey = (k: string) => `episodes/${k}/history.json`;
+const KEY = /^[A-Z]{2,5}-\d{3,4}$/;
+
+async function body<T>(req: Request): Promise<T> {
+  try { return (await req.json()) as T; } catch { return {} as T; }
+}
+
+async function outputsOf(env: Env, key?: string): Promise<Record<string, Record<string, unknown>>> {
+  const q = key ? env.DB.prepare("SELECT episode, desk, data FROM desk_outputs WHERE episode = ?").bind(key) : env.DB.prepare("SELECT episode, desk, data FROM desk_outputs");
+  const { results } = await q.all<{ episode: string; desk: string; data: string }>();
+  const out: Record<string, Record<string, unknown>> = {};
+  for (const r of results) (out[r.episode] ||= {})[r.desk] = JSON.parse(r.data);
+  return out;
+}
+
+function row(e: Record<string, any>) {
+  const meta = JSON.parse(e.meta || "{}");
+  if (meta.production) {
+    const { id, version, synced } = meta.production;
+    meta.production = { id, version, synced };
+  }
+  return { ...meta, key: e.key, title: e.title, context: e.context, airtableRecord: e.at_rec ?? null, progress: e.progress, run_status: e.run_status, run_note: e.run_note };
+}
+
+/** Starts a fresh run from the episode's progress (or one desk again with `only`). */
+async function start(env: Env, key: string, extra: { only?: DeskId; note?: string; opus?: boolean; focus?: Focus } = {}) {
+  const inst = await env.RUN.create({ params: { key, ...extra } });
+  await setRun(env, key, { run_id: inst.id, run_status: "running", run_note: extra.focus ? `${extra.only}: researching ${extra.focus.id}` : extra.only ? `${extra.only} again` : "Starting" });
+  return inst.id;
+}
+async function kill(env: Env, id: string | null) {
+  if (!id) return;
+  try { await (await env.RUN.get(id)).terminate(); } catch { /* already finished */ }
+}
+
+/** If the DB says running but the Workflow ended badly, say so instead of spinning forever. */
+async function settle(env: Env, e: { key: string; run_id: string | null; run_status: string }) {
+  if (e.run_status !== "running" && e.run_status !== "pausing") return e.run_status;
+  if (!e.run_id) return e.run_status;
+  try {
+    const s = await (await env.RUN.get(e.run_id)).status();
+    if (s.status === "errored" || s.status === "terminated") {
+      await setRun(env, e.key, { run_status: "failed", run_note: String(s.error?.message ?? s.status).slice(0, 200) });
+      return "failed";
+    }
+  } catch { /* instance gone: leave it */ }
+  return e.run_status;
+}
+
+export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, me: string): Promise<Response> {
+  const url = new URL(req.url), p = url.pathname, m = req.method;
+  // A new channel: Haiku drafts its profile and How the desks think from your description; you edit it after.
+  if (p === "/api/channels" && m === "POST") {
+    const b = await body<{ key?: string; name?: string; about?: string }>(req);
+    const key = String(b.key ?? "").trim().toUpperCase(), name = String(b.name ?? "").trim().slice(0, 80), about = String(b.about ?? "").trim();
+    if (!/^[A-Z]{2,5}$/.test(key)) return json({ error: "The key is 2–5 capital letters, like NIL." }, 400);
+    if (await channelExists(env, key)) return json({ error: `${key} already exists.` }, 409);
+    if (!name || !about) return json({ error: "A name and a description are needed." }, 400);
+    const d = await draftChannel(env, { key, name, about: about.slice(0, 6000) });
+    const profile = { autoOpus: false, autoScript: false, icp: [], notIcp: [], ctas: [], formulas: [], ...d.profile, lens: d.lens, about };
+    await env.DB.prepare("INSERT INTO channels (key, name, profile) VALUES (?, ?, ?)").bind(key, name, JSON.stringify(profile)).run();
+    return json({ key });
+  }
+
+  // The channel the page is on (?ch=OAS). Episode routes take it from the episode itself.
+  const chKey = (url.searchParams.get("ch") || "OAS").toUpperCase();
+  if (!/^[A-Z]{2,5}$/.test(chKey) || !(await channelExists(env, chKey))) return json({ error: `No channel ${chKey}` }, 404);
+
+  if (p === "/api/bootstrap" && m === "GET") {
+    const { results } = await env.DB.prepare("SELECT * FROM episodes WHERE channel = ? ORDER BY key").bind(chKey).all<Record<string, any>>();
+    const hist: Record<string, unknown> = {}, all = await outputsOf(env), outputs: typeof all = {};
+    await Promise.all(results.map(async (e) => {
+      outputs[e.key] = all[e.key];
+      const o = await env.FILES.get(histKey(e.key));
+      if (o) hist[e.key] = { ...await o.json<Record<string,unknown>>(), revision:o.etag };
+    }));
+    const chan = await getChannel(env, chKey), { results: chans } = await env.DB.prepare("SELECT key, name FROM channels ORDER BY rowid").all<{ key: string; name: string }>();
+    return json({ me, channel: chan, lens: { ...lensFor(chan), _saved: !!chan.lens }, channels: chans, episodes: results.map(row), outputs, hist, stage1: STAGE1, server: SERVER, serper: !!env.SERPER_API_KEY, airtable: airtableReady(env), blocks: await listBlocks(env, chKey) });
+  }
+
+  if (p === "/api/blocks" && m === "POST") {
+    const b = await body<{ block?: Record<string, any>; del?: boolean }>(req);
+    if (!b.block?.id && !b.block?.md) return json({ error: "No block" }, 400);
+    return json({ blocks: await saveBlock(env, chKey, b.block, !!b.del) });
+  }
+
+  if (p === "/api/episodes" && m === "POST") {
+    const b = await body<{ key?: string; title?: string; context?: string; slot?: string; job?: string }>(req);
+    const title = String(b.title ?? "").trim().slice(0, 200);
+    if (!title) return json({ error: "A headline is needed." }, 400);
+    const job = ["LEAD", "SELL", "SCALE"].includes(String(b.job)) ? String(b.job) : "TBD";
+    const key = await createEpisode(env, { channel: chKey, key: b.key, title, context: b.context, meta: { slot: "Not scheduled", job } });
+    const airtable = await addExtra(env, chKey, key, { title, context: String(b.context ?? "").slice(0, 4000), job }).catch((x) => `Airtable skipped: ${String(x).slice(0, 160)}`);
+    await start(env, key);
+    return json({ key, airtable });
+  }
+
+  const em = p.match(/^\/api\/episodes\/([A-Z]{2,5}-\d+)(?:\/(history|run|status|rescout|anglebuild|assetfiles|assetfile|sample|find|final|approve|inputread|briefwrite|leadread|research|memory|learn|www|restart|attention))?$/);
+  if (em) {
+    const [, key, sub] = em;
+    const e = await getEpisode(env, key);
+    if (!e) return json({ error: `No episode ${key}` }, 404);
+
+    if (!sub && m === "GET") return json({ episode: row({ ...e, meta: JSON.stringify(e.meta) }), outputs: (await outputsOf(env, key))[key] ?? {}, cost: await costOf(env, key) });
+
+    if (sub === "status" && m === "GET") {
+      const status = await settle(env, e);
+      const { results } = await env.DB.prepare("SELECT desk, what, note, at FROM run_events WHERE episode = ? ORDER BY id DESC LIMIT 20").bind(key).all();
+      const done = await env.DB.prepare("SELECT desk, updated_at FROM desk_outputs WHERE episode = ?").bind(key).all<{ desk: string; updated_at: string }>();
+      return json({ progress: e.progress, run_status: status, run_note: e.run_note, live: (e.meta as any).live ?? null, events: results, cost: await costOf(env, key), outputs: Object.fromEntries(done.results.map((r) => [r.desk, r.updated_at])) });
+    }
+
+    if (sub === "history" && m === "GET") { const o = await env.FILES.get(histKey(key)); return json(o ? { ...await o.json<Record<string,unknown>>(), revision:o.etag } : null); }
+    if (sub === "history" && m === "PUT") {
+      const b = await body<{ HIST?: unknown[]; cur?: number; progress?: number; revision?: string | null; meta?: Record<string, unknown> }>(req);
+      if (!Array.isArray(b.HIST)) return json({ error: "HIST missing" }, 400);
+      // Never let a page that hasn't loaded this episode's history wipe it: a save that drops most of the saved steps is refused.
+      const existing = await env.FILES.get(histKey(key));
+      if (b.revision !== (existing?.etag ?? null)) return json({ error: "This episode changed in another tab. Reload the episode before saving." }, 409);
+      const was = existing ? await existing.json<{ HIST?: unknown[] }>() : null;
+      const n0 = was?.HIST?.length ?? 0;
+      if (n0 >= 6 && b.HIST.length < n0 / 2 && !(b as any).replace) return json({ error: `Not saved: this page would replace ${n0} saved steps with ${b.HIST.length}. Reload the page and try again.` }, 409);
+      const onlyIf = existing ? { etagMatches:existing.etag } : new Headers({ "if-none-match":"*" });
+      const saved = await env.FILES.put(histKey(key), JSON.stringify({ HIST: b.HIST, cur: b.cur ?? b.HIST.length - 1, at: new Date().toISOString(), by: me }), { onlyIf, httpMetadata: { contentType: "application/json" } });
+      if (!saved) return json({ error: "This episode changed while you were saving. Reload the episode before trying again." }, 409);
+      // Your decisions move the episode (e.g. picking the angle). Never while desks are running.
+      const busy = e.run_status === "running" || e.run_status === "pausing";
+      if (!busy && Number.isInteger(b.progress) && b.progress! >= 0 && b.progress! <= (e.progress === DESK_IDS.length ? DESK_IDS.length : DESK_IDS.length - 1)) await setRun(env, key, { progress: b.progress! });
+      if (b.meta && typeof b.meta === "object") {
+        const keep = Object.fromEntries(Object.entries(b.meta).filter(([k]) => ["stage", "gate", "show", "slot", "date", "job", "aware"].includes(k)));
+        await env.DB.prepare("UPDATE episodes SET meta = json_patch(meta, json(?)), updated_at = datetime('now') WHERE key = ?").bind(JSON.stringify(keep), key).run();
+      }
+      return json({ ok: true, revision:saved.etag });
+    }
+
+    if (sub === "run" && m === "POST") {
+      const b = await body<{ op?: string; from?: number }>(req);
+      const busy = e.run_status === "running" || e.run_status === "pausing";
+      if (b.op === "play") {
+        if (e.run_status === "pausing") { await setRun(env, key, { run_status: "running" }); return json({ ok: true }); }
+        if (busy) return json({ ok: true, note: "Already running" });
+        if (e.progress >= DESK_IDS.length) return json({ error: `${key} is approved. Use Redo to run it again.` }, 400);
+        return json({ ok: true, id: await start(env, key) });
+      }
+      if (b.op === "pause") { if (e.run_status === "running") await setRun(env, key, { run_status: "pausing", run_note: "Pausing after this desk" }); return json({ ok: true }); }
+      if (b.op === "stop") { await kill(env, e.run_id); await setRun(env, key, { run_status: "stopped", run_note: "Stopped" }); ctx.waitUntil(pushQuiet(env, key)); return json({ ok: true }); }
+      if (b.op === "redo") {
+        const from = Number(b.from);
+        if (!Number.isInteger(from) || from < 0 || from >= DESK_IDS.length) return json({ error: "Pick a step to redo from." }, 400);
+        await kill(env, e.run_id);
+        await setRun(env, key, { progress: from, run_status: "idle" });
+        // "Redo with my note": every desk in this run reads the note, until the run next waits for the founder.
+        const note = String((b as any).note ?? "").trim().slice(0, 1200);
+        // "Rerun with 2× / 3× limit": every model call in this run gets that much more room, until the run next waits.
+        const boost = [2, 3].includes(Number((b as any).boost)) ? Number((b as any).boost) : null;
+        await env.DB.prepare(boost ? "UPDATE episodes SET meta = json_set(meta, '$.runNote', ?, '$.boost', ?) WHERE key = ?" : "UPDATE episodes SET meta = json_remove(json_set(meta, '$.runNote', ?), '$.boost') WHERE key = ?")
+          .bind(...(boost ? [note, boost, key] : [note, key])).run();
+        return json({ ok: true, id: SERVER.includes(DESK_IDS[from]) ? await start(env, key) : null });
+      }
+      return json({ error: "op must be play, pause, stop or redo" }, 400);
+    }
+
+    // Research it: one card goes to the scout that owns its section; what it finds is added, marked found-for the card.
+    if (sub === "research" && m === "POST") {
+      const b = await body<{ kind?: string; id?: string; text?: string; parallel?: boolean }>(req);
+      const kind = String(b.kind ?? ""), id = String(b.id ?? "").slice(0, 24), text = String(b.text ?? "").trim().slice(0, 600);
+      const desk = kind === "refs" && b.parallel ? "parallel" : FOCUS_DESK[kind];
+      if (!desk || !id || !text) return json({ error: "Pick a card to research." }, 400);
+      const focus = { kind, id, text };
+      if (e.run_status === "running" || e.run_status === "pausing") {
+        const q = [...(((e.meta as any).askq ?? []) as unknown[]), { desk, note: "", focus }].slice(-6);
+        await env.DB.prepare("UPDATE episodes SET meta = json_set(meta, '$.askq', json(?)) WHERE key = ?").bind(JSON.stringify(q), key).run();
+        return json({ ok: true, queued: q.length, desk });
+      }
+      return json({ ok: true, id: await start(env, key, { only: desk, focus }), desk });
+    }
+    // Lead reader: opens the leads the founder marked Use and brings back their exact words and a screenshot.
+    if (sub === "leadread" && m === "POST") {
+      const b = await body<{ leads?: { id: string; name?: string; src: string; snippet?: string }[] }>(req);
+      const leads = (b.leads ?? []).filter((x) => x && typeof x.id === "string" && typeof x.src === "string").slice(0, 6);
+      if (!leads.length) return json({ error: "No leads to read." }, 400);
+      const ch = await getChannel(env, e.channel);
+      return json({ reads: await readLeads({ env, ep: e, ch, note: "", get: (d) => getOutput(env, key, d) }, leads) });
+    }
+    if (sub === "inputread" && m === "POST") return json({ read: await runInputRead(env, key) });
+    // Start over: back up the history and every desk's output, clear them, and run again from the Brief.
+    if (sub === "restart" && m === "POST") {
+      await kill(env, e.run_id);
+      const stamp = new Date().toISOString().replace(/[:.]/g, "-"), h = await env.FILES.get(histKey(key));
+      const { results: outs } = await env.DB.prepare("SELECT desk, data, file FROM desk_outputs WHERE episode = ?").bind(key).all<Record<string, string>>();
+      const backup = `episodes/${key}/backups/${stamp}.json`;
+      await env.FILES.put(backup, JSON.stringify({ at: new Date().toISOString(), by: me, history: h ? await h.json() : null, outputs: outs ?? [], meta: e.meta, progress: e.progress }), { httpMetadata: { contentType: "application/json" } });
+      await env.DB.prepare("DELETE FROM desk_outputs WHERE episode = ?").bind(key).run();
+      const base = { version: 0, picked: null, layout: [], blocks: {}, reviews: {}, threads: {}, edit: {}, add: {}, drop: {} };
+      await env.FILES.put(histKey(key), JSON.stringify({ HIST: [{ t: new Date().toISOString().slice(11, 16), who: "You", label: "Started over from the Brief", snap: base }], cur: 0, at: new Date().toISOString(), by: me }), { httpMetadata: { contentType: "application/json" } });
+      const { runNote: _n, boost: _b, ...meta } = (e.meta ?? {}) as Record<string, unknown>;
+      await env.DB.prepare("UPDATE episodes SET meta = ?, updated_at = datetime('now') WHERE key = ?").bind(JSON.stringify({ ...meta, stage: "brief", gate: "run" }), key).run();
+      await setRun(env, key, { progress: 0, run_status: "idle", run_note: "" });
+      return json({ ok: true, backup, id: await start(env, key) });
+    }
+    if (sub === "www" && m === "POST") return json({ www: await runWww(env, key) });
+    if (sub === "attention" && m === "POST") return json({ attention: await runAttention(env, key) });
+    if (sub === "briefwrite" && m === "POST") {
+      if (e.progress < DESK_IDS.indexOf("youbrief")) return json({ error: "Finish the assumption check before writing the brief." }, 409);
+      return json({ brief: await runBriefWrite(env, key) });
+    }
+
+    if (sub === "rescout" && m === "POST") {
+      const b = await body<{ desk?: string; note?: string; opus?: boolean }>(req);
+      const desk = String(b.desk) as DeskId;
+      if (!SERVER.includes(desk)) return json({ error: `${b.desk} can't be asked again yet.` }, 400);
+      if (e.run_status === "running" || e.run_status === "pausing") {
+        // Queued: the run picks it up when its current desk finishes (workflow.ts → queue).
+        const q = [...(((e.meta as any).askq ?? []) as unknown[]), { desk, note: String(b.note ?? "").slice(0, 600) }].slice(-6);
+        await env.DB.prepare("UPDATE episodes SET meta = json_set(meta, '$.askq', json(?)) WHERE key = ?").bind(JSON.stringify(q), key).run();
+        return json({ ok: true, queued: q.length });
+      }
+      return json({ ok: true, id: await start(env, key, { only: desk, note: String(b.note ?? "").slice(0, 600), opus: false }) });
+    }
+
+    // Angle build: map an angle onto the research the page shows, then scout only the gaps (see anglebuild.ts).
+    if (sub === "anglebuild" && m === "POST") {
+      const b = await body<BuildIn>(req);
+      if (!b?.angle?.id || !String(b.angle.line ?? "").trim()) return json({ error: "Which angle? It needs a line." }, 400);
+      const ch = await getChannel(env, e.channel);
+      return json(await buildAngle({ env, ep: e, ch, note: "", get: (d) => getOutput(env, key, d) }, b));
+    }
+
+    // One @image / @video / @link / @file ask from the script: real results from Serper.
+    if (sub === "find" && m === "POST") {
+      const b = await body<{ kind?: string; what?: string }>(req);
+      const what = String(b.what ?? "").trim().slice(0, 300);
+      if (!what) return json({ error: "Nothing to look for." }, 400);
+      if (!env.SERPER_API_KEY) return json({ items: [], note: "SERPER_API_KEY isn't set, so nothing was searched." });
+      return json({ items: await findFor(env, String(b.kind ?? "link"), what, 3) });
+    }
+
+    if (sub === "final" && m === "GET") {
+      const edition = url.searchParams.get("edition") || "", file = url.searchParams.get("file");
+      if (!/^[a-f0-9]{24}$/.test(edition)) return json({ error: "Unknown production edition." }, 404);
+      const dir = "final/" + e.channel + "/" + key + "/editions/" + edition + "/";
+      const manifest = await env.FILES.get(dir + "manifest.json");
+      if (!manifest) return json({ error: "This edition could not be found." }, 404);
+      const data = await manifest.json<{ version: number; files: string[] }>();
+      if (file) {
+        if (!data.files.includes(file)) return json({ error: "File not found." }, 404);
+        const object = await env.FILES.get(dir + file);
+        if (!object) return json({ error: "File not found." }, 404);
+        return new Response(object.body, { headers: { "content-type": "application/octet-stream", "content-disposition": 'attachment; filename="' + file.split("/").at(-1) + '"', "x-content-type-options": "nosniff", "cache-control": "private, no-store" } });
+      }
+      const links = data.files.filter(name => /^(assets\/)?[\w.-]+$/.test(name)).map(name => '<li><a href="?edition=' + edition + '&amp;ch=' + e.channel + '&amp;file=' + encodeURIComponent(name) + '">' + name + '</a></li>').join("");
+      return new Response('<!doctype html><meta charset="utf-8"><title>' + key + ' · Production</title><main><h1>' + key + ' · Production v' + Number(data.version) + '</h1><ul>' + links + '</ul></main>', {headers:{"content-type":"text/html; charset=utf-8","cache-control":"private, no-store","content-security-policy":"default-src 'none'"}});
+    }
+
+    // Add to final scripts folder: the page sends the same files as the ZIP; they land in R2 final/<channel>/<episode>/.
+    if (sub === "final" && m === "POST") {
+      const b = await body<{ version?: number; files?: Record<string, string> }>(req);
+      const files = Object.entries(b.files ?? {}).filter(([n, t]) => /^[\w.-]{1,80}$/.test(n) && typeof t === "string" && t.length < 2_000_000).slice(0, 20);
+      if (!files.length) return json({ error: "No files." }, 400);
+      const dir = `final/${e.channel}/${key}/`;
+      await Promise.all(files.map(([n, t]) => env.FILES.put(dir + n, t, { httpMetadata: { contentType: n.endsWith(".csv") ? "text/csv" : n.endsWith(".json") ? "application/json" : "text/markdown; charset=utf-8" }, customMetadata: { version: String(b.version ?? ""), by: me } })));
+      return json({ ok: true, dir, files: files.map(([n]) => n) });
+    }
+
+    // Asset files: the server downloads each chosen asset that is a real file (an image, a clip file or a PDF) into
+    // R2 final/<channel>/<episode>/assets/, so it's in the final folder and the page can put it in the ZIP. Pages
+    // (YouTube, articles) stay links. Found files are someone else's work: the rights warning stays on the list.
+    if (sub === "assetfiles" && m === "POST") {
+      const b = await body<{ items?: { id: string; url: string; title?: string }[] }>(req);
+      const dir = `final/${e.channel}/${key}/assets/`, saved: { id: string; name: string; type: string; size: number }[] = [], skipped: { id: string; why: string }[] = [];
+      for (const it of (b.items ?? []).slice(0, 20)) {
+        const id = String(it.id ?? "").replace(/[^\w-]/g, "").slice(0, 24) || "asset", url = String(it.url ?? "");
+        // Screenshots the lab already saved sit in this folder: nothing to download.
+        const own = /^\/api\/episodes\/[^/]+\/assetfile\?name=([\w.-]{1,120})$/.exec(url);
+        if (own) { const h = await env.FILES.head(dir + own[1]); if (h) saved.push({ id, name: own[1], type: h.httpMetadata?.contentType || "image/png", size: h.size }); else skipped.push({ id, why: "the screenshot is gone" }); continue; }
+        if (!/^https:\/\//.test(url)) { skipped.push({ id, why: "not an https link" }); continue; }
+        try {
+          const r = await fetch(url, { headers: { "user-agent": "Mozilla/5.0 (Script Desk asset download)" }, redirect: "follow" });
+          const type = (r.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
+          if (!r.ok) { skipped.push({ id, why: `the site said ${r.status}` }); continue; }
+          if (!/^(image\/|video\/|application\/pdf$)/.test(type)) { skipped.push({ id, why: "it's a web page, not a file: kept as a link" }); continue; }
+          const buf = await r.arrayBuffer();
+          if (buf.byteLength > 15_000_000) { skipped.push({ id, why: "bigger than 15 MB: kept as a link" }); continue; }
+          const ext = ({ "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp", "image/gif": "gif", "image/svg+xml": "svg", "video/mp4": "mp4", "video/webm": "webm", "application/pdf": "pdf" } as Record<string, string>)[type] ?? type.split("/")[1]?.replace(/[^\w]/g, "") ?? "bin";
+          const slug = String(it.title ?? "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
+          const name = `${id}${slug ? "-" + slug : ""}.${ext}`;
+          await env.FILES.put(dir + name, buf, { httpMetadata: { contentType: type }, customMetadata: { from: url.slice(0, 500), by: me } });
+          saved.push({ id, name, type, size: buf.byteLength });
+        } catch (x) { skipped.push({ id, why: `couldn't download (${String((x as Error).message ?? x).slice(0, 80)})` }); }
+      }
+      return json({ dir, saved, skipped });
+    }
+    if (sub === "assetfile" && m === "GET") {
+      const name = new URL(req.url).searchParams.get("name") ?? "";
+      if (!/^[\w.-]{1,120}$/.test(name)) return json({ error: "Bad file name." }, 400);
+      const o = await env.FILES.get(`final/${e.channel}/${key}/assets/${name}`);
+      if (!o) return json({ error: "Not found." }, 404);
+      return new Response(o.body, { headers: { "content-type": o.httpMetadata?.contentType || "application/octet-stream", "cache-control": "private, max-age=300" } });
+    }
+
+    // Founder memory: what the desks recall for this episode (the Writer's update pass reads it), and learn-now for an approved one.
+    if (sub === "memory" && m === "GET") return json({ text: await memoryText(env, e.channel, `${e.title}\n${e.context ?? ""}`, { selfKey: key }) });
+    if (sub === "learn" && m === "POST") { if (e.meta?.stage !== "approved") return json({ error: "Only approved episodes are learned from." }, 400); return json(await learnEpisode(env, key)); }
+
+    // Store the approved edition before updating Airtable. A sync retry uses the same edition.
+    if (sub === "approve" && m === "POST") {
+      const b = await body<{ version?: number; edition?: string; revision?: string; files?: Record<string, string>; assets?: string[] }>(req);
+      const prior = e.meta.production as { id: string; version: number; at: string; files: string[]; titles: string[]; synced?: boolean } | undefined;
+      const link = (id: string) => url.origin + "/api/episodes/" + key + "/final?edition=" + id + "&ch=" + e.channel;
+      let edition = prior;
+      if (b.files) {
+        if (e.progress !== DESK_IDS.indexOf("you2") && e.progress !== DESK_IDS.length || ["running","pausing"].includes(e.run_status)) return json({ error: "Finish the script and Packaging before approving." }, 409);
+        const history = await env.FILES.get(histKey(key));
+        if (!history || b.revision !== history.etag) return json({ error: "The script changed after you reviewed it. Reload before approving." }, 409);
+        const h = history ? await history.json<{ HIST?: { snap: Snap }[]; cur?: number }>() : null;
+        const snap = h?.HIST?.[h.cur ?? h.HIST.length - 1]?.snap;
+        if (snap) {
+          try {
+            requireCurrentHandoff(snap.approvedBrief?.md ?? "",{scopeBrief:snap.scriptScopeBrief,handoffVersion:snap.scriptHandoffVersion},"Script");
+            requireCurrentHandoff(snap.approvedBrief?.md ?? "",await getOutput(env,key,"pack"),"Final packaging");
+          } catch (error) { return json({error:String((error as Error).message)},409); }
+        }
+        const sc = snap ? scriptText(snap) : null;
+        const pack = await getOutput<{ script?: string; titles?: [string,string][]; thumbs?: string[]; hooks?: string[] }>(env,key,"pack");
+        if (!snap || !sc?.blocks.some(row => row.md.trim()) || b.version !== snap.version) return json({ error: "Save the current script before approving this edition." }, 409);
+        if (/\[(?:W\d+|confirm|needs research|needs source|your story)\b/i.test(sc.text)) return json({ error: "Resolve the remaining research or story placeholders first." }, 409);
+        const rejected = new Set(Object.entries(snap.sel ?? {}).filter(([,value])=>value === "skip").map(([key])=>key.split(":")[1]));
+        for (const [key,dropped] of Object.entries(snap.drop ?? {})) if (dropped) rejected.add(key.split(":")[1]);
+        const checked = await getOutput<{facts?: {id:string;status:string}[]; yours?: Record<string,{status:string}>}>(env,key,"fact");
+        for (const f of checked?.facts ?? []) if (f.status === "Dropped") rejected.add(f.id);
+        for (const [id,f] of Object.entries(checked?.yours ?? {})) if (f.status === "Dropped") rejected.add(id);
+        if ([...sc.text.matchAll(/\[([A-Z]{1,2}\d+)\]/g)].some(m=>rejected.has(m[1]))) return json({ error: "The script still cites skipped or contradicted research." }, 409);
+        if (pack?.script !== sc.text) return json({ error: "Packaging is for a different script. Send the current script to Final again." }, 409);
+        const names = ["script.md","script-with-notes.md","sources.md","references.md","assets.md","assets.csv","package.md"];
+        if (names.some(name => typeof b.files?.[name] !== "string" || b.files![name].length >= 2_000_000) || !b.files["script.md"].trim()) return json({ error: "The production files are incomplete." }, 400);
+        const markdown = (withNotes: boolean) => `# ${key} · ${e.title}\n\n_Script v${snap.version} · ${e.meta.show || "To decide"}_\n\n` + sc.blocks.map((row,i) => {
+          const lines = row.md.split("\n").filter(line=>withNotes || !line.trim().startsWith("//"));
+          return `## ${i+1} · ${row.name}\n\n` + lines.map(line=>withNotes ? line : line.replace(/@(image|video|link|file|get|parallel)\b[ \t]*([^@\n\[]*)/gi,"").trimEnd()).join("\n");
+        }).join("\n\n") + "\n";
+        const headings: [string,string[]][] = [["Titles",(pack.titles ?? []).map(([title])=>title)],["Thumbnail text",pack.thumbs ?? []],["Spoken hooks",pack.hooks ?? []]];
+        const canonical = {...b.files,"script.md":markdown(false),"script-with-notes.md":markdown(true),"package.md":"# Package\n\n" + headings.map(([title,items])=>`## ${title}\n\n` + items.map(item=>"- " + item).join("\n")).join("\n\n") + "\n"} as Record<string,string>;
+        const files = names.map(name => [name,canonical[name]] as const);
+        const assets = [...new Set((Array.isArray(b.assets) ? b.assets : []).filter(name => typeof name === "string" && /^[\w.-]{1,120}$/.test(name)))].slice(0,20);
+        const prefix = "final/" + e.channel + "/" + key + "/";
+        const objects = await Promise.all(assets.map(async name => {
+          const file = await env.FILES.get(prefix + "assets/" + name);
+          return {name,file};
+        }));
+        if (objects.some(({file}) => !file)) return json({ error: "A selected asset could not be saved. Try again." }, 409);
+        const signature = JSON.stringify([b.version,files,objects.map(({name,file})=>[name,file?.etag])]);
+        const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(signature));
+        const id = Array.from(new Uint8Array(hash), byte=>byte.toString(16).padStart(2,"0")).join("").slice(0,24);
+        const dir = prefix + "editions/" + id + "/";
+        edition = prior?.id === id ? prior : undefined;
+        if (!edition) {
+          await Promise.all([
+            ...files.map(([name, text]) => env.FILES.put(dir+name,text,{httpMetadata:{contentType:name.endsWith(".csv") ? "text/csv; charset=utf-8" : "text/markdown; charset=utf-8"}})),
+            ...objects.map(({name,file}) => env.FILES.put(dir+"assets/"+name,file!.body,{httpMetadata:file!.httpMetadata})),
+          ]);
+          edition = {id,version:b.version!,at:new Date().toISOString(),files:[...names,...assets.map(name=>"assets/"+name)],titles:(pack.titles || []).map(([title])=>title)};
+          await env.FILES.put(dir+"manifest.json",JSON.stringify({id,version:edition.version,at:edition.at,files:edition.files}));
+          const updated = await env.DB.prepare("UPDATE episodes SET progress = ?, run_status = 'done', run_note = 'Approved', meta = json_set(meta, '$.stage', 'approved', '$.gate', 'pass', '$.production', json(?)), updated_at = datetime('now') WHERE key = ? AND progress = ? AND run_status NOT IN ('running','pausing') AND COALESCE(json_extract(meta,'$.production.id'),'') = ?")
+            .bind(DESK_IDS.length,JSON.stringify(edition),key,e.progress,prior?.id || "").run();
+          if (!updated.meta.changes) return json({ error: "This episode changed during approval. Reload before trying again." }, 409);
+          ctx.waitUntil(learnEpisode(env,key,snap).catch(x=>console.warn("memory failed",key,String(x))));
+        }
+      }
+      if (!edition || e.progress !== DESK_IDS.length && !b.files) return json({ error: "Save an approved production edition first." }, 409);
+      if (b.edition && b.edition !== edition.id) return json({ error: "A newer edition is approved. Reload to sync it." }, 409);
+      const at = await writeApproval(env, {key, link:link(edition.id), date:istDay(new Date(edition.at)), titles:edition.titles}).catch(x => ({ok:false,note:"Airtable failed: " + String(x).slice(0,160)}));
+      await env.DB.prepare("UPDATE episodes SET meta = json_set(meta, '$.production.synced', json(?)) WHERE key = ? AND json_extract(meta, '$.production.id') = ?").bind(JSON.stringify(at.ok),key,edition.id).run();
+      return json({ok:true,airtable:at,edition:{id:edition.id,version:edition.version,url:link(edition.id)}});
+    }
+
+    // The page's own model calls (Writer drafts, Polish, parallel check, loglines) come here instead of the artifact's sampler.
+    // The Fact checker's prompts go to Haiku, "complex" to Opus, everything else to DeepSeek (the Writer). Cost lands on the episode.
+    if (sub === "sample" && m === "POST") {
+      const b = await body<{ prompt?: string; tier?: string; json?: boolean }>(req);
+      const prompt = String(b.prompt ?? "");
+      if (!prompt.trim()) return json({ error: "The page sent an empty request." }, 400);
+      if (prompt.length > 120000) return json({ error: `The request is too long (${prompt.length} characters, the limit is 120000). Shorten the dossier and try again.` }, 400);
+      const check = /^\s*You are the Fact checker/.test(prompt);
+      const what = check ? "parallel check" : /polish one block/i.test(prompt) ? "polish" : /write one block/i.test(prompt) ? "writer draft" : /short-video script update/i.test(prompt) ? "writer update" : "page ask";
+      const writer = what === "writer update";
+      const model = writer ? (b.tier === "deepseek" ? env.MODEL_DRAFT : env.MODEL_SCRIPT) : check ? env.MODEL_CHECK : env.MODEL_WRITE;
+      const accepts = writer ? (text: string, cut: boolean) => {
+        if (cut) return false;
+        try {
+          const patch = JSON.parse(text.replace(/^```(?:json)?\s*|\s*```$/g, "")).patches;
+          return Array.isArray(patch) && patch.every(x => x && Number.isInteger(x.id) && typeof x.from === "string" && typeof x.to === "string");
+        } catch { return false; }
+      } : undefined;
+      try {
+        const editorial = writer || what === "writer draft" || what === "polish";
+        const context: Ctx = { env, ep:e, ch:{}, note:"", get:d => getOutput(env,key,d) };
+        const snap = editorial ? await snapOf(context) : {};
+        if (writer) for (const parent of ["news","struct","assets"] as DeskId[]) {
+          requireCurrentHandoff(snap.approvedBrief?.md ?? "",await context.get(parent),parent);
+        }
+        const brief = editorial && (await approvedResearchBrief(context,snap)).text;
+        const system = (editorial ? [RESEARCH_SCOPE,exclusionRules(snap)].filter(Boolean).join("\n\n") : "Follow the instructions in the user message exactly.") + (b.json ? " Return only the JSON asked for." : "");
+        const user = brief ? `APPROVED BRIEF:\n${brief}\n\nSCRIPT TASK:\n${prompt}` : prompt;
+        const r = await complete(env, { episode: key, what, system, user, model, maxTokens: writer ? 2200 : 3000, accepts, fallback: writer && model !== env.MODEL_DRAFT ? env.MODEL_DRAFT : undefined });
+        const value = b.json ? parseJson(r.text) : undefined;
+        if (writer && value && typeof value === "object" && "patches" in value && Array.isArray(value.patches)) {
+          value.patches = value.patches.filter(patch => !excludesContent(snap,patch?.to));
+        }
+        return json({ text: r.text, model: r.model, value });
+      } catch (x) {
+        console.error("sample failed", what, String(x));
+        return json({ error: `The ${what === "writer update" ? "Writer" : "model"} failed: ${String((x as Error)?.message ?? x).slice(0, 300)}` }, 502);
+      }
+    }
+  }
+
+  // The Board: the channel's Airtable table. GET is the last pull (the cron pulls every 15 minutes), sync pulls now.
+  if (p === "/api/board" && m === "GET") return json(await getBoard(env, chKey));
+  if (p === "/api/board/sync" && m === "POST") return json(await pull(env, chKey));
+  if (p === "/api/board/columns" && m === "POST") return json(await addDeskColumns(env, chKey));
+  if (p === "/api/board/edit" && m === "PUT") {
+    const b = await body<{ key?: string; rec?: string; field?: string; value?: string }>(req);
+    const field = b.field === "context" ? "context" : b.field === "title" ? "title" : null, value = String(b.value ?? "").trim();
+    if (!field || (field === "title" && !value)) return json({ error: "Need a field (title or context) and, for a headline, some text." }, 400);
+    if (b.key && !KEY.test(b.key)) return json({ error: "Bad key." }, 400);
+    if (b.rec && !/^rec[A-Za-z0-9]{14}$/.test(b.rec)) return json({ error: "Bad record id." }, 400);
+    const r = await editField(env, chKey, { key: b.key, rec: b.rec, field, value: value.slice(0, field === "title" ? 200 : 4000) });
+    return r.ok ? json(r) : json({ error: r.note }, 400);
+  }
+  if (p === "/api/board/start" && m === "POST") {
+    const b = await body<{ rec?: string }>(req);
+    if (!/^rec[A-Za-z0-9]{14}$/.test(String(b.rec))) return json({ error: "Bad record id." }, 400);
+    const key = await startFromRecord(env, chKey, String(b.rec));
+    await start(env, key);
+    return json({ key });
+  }
+
+  // References library: save one you marked Use; list them all.
+  if (p === "/api/library/refs" && m === "POST") {
+    const b = await body<{ episode?: string; ref?: { name?: string } }>(req);
+    if (!b.ref?.name || !KEY.test(String(b.episode))) return json({ error: "Need episode and ref.name." }, 400);
+    return json(await saveRef(env, String(b.episode), b.ref as { name: string }, String(b.episode).split("-")[0]));
+  }
+  if (p === "/api/library/refs" && m === "GET") return json({ refs: await listRefs(env, chKey) });
+
+  // Founder memory, per channel: the panel lists it; delete drops an episode or turns a learned line off.
+  if (p === "/api/memory" && m === "GET") return json(await memoryList(env, chKey));
+  if (p === "/api/memory/forget" && m === "POST") return json(await memoryForget(env, chKey, await body<{ episode?: string; pattern?: string; briefAdd?: string }>(req)));
+
+  // Draft a profile and How the desks think from your description (nothing is saved).
+  if (p === "/api/channel/draft" && m === "POST") {
+    const b = await body<{ about?: string }>(req), ch = await getChannel(env, chKey);
+    if (!String(b.about ?? "").trim()) return json({ error: "Describe the channel first." }, 400);
+    const { key: _k, name: _n, lens: _l, ...profile } = ch;
+    return json(await draftChannel(env, { key: chKey, name: ch.name, about: String(b.about).slice(0, 6000), profile }));
+  }
+
+  // Channel switches the page toggles (Ask Opus automatically).
+  if (p === "/api/channel" && m === "PUT") {
+    const b = await body<{ autoOpus?: boolean; airtableUrl?: string; profile?: Record<string, any>; lens?: Record<string, any> | null; name?: string }>(req);
+    const ch = await getChannel(env, chKey), { key: _k, name: _n, ...profile } = ch;
+    // Edit profile and How the desks think. Only these fields; a null lens goes back to the built-in one.
+    const P = ["northStar", "position", "message", "icp", "notIcp", "voice", "ctas", "formulas", "about"];
+    if (b.profile) for (const k of P) if (b.profile[k] !== undefined) profile[k] = b.profile[k];
+    if (b.lens !== undefined) { if (b.lens) profile.lens = b.lens; else delete profile.lens; }
+    if (b.name && String(b.name).trim()) await env.DB.prepare("UPDATE channels SET name = ? WHERE key = ?").bind(String(b.name).trim().slice(0, 80), chKey).run();
+    if (typeof b.autoOpus === "boolean") profile.autoOpus = b.autoOpus;
+    if (b.airtableUrl !== undefined) {
+      const t = parseUrl(b.airtableUrl);
+      if (!t) return json({ error: "That isn't an Airtable table link (it should have app… and tbl… in it)." }, 400);
+      profile.airtable = { ...(profile.airtable ?? {}), url: `https://airtable.com/${t.base}/${t.table}` };
+    }
+    await env.DB.prepare("UPDATE channels SET profile = ?, updated_at = datetime('now') WHERE key = ?").bind(JSON.stringify(profile), chKey).run();
+    return json({ ok: true });
+  }
+
+  if (p === "/api/usage" && m === "GET") {
+    const { results } = await env.DB.prepare("SELECT day, episode, model, COUNT(*) AS calls, SUM(input_tokens) AS input, SUM(output_tokens) AS output, ROUND(SUM(usd), 4) AS usd FROM ai_usage GROUP BY day, episode, model ORDER BY day DESC LIMIT 200").all();
+    return json({ rows: results, inr: Number(env.INR_PER_USD) || 88 });
+  }
+
+  return json({ error: "Not found" }, 404);
+}
