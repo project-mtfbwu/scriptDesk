@@ -19,6 +19,7 @@ import { hostOf, liveStep } from "./util";
 import { snapOf, type DraftApproval, type Snap } from "./desks2";
 import { sourceHabits } from "./memory";
 import { wwwText, WWW_RULES } from "./www";
+import { icpCard, type IcpCard } from "./icp";
 
 /** Same order and ids as the page's DESKS. */
 /** The founder's order: research → dossier (the library of what you kept) → angle → story → assets → script → final. */
@@ -284,6 +285,8 @@ export const hitsText = (hits: WebResult[]) => hits.map((h, i) => `[${i + 1}] ${
 /* ---------- 1. Brief desk ---------- */
 async function brief(c: Ctx) {
   const L = lensFor(c.ch), labels = ["Logline", "Awareness", "Strategy job", "Core message", ...L.brief.map(([k]) => k)];
+  // Stability mode only: the ICP Reality card is made alongside the Brief (its own call, so the Brief prompt stays as it was).
+  const card = (c.ep.meta as any).stability ? stabilityCard(c) : null;
   const r = await askJson<{ rows: [string, string][] }>(c.env, {
     episode: c.ep.key, what: "brief", model: c.env.MODEL_WRITE, maxTokens: 1800,
     system: `You are the Brief desk of a short-video script desk. Turn the headline, the founder's context and the channel profile into the episode brief. The persona defaults to the channel ICP. ${TRUTH} ${PLAIN}
@@ -295,7 +298,14 @@ ${L.brief.filter(([, h]) => h).map(([k, h]) => `- ${k}: ${h}`).join("\n")}`,
     user: `${channelText(c.ch)}\n\n${episodeText(c)}`,
   });
   const w = (r as any).www ?? {};
-  return { rows: (r.rows ?? []).filter((x) => Array.isArray(x) && x.length >= 2).map(([k, v]) => [String(k), String(v)]), ...(String(w.what ?? "").trim() ? { www: { what: String(w.what).trim(), why: String(w.why ?? "").trim(), how: String(w.how ?? "").trim(), at: Date.now() } } : {}) };
+  const icp = card ? await card : null;
+  return { rows: (r.rows ?? []).filter((x) => Array.isArray(x) && x.length >= 2).map(([k, v]) => [String(k), String(v)]), ...(String(w.what ?? "").trim() ? { www: { what: String(w.what).trim(), why: String(w.why ?? "").trim(), how: String(w.how ?? "").trim(), at: Date.now() } } : {}), ...(icp ? { icp } : {}) };
+}
+/** The ICP Reality card for a Stability-mode episode. A card that fails never stops the Brief: it says why instead,
+ *  and the founder can make it again from the Brief tab. */
+export function stabilityCard(c: Ctx): Promise<IcpCard> {
+  return icpCard(c.env, { episode: c.ep.key, channel: c.ep.channel, chText: channelText(c.ch), epText: episodeText(c), pick: (c.ep.meta as any).icp ?? null })
+    .catch((e) => ({ sheetId: null, sheetName: "", rows: [], split: "", none: `The ICP Reality card didn't come back (${String(e?.message ?? e).slice(0, 160)}). Make it again from the Brief tab.`, failed: true, at: Date.now() }));
 }
 
 /* ---------- 2. Premise checker: see www.ts (knowledge, past facts, library and Google) ---------- */

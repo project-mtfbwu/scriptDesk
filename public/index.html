@@ -1777,7 +1777,7 @@ function renderEpisode(){
       ${boardIdentity(e)}
       <h1 class="ep-title">${esc(e.title)}</h1>
       <p class="sub">${[e.show,e.slot,e.date].filter(v => v && v !== "Not linked").map(esc).join(" · ")}</p>
-      <div class="bd-at-data"><b>Script Desk now</b> · ${esc(deskCurrentStatus(e))}</div>${airtableReadout(e)}</div>
+      <div class="bd-at-data"><b>Script Desk now</b> · ${esc(deskCurrentStatus(e))}</div>${airtableReadout(e)}${stabilityBar(e)}</div>
     ${flowHTML(e)}${vcrDeck(e)}${stageHeader(e)}
     <div class="ep"><div style="min-width:0">${deskDetail(e, p)}${sub}${body}</div>${rail(e)}</div>`;
 }
@@ -1795,16 +1795,18 @@ const BRIEF_GROUPS = [
 ];
 /* The Brief writer turns your Use / Skip / edits / comments on Brief and Premise into the episode brief every later desk reads. */
 const EBRIEF = {}, BW_WORKING = {}; let BW_EDIT = null;
+// The cards the Brief writer reads. "icp" (the ICP Reality card) only has cards in Stability mode, so off it changes nothing.
+const BRIEF_CARD_KINDS = ["brief","premise","icp"];
 let writeBriefFor = async key => { const used = (k, x) => (ES.sel || {})[ek(k, x.id)] === "use";
   const f = list("brief").filter(x => used("brief", x)), pr = list("premise").filter(x => used("premise", x));
   return {md: f.length || pr.length ? `## Who it's for\n\n${f.map(x => `${x.id}: ${x.value}`).join("\n\n")}\n\n## Never claim\n\n${pr.filter(x => x.verdict === "reject").map(x => `Don't say ${x.text}`).join("\n\n") || "Nothing rejected."}\n\n// Prototype: the live app's Brief writer writes the full brief.` : "", note: f.length || pr.length ? "" : "Nothing marked Use yet.", at: Date.now(), histAt: cur}; };
 const bwMD = e => { const b = EBRIEF[e.key]; if (!b) return ""; return ES.ebrief && ES.ebrief.at === b.at ? ES.ebrief.md : b.md || ""; };
 function briefPanel(e){
   if (e.progress < deskIdx("youbrief")) return `<div class="panel" style="margin-top:14px"><div class="panel-h"><h2>Written episode brief</h2></div><div class="panel-b"><p class="note">${e.progress === deskIdx("premise") ? "Checking assumptions… Review the results when this check finishes, then write the brief." : "Approve your direction and check the assumptions first. Then write the brief from your choices."}</p><button class="btn primary" disabled>Waiting for assumption check</button></div></div>`;
-  const b = EBRIEF[e.key], md = bwMD(e), open = openIn(["brief","premise"]), all = live("brief").length + live("premise").length, working = BW_WORKING[e.key];
-  const stale = b && changedSince(b.histAt, ["brief","premise"], false, false);
+  const b = EBRIEF[e.key], md = bwMD(e), open = openIn(BRIEF_CARD_KINDS), all = BRIEF_CARD_KINDS.reduce((n, k) => n + live(k).length, 0), working = BW_WORKING[e.key];
+  const stale = b && changedSince(b.histAt, BRIEF_CARD_KINDS, false, false);
   const reapproval = e.progress > deskIdx("youbrief") && md.trim() !== (ES.approvedBrief?.md ?? "").trim();
-  const cnt = v => ["brief","premise"].reduce((n, k) => n + live(k).filter(x => selOf(k, x.id) === v).length, 0);
+  const cnt = v => BRIEF_CARD_KINDS.reduce((n, k) => n + live(k).filter(x => selOf(k, x.id) === v).length, 0);
   const head = `<div class="panel-h"><h2 class="grow">Written episode brief</h2><span class="note">${all ? `${cnt("use")} Use · ${cnt("skip")} Skip · ${open} not decided` : ""}</span></div>`;
   if (!md.trim()) return `<div class="panel" style="margin-top:14px">${head}<div class="panel-b"><p class="note" style="margin:0 0 10px">${b?.note ? esc(b.note) + " " : ""}Review the checked assumptions. You can add your own, edit the wording, or mark each card <b>Use</b> or <b>Skip</b>. Then choose <b>Write the brief</b> to create the episode brief from what you kept.${open ? ` The ${open} card${open > 1 ? "s" : ""} you haven't decided will be marked Skip and left out.` : ""}</p>
     <div class="cl-f"><button class="btn primary" data-briefwrite ${working ? "disabled" : ""}>${working ? "The Brief writer is writing…" : open ? `Skip the ${open} undecided · Write the brief →` : "Write the brief →"}</button></div></div></div>`;
@@ -1813,6 +1815,103 @@ function briefPanel(e){
     <div class="cl-f">${BW_EDIT === e.key ? `<button class="btn" data-bw="cancel">Cancel</button><button class="btn primary" data-bw="save">Save</button>` : `<button class="btn" data-bw="edit">Edit the brief</button><button class="btn" data-briefwrite ${working ? "disabled" : ""}>${working ? "Writing…" : "Write it again"}</button>${e.progress === deskIdx("youbrief") || reapproval ? `<button class="btn primary" data-startres ${working || stale ? "disabled" : ""}>${reapproval ? "Reapprove Brief and rebuild First Draft" : "Approve brief and write first draft"}</button>` : ""}`}</div>
     <p class="note" style="margin:8px 0 0">Every desk from Research 1 to the Writer reads this brief, with your edits.</p></div></div>`;
 }
+/* ---------- Stability pipeline (phase 1): Stability mode, the ICP Library and the ICP Reality card ----------
+   Off by default. An episode in Stability mode gets the ICP Reality card with its Brief (cards you Use / Skip / edit,
+   like the Brief's own), and the Brief writer adds "Where they stand", "What they already know and do" and
+   "The gap we think exists" from the fields you kept. The channel profile holds the ICP Library: one sheet per sub-niche. */
+const ICP_CARD = {}, ICP_LIB = {}, ICP_WORKING = {}; let icpApi = null; // live: {list, draft, save, del, setMode, card}
+const ICP_STATUS_LABEL = {founder:["acc","Founder"], hypothesis:["","Hypothesis"], observed_once:["info","Observed once"], observed_repeatedly:["info","Observed repeatedly"], verified:["ok","Verified"], conclusion:["warn","Our conclusion"]};
+const icpPill = st => { const [cls, label] = ICP_STATUS_LABEL[st] || ["", st || "Hypothesis"]; return `<span class="pill ${cls}" title="Evidence status">${esc(label)}</span>`; };
+function stabilityBar(e){
+  if (SAMPLE_EP(e)) return "";
+  const lib = ICP_LIB[state.ch], sheets = lib?.sheets || [];
+  const pick = e.stability ? `<label style="display:inline-flex;align-items:center;gap:6px;font-weight:400">ICP sheet <select data-stabicp style="width:auto;padding:2px 6px;font-size:12px"><option value="">Let the ICP Reality desk pick</option>${sheets.map(s => `<option value="${s.id}" ${String(e.icp) === String(s.id) ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select></label>${!sheets.length ? `<span class="note">No sheets yet: add one in the channel profile's ICP Library.</span>` : ""}` : "";
+  return `<div class="bd-ident"><b>Stability mode</b><button class="switch" role="switch" aria-checked="${!!e.stability}" aria-label="Stability mode" data-stab></button><span class="note">${e.stability ? "On: the Brief also makes the ICP Reality card." : "Off: this episode runs as before."}</span>${pick}</div>`;
+}
+const SAMPLE_EP = e => !!(window.SAMPLE_KEYS && window.SAMPLE_KEYS.has(e.key));
+/* The ICP Reality card inside the Brief tab: one card per field, Use / Skip / edit, approved with the brief. */
+function icpCardSection(e){
+  if (!e.stability) return "";
+  const C = ICP_CARD[e.key], rows = list("icp"), working = ICP_WORKING[e.key];
+  const btn = `<button class="btn sm ${C ? "" : "primary"}" data-icpcard ${working || !BRIEFS[e.key]?.length ? "disabled" : ""}>${working ? "Making the card…" : C ? "Make it again" : "Make the ICP Reality card"}</button>`;
+  const head = `<div class="panel-h"><h2 class="grow">ICP Reality card</h2>${btn}</div>`;
+  if (!C) return `<section class="panel" style="margin:14px 0">${head}<div class="panel-b note">${BRIEFS[e.key]?.length ? "This episode is in Stability mode. Make the card to narrow your ICP sheet to this one episode: one objective, one existing pattern, one gap, one method." : "The card is made with the Brief."}</div></section>`;
+  const item = x => `<div class="bf-item ${selCls("icp", x)}"><div class="bf-l"><span>${esc(x.id)}</span>${icpPill(x._you ? "founder" : x.status)}${you("icp", x.id)}${selBtns("icp", x)}<button class="bf-ed" data-edit="icp|${esc(x.id)}" aria-label="Edit ${esc(x.id)}" title="Edit">${PENCIL}</button></div><p>${esc(x.value)}</p></div>`;
+  return `<section class="panel" style="margin:14px 0">${head}<div class="panel-b">
+    ${C.sheetName ? `<p class="note" style="margin:0 0 6px">From the ICP sheet <b>${esc(C.sheetName)}</b></p>` : ""}
+    ${C.none ? `<div class="callout" style="margin-bottom:10px">${esc(C.none)}</div>` : ""}
+    ${C.split ? `<div class="callout" style="margin-bottom:10px"><span><b>This headline may need two episodes.</b> ${esc(C.split)}</span></div>` : ""}
+    ${rows.length ? `<p class="note" style="margin:0 0 6px">Mark each field Use or Skip, or edit it. The Brief writer adds what you keep under Where they stand, What they already know and do, and The gap we think exists. Every value keeps its evidence status.</p>${rows.filter(x => !x._drop).map(item).join("")}` : ""}
+  </div></section>`;
+}
+/* The ICP Library on the channel profile. */
+function icpLibraryPanel(){
+  const lib = ICP_LIB[state.ch], sheets = lib?.sheets || [];
+  const count = s => { const n = {}; Object.values(s.fields || {}).forEach(f => { n[f.status] = (n[f.status] || 0) + 1; }); return Object.entries(n).map(([st, k]) => `${icpPill(st)} ${k}`).join(" "); };
+  const body = !icpApi ? `<p class="note" style="margin:0">The ICP Library needs the live app.</p>` : !lib ? `<p class="note" style="margin:0">${lib === null ? "Couldn't load the ICP Library." : "Loading…"}</p>`
+    : !sheets.length ? `<p class="note" style="margin:0">No sheets yet. Add one per sub-niche: describe who they are and Haiku drafts the sheet. Nothing is saved until you click Save.</p>`
+    : sheets.map(s => `<div class="check"><span><b>${esc(s.name)}</b> <span class="note">${Object.keys(s.fields || {}).length} fields</span><br>${count(s)}</span><span style="display:flex;gap:6px"><button class="btn sm" data-icpedit="${s.id}">Edit</button><button class="btn sm ghost" data-icpdel="${s.id}">Delete</button></span></div>`).join("");
+  return `<div class="panel" style="grid-column:1/-1"><div class="panel-h"><h2 class="grow">ICP Library</h2><span class="note">Stability mode reads these</span><button class="btn sm" data-icpedit="new">+ New sheet</button></div><div class="panel-b">${body}</div></div>`;
+}
+function editIcpSheet(sheet){
+  const lib = ICP_LIB[state.ch]; if (!icpApi || !lib) { toast("The ICP Library needs the live app."); return; }
+  const F = (lib.fields || []).filter(([k]) => state.ch === "OAS" || k !== "their_customers"), S = lib.statuses || Object.keys(ICP_STATUS_LABEL);
+  let cur = JSON.parse(JSON.stringify(sheet || {name:"", fields:{}, language:[], questions:[]}));
+  document.getElementById("scrim")?.remove();
+  const s = document.createElement("div"); s.className = "scrim"; s.id = "scrim";
+  const fieldsHTML = () => { let g = ""; return F.map(([k, label, group]) => { const f = cur.fields[k] || {value:"", status:"hypothesis"}, h = group !== g ? `<h3 style="margin:14px 0 4px;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--faint)">${esc(group)}</h3>` : ""; g = group;
+    const ev = (f.evidence || []).map(x => `<li>${x.quote ? `“${esc(x.quote)}”` : ""} ${x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.platform || "source")}</a>` : ""} ${esc(x.who || "")}</li>`).join("");
+    return `${h}<label for="icpf-${k}" style="display:block;margin-bottom:8px"><span style="display:flex;align-items:center;gap:6px">${esc(label)} ${icpPill(f.status)}<select data-icps="${k}" style="width:auto;margin-left:auto;padding:2px 6px;font-size:12px" aria-label="Status of ${esc(label)}">${S.map(x => `<option value="${x}" ${x === f.status ? "selected" : ""}>${esc((ICP_STATUS_LABEL[x] || [,x])[1])}</option>`).join("")}</select></span><textarea id="icpf-${k}" data-icpv="${k}" rows="2">${esc(f.value)}</textarea>${ev ? `<ul class="note" style="margin:4px 0 0">${ev}</ul>` : ""}</label>`; }).join(""); };
+  const readForm = () => { s.querySelectorAll("[data-icpv]").forEach(el => { const k = el.dataset.icpv, v = el.value.trim(), st = s.querySelector(`[data-icps="${k}"]`).value;
+      if (v) cur.fields[k] = {...(cur.fields[k] || {}), value:v, status:st}; else delete cur.fields[k]; });
+    cur.name = s.querySelector("#icp-name").value.trim(); cur.questions = s.querySelector("#icp-q").value.split("\n").map(x => x.trim()).filter(Boolean); };
+  const paint = () => { s.querySelector("#icp-fields").innerHTML = fieldsHTML(); s.querySelector("#icp-q").value = (cur.questions || []).join("\n"); };
+  s.innerHTML = `<form class="modal" id="icpform" aria-labelledby="icpt" style="max-width:760px"><div class="modal-h"><h2 id="icpt" style="flex:1">${sheet ? "Edit ICP sheet" : "New ICP sheet"} · ${esc(state.ch)}</h2></div><div class="modal-b">
+    <label for="icp-name">Sub-niche <small>Who this sheet is about, in your words</small><input id="icp-name" type="text" value="${esc(cur.name)}" required></label>
+    <label for="icp-about">Describe them <small>Their situation, what they've built, what they do today, what they want next. Haiku drafts every field from it: what you said is marked Founder, everything it infers is Hypothesis.</small><textarea id="icp-about" rows="3"></textarea></label>
+    <div style="display:flex;justify-content:flex-end;margin:-4px 0 8px"><button type="button" class="btn sm" id="icp-draft">Draft from my description</button></div>
+    <div id="icp-fields"></div>
+    <label for="icp-q">What research should check <small>One per line</small><textarea id="icp-q" rows="3"></textarea></label>
+    ${cur.language?.length ? `<p class="note">Language they use: ${cur.language.map(esc).join(" · ")}</p>` : ""}
+    <p class="note" style="margin:0">Statuses: Founder (you said it) · Hypothesis (to check) · Observed once · Observed repeatedly (3+ independent sources, still not measured demand) · Verified (a checked fact or rule).</p>
+  </div><div class="modal-f"><button type="button" class="btn" id="icp-cancel">Cancel</button><button type="submit" class="btn primary">Save</button></div></form>`;
+  document.body.append(s); paint(); s.querySelector("#icp-name").focus();
+  s.addEventListener("click", ev => { if (ev.target === s || ev.target.id === "icp-cancel") s.remove(); });
+  s.addEventListener("change", ev => { const k = ev.target.dataset?.icps; if (k) { readForm(); paint(); } });
+  s.querySelector("#icp-draft").addEventListener("click", async ev => { const b = ev.target, about = s.querySelector("#icp-about").value.trim(); readForm();
+    if (!cur.name || !about) { toast("Name the sub-niche and describe them first."); return; }
+    if (Object.keys(cur.fields).length && !confirm("Replace the fields below with a new draft?")) return;
+    busy(b, true, "Drafting…");
+    try { const d = await icpApi.draft({name:cur.name, about}); cur = {...cur, fields:d.fields || {}, questions:d.questions || []}; paint(); toast("Drafted. Read every field, fix anything, set the statuses, then Save."); }
+    catch (x) { toast(String(x.message || x)); }
+    busy(b, false, "Draft from my description"); });
+  s.querySelector("#icpform").addEventListener("submit", ev => { ev.preventDefault(); readForm();
+    if (!cur.name) { toast("Name the sub-niche first."); return; }
+    const b = s.querySelector("[type=submit]"); busy(b, true, "Saving…");
+    icpApi.save({id:cur.id, name:cur.name, fields:cur.fields, language:cur.language || [], questions:cur.questions || []})
+      .then(() => icpApi.list()).then(() => { s.remove(); render(); toast("ICP sheet saved."); })
+      .catch(x => { busy(b, false, "Save"); toast(String(x.message || x)); }); });
+}
+document.addEventListener("click", ev => {
+  const t = ev.target.closest("[data-stab],[data-icpcard],[data-icpedit],[data-icpdel]"); if (!t || t.disabled) return;
+  if (t.dataset.icpedit) { const id = t.dataset.icpedit; editIcpSheet(id === "new" ? null : (ICP_LIB[state.ch]?.sheets || []).find(s => String(s.id) === id)); return; }
+  if (t.dataset.icpdel) { const sh = (ICP_LIB[state.ch]?.sheets || []).find(s => String(s.id) === t.dataset.icpdel); if (!sh || !icpApi) return;
+    if (!confirm(`Delete the ICP sheet "${sh.name}"? Episodes that picked it fall back to letting the desk pick.`)) return;
+    icpApi.del(sh.id).then(() => icpApi.list()).then(() => { render(); toast("Deleted."); }).catch(x => toast(String(x.message || x))); return; }
+  const e = EPISODES.find(x => x.key === state.ep); if (!e) return;
+  if (!icpApi) { toast("Stability mode needs the live app."); return; }
+  if (t.hasAttribute("data-stab")) { const on = !e.stability;
+    icpApi.setMode(e.key, {stability:on, icp:e.icp ?? null}).then(() => { e.stability = on; render(); toast(on ? "Stability mode on. The Brief makes the ICP Reality card; nothing else changes yet." : "Stability mode off. This episode runs as before."); }).catch(x => toast(String(x.message || x))); }
+  else if (t.hasAttribute("data-icpcard")) { ICP_WORKING[e.key] = true; render();
+    icpApi.card(e.key).then(c => { ICP_CARD[e.key] = c; commit(c.rows?.length ? "The ICP Reality desk made the card" : "ICP Reality card: no fit", "ICP Reality desk", s => {}); })
+      .catch(x => toast(String(x.message || x))).finally(() => { ICP_WORKING[e.key] = false; render(); }); }
+});
+document.addEventListener("change", ev => {
+  const t = ev.target.closest("[data-stabicp]"); if (!t) return;
+  const e = EPISODES.find(x => x.key === state.ep); if (!e || !icpApi) return;
+  const icp = t.value ? Number(t.value) : null;
+  icpApi.setMode(e.key, {stability:!!e.stability, icp}).then(() => { e.icp = icp; render(); toast(ICP_CARD[e.key] ? "Sheet saved. Make the card again to use it." : "Sheet saved."); }).catch(x => toast(String(x.message || x)));
+});
 /* What · Why · How: the episode's direction. The Brief desk drafts it; you approve or rewrite it, then the Premise check runs. */
 const WWW = {}, WWW_WORKING = {}; let WWW_EDIT = null, wwwApi = null; // live: {redraft(key)}
 const wwwNow = e => (ES.www && ES.www.what) ? ES.www : WWW[e.key] || null;
@@ -1975,6 +2074,7 @@ function tabBrief(e){
       <p>${esc(log?.value || "")}</p>
       ${e.context ? `<div class="bf-ctx"><b>Your context</b> ${esc(e.context)}</div>` : ""}</div>
     <div class="bf-grid">${groups}${rest.length ? `<section class="panel bf-group"><h3>Other</h3>${rest.map(item).join("")}</section>` : ""}</div>
+    ${icpCardSection(e)}
     <section class="panel" style="margin:14px 0"><div class="panel-h"><h2>Your knowledge</h2></div><div class="panel-b">
       <label for="founder-experience">What you’ve seen firsthand</label><textarea id="founder-experience" rows="3" maxlength="4000" style="width:100%">${esc(ES.knowledge?.experience || "")}</textarea>
       <label for="founder-check">Claims you want the desks to check</label><textarea id="founder-check" rows="3" maxlength="4000" style="width:100%">${esc(ES.knowledge?.check || "")}</textarea>
@@ -3898,6 +3998,8 @@ const KINDS = {
   brief:{desk:"Brief desk", noun:"brief field", base:() => { const rows = (BRIEFS[state.ep] || []).map(([k,v]) => ({id:k, value:v}));
       rows.splice(1, 0, {id:"Persona", value:CHANNEL.icp.join("; "), channel:true}); return rows; },
     fields:[["value","Value","area"]], noAdd:true},
+  icp:{desk:"ICP Reality desk", noun:"ICP Reality field", base:() => EPISODES.find(x => x.key === state.ep)?.stability ? ((ICP_CARD[state.ep] || {}).rows || []).map(x => ({...x})) : [],
+    fields:[["value","Value","area"]], noAdd:true},
   premise:{desk:"Premise checker", noun:"assumption", prefix:"P", base:() => (R("premise") || PREMISE).map(([text,verdict,why],i) => ({id:"P" + (i + 1), text, verdict, why})),
     fields:[["text","Assumption","area"],["verdict","Verdict",SEL(["ok","Supported"],["evidence","Needs evidence"],["reject","Reject"])],["why","Why","area"]],
     blank:{verdict:"evidence"}},
@@ -4021,7 +4123,7 @@ function nextId(kind){
 }
 const markStale = s => { if (s.layout && s.layout.length) s.stale = true; };
 /* Cards with Use / Skip: saving an edit or an addition marks the card Use, so the next stage's worker reads it in your words. */
-const USE_KINDS = ["brief","premise","problem","buyer","pain","facts","cases","refs","leads","counter"];
+const USE_KINDS = ["brief","premise","problem","buyer","pain","facts","cases","refs","leads","counter","icp"];
 function openEditor(kind, id, mode){
   const existing = id ? list(kind).find(x => x.id === id) : null;
   const K = kind === "problem" && state.phase === "research" && R1_REVIEW[state.ep] && !/^E\d+$/.test(id) ? {
@@ -4037,10 +4139,10 @@ function openEditor(kind, id, mode){
   };
   const sc = document.createElement("div"); sc.className = "scrim"; sc.id = "scrim";
   sc.innerHTML = `<form class="modal" id="eform" aria-labelledby="et">
-    <div class="modal-h"><h2 id="et" style="flex:1">${isNew ? "Add " + K.noun : "Edit " + (kind === "brief" ? id : K.noun + " " + id)}</h2><span class="pill">${esc(K.desk)}</span></div>
+    <div class="modal-h"><h2 id="et" style="flex:1">${isNew ? "Add " + K.noun : "Edit " + (kind === "brief" || kind === "icp" ? id : K.noun + " " + id)}</h2><span class="pill">${esc(K.desk)}</span></div>
     <div class="modal-b">${K.fields.map(field).join("")}
       <p class="note" style="margin:0">${item.channel ? "This comes from the channel profile. Change it only to narrow who this one episode talks to. " : ""}${kind === "facts" || kind === "cases" ? "The Fact checker opens the source again before the Writer can cite this. " : ""}${USE_KINDS.includes(kind) ? "Saving marks this card <b>Use</b>: the next stage's worker reads it in your words. " : ""}Saving adds a step to History, so you can undo it.</p></div>
-    <div class="modal-f">${isNew || kind === "brief" ? "" : `<button type="button" class="btn bad" id="edrop" style="margin-right:auto">Remove</button>`}<button type="button" class="btn" id="cancel">Cancel</button><button type="submit" class="btn primary">${USE_KINDS.includes(kind) ? (isNew ? "Add and Use" : "Save and Use") : isNew ? "Add" : "Save"}</button></div></form>`;
+    <div class="modal-f">${isNew || kind === "brief" || kind === "icp" ? "" : `<button type="button" class="btn bad" id="edrop" style="margin-right:auto">Remove</button>`}<button type="button" class="btn" id="cancel">Cancel</button><button type="submit" class="btn primary">${USE_KINDS.includes(kind) ? (isNew ? "Add and Use" : "Save and Use") : isNew ? "Add" : "Save"}</button></div></form>`;
   document.body.append(sc);
   sc.querySelector("[data-f]").focus();
   sc.addEventListener("click", ev => {
@@ -4185,6 +4287,7 @@ function renderChannel(){
     <div class="panel"><div class="panel-h"><h2>Voice</h2></div><div class="panel-b"><p style="margin:0">${esc(c.voice)}</p></div></div>
     <div class="panel"><div class="panel-h"><h2>CTAs</h2></div><div class="panel-b">${(c.ctas || []).map(([j,t]) => `<div class="check"><span>${esc(t)}</span><span class="pill acc">${j}</span></div>`).join("")}</div></div>
     <div class="panel" style="grid-column:1/-1"><div class="panel-h"><h2 class="grow">Automation</h2></div><div class="panel-b"><div class="form-tog"><div><b>Ask Opus automatically in Check</b><small>Off: the Flow & gaps desk runs on DeepSeek, and Opus gives a second opinion only when you click “Ask Opus too”. On: Opus runs with every check. Opus is the costly pass, so it's off by default.</small></div><button class="switch" role="switch" aria-checked="${c.autoOpus}" aria-label="Ask Opus automatically in Check" data-autoopus></button></div></div></div>
+    ${icpLibraryPanel()}
     ${renderMemory()}
     <div class="panel" style="grid-column:1/-1"><div class="panel-h"><h2 class="grow">Formulas</h2><span class="note">Locked ones can't be switched off</span></div><div class="panel-b">${forms}</div></div>
   </div>`;
@@ -4810,7 +4913,7 @@ document.addEventListener("click", ev => {
   else if (t.hasAttribute("data-dosok")) { if (t.disabled) return; const e = EPISODES.find(x => x.key === state.ep); if (!e) return; okDossier(e); }
   else if (t.hasAttribute("data-briefwrite")) { if (t.disabled) return; const e = EPISODES.find(x => x.key === state.ep); if (!e || BW_WORKING[e.key]) return;
     saveFounderKnowledge();
-    if (openIn(["brief","premise"])) commit("Skipped the brief cards I didn't decide", "You", s => { s.sel ||= {}; ["brief","premise"].forEach(k => live(k).forEach(x => { if (!s.sel[ek(k, x.id)]) s.sel[ek(k, x.id)] = "skip"; })); });
+    if (openIn(BRIEF_CARD_KINDS)) commit("Skipped the brief cards I didn't decide", "You", s => { s.sel ||= {}; BRIEF_CARD_KINDS.forEach(k => live(k).forEach(x => { if (!s.sel[ek(k, x.id)]) s.sel[ek(k, x.id)] = "skip"; })); });
     BW_WORKING[e.key] = true; render(); toast("The Brief writer is reading your picks, edits and comments.");
     writeBriefFor(e.key).then(b => { if (b) { EBRIEF[e.key] = b; commit(b.md ? "The Brief writer wrote the episode brief" : "Brief writer: nothing marked Use", "Brief writer", s => {}); } }).catch(x => toast("The brief didn't come back: " + (x && x.message || x))).finally(() => { BW_WORKING[e.key] = false; render(); }); }
   else if (t.dataset.bw) { const e = EPISODES.find(x => x.key === state.ep), how = t.dataset.bw;
@@ -4820,16 +4923,16 @@ document.addEventListener("click", ev => {
   else if (t.hasAttribute("data-startres")) {
     if (t.disabled) return;
     const e = EPISODES.find(x => x.key === state.ep);
-    if (!e || e.progress < deskIdx("youbrief") || changedSince(EBRIEF[e.key]?.histAt,["brief","premise"],false,false)) return;
+    if (!e || e.progress < deskIdx("youbrief") || changedSince(EBRIEF[e.key]?.histAt,BRIEF_CARD_KINDS,false,false)) return;
     const md = bwMD(e).trim();
     if (!md || e.progress > deskIdx("youbrief") && md === ES.approvedBrief?.md) return;
     const redo = e.progress > deskIdx("youbrief");
     saveFounderKnowledge();
     const logline = selOf("brief","Logline") === "skip" || ES.drop?.["brief:Logline"] ? "" : String(ES.edit?.["brief:Logline"]?.value ?? "");
     const baseline = ES.approvedBrief?.md ?? EBRIEF[e.key]?.md ?? "";
-    const kept = ["brief","premise"].flatMap(kind => visibleCards(kind)
+    const kept = BRIEF_CARD_KINDS.flatMap(kind => visibleCards(kind)
       .filter(card => selOf(kind,card.id) === "use")
-      .map(card => kind === "brief" ? `- ${card.id}: ${card.value ?? ""}`
+      .map(card => kind === "brief" ? `- ${card.id}: ${card.value ?? ""}` : kind === "icp" ? `- ICP Reality · ${card.id} [${card._you ? "founder" : card.status}]: ${card.value ?? ""}`
         : `- ${card.id} [${card.verdict === "reject" ? "never claim" : card.verdict === "evidence" ? "needs evidence" : "supported"}]: ${card.text}${card.why ? ` — ${card.why}` : ""}`)).join("\n");
     commit("Approved the brief for the first draft", "You", s => { s.approvedBrief = {md,baseline,logline,kept}; });
     state.phase = "draft"; state.tab = "script";

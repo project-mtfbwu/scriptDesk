@@ -17,8 +17,9 @@ import { runWww } from "./www";
 import { runAttention } from "./attention";
 import { draftChannel } from "./chdraft";
 import { lensFor } from "./lens";
-import { DESK_IDS, RESEARCH_SCOPE, SERVER, STAGE1, approvedResearchBrief, exclusionRules, excludesContent, type Ctx, type DeskId } from "./desks";
-import { channelExists, costOf, createEpisode, getChannel, getEpisode, getOutput, setRun } from "./store";
+import { DESK_IDS, RESEARCH_SCOPE, SERVER, STAGE1, approvedResearchBrief, channelText, exclusionRules, excludesContent, stabilityCard, type Ctx, type DeskId } from "./desks";
+import { channelExists, costOf, createEpisode, getChannel, getEpisode, getOutput, saveOutput, setRun } from "./store";
+import { ICP_FIELDS, ICP_STATUS, deleteSheet, draftSheet, getSheet, listSheets, saveSheet } from "./icp";
 import { istDay, json } from "./util";
 
 const histKey = (k: string) => `episodes/${k}/history.json`;
@@ -118,7 +119,7 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
     return json({ key, airtable });
   }
 
-  const em = p.match(/^\/api\/episodes\/([A-Z]{2,5}-\d+)(?:\/(history|run|status|rescout|anglebuild|assetfiles|assetfile|sample|find|final|approve|inputread|briefwrite|leadread|research|memory|learn|www|restart|attention))?$/);
+  const em = p.match(/^\/api\/episodes\/([A-Z]{2,5}-\d+)(?:\/(history|run|status|rescout|anglebuild|assetfiles|assetfile|sample|find|final|approve|inputread|briefwrite|leadread|research|memory|learn|www|restart|attention|stability|icpcard))?$/);
   if (em) {
     const [, key, sub] = em;
     const e = await getEpisode(env, key);
@@ -222,6 +223,27 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
       return json({ ok: true, backup, id: await start(env, key) });
     }
     if (sub === "www" && m === "POST") return json({ www: await runWww(env, key) });
+    // Stability mode (off by default) and the episode's ICP sheet. Only these two meta keys change.
+    if (sub === "stability" && m === "PUT") {
+      const b = await body<{ stability?: boolean; icp?: number | null }>(req);
+      const icp = b.icp == null || b.icp === ("" as any) ? null : Number(b.icp);
+      if (icp != null && !(await getSheet(env, e.channel, icp))) return json({ error: `No ICP sheet ${b.icp} on ${e.channel}.` }, 400);
+      await env.DB.prepare("UPDATE episodes SET meta = json_set(meta, '$.stability', json(?), '$.icp', json(?)), updated_at = datetime('now') WHERE key = ?")
+        .bind(JSON.stringify(!!b.stability), JSON.stringify(icp), key).run();
+      return json({ ok: true, stability: !!b.stability, icp });
+    }
+    // Make (or make again) the ICP Reality card without re-running the Brief desk: it joins the Brief's output,
+    // so the founder's Use / Skip / edits on the Brief cards stay as they are.
+    if (sub === "icpcard" && m === "POST") {
+      if (!(e.meta as any).stability) return json({ error: "Turn on Stability mode first." }, 409);
+      const out = await getOutput<Record<string, unknown>>(env, key, "brief");
+      if (!out) return json({ error: "The Brief desk hasn't run yet." }, 409);
+      const icp = await stabilityCard({ env, ep: e, ch: await getChannel(env, e.channel), note: "", get: (d) => getOutput(env, key, d) });
+      // A failed call never replaces a card the founder may already be deciding on.
+      if (icp.failed) return json({ error: icp.none }, 502);
+      await saveOutput(env, key, "brief", "01-brief.json", { ...out, icp });
+      return json({ icp });
+    }
     if (sub === "attention" && m === "POST") return json({ attention: await runAttention(env, key) });
     if (sub === "briefwrite" && m === "POST") {
       if (e.progress < DESK_IDS.indexOf("youbrief")) return json({ error: "Finish the assumption check before writing the brief." }, 409);
@@ -495,6 +517,22 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
     await env.DB.prepare("UPDATE channels SET profile = ?, updated_at = datetime('now') WHERE key = ?").bind(JSON.stringify(profile), chKey).run();
     return json({ ok: true });
   }
+
+  // The ICP Library (Stability pipeline): the channel's sheets, one per sub-niche. Draft saves nothing.
+  if (p === "/api/icp" && m === "GET") return json({ sheets: await listSheets(env, chKey), fields: ICP_FIELDS, statuses: ICP_STATUS });
+  if (p === "/api/icp/draft" && m === "POST") {
+    const b = await body<{ name?: string; about?: string }>(req), name = String(b.name ?? "").trim().slice(0, 120), about = String(b.about ?? "").trim().slice(0, 6000);
+    if (!name || !about) return json({ error: "Name the sub-niche and describe it first." }, 400);
+    try { return json({ draft: await draftSheet(env, chKey, channelText(await getChannel(env, chKey)), { name, about }) }); }
+    catch (x) { return json({ error: `The draft didn't come back: ${String((x as Error).message ?? x).slice(0, 200)}` }, 502); }
+  }
+  if (p === "/api/icp" && m === "PUT") {
+    try { return json({ sheet: await saveSheet(env, chKey, await body(req)) }); }
+    catch (x) { return json({ error: String((x as Error).message ?? x) }, 400); }
+  }
+  const im = p.match(/^\/api\/icp\/(\d+)$/);
+  if (im && m === "GET") { const sh = await getSheet(env, chKey, Number(im[1])); return sh ? json({ sheet: sh }) : json({ error: "No such ICP sheet." }, 404); }
+  if (im && m === "DELETE") return (await deleteSheet(env, chKey, Number(im[1]))) ? json({ ok: true }) : json({ error: "No such ICP sheet." }, 404);
 
   if (p === "/api/usage" && m === "GET") {
     const { results } = await env.DB.prepare("SELECT day, episode, model, COUNT(*) AS calls, SUM(input_tokens) AS input, SUM(output_tokens) AS output, ROUND(SUM(usd), 4) AS usd FROM ai_usage GROUP BY day, episode, model ORDER BY day DESC LIMIT 200").all();

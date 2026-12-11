@@ -46,6 +46,7 @@
     const R = (RESEARCH[key] ||= {});
     if (out.brief?.rows) BRIEFS[key] = out.brief.rows;
     if (out.brief?.www) WWW[key] = out.brief.www;
+    if (out.brief?.icp) ICP_CARD[key] = out.brief.icp; // Stability mode only: the ICP Reality card
     if (out.premise?.rows) R.premise = out.premise.rows;
     if (out.data?.problem || out.buyer?.editorial) R.problem = [...(out.data?.problem || (R.problem || []).filter(x => !/^E\d+$/.test(x.id))), ...(out.buyer?.editorial || (R.problem || []).filter(x => /^E\d+$/.test(x.id)))];
     if (out.buyer?.rows) R.buyer = out.buyer.rows;
@@ -602,6 +603,17 @@
 
   /* Founder memory: the channel panel, Forget, and what the Writer reads for an episode. */
   // Save your latest card edits first: the server drafts from the saved history.
+  /* Stability pipeline: the channel's ICP Library, Stability mode per episode, and the ICP Reality card. */
+  icpApi = {
+    list: () => api("/icp").then((d) => { ICP_LIB[state.ch] = d; return d; }),
+    draft: (b) => api("/icp/draft", { method: "POST", body: b }).then((d) => d.draft),
+    save: (b) => api("/icp", { method: "PUT", body: b }).then((d) => d.sheet),
+    del: (id) => api(`/icp/${id}`, { method: "DELETE" }),
+    setMode: (key, b) => api(`/episodes/${key}/stability`, { method: "PUT", body: b }),
+    card: (key) => flush(key).then(() => api(`/episodes/${key}/icpcard`, { method: "POST" })).then((d) => d.icp),
+  };
+  const loadIcp = () => icpApi.list().then(() => render()).catch(() => { ICP_LIB[state.ch] = null; });
+  loadIcp();
   wwwApi = { redraft: (key) => flush(key).then(() => api(`/episodes/${key}/www`, { method: "POST" })).then((d) => d.www) };
   restartApi = (key) => api(`/episodes/${key}/restart`, { method: "POST" });
   attentionApi = (key) => flush(key).then(() => api(`/episodes/${key}/attention`, { method: "POST" })).then((d) => d.attention);
@@ -617,7 +629,7 @@
   switchChannel = function (k, quiet) {
     const was = state.ch; _switch(k, quiet); if (state.ch === was) return;
     AT_NEW.length = 0; render();
-    boot().then(() => { memApi.load().catch(() => {}); return loadBoard(false); }).then(() => loadBoard(true));
+    boot().then(() => { memApi.load().catch(() => {}); loadIcp(); return loadBoard(false); }).then(() => loadBoard(true));
   };
 
   boot().then(() => loadBoard(false)).then(() => loadBoard(true));
