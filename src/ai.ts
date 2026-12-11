@@ -10,7 +10,7 @@ export const DEEPSEEK = "@cf/deepseek-ai/deepseek-v4.1-flash-1017";
 const LUNA = "openai/gpt-6-luna";
 
 /** USD per million tokens (input, output). */
-const PRICES: Record<string, [number, number]> = {
+export const PRICES: Record<string, [number, number]> = {
   "anthropic/claude-haiku-5.5": [0.1, 0.5],
   "anthropic/claude-sonnet-5.5": [2, 10],
   "anthropic/claude-opus-5.5": [4, 20],

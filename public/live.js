@@ -47,6 +47,11 @@
     if (out.brief?.rows) BRIEFS[key] = out.brief.rows;
     if (out.brief?.www) WWW[key] = out.brief.www;
     if (out.brief?.icp) ICP_CARD[key] = out.brief.icp; // Stability mode only: the ICP Reality card
+    // Stability mode only (phase 2): the evidence register, the Mechanism desk, the KPI desk and the Case hunter.
+    if (out.evidence?.items) EV_REG[key] = out.evidence;
+    if (out.data) { if (out.data.mechanism) MECH[key] = out.data.mechanism; else delete MECH[key]; }
+    if (out.official) { if (out.official.kpi) KPI[key] = out.official.kpi; else delete KPI[key]; }
+    if (out.case) { if (out.case.hunter) HUNTER[key] = out.case.hunter; else delete HUNTER[key]; }
     if (out.premise?.rows) R.premise = out.premise.rows;
     if (out.data?.problem || out.buyer?.editorial) R.problem = [...(out.data?.problem || (R.problem || []).filter(x => !/^E\d+$/.test(x.id))), ...(out.buyer?.editorial || (R.problem || []).filter(x => /^E\d+$/.test(x.id)))];
     if (out.buyer?.rows) R.buyer = out.buyer.rows;
@@ -611,6 +616,7 @@
     del: (id) => api(`/icp/${id}`, { method: "DELETE" }),
     setMode: (key, b) => api(`/episodes/${key}/stability`, { method: "PUT", body: b }),
     card: (key) => flush(key).then(() => api(`/episodes/${key}/icpcard`, { method: "POST" })).then((d) => d.icp),
+    research: (b) => api("/icp/research", { method: "POST", body: b }).then((d) => d.result),
   };
   const loadIcp = () => icpApi.list().then(() => render()).catch(() => { ICP_LIB[state.ch] = null; });
   loadIcp();

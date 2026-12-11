@@ -8,7 +8,8 @@ import { voicesText } from "./leadread";
 import flowPrompt from "../docs/prompts/flow-gaps.md";
 import { lensFor } from "./lens";
 import { askJson, complete } from "./ai";
-import { PLAIN, TRUTH, RESEARCH_SCOPE, exclusionRules, omitExcluded, excludesContent, approvedResearchBrief, briefText, draftText, channelText, dossierMd, episodeText, founderText, mine, researchLines, type Ctx, type DeskId } from "./desks";
+import { registerMd, type Register } from "./evidence";
+import { PLAIN, TRUTH, RESEARCH_SCOPE, isStab, exclusionRules, omitExcluded, excludesContent, approvedResearchBrief, briefText, draftText, channelText, dossierMd, episodeText, founderText, mine, researchLines, type Ctx, type DeskId } from "./desks";
 
 const OPUS = "anthropic/claude-opus-5.5";
 
@@ -232,6 +233,8 @@ async function news(c: Ctx) {
   const input = String(s.input ?? "").trim(), mv = String((s as any).myVersion ?? "").trim();
   const layers = pl?.input === input ? (pl.layers ?? []).filter((layer: unknown) => !excludesContent(s,layer)).map((l: {gap: string; bridge: string}) => `- ${l.gap} → ${l.bridge}`).join("\n") : "";
   const keptDraft = await draftText(c,s);
+  // Stability mode (phase 2): evidence ids for the kept cards, plus the Mechanism and KPI desks, reach the dossier.
+  const stab = isStab(c) ? await stabDossier(c, s, dat, fa?.facts) : null;
   if (!lines.length && !pains.length && !voices && !s.knowledge?.experience && !input && !mv && !keptDraft) return { md: "", note: "Nothing is marked Use yet. Pick what you want in Research 1 and Research 2, then make the dossier.", histAt: s._at, at: Date.now() };
   const md = await complete(c.env, {
     episode: c.ep.key, what: "newsroom", model: c.env.MODEL_WRITE, maxTokens: 20000,
@@ -245,13 +248,37 @@ Write in Markdown with exactly these "## " headings, in this order, each heading
 ## References and parallels: each with its line, its bridge to the ${L.viewer}, and where it breaks. Keep fictional and hypothetical illustrations framed as such. For sourced examples, use only details backed by a checked fact card and preserve the source's attribution. Put unchecked factual details under Open questions.
 ## Story material by beat: for each kept beat that has relevant approved material, name the point and why this audience would care; cite a verified fact or attributed observation that earns that point when available; then give a relatable parallel, concrete lived detail, or specific case when available and explain what the audience recognizes in it. Refer back to card IDs. Keep the comparison and proof distinct. A beat may need one or both. Leave the gap visible when the material cannot earn a claim. Keep an approved parallel tied to where it actually helps, with the spoken idea and the matched decision or trade-off.
 ## Counterarguments: each objection or contradicting point with the honest answer.
-## Never say: the rejected premises (given below), said as "Don't say …".
+${stab ? STAB_DOSSIER : ""}## Never say: the rejected premises (given below), said as "Don't say …".
 ## Open questions: what we still don't know, claims with no proof yet, and what proof would settle them.
 Cite every card by its id in brackets like [F2], [B3], [PN1], [M2], [R4], [X1]. Long, full paragraphs and short lists are both fine; keep each card's real details (who, where, when, the exact number, its source). Never invent facts, figures, quotes or names. ${TRUTH} ${PLAIN} Return only the dossier in Markdown.`,
-    user: `${channelText(c.ch)}\n\n${await briefText(c)}\n\n${keptDraft}\n\n${s.knowledge?.experience ? `Founder firsthand experience, attributed and scoped: ${s.knowledge.experience}\n\n` : ""}Anjay input (the founder’s own research and direction):\n${input || "(none)"}${pl?.direction && pl.input === input ? `\nInput planner's read of the direction: ${pl.direction}` : ""}${layers ? `\nNew steps from Anjay input (editorial direction):\n${layers}` : ""}${mv ? `\n\nThe founder's own version of the script (their thinking; keep its words):\n${mv}` : ""}\n\nPain the ${L.viewer} lives through (kept):\n${pains.join("\n") || "(none)"}${painBrief ? `\n\nThe Pain scout's brief (built from its search results; synthesis, not quotes):\n${painBrief}` : ""}\n\nResearch the founder kept, every field (cite by id):\n${lines.join("\n") || "(none)"}${voices ? `\n\n${voices}` : ""}\n\nRejected premises (never say):\n${never.join("\n") || "(none)"}`,
+    user: `${channelText(c.ch)}\n\n${await briefText(c)}\n\n${keptDraft}\n\n${s.knowledge?.experience ? `Founder firsthand experience, attributed and scoped: ${s.knowledge.experience}\n\n` : ""}Anjay input (the founder’s own research and direction):\n${input || "(none)"}${pl?.direction && pl.input === input ? `\nInput planner's read of the direction: ${pl.direction}` : ""}${layers ? `\nNew steps from Anjay input (editorial direction):\n${layers}` : ""}${mv ? `\n\nThe founder's own version of the script (their thinking; keep its words):\n${mv}` : ""}\n\nPain the ${L.viewer} lives through (kept):\n${pains.join("\n") || "(none)"}${painBrief ? `\n\nThe Pain scout's brief (built from its search results; synthesis, not quotes):\n${painBrief}` : ""}\n\nResearch the founder kept, every field (cite by id):\n${lines.join("\n") || "(none)"}${voices ? `\n\n${voices}` : ""}\n\nRejected premises (never say):\n${never.join("\n") || "(none)"}${stab?.text ? `\n\n${stab.text}` : ""}`,
   });
   if (md.cut) throw new Error(`Dossier was cut off at the length limit (${md.room} tokens). Nothing was saved; rerun with more room.`);
-  return { histAt: s._at, md: omitExcluded(s,cleanHeads(md.text.replace(/^```(?:markdown|md)?\s*|\s*```$/g, "").trim())).trim(), at: Date.now() };
+  const body = omitExcluded(s,cleanHeads(md.text.replace(/^```(?:markdown|md)?\s*|\s*```$/g, "").trim())).trim();
+  // The register section is written by code from the register, so no evidence id or source is ever made up.
+  return { histAt: s._at, md: stab?.register ? `${body.replace(/\n## Evidence register[\s\S]*$/, "").trim()}\n\n${stab.register}` : body, at: Date.now() };
+}
+
+const STAB_DOSSIER = `## Why it could work: the Mechanism desk's reading of the evidence, labelled as our strategic conclusion, each supporting or contradicting source with its evidence id, and when it fails.
+## How they check it worked: the KPI desk's metrics, where to find them, the platform's own test tool and the decision rule against their own baseline, exactly as named, with evidence ids. Never a benchmark or a "good" number.
+`;
+/** Stability mode: the evidence ids of what the founder kept, the Mechanism and KPI desks' output, and the register section. */
+async function stabDossier(c: Ctx, s: Snap, dat: any, facts?: any[]) {
+  const [reg, off] = await Promise.all([c.get<Register>("evidence"), c.get<any>("official")]);
+  const sel = s.sel ?? {}, add = (s.add ?? {}) as Record<string, any[]>;
+  const kept = (kind: string, ref: string) => sel[`${kind}:${ref}`] === "use" || (add[kind] ?? []).some((x: any) => x?.id === ref);
+  // Fact sources are also F-cards; a fact the Fact checker dropped is never kept.
+  const dropped = new Set((facts ?? []).filter((f: any) => f.status === "Dropped").map((f: any) => f.id));
+  const keep = (kind: string, ref: string) => kept(kind, ref) && !(kind === "facts" && dropped.has(ref)) && !s.drop?.[`${kind}:${ref}`];
+  const ids = (reg?.items ?? []).filter((x) => x.status === "active" && x.ref && keep(x.kind, x.ref)).map((x) => `${x.ref} → [${x.id}]`);
+  const m = dat?.mechanism, k = off?.kpi;
+  // One source page can back several items (a metric and the test tool), so an id is found by page and by what it says.
+  const idOf = (kind: string, src: string, said: string) => reg?.items.find((r) => r.kind === kind && r.url === src && r.finding.startsWith(String(said ?? "").replace(/\s+/g, " ").trim().slice(0, 40)))?.id ?? "no id";
+  const mech = m?.mechanism ? `Mechanism desk (our reading of the evidence, not a finding): ${m.mechanism}\n${(m.support ?? []).map((x: any) => `- supports [${idOf("mechanism", x.src, x.claim)}] ${x.evidence_type}: ${x.claim} (proves: ${x.proves || "—"}; does not prove: ${x.doesnt_prove || "—"})`).join("\n")}\n${(m.against ?? []).map((x: any) => `- against [${idOf("mechanism", x.src, x.claim)}] ${x.claim}`).join("\n")}${m.fails_when?.length ? `\nFails when: ${m.fails_when.join(" · ")}` : ""}${m.our_conclusion ? `\nOur strategic conclusion: ${m.our_conclusion}` : ""}` : "";
+  const kid = (src: string, name: string) => idOf("kpi", src, name);
+  const kpi = k?.metrics?.length || k?.experiment ? `KPI desk (${k.platform || "the platform"}'s own pages only):\n${(k.metrics ?? []).map((x: any) => `- [${kid(x.src, x.name)}] ${x.name}${x.where ? ` (${x.where})` : ""}: ${x.tells}${x.step ? ` · funnel step: ${x.step}` : ""}`).join("\n")}${k.experiment ? `\n- test tool [${kid(k.experiment.src, k.experiment.name)}] ${k.experiment.name}: ${k.experiment.tests}${k.experiment.eligibility ? ` · eligibility: ${k.experiment.eligibility}` : ""}${k.experiment.duration ? ` · duration: ${k.experiment.duration}` : ""}` : ""}\nWhen they can't use the test tool: ${k.manual_rule}\nDecision rule: ${k.decision_rule}${k.limits?.length ? `\nWhat these numbers can't tell them: ${k.limits.join(" · ")}` : ""}` : "";
+  const text = [ids.length ? `Evidence ids (cite them next to the card id, like [B3][E004]; the register at the end lists them):\n${ids.join("\n")}` : "", mech, kpi].filter(Boolean).join("\n\n");
+  return { text, register: registerMd(reg, keep) };
 }
 /** "## Facts and data: every fact with its id…" → "## Facts and data" (the model sometimes copies the section's instructions). */
 export const cleanHeads = (md: string) => md.replace(/^(##\s+[^:\n]{2,60}):[^\n]*$/gm, "$1");

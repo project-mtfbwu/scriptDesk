@@ -9,6 +9,15 @@ import { requireCurrentHandoff } from "./brief-scope";
 import { BOOST } from "./ai";
 import { RUN_CTX } from "./util";
 import { getChannel, getEpisode, getOutput, saveOutput } from "./store";
+import { syncRegister } from "./evidence";
+
+/** Research desks whose items get evidence ids (E001…) in Stability mode. */
+const EVIDENCE_DESKS = ["data", "buyer", "pain", "official", "case", "culture", "parallel", "counter", "fact"];
+/** Stability mode only: refresh the episode's evidence register. A failure never fails the desk that just saved. */
+async function registerAfter(env: Env, ep: { key: string; meta: Record<string, unknown> }, desk: string) {
+  if (!(ep.meta as any)?.stability || !EVIDENCE_DESKS.includes(desk)) return;
+  await syncRegister(env, ep.key).catch((e) => console.warn("evidence register", ep.key, String(e)));
+}
 
 function keepCardDecisions(desk: DeskId, out: any, before: any, snap: { sel?: Record<string,string>; drop?: Record<string,boolean> }) {
   const sections: Partial<Record<DeskId,[string,string,string][]>> = {
@@ -116,6 +125,7 @@ export async function runDesk(env: Env, key: string, desk: DeskId, note = "", op
   out.scopeBrief = currentBrief;
   const asOpus = false && opus; // Flow & gaps (and its Opus read) left with the Check step
   await saveOutput(env, key, asOpus ? "gapsOpus" : desk, asOpus ? "14-flow-gaps.opus.json" : FILE[desk]!, out);
+  await registerAfter(env, ep, desk);
   const n = (k: string) => (Array.isArray(out[k]) ? out[k].length : 0);
   const sum = ({ brief: `${n("rows")} brief fields`, teach: `first draft: ${n("blocks")} blocks from ${n("sources")} web results`, premise: `${n("rows")} premises`, data: `${n("problem")} owner gaps`, buyer: `${n("rows")} buyer rows`, pain: `${n("pain")} pain points`, plan: `${Object.values(out.asks ?? {}).filter(Boolean).length} scouts aimed, ${n("claims")} claims to source`, official: `${n("facts")} official figures to check`, parallel: `${n("parallels")} parallels`, news: out.md ? `${String(out.md).split(/\s+/).filter(Boolean).length} words, ${new Set(String(out.md).match(/\[[A-Z]{1,2}\d+\]/g) ?? []).size} research cards cited` : String(out.note ?? "empty"), case: `${out.mentions?.rows?.length ?? 0} mentions`,
     culture: `${n("refs")} references`, counter: `${n("counter")} counterarguments`, fact: `${n("facts")} facts kept, ${out.dropped ?? 0} dropped`, angle: `${n("angles")} angles`, struct: `awareness ${out.aware?.[0]}, options ready`,
@@ -191,5 +201,6 @@ export async function runFocus(env: Env, key: string, desk: DeskId, f: Focus): P
     for (const x of checked) { n++; facts++; (fo.facts ||= []).push({ id: `F${n}`, ...x }); found[`facts:F${n}`] = tag; }
     await saveOutput(env, key, "fact", FILE.fact!, fo);
   }
+  if (added || facts) await registerAfter(env, ep, desk);
   return `${added + facts} found for ${f.id}${facts ? ` (${facts} checked fact${facts === 1 ? "" : "s"})` : ""}`;
 }

@@ -45,11 +45,19 @@ export const ICP_STATUS = ["founder", "hypothesis", "observed_once", "observed_r
 export type IcpStatus = (typeof ICP_STATUS)[number];
 export type IcpEvidence = { quote?: string; url?: string; date?: string; platform?: string; who?: string; group?: string };
 export type IcpField = { value: string; status: IcpStatus; evidence?: IcpEvidence[] };
-export type IcpSheet = { id: number; channel: string; name: string; fields: Record<string, IcpField>; language: string[]; questions: string[]; created_at?: string; updated_at?: string };
+/** Evidence that disagrees with a sheet value (spec stage 2: "don't change it: add it under conflicts"). The founder resolves it. */
+export type IcpConflict = { field: string; current: string; proposed: string; why: string; evidence: IcpEvidence[] };
+export type IcpResearch = { at?: number; model?: string; usd?: number; queries?: string[]; pages?: number; open?: string[] };
+export type IcpSheet = { id: number; channel: string; name: string; fields: Record<string, IcpField>; language: string[]; questions: string[]; conflicts: IcpConflict[]; research: IcpResearch; created_at?: string; updated_at?: string };
 
 const str = (v: unknown, max = 600) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, max);
 const strList = (v: unknown, n: number, max = 300) => (Array.isArray(v) ? v : []).map((x) => str(x, max)).filter(Boolean).slice(0, n);
 const statusOf = (v: unknown): IcpStatus => (ICP_STATUS as readonly string[]).includes(String(v)) ? (v as IcpStatus) : "hypothesis";
+/** Observed and verified are evidence statuses: without at least one evidence item they can't be saved (phase 1 QC M3). */
+export const NEEDS_EVIDENCE: IcpStatus[] = ["observed_once", "observed_repeatedly", "verified"];
+const cleanEvidence = (v: unknown): IcpEvidence[] => (Array.isArray(v) ? v : []).slice(0, 12).map((e: any) => ({
+  quote: str(e?.quote, 300), url: /^https?:\/\//i.test(str(e?.url, 500)) ? str(e?.url, 500) : "", date: str(e?.date, 40), platform: str(e?.platform, 80), who: str(e?.who, 120), group: str(e?.group, 4),
+})).filter((e: IcpEvidence) => e.quote || e.url);
 
 /** Keeps only the known fields, each as {value, status, evidence?}. Unknown keys and empty values are dropped. */
 export function cleanFields(raw: unknown): Record<string, IcpField> {
@@ -59,9 +67,7 @@ export function cleanFields(raw: unknown): Record<string, IcpField> {
     if (!FIELD_KEYS.has(k)) continue;
     const value = str(typeof v === "object" && v ? v.value : v, 1200);
     if (!value) continue;
-    const evidence = (Array.isArray(v?.evidence) ? v.evidence : []).slice(0, 12).map((e: any) => ({
-      quote: str(e?.quote, 300), url: /^https?:\/\//i.test(str(e?.url, 500)) ? str(e?.url, 500) : "", date: str(e?.date, 40), platform: str(e?.platform, 80), who: str(e?.who, 120), group: str(e?.group, 4),
-    })).filter((e: IcpEvidence) => e.quote || e.url);
+    const evidence = cleanEvidence(v?.evidence);
     out[k] = { value, status: statusOf(v?.status), ...(evidence.length ? { evidence } : {}) };
   }
   return out;
@@ -73,10 +79,22 @@ export function sheetText(s: IcpSheet): string {
     s.language.length ? `- language they use: ${s.language.join(" · ")}` : ""].filter(Boolean).join("\n");
 }
 
+/** Conflicts the founder hasn't resolved yet: only known fields, only with evidence. */
+export function cleanConflicts(raw: unknown): IcpConflict[] {
+  return (Array.isArray(raw) ? raw : []).slice(0, 30).flatMap((c: any) => {
+    const field = str(c?.field, 40), evidence = cleanEvidence(c?.evidence);
+    return FIELD_KEYS.has(field) && evidence.length ? [{ field, current: str(c?.current, 1200), proposed: str(c?.proposed, 1200), why: str(c?.why, 400), evidence }] : [];
+  });
+}
+const cleanResearch = (r: any): IcpResearch => r && typeof r === "object" ? { at: Number(r.at) || undefined, model: str(r.model, 60), usd: Number(r.usd) || 0, queries: strList(r.queries, 20), pages: Number(r.pages) || 0, open: strList(r.open, 12) } : {};
+const parse = (t: unknown, d: string) => { try { return JSON.parse(String(t || d)); } catch { return JSON.parse(d); } };
+
 /* ---------- Storage (D1 icp_sheets) ---------- */
+// conflicts and research come from migration 0014; a row read before it's applied just has none.
 const fromRow = (r: Record<string, any>): IcpSheet => ({
   id: r.id, channel: r.channel, name: r.name, fields: cleanFields(JSON.parse(r.fields || "{}")), language: strList(JSON.parse(r.language || "[]"), 40),
-  questions: strList(JSON.parse(r.questions || "[]"), 12), created_at: r.created_at, updated_at: r.updated_at,
+  questions: strList(JSON.parse(r.questions || "[]"), 12), conflicts: cleanConflicts(parse(r.conflicts, "[]")), research: cleanResearch(parse(r.research, "{}")),
+  created_at: r.created_at, updated_at: r.updated_at,
 });
 
 export async function listSheets(env: Env, channel: string): Promise<IcpSheet[]> {
@@ -90,16 +108,19 @@ export async function getSheet(env: Env, channel: string, id: number): Promise<I
 }
 
 /** Saves a new sheet (no id) or replaces one of this channel's sheets. Only the founder's Save calls this. */
-export async function saveSheet(env: Env, channel: string, b: { id?: number; name?: string; fields?: unknown; language?: unknown; questions?: unknown }): Promise<IcpSheet> {
+export async function saveSheet(env: Env, channel: string, b: { id?: number; name?: string; fields?: unknown; language?: unknown; questions?: unknown; conflicts?: unknown; research?: unknown }): Promise<IcpSheet> {
   const name = str(b.name, 120);
   if (!name) throw new Error("Name the sub-niche first.");
-  const vals = [name, JSON.stringify(cleanFields(b.fields)), JSON.stringify(strList(b.language, 40)), JSON.stringify(strList(b.questions, 12))];
+  // Observed or verified with no evidence is saved as a hypothesis (the editor warns first; this is the backstop).
+  const fields = cleanFields(b.fields);
+  for (const f of Object.values(fields)) if (NEEDS_EVIDENCE.includes(f.status) && !f.evidence?.length) f.status = "hypothesis";
+  const vals = [name, JSON.stringify(fields), JSON.stringify(strList(b.language, 40)), JSON.stringify(strList(b.questions, 12)), JSON.stringify(cleanConflicts(b.conflicts)), JSON.stringify(cleanResearch(b.research))];
   if (b.id) {
-    const r = await env.DB.prepare("UPDATE icp_sheets SET name = ?, fields = ?, language = ?, questions = ?, updated_at = datetime('now') WHERE channel = ? AND id = ?").bind(...vals, channel, b.id).run();
+    const r = await env.DB.prepare("UPDATE icp_sheets SET name = ?, fields = ?, language = ?, questions = ?, conflicts = ?, research = ?, updated_at = datetime('now') WHERE channel = ? AND id = ?").bind(...vals, channel, b.id).run();
     if (!r.meta.changes) throw new Error(`No ICP sheet ${b.id} on ${channel}.`);
     return (await getSheet(env, channel, b.id))!;
   }
-  const r = await env.DB.prepare("INSERT INTO icp_sheets (channel, name, fields, language, questions) VALUES (?, ?, ?, ?, ?) RETURNING id").bind(channel, ...vals).first<{ id: number }>();
+  const r = await env.DB.prepare("INSERT INTO icp_sheets (channel, name, fields, language, questions, conflicts, research) VALUES (?, ?, ?, ?, ?, ?, ?) RETURNING id").bind(channel, ...vals).first<{ id: number }>();
   return (await getSheet(env, channel, r!.id))!;
 }
 
