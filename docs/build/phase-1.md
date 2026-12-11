@@ -97,7 +97,14 @@ Builder report, 2026-12-11. Branch `stability-pipeline`.
 3. **The card is made with the Brief only when Stability mode is on before the Brief runs.** For an episode switched on later, the founder clicks **Make the ICP Reality card**, which doesn't redo the Brief.
 4. **Evidence on sheet fields** is stored and shown read-only. Adding evidence by hand isn't in the editor yet; the ICP researcher fills it in phase 2. The `language` list is also read-only for now, for the same reason.
 5. **The editor's textareas are tall** (the page's global textarea style), so a 30-field sheet is a long scroll. This is cosmetic.
-6. **Sheet deletion leaves a stale `meta.icp`** on any episode that picked the deleted sheet. The card then falls back to letting the desk pick, and the picker shows "Let the ICP Reality desk pick". Nothing breaks.
+6. **Sheet deletion leaves a stale `meta.icp`** on any episode that picked the deleted sheet. (Corrected in the fix round: before the fix, this blocked the Stability switch; see QC I1.) Now the switch sends the id only if the sheet still exists, otherwise null, and clears it on the episode. Until the switch is next used, the stored id stays, and the card falls back to letting the desk pick.
+7. **QC minor items left for later** (from `docs/build/phase-1-qc.md`):
+   - **M3:** the editor lets anyone set Observed or Verified with no evidence.
+   - **M4:** drafter wording. `failed_patterns` should be only what the founder said they tried, and Founder only for what the description says. The code still forces every other status to hypothesis.
+   - **M6:** Undo doesn't bring back the previous card, same as the Brief rows.
+   - **M7:** "What they're stuck on" stays in Stability briefs. This is for phase 2, when stage 4 replaces the decide-early parts.
+   - **M8:** deploy order. Apply migration 0013 remotely before deploying, or the ICP Library shows "Couldn't load".
+   - **M1 (partly open):** when a channel has more than 6 sheets and none is picked, only the first 6 are offered, with no note.
 
 ## Deviations from the spec, and why
 - **The sheet has 30 fields, not 25.** Formula §3 lists 25. Spec stage 1 adds maturity, the decision fields and their customers, and the brief says the spec and the founder sources both count, so I kept both. "Who decides / influences / trust" are three fields instead of one DECISION line, so each can carry its own status.
@@ -105,3 +112,19 @@ Builder report, 2026-12-11. Branch `stability-pipeline`.
 - **The sample's "Hook seed" line isn't on the card.** It isn't in the spec, and hooks come in phase 4.
 - **Card statuses come from code** (from the sheet field each value cites), not from the model. This is stricter than "carry each field's status", and the model can't upgrade a hypothesis.
 - **The card lives in the Brief output (`brief.icp`)** and is approved through the Brief's own Use / Skip at the existing "Your brief" stop. No new desk id and no new run step.
+
+## Fix round (after QC: FIX)
+- **I1 (Stability switch stuck after a sheet is deleted).** The switch sends the sheet id only if the sheet is still in the library, otherwise null. It also clears `e.icp`.
+  - Tested locally: a test episode pointing at a deleted sheet switched off, and the server saved `{stability:false, icp:null}`.
+- **I2 (card status raised by citing an unrelated field).** `CARD_FROM` in `src/icp.ts` lists the sheet fields each card field may cite, using the QC map. Citing anything else gives "hypothesis". The candidate pattern is still always hypothesis, and the valid part is still always conclusion.
+  - The card prompt now says: "Narrow the sheet line; never add to it. If you add anything the sheet doesn't say, cite no field."
+  - Harness: a knowledge gap citing `desired_stability` (founder) now comes out as hypothesis.
+- **I3 ("Make it again" kept old picks).** The remake's History step deletes every `icp:*` key in sel, edit and drop. The founder decides again, and an existing written brief turns stale.
+  - Tested in the page with a stubbed card call: the `icp:Objective` Use and edit were cleared, and `brief:Logline` was kept.
+- **M1.** With a founder pick, only that sheet is used: the model can only say "none". Without a pick, only the sheets the model was shown count.
+- **M2.** Evidence URLs are kept only if they start with http(s). Tested: a `javascript:` URL was stored as empty.
+- **M5.**
+  - `stability` must be boolean `true`. Tested: the string "false" saves off.
+  - `icpcard` re-reads the Brief output just before saving, so a Brief that re-ran meanwhile isn't overwritten.
+- **Checks.** Typecheck clean. Real model spend for the fix round: $0.00, since there's still no model locally.
+- **Cleanup.** The temporary local episode OAS-902 and its local files were removed, and so was the temporary sheet. The two OAS sample sheets remain in the local DB only.

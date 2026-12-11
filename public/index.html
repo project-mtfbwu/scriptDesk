@@ -1901,9 +1901,13 @@ document.addEventListener("click", ev => {
   const e = EPISODES.find(x => x.key === state.ep); if (!e) return;
   if (!icpApi) { toast("Stability mode needs the live app."); return; }
   if (t.hasAttribute("data-stab")) { const on = !e.stability;
-    icpApi.setMode(e.key, {stability:on, icp:e.icp ?? null}).then(() => { e.stability = on; render(); toast(on ? "Stability mode on. The Brief makes the ICP Reality card; nothing else changes yet." : "Stability mode off. This episode runs as before."); }).catch(x => toast(String(x.message || x))); }
+    // A sheet deleted since it was picked is sent as null (the desk picks), so the switch never gets stuck.
+    const has = (ICP_LIB[state.ch]?.sheets || []).some(s => String(s.id) === String(e.icp));
+    icpApi.setMode(e.key, {stability:on, icp:has ? e.icp : null}).then(() => { e.stability = on; if (!has) e.icp = null; render(); toast(on ? "Stability mode on. The Brief makes the ICP Reality card; nothing else changes yet." : "Stability mode off. This episode runs as before."); }).catch(x => toast(String(x.message || x))); }
   else if (t.hasAttribute("data-icpcard")) { ICP_WORKING[e.key] = true; render();
-    icpApi.card(e.key).then(c => { ICP_CARD[e.key] = c; commit(c.rows?.length ? "The ICP Reality desk made the card" : "ICP Reality card: no fit", "ICP Reality desk", s => {}); })
+    icpApi.card(e.key).then(c => { ICP_CARD[e.key] = c; commit(c.rows?.length ? "The ICP Reality desk made the card" : "ICP Reality card: no fit", "ICP Reality desk", s => {
+      // New values: your old Use / Skip / edits on the card don't carry over, so you decide again (and a written brief turns stale).
+      for (const o of [s.sel, s.edit, s.drop]) for (const k of Object.keys(o || {})) if (k.startsWith("icp:")) delete o[k]; }); })
       .catch(x => toast(String(x.message || x))).finally(() => { ICP_WORKING[e.key] = false; render(); }); }
 });
 document.addEventListener("change", ev => {

@@ -60,7 +60,7 @@ export function cleanFields(raw: unknown): Record<string, IcpField> {
     const value = str(typeof v === "object" && v ? v.value : v, 1200);
     if (!value) continue;
     const evidence = (Array.isArray(v?.evidence) ? v.evidence : []).slice(0, 12).map((e: any) => ({
-      quote: str(e?.quote, 300), url: str(e?.url, 500), date: str(e?.date, 40), platform: str(e?.platform, 80), who: str(e?.who, 120), group: str(e?.group, 4),
+      quote: str(e?.quote, 300), url: /^https?:\/\//i.test(str(e?.url, 500)) ? str(e?.url, 500) : "", date: str(e?.date, 40), platform: str(e?.platform, 80), who: str(e?.who, 120), group: str(e?.group, 4),
     })).filter((e: IcpEvidence) => e.quote || e.url);
     out[k] = { value, status: statusOf(v?.status), ...(evidence.length ? { evidence } : {}) };
   }
@@ -144,6 +144,13 @@ export const CARD_FIELDS: [key: string, label: string][] = [
   ["objective", "Objective"], ["fomo", "FOMO"], ["existing_pattern", "Existing pattern"], ["valid_part", "Valid part"],
   ["knowledge_gap", "Knowledge gap"], ["candidate_pattern", "Candidate pattern"], ["desire", "Desire"], ["higher_stability", "Higher stability"],
 ];
+/** The sheet fields each card field may take its status from. Citing any other field gives "hypothesis". */
+const CARD_FROM: Record<string, string[]> = {
+  current_existence: ["current_existence"], current_stability: ["current_stability", "stability_dependency"],
+  desired_stability: ["desired_stability"], objective: ["objective"], fomo: ["stability_fomo", "opportunity_fomo"],
+  existing_pattern: ["existing_patterns", "existing_beliefs"], knowledge_gap: ["knowledge_gaps", "missing_patterns"],
+  desire: ["human_desires"], higher_stability: ["higher_stability", "achievement"],
+};
 export type CardRow = { id: string; key: string; value: string; status: IcpStatus | "conclusion"; from: string };
 export type IcpCard = { sheetId: number | null; sheetName: string; rows: CardRow[]; split: string; none: string; failed?: boolean; at: number };
 
@@ -172,16 +179,17 @@ ${chosen ? "The founder picked the ICP sheet below. If it truly doesn't fit this
 - desire: the ONE human desire that makes the gain matter
 - higher_stability: what opens up after
 One ICP, one sub-niche, one gap, one method. If the headline needs two, say so in "split" and suggest the split.
-Use only what the sheet says. For every field give "from": the sheet field key the value comes from (for example "existing_patterns"). Keep each value to one or two plain lines.
+Use only what the sheet says. For every field give "from": the sheet field key the value comes from (for example "existing_patterns"). Narrow the sheet line; never add to it. If you add anything the sheet doesn't say, cite no field. Keep each value to one or two plain lines.
 Return JSON {"sheet": the sheet id number or null, "none": "" or why no sheet fits, "fields": {field: {"value": "...", "from": "sheet field key"}}, "split": ""}.`,
     user: `${a.chText}\n\n${a.epText}\n\n${offered.map(sheetText).join("\n\n")}`,
   });
-  const sheet = all.find((s) => s.id === Number(r.sheet)) ?? chosen ?? (offered.length === 1 ? offered[0] : undefined);
+  // Only a sheet the model was shown counts; with the founder's pick, the model's only other answer is "none".
+  const sheet = chosen ?? offered.find((s) => s.id === Number(r.sheet)) ?? (offered.length === 1 ? offered[0] : undefined);
   if (!sheet || str(r.none)) return { ...empty(str(r.none) || "The desk didn't pick a sheet."), sheetId: sheet?.id ?? null, sheetName: sheet?.name ?? "" };
   const rows = CARD_FIELDS.flatMap(([key, label]) => {
     const f = r.fields?.[key], value = str(f?.value, 600);
     if (!value) return [];
-    const from = FIELD_KEYS.has(str(f?.from, 40)) ? str(f?.from, 40) : "";
+    const from = (CARD_FROM[key] ?? []).includes(str(f?.from, 40)) ? str(f?.from, 40) : "";
     // The candidate pattern is always a hypothesis; the valid part is our conclusion; everything else carries its source's status.
     const status: CardRow["status"] = key === "candidate_pattern" ? "hypothesis" : key === "valid_part" ? "conclusion" : from && sheet.fields[from] ? sheet.fields[from].status : "hypothesis";
     return [{ id: label, key, value, status, from }];

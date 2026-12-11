@@ -229,8 +229,8 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
       const icp = b.icp == null || b.icp === ("" as any) ? null : Number(b.icp);
       if (icp != null && !(await getSheet(env, e.channel, icp))) return json({ error: `No ICP sheet ${b.icp} on ${e.channel}.` }, 400);
       await env.DB.prepare("UPDATE episodes SET meta = json_set(meta, '$.stability', json(?), '$.icp', json(?)), updated_at = datetime('now') WHERE key = ?")
-        .bind(JSON.stringify(!!b.stability), JSON.stringify(icp), key).run();
-      return json({ ok: true, stability: !!b.stability, icp });
+        .bind(JSON.stringify(b.stability === true), JSON.stringify(icp), key).run();
+      return json({ ok: true, stability: b.stability === true, icp });
     }
     // Make (or make again) the ICP Reality card without re-running the Brief desk: it joins the Brief's output,
     // so the founder's Use / Skip / edits on the Brief cards stay as they are.
@@ -241,7 +241,9 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
       const icp = await stabilityCard({ env, ep: e, ch: await getChannel(env, e.channel), note: "", get: (d) => getOutput(env, key, d) });
       // A failed call never replaces a card the founder may already be deciding on.
       if (icp.failed) return json({ error: icp.none }, 502);
-      await saveOutput(env, key, "brief", "01-brief.json", { ...out, icp });
+      // Re-read: the Brief desk may have re-run while the model was thinking; never write its old rows back.
+      const now = await getOutput<Record<string, unknown>>(env, key, "brief");
+      await saveOutput(env, key, "brief", "01-brief.json", { ...(now ?? out), icp });
       return json({ icp });
     }
     if (sub === "attention" && m === "POST") return json({ attention: await runAttention(env, key) });
