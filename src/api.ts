@@ -22,6 +22,8 @@ import { DESK_IDS, RESEARCH_SCOPE, SERVER, STAGE1, approvedResearchBrief, channe
 import { channelExists, costOf, createEpisode, getChannel, getEpisode, getOutput, saveOutput, setRun } from "./store";
 import { ICP_FIELDS, ICP_STATUS, cleanConflicts, cleanFields, deleteSheet, draftSheet, getSheet, listSheets, saveSheet, stabilityRules } from "./icp";
 import { ICP_BUDGET, researchSheet } from "./icpresearch";
+import { afterApproval, decideProposal, listProposals, proposeIcpUpdates } from "./learnloop";
+import { freshDays, freshMonths, listLibrary, removeLibraryItem } from "./libraries";
 import { rejectedEvidence, type Register } from "./evidence";
 import { istDay, json } from "./util";
 
@@ -122,7 +124,7 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
     return json({ key, airtable });
   }
 
-  const em = p.match(/^\/api\/episodes\/([A-Z]{2,5}-\d+)(?:\/(history|run|status|rescout|anglebuild|assetfiles|assetfile|sample|find|final|approve|inputread|briefwrite|leadread|research|memory|learn|www|restart|attention|stability|icpcard))?$/);
+  const em = p.match(/^\/api\/episodes\/([A-Z]{2,5}-\d+)(?:\/(history|run|status|rescout|anglebuild|assetfiles|assetfile|sample|find|final|approve|inputread|briefwrite|leadread|research|memory|learn|learnloop|www|restart|attention|stability|icpcard))?$/);
   if (em) {
     const [, key, sub] = em;
     const e = await getEpisode(env, key);
@@ -350,6 +352,8 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
 
     // Founder memory: what the desks recall for this episode (the Writer's update pass reads it), and learn-now for an approved one.
     if (sub === "memory" && m === "GET") return json({ text: await memoryText(env, e.channel, `${e.title}\n${e.context ?? ""}`, { selfKey: key }) });
+    // The learning loop (phase 6, stage 13) again by hand, e.g. after the founder fixed the ICP sheet. Proposes only.
+    if (sub === "learnloop" && m === "POST") { if (!e.meta?.stability) return json({ error: "The learning loop is for Stability episodes." }, 400); return json(await proposeIcpUpdates(env, key)); }
     if (sub === "learn" && m === "POST") { if (e.meta?.stage !== "approved") return json({ error: "Only approved episodes are learned from." }, 400); return json(await learnEpisode(env, key)); }
 
     // Store the approved edition before updating Airtable. A sync retry uses the same edition.
@@ -415,6 +419,8 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
             .bind(DESK_IDS.length,JSON.stringify(edition),key,e.progress,prior?.id || "").run();
           if (!updated.meta.changes) return json({ error: "This episode changed during approval. Reload before trying again." }, 409);
           ctx.waitUntil(learnEpisode(env,key,snap).catch(x=>console.warn("memory failed",key,String(x))));
+          // Stability mode (phase 6): libraries, hook verdicts and corrections, and the ICP proposals. Off: returns at once.
+          if (e.meta?.stability) ctx.waitUntil(afterApproval(env,key,snap).catch(x=>console.warn("stage 13 failed",key,String(x))));
         }
       }
       if (!edition || e.progress !== DESK_IDS.length && !b.files) return json({ error: "Save an approved production edition first." }, 409);
@@ -518,8 +524,10 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
     // Edit profile and How the desks think. Only these fields; a null lens goes back to the built-in one.
     // dmReady (Stability mode, phase 4): resources ready to send by comment DM; the comment-keyword CTA is pending until listed.
     // anchors (Stability mode, phase 5): the founder's anchor headlines, edited only on the Headline Desk screen.
+    // freshMonths (Stability mode, phase 6): the reuse libraries' freshness window, edited only on the Reuse library screen.
     const P = ["northStar", "position", "message", "icp", "notIcp", "voice", "ctas", "formulas", "about", "dmReady", "anchors"];
     if (b.profile) for (const k of P) if (b.profile[k] !== undefined) profile[k] = b.profile[k];
+    if (b.profile?.freshMonths !== undefined) profile.freshMonths = freshMonths({ freshMonths: b.profile.freshMonths });
     if (b.lens !== undefined) { if (b.lens) profile.lens = b.lens; else delete profile.lens; }
     if (b.name && String(b.name).trim()) await env.DB.prepare("UPDATE channels SET name = ? WHERE key = ?").bind(String(b.name).trim().slice(0, 80), chKey).run();
     if (typeof b.autoOpus === "boolean") profile.autoOpus = b.autoOpus;
@@ -533,7 +541,24 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
   }
 
   // The ICP Library (Stability pipeline): the channel's sheets, one per sub-niche. Draft saves nothing.
-  if (p === "/api/icp" && m === "GET") return json({ sheets: await listSheets(env, chKey), fields: ICP_FIELDS, statuses: ICP_STATUS });
+  if (p === "/api/icp" && m === "GET") {
+    // Phase 6: the learning loop's open proposals ride along only when there are any (the reply is otherwise unchanged).
+    const proposals = await listProposals(env, chKey);
+    return json({ sheets: await listSheets(env, chKey), fields: ICP_FIELDS, statuses: ICP_STATUS, ...(proposals.length ? { proposals } : {}) });
+  }
+  const pm = p.match(/^\/api\/icp\/proposals\/(\d+)$/);
+  if (pm && m === "POST") {
+    const b = await body<{ accept?: boolean }>(req);
+    try { return json({ ok: true, ...(await decideProposal(env, chKey, Number(pm[1]), b.accept === true)) }); }
+    catch (x) { return json({ error: String((x as Error).message ?? x).slice(0, 300) }, 400); }
+  }
+  // The reuse libraries (phase 6): browse and remove, per channel. Removing hides the row from every desk for good.
+  if (p === "/api/libraries" && m === "GET") {
+    const ch = await getChannel(env, chKey), lib = await listLibrary(env, chKey, freshDays(ch));
+    return lib ? json({ ...lib, freshMonths: freshMonths(ch) }) : json({ error: "The libraries aren't set up yet (migration 0016)." }, 503);
+  }
+  const lm = p.match(/^\/api\/libraries\/(evidence_items|case_library|metric_library|pattern_library)\/(\d+)$/);
+  if (lm && m === "DELETE") return (await removeLibraryItem(env, chKey, lm[1], Number(lm[2]))) ? json({ ok: true }) : json({ error: "No such library item." }, 404);
   if (p === "/api/icp/draft" && m === "POST") {
     const b = await body<{ name?: string; about?: string }>(req), name = String(b.name ?? "").trim().slice(0, 120), about = String(b.about ?? "").trim().slice(0, 6000);
     if (!name || !about) return json({ error: "Name the sub-niche and describe it first." }, 400);

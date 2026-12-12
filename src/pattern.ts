@@ -25,6 +25,7 @@ import { keptCard } from "./stability";
 import { BASELINE_RULE, PLAIN, TRUTH, approvedResearchBrief, channelText, dossierMd, draftText, episodeText, founderKnowledge, type Ctx } from "./desks";
 import { snapOf, stabDossier, type Snap } from "./desks2";
 import type { Register } from "./evidence";
+import { freshDays, libraryPatterns } from "./libraries";
 
 const OPUS = "anthropic/claude-opus-5.5";
 /** The per-build cap (spec: about $0.15–0.40 an episode on Opus). The estimate is the worst case, not the usual cost. */
@@ -208,11 +209,19 @@ export async function buildPattern(c: Ctx): Promise<Pattern> {
   const counter = (co?.counter ?? []).filter((x: any) => sn.sel?.[`counter:${x.id}`] === "use").map((x: any) => `- ${x.id} (${x.kind ?? "Objection"}): ${x.text}${x.answer ? ` · honest answer: ${x.answer}` : ""}`).join("\n");
   const method = founderMethod(c, sn), note = await draftText(c, sn);
   const offers = offerLines(c.ch);
+  // Phase 6, spec: "Check the Pattern Library first." Patterns the founder approved on earlier episodes of this channel
+  // that match this sub-niche and gap: reference only. Their evidence ids belong to other episodes, so every id and
+  // evidence line is taken out (the honesty pass would remove any that slipped through anyway).
+  const card0 = b?.icp, sub = card0?.rows?.find((x) => x.key === "sub_niche")?.value || card0?.sheetName || "";
+  const gap = card0?.rows?.find((x) => x.key === "knowledge_gap")?.value || "";
+  const libPats = await libraryPatterns(c.env, { channel: c.ep.channel, episode: c.ep.key, sheet: Number((c.ep.meta as any)?.icp) || card0?.sheetId || null, days: freshDays(c.ch), about: [gap, sub, c.ep.title, card0?.rows?.find((x) => x.key === "candidate_pattern")?.value].filter(Boolean).join(" ") });
+  const library = libPats.map((p) => `### ${p.name} (approved on ${p.episode}, ${p.checked}${p.subniche ? `, for ${p.subniche}` : ""})\nGap: ${p.gap}\n${String(p.md).split("\n").filter((l) => !/^- Evidence:/.test(l) && !/^## The approved pattern/.test(l)).map((l) => l.replace(/^#{1,6}\s*/, "- ")).join("\n").replace(/\s*[[(]?\bE\d{3,4}\b[\])]?/g, "")}`).join("\n\n");
   const parts: [string, string, number][] = [
     ["Channel", channelText(c.ch), 2500],
     ["Episode", episodeText(c), 3000],
     ["The ICP Reality card the founder approved (each line keeps its evidence status)", card.map((x) => `- ${x.label} [${x.status}]: ${x.value}`).join("\n") || "(no card approved: work from the brief)", 3000],
     ["The founder's own method and notes (build on this; never replace it)", method || "(the founder wrote no method for this episode: propose one, clearly as ours)", 7000],
+    ["The Pattern Library: patterns the founder approved on earlier episodes (reference only; the founder's method for THIS episode outranks them; if one fits this sub-niche and gap, extend it instead of starting from zero, and say so in how_built_on; never copy its examples or cases as evidence here)", library, 5000],
     ["The approved brief", brief, 7000],
     ["What they already know (the founder's approved note)", note, 2500],
     ["Evidence you may cite (kept research, Mechanism desk and KPI desk, with ids)", `${stab.text}\n\n${stab.register}`, 16000],

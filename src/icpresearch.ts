@@ -132,7 +132,9 @@ export function estimateUsd(model: string, inputChars: number, maxOut: number, f
 }
 /** One model call, then JSON. A bad answer stops the run (no second paid call), so the guard's estimate holds. */
 async function askOnce<T>(env: Env, a: { episode: string; what: string; model: string; maxTokens: number; system: string; user: string }): Promise<T> {
-  const r = await complete(env, { ...a, fallback: env.MODEL_CHECK });
+  // exact (phase 6, Phase 3 open item m7): this run's tag is never boosted today (it isn't an episode), but the guard's
+  // estimate must not depend on that, so the room is pinned the same way the Pattern Builder's is.
+  const r = await complete(env, { ...a, fallback: env.MODEL_CHECK, exact: true });
   const j = r.cut ? null : parseJson<T>(r.text);
   if (!j) throw new Error(`${a.what}: the answer ${r.cut ? "was cut off" : "wasn't valid JSON"}, so the run stopped. The sheet is unchanged; try again.`);
   return j;

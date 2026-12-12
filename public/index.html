@@ -1336,7 +1336,7 @@ function renderNav(){
   const c = document.getElementById("crumbs");
   const base = `<button data-go="channel">${state.ch}</button>`;
   if (state.view === "episode") { const e = EPISODES.find(x => x.key === state.ep), p = PHASES.find(x => x.id === state.phase); c.innerHTML = base + `<span>/</span><button data-go-ep="${e.key}">${esc(e.key)}</button>${p ? `<span>/</span><b>${p.name}</b>` : ""}`; }
-  else c.innerHTML = base + `<span>/</span><b>${{board:"Board", profile:"Channel profile", library:"Research library", headlines:"Headline Desk"}[state.chTab]}</b>`;
+  else c.innerHTML = base + `<span>/</span><b>${{board:"Board", profile:"Channel profile", library:"Research library", headlines:"Headline Desk", reuse:"Reuse library"}[state.chTab]}</b>`;
 }
 
 /* ---------- Channel home: its episodes, profile and library ---------- */
@@ -1421,9 +1421,11 @@ function renderBoard(){
     <p class="note" style="margin:12px 2px 0">Edit a headline or its context here and it saves to Airtable. ▶ on a new headline makes it an episode and runs the desks to your first turn.</p>`;
 }
 function renderChannelHome(){
-  const tabs = [["board","Board"],["profile","Channel profile"],["library","Research library"],["headlines","Headline Desk"]];
-  const body = state.chTab === "profile" ? renderChannel() : state.chTab === "library" ? renderLibrary() : state.chTab === "headlines" ? renderHeadlineDesk() : renderBoard();
-  return `<div class="head"><div class="grow"><h1>${state.ch} · ${esc(CHANNEL.name)}</h1><p class="sub">${state.chTab === "profile" || state.chTab === "library" ? "Open an episode to follow its steps. Each step shows what the desks found, and you can change any of it." : state.chTab === "headlines" ? "The Headline Intelligence Desk: find, improve and check headlines before any script run. Airtable is read only here." : "Your control board: every headline in Airtable, where it is, and the run controls. Changes sync back to Airtable."}</p></div><span class="example">Example data</span></div>
+  // The Reuse library (Stability pipeline, phase 6) appears only once the channel has a Stability episode, so an
+  // off-mode channel's screens are exactly as before.
+  const tabs = [["board","Board"],["profile","Channel profile"],["library","Research library"],["headlines","Headline Desk"], ...(EPISODES.some(e => e.stability) || state.chTab === "reuse" ? [["reuse","Reuse library"]] : [])];
+  const body = state.chTab === "profile" ? renderChannel() : state.chTab === "library" ? renderLibrary() : state.chTab === "headlines" ? renderHeadlineDesk() : state.chTab === "reuse" ? renderReuseLibrary() : renderBoard();
+  return `<div class="head"><div class="grow"><h1>${state.ch} · ${esc(CHANNEL.name)}</h1><p class="sub">${state.chTab === "profile" || state.chTab === "library" ? "Open an episode to follow its steps. Each step shows what the desks found, and you can change any of it." : state.chTab === "headlines" ? "The Headline Intelligence Desk: find, improve and check headlines before any script run. Airtable is read only here." : state.chTab === "reuse" ? "What Stability episodes taught this channel: approved evidence, cases, metrics and patterns the desks reuse." : "Your control board: every headline in Airtable, where it is, and the run controls. Changes sync back to Airtable."}</p></div><span class="example">Example data</span></div>
   <div class="channel-folders" role="group" aria-label="Channel sections">${tabs.map(([id,l]) => `<button data-ch="${id}" aria-pressed="${state.chTab === id}">${l}</button>`).join("")}</div>${body}`;
 }
 
@@ -1863,8 +1865,69 @@ function icpLibraryPanel(){
   const body = !icpApi ? `<p class="note" style="margin:0">The ICP Library needs the live app.</p>` : !lib ? `<p class="note" style="margin:0">${lib === null ? "Couldn't load the ICP Library." : "Loading…"}</p>`
     : !sheets.length ? `<p class="note" style="margin:0">No sheets yet. Add one per sub-niche: describe who they are and Haiku drafts the sheet. Nothing is saved until you click Save.</p>`
     : sheets.map(s => `<div class="check"><span><b>${esc(s.name)}</b> <span class="note">${Object.keys(s.fields || {}).length} fields</span><br>${count(s)}</span><span style="display:flex;gap:6px"><button class="btn sm" data-icpedit="${s.id}">Edit</button><button class="btn sm ghost" data-icpdel="${s.id}">Delete</button></span></div>`).join("");
-  return `<div class="panel" style="grid-column:1/-1"><div class="panel-h"><h2 class="grow">ICP Library</h2><span class="note">Stability mode reads these</span><button class="btn sm" data-icpedit="new">+ New sheet</button></div><div class="panel-b">${body}</div></div>`;
+  return `<div class="panel" style="grid-column:1/-1"><div class="panel-h"><h2 class="grow">ICP Library</h2><span class="note">Stability mode reads these</span><button class="btn sm" data-icpedit="new">+ New sheet</button></div><div class="panel-b">${body}${icpProposalsHTML(lib)}</div></div>`;
 }
+/* The learning loop (Stability pipeline, phase 6, stage 13): what approved episodes propose for the sheets. Shown only
+   when there are open proposals; nothing changes on a sheet until you click Accept. */
+const ICP_PROP_KIND = {language:"New language", gap:"Knowledge gap", status:"Status", question:"New question"};
+function icpProposalsHTML(lib){
+  const P = lib?.proposals || []; if (!P.length) return "";
+  const what = p => p.kind === "language" ? `Add “${esc(p.proposed)}” to the language list`
+    : p.kind === "question" ? `Add the research question: ${esc(p.proposed)}`
+    : p.kind === "gap" ? (p.proposed === "refuted" ? `The gap looks contradicted. Accepting lists it under “Research disagrees” for you to decide (your value isn't changed).` : `The gap is confirmed${p.status_to ? `: ${icpPill(p.status_to)} with this evidence` : ". The evidence is added to the field"}.`)
+    : `${esc(p.field)}: ${icpPill(p.status_to)} with this evidence`;
+  return `<h3 style="margin:16px 0 6px;font-size:13px">Proposed by approved episodes · ${P.length}</h3><p class="note" style="margin:0 0 6px">From the evidence you kept. Statuses only go up with observed evidence, never to Verified, and never on your Founder fields. Nothing changes until you accept.</p>`
+    + P.map(p => `<div class="check" data-icpprop-row="${p.id}"><span><span class="pill info">${ICP_PROP_KIND[p.kind] || esc(p.kind)}</span> <b>${esc(p.sheet_name || "")}</b> <span class="note">from ${esc(p.episode)}</span><br>${what(p)}${p.current ? `<br><span class="note">Now: ${esc(p.current)}</span>` : ""}${p.why ? `<br><span class="note">Why: ${esc(p.why)}</span>` : ""}${(p.evidence || []).length ? `<br><span class="note">${p.evidence.map(x => `${esc(x.eid)} <a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.platform || "source")}</a>${x.quote ? ` “${esc(x.quote)}”` : ""}`).join(" · ")}</span>` : ""}</span>
+      <span style="display:flex;gap:6px"><button class="btn sm primary" data-icpprop="${p.id}" data-accept="1">Accept</button><button class="btn sm ghost" data-icpprop="${p.id}">Dismiss</button></span></div>`).join("");
+}
+document.addEventListener("click", ev => {
+  const t = ev.target.closest("[data-icpprop]"); if (!t || t.disabled || !icpApi) return;
+  t.disabled = true;
+  icpApi.decide(t.dataset.icpprop, !!t.dataset.accept).then(() => icpApi.list()).then(() => { render(); toast(t.dataset.accept ? "Accepted. The sheet is updated." : "Dismissed."); })
+    .catch(x => { t.disabled = false; toast(String(x.message || x)); });
+});
+
+/* The Reuse library (Stability pipeline, phase 6): what the founder approved in earlier episodes, per channel. The
+   Stability desks read it before searching; an item past the freshness window is re-checked before it counts. */
+const LIB_DATA = {}; let libApi = null; // live: {load, remove, setFresh}
+const LIB_KINDS = [["evidence_items","Evidence","The Mechanism desk reads these"],["case_library","Cases","The Case hunter reads these"],["metric_library","Metrics","The KPI desk reads these"],["pattern_library","Patterns","The Pattern Builder reads these, as reference only"]];
+function libLoad(){ if (!libApi || LIB_DATA[state.ch] !== undefined) return; LIB_DATA[state.ch] = false;
+  const ch = state.ch; libApi.load().then(d => { LIB_DATA[ch] = d; render(); }).catch(x => { LIB_DATA[ch] = null; LIB_DATA[ch + ":note"] = String(x.message || x); render(); }); }
+function libRow(t, r){
+  const fresh = r.fresh ? `<span class="pill ok" title="Checked within the freshness window">checked ${esc(r.checked)}</span>` : `<span class="pill warn" title="Past the freshness window: a desk re-reads the page before it counts">re-check · ${esc(r.checked)}</span>`;
+  const src = r.url ? ` <a href="${esc(r.url)}" target="_blank" rel="noopener">${esc(r.source || "source")}</a>` : "";
+  const text = t === "evidence_items" ? `${esc(r.claim)}${r.excerpt ? `<br><span class="note">“${esc(r.excerpt)}”</span>` : ""}`
+    : t === "case_library" ? `<b>${esc(r.name || r.brand)}</b> <span class="pill">${esc(r.class)}</span> <span class="pill">tier ${esc(r.tier)}</span><br>${esc(r.changed)}${r.result ? ` · ${esc(r.result)}` : ""}${r.quote ? `<br><span class="note">“${esc(r.quote)}”</span>` : ""}`
+    : t === "metric_library" ? `<b>${esc(r.name)}</b> <span class="pill">${r.item === "experiment" ? "test tool" : "metric"}</span>${r.platform ? ` <span class="note">${esc(r.platform)}</span>` : ""}<br>${esc(r.tells)}${r.place ? `<br><span class="note">Where: ${esc(r.place)}</span>` : ""}`
+    : `<b>${esc(r.name)}</b>${r.subniche ? ` <span class="note">for ${esc(r.subniche)}</span>` : ""}<br>${esc(r.gap)}<details><summary class="note">The approved pattern</summary><div class="note" style="white-space:pre-wrap">${esc(r.md)}</div></details>`;
+  const pd = r.proves || r.doesnt_prove ? `<br><span class="note">${r.proves ? `Proves: ${esc(r.proves)}` : ""}${r.doesnt_prove ? ` · Doesn't prove: ${esc(r.doesnt_prove)}` : ""}</span>` : "";
+  return `<div class="check"><span>${t === "pattern_library" ? `<span class="pill ok">approved ${esc(r.checked)}</span>` : fresh} <span class="pill">${esc(r.evidence_type)}</span> <span class="note">${esc(r.episode)}${r.eid ? ` · ${esc(r.eid)}` : ""}</span>${src}<br>${text}${pd}</span>
+    <span><button class="btn sm ghost" data-libdel="${t}:${r.id}" title="No desk reads it again; a later approval won't bring it back">Remove</button></span></div>`;
+}
+function renderReuseLibrary(){
+  if (!libApi) return `<div class="panel"><div class="panel-b note">The Reuse library needs the live app.</div></div>`;
+  libLoad();
+  const D = LIB_DATA[state.ch];
+  if (!D) return `<div class="panel"><div class="panel-b note">${D === null ? `Couldn't load the Reuse library. ${esc(LIB_DATA[state.ch + ":note"] || "")}` : "Loading…"}</div></div>`;
+  const months = D.freshMonths || 6;
+  const head = `<div class="panel"><div class="panel-b"><p class="note" style="margin:0 0 8px">Only what you approved goes in: the evidence and cases you kept when you OK'd a dossier, the KPI block, and the pattern you approved. Stability desks check here before searching. An item still gets its own E-id in each episode and goes through every honesty check; one older than the freshness window is re-checked (its page re-read) before it counts.</p>
+    <label for="lib-fresh" style="display:inline-flex;flex-direction:row;align-items:center;gap:8px;margin:0">Freshness window <select id="lib-fresh" data-libfresh style="width:auto">${[1,2,3,6,9,12,18,24,36].map(n => `<option value="${n}" ${n === months ? "selected" : ""}>${n} month${n === 1 ? "" : "s"}</option>`).join("")}</select></label></div></div>`;
+  return head + LIB_KINDS.map(([t, l, who]) => { const R = D[t] || [];
+    return `<div class="panel"><div class="panel-h"><h2 class="grow">${l} · ${R.length}</h2><span class="note">${who}</span></div><div class="panel-b">${R.length ? R.map(r => libRow(t, r)).join("") : `<p class="note" style="margin:0">Nothing yet. It fills as you approve Stability episodes.</p>`}</div></div>`; }).join("");
+}
+document.addEventListener("click", ev => {
+  const t = ev.target.closest("[data-libdel]"); if (!t || t.disabled || !libApi) return;
+  const [table, id] = t.dataset.libdel.split(":");
+  if (!confirm("Remove this from the library? No desk will read it again, and a later approval won't bring it back.")) return;
+  t.disabled = true;
+  libApi.remove(table, id).then(() => { const D = LIB_DATA[state.ch]; if (D?.[table]) D[table] = D[table].filter(r => String(r.id) !== id); render(); toast("Removed from the library."); })
+    .catch(x => { t.disabled = false; toast(String(x.message || x)); });
+});
+document.addEventListener("change", ev => {
+  const t = ev.target.closest("[data-libfresh]"); if (!t || !libApi) return;
+  const n = Number(t.value);
+  libApi.setFresh(n).then(() => { delete LIB_DATA[state.ch]; render(); toast(`Freshness window: ${n} month${n === 1 ? "" : "s"}.`); }).catch(x => toast(String(x.message || x)));
+});
 const ICP_NEEDS_EV = ["observed_once","observed_repeatedly","verified"]; // phase 1 QC M3: these need at least one evidence item
 // Who the source is. Only people in the group (audience) and what you attach yourself count toward Observed (QC I1).
 const ICP_KIND = {audience:"in the group", research:"research", official:"official", press:"press", founder:"added by you"}, ICP_COUNTS = ["audience","founder"];
@@ -2222,11 +2285,13 @@ function hookSection(e){
     const checks = HOOK_CHECKS.map(([k, l]) => { const [v, why] = (x.checks || {})[k] || ["FAIL", ""]; return `<span class="pill ${v === "PASS" ? "ok" : "bad"}" title="${esc(why)}">${l} ${v === "PASS" ? "✓" : "✗"}</span>`; }).join(" ");
     const fails = HOOK_CHECKS.map(([k, l]) => [l, ...((x.checks || {})[k] || [])]).filter(([, v]) => v !== "PASS");
     const lines = x.narrator && x.founder ? `<p class="cb-logline"><b>Narrator:</b> ${inlineText(x.narrator)}</p><p class="cb-logline"><b>Founder:</b> ${inlineText(x.founder)}</p>` : `<p class="cb-logline">${inlineText(text)}</p>`;
-    const can = edited || x.pickable;
+    const can = edited || x.pickable, rej = (ES.hookRejects || {})[x.id];
+    // Phase 6: "Not this one" keeps your reason; the approved episode teaches it to later Hook Builder and Headline Desk runs.
+    const reject = picked ? "" : rej ? `<span class="pill bad" title="${esc(rej.reason)}">Not this one</span><button class="btn sm ghost" data-hookunreject="${esc(x.id)}">Bring back</button>` : `<button class="btn sm ghost" data-hookreject="${esc(x.id)}" title="Say why: later hooks learn from it">Not this one…</button>`;
     return `<div class="angle cb ${picked ? "picked" : ""}"><div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><h3>${esc(x.label)} · ${esc(HOOK_ROUTES[x.route] || x.route)}</h3><span>${x.narrator && x.founder ? `<span class="pill acc">Founder-led</span>` : ""}<span class="pill">${esc(x.mechanism)}</span></span></div>
       ${lines}${x.evidence.length ? `<p class="note" style="margin:2px 0">Evidence (off-mic) ${evIds(x.evidence)}</p>` : ""}
       <p style="margin:6px 0;line-height:1.9">${checks}</p>${edited ? `<p class="note" style="margin:0">Edited by you: the checks were for the Hook Builder's version.</p>` : fails.length ? `<ul class="note" style="margin:0 0 6px;padding-left:18px">${fails.map(([l, , why]) => `<li><b>${esc(l)}:</b> ${esc(why || "fails")}</li>`).join("")}</ul>` : ""}
-      <div style="display:flex;gap:6px;align-items:center;margin-top:auto">${picked ? '<span class="pill acc">Your pick</span>' : `<button class="btn sm primary" data-hookpick="${esc(x.id)}" ${can ? "" : `disabled title="A number or case with no kept source: edit it first, or pick another."`}>Use this hook</button>`}<button class="btn sm" data-edit="hook|${esc(x.id)}">Edit</button></div></div>`; };
+      ${rej ? `<p class="note" style="margin:0 0 6px"><b>Why not:</b> ${esc(rej.reason)}</p>` : ""}<div style="display:flex;gap:6px;align-items:center;margin-top:auto;flex-wrap:wrap">${picked ? '<span class="pill acc">Your pick</span>' : `<button class="btn sm primary" data-hookpick="${esc(x.id)}" ${can ? "" : `disabled title="A number or case with no kept source: edit it first, or pick another."`}>Use this hook</button>`}<button class="btn sm" data-edit="hook|${esc(x.id)}">Edit</button>${reject}</div></div>`; };
   const map = (H.map || []).length ? `<ol class="pv cb-beats">${H.map.map(m => `<li><b>${esc(m.section)}</b><span>Answers: ${esc(m.answers || "—")}</span><span class="note" style="display:block">Opens: ${esc(m.opens || "—")} · ~${m.words} words</span></li>`).join("")}</ol>` : `<p class="note">No map came back.</p>`;
   const P = H.plan || {parts:[]}, mins = fmtLen(P.seconds || 0);
   const plan = P.split ? `<p class="note" style="margin:0 0 6px">About ${P.words} words, ~${mins} at 3 words a second (an estimate): over 3 minutes, so ${P.parts.length} parts of about 90 seconds, each with its own short hook.</p><ol class="note" style="margin:0;padding-left:18px">${P.parts.map(p => `<li><b>Part ${p.n}</b> · ~${fmtLen(p.seconds)} · ${p.sections.map(i => esc((H.map[i] || {}).section || "")).join(" → ")}<br>Hook: ${p.n === 1 ? (C ? `your pick, ${esc(C.text.split("\n")[0])}` : "the hook you pick") : esc(p.hook || "none yet: the Writer writes one")}</li>`).join("")}</ol>`
@@ -2243,6 +2308,13 @@ function pickHook(id){
   commit(`Picked the hook · ${x.label}`, "You", s => { s.chosenHook = {id:x.id, label:x.label, text, narrator:x.narrator && x.founder ? x.narrator.trim() : "", founder:x.narrator && x.founder ? x.founder.trim() : "", format:x.narrator && x.founder ? "founder" : "single", at:(HOOKS[state.ep] || {}).at || 0}; markStale(s); });
 }
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-hookpick]"); if (!t || t.disabled) return; if (stabEp()) pickHook(t.dataset.hookpick); });
+document.addEventListener("click", ev => {
+  const t = ev.target.closest("[data-hookreject],[data-hookunreject]"); if (!t || t.disabled || !stabEp()) return;
+  if (t.dataset.hookunreject) { const id = t.dataset.hookunreject; commit("Brought a hook back", "You", s => { if (s.hookRejects) delete s.hookRejects[id]; }); return; }
+  const x = live("hook").find(h => h.id === t.dataset.hookreject); if (!x) return;
+  const reason = (prompt(`Why not ${x.label}? One line. When this episode is approved, later hooks learn from it.`) || "").trim().slice(0, 300); if (!reason) return;
+  commit(`Rejected the hook · ${x.label}`, "You", s => { s.hookRejects = {...(s.hookRejects || {}), [x.id]: {reason, text:hookText(x), label:x.label, at:Date.now()}}; });
+});
 /* The Story checklist in Stability mode also needs the hook. */
 const HOOK_CHECK = ["hook","Hook picked","The script opens on it word for word", () => !!(ES.chosenHook || {}).text, "s-hook"];
 const storyChecks = () => stabEp() ? [HOOK_CHECK, ...STORY_CHECKS] : STORY_CHECKS;
@@ -2704,9 +2776,11 @@ function evLine(kind, x){
 }
 const srcLink = u => /^https?:\/\//i.test(u || "") ? ` <a class="linkish" href="${esc(u)}" target="_blank" rel="noopener">${esc(domain(u) || "source")}</a>` : "";
 /* Mechanism desk (spec stage 6): why the candidate method could work, what points the other way, when it fails. */
+/* Phase 6: an item that came from the channel's Reuse library says so, with the date it was checked. */
+const libPill = x => x && x.library ? ` <span class="pill ${x.recheck ? "warn" : "info"}" title="${x.recheck ? "Past the freshness window and not confirmed: re-check the page before relying on it" : "Reused from the library: not searched again for this episode"}">from library (checked ${esc(x.library)})${x.recheck ? " · re-check" : ""}</span> ` : "";
 function mechanismPanel(){
   const m = stabEp() && MECH[state.ep]; if (!m) return "";
-  const item = x => `<li>${x.lead ? `<span class="pill warn" title="The page wasn't opened: a lead to check, not evidence, and no evidence id">lead · not opened</span> ` : evKey(evUrl("mechanism", x.src, x.claim))}${x.evidence_type ? `<b>${esc(x.evidence_type)}</b> · ` : ""}${esc(x.claim)}${srcLink(x.src)}${x.excerpt ? `<br><span class="note"><q>${esc(x.excerpt)}</q></span>` : ""}${x.proves || x.doesnt_prove ? `<br><span class="note">${x.proves ? `proves: ${esc(x.proves)}` : ""}${x.doesnt_prove ? ` · <span class="limits">doesn't prove: ${esc(x.doesnt_prove)}</span>` : ""}</span>` : ""}</li>`;
+  const item = x => `<li>${libPill(x)}${x.lead ? `<span class="pill warn" title="The page wasn't opened: a lead to check, not evidence, and no evidence id">lead · not opened</span> ` : evKey(evUrl("mechanism", x.src, x.claim))}${x.evidence_type ? `<b>${esc(x.evidence_type)}</b> · ` : ""}${esc(x.claim)}${srcLink(x.src)}${x.excerpt ? `<br><span class="note"><q>${esc(x.excerpt)}</q></span>` : ""}${x.proves || x.doesnt_prove ? `<br><span class="note">${x.proves ? `proves: ${esc(x.proves)}` : ""}${x.doesnt_prove ? ` · <span class="limits">doesn't prove: ${esc(x.doesnt_prove)}</span>` : ""}</span>` : ""}</li>`;
   return `<div class="panel" style="margin-top:12px"><div class="panel-h"><h2 class="grow">Why it could work <span class="note" style="font-weight:400">· Mechanism desk</span></h2></div><div class="panel-b">
     ${m.failed ? `<div class="callout">${esc(m.failed)}</div>` : ""}${m.skipped && !m.mechanism ? `<p class="note">${esc(m.skipped)}</p>` : ""}
     ${m.mechanism ? `<p><span class="pill warn">Our reading of the evidence</span> ${esc(m.mechanism)}</p>` : ""}
@@ -2722,8 +2796,8 @@ function kpiPanel(){
   const x = k.experiment;
   return `<div class="panel" style="margin-top:12px"><div class="panel-h"><h2 class="grow">How they check it worked <span class="note" style="font-weight:400">· KPI desk${k.platform ? ` · ${esc(k.platform)}'s own pages` : ""}</span></h2></div><div class="panel-b">
     ${k.failed ? `<div class="callout">${esc(k.failed)}</div>` : ""}${k.skipped ? `<p class="note">${esc(k.skipped)}</p>` : ""}
-    ${k.metrics?.length ? `<h3>Metrics</h3><ul>${k.metrics.map(m => `<li>${evKey(evUrl("kpi", m.src, m.name))}<b>${esc(m.name)}</b>${m.where ? ` · ${esc(m.where)}` : ""}${m.step ? ` <span class="pill">${esc(m.step)}</span>` : ""}<br>${esc(m.tells)}${srcLink(m.src)}</li>`).join("")}</ul>` : !k.failed && !k.skipped ? `<p class="note">No metric could be confirmed on the platform's own pages, so none is listed.</p>` : ""}
-    ${x ? `<h3>The platform's own test</h3><p>${evKey(evUrl("kpi", x.src, x.name))}<b>${esc(x.name)}</b>: ${esc(x.tests)}${x.eligibility ? ` · who can use it: ${esc(x.eligibility)}` : ""}${x.duration ? ` · how long: ${esc(x.duration)}` : ""}${srcLink(x.src)}</p>` : ""}
+    ${k.metrics?.length ? `<h3>Metrics</h3><ul>${k.metrics.map(m => `<li>${evKey(evUrl("kpi", m.src, m.name))}${libPill(m)}<b>${esc(m.name)}</b>${m.where ? ` · ${esc(m.where)}` : ""}${m.step ? ` <span class="pill">${esc(m.step)}</span>` : ""}<br>${esc(m.tells)}${srcLink(m.src)}</li>`).join("")}</ul>` : !k.failed && !k.skipped ? `<p class="note">No metric could be confirmed on the platform's own pages, so none is listed.</p>` : ""}
+    ${x ? `<h3>The platform's own test</h3><p>${evKey(evUrl("kpi", x.src, x.name))}${libPill(x)}<b>${esc(x.name)}</b>: ${esc(x.tests)}${x.eligibility ? ` · who can use it: ${esc(x.eligibility)}` : ""}${x.duration ? ` · how long: ${esc(x.duration)}` : ""}${srcLink(x.src)}</p>` : ""}
     ${k.manual_rule ? `<div class="kv"><span>No test tool</span><p>${esc(k.manual_rule)}</p><span>Decision rule</span><p>${esc(k.decision_rule)}</p>${k.limits?.length ? `<span>What the numbers can't tell</span><p class="limits">${k.limits.map(esc).join(" · ")}</p>` : ""}</div>` : ""}
     <p class="note" style="margin:8px 0 0">Never a "good" number: the rule compares with their own baseline.</p></div></div>`;
 }
@@ -2732,7 +2806,7 @@ const CASE_CLASS = {"implementation":["","Implementation · shows it was done"],
 function hunterLine(m){
   if (!stabEp() || !m.class) return "";
   const [cls, label] = CASE_CLASS[m.class] || ["", m.class], f = m.fit || {};
-  return `<div class="chips"><span class="pill ${cls}">${esc(label)}</span><span>Tier ${esc(m.tier)}</span><span title="0–3 each">Same move ${f.same_move ?? 0}/3 · similar business ${f.similar_business ?? 0}/3 · measured ${f.measured ?? 0}/3</span></div>
+  return `<div class="chips"><span class="pill ${cls}">${esc(label)}</span><span>Tier ${esc(m.tier)}</span><span title="0–3 each">Same move ${f.same_move ?? 0}/3 · similar business ${f.similar_business ?? 0}/3 · measured ${f.measured ?? 0}/3</span>${libPill(m)}</div>
     <div class="kv">${m.changed ? `<span>What they changed</span><p>${esc(m.changed)}${m.tool ? ` · ${esc(m.tool)}` : ""}</p>` : ""}${m.result ? `<span>Result as stated</span><p>${esc(m.result)}</p>` : ""}${m.other_changes ? `<span>Also changed</span><p class="limits">${esc(m.other_changes)}</p>` : ""}${m.quote ? `<span>On the page</span><p><q>${esc(m.quote)}</q></p>` : ""}</div>`;
 }
 function hunterPanel(){

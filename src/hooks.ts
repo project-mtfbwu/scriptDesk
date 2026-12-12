@@ -24,6 +24,7 @@ import { BASELINE_RULE, PLAIN, TRUTH, channelText, episodeText, type Ctx } from 
 import { stabDossier, type Snap } from "./desks2";
 import { RESULT } from "./pattern";
 import { recallJourney } from "./journey-memory";
+import { examplesText, recallExamples } from "./examples";
 
 /** Spoken words a second (the page's SAY_WPS): the length plan's clock. */
 export const WPS = 3;
@@ -142,6 +143,8 @@ export async function buildHooks(c: Ctx, sn: Snap, patternMd: string): Promise<H
   const card = keptCard(b?.icp, sn);
   const subniche = [cardValue(b?.icp, sn, "sub_niche"), b?.icp?.sheetName].map((x) => String(x ?? "").trim()).find(Boolean) || cardValue(b?.icp, sn, "niche") || "";
   const examples = await recallJourney(c.env, c.ep.channel, `${c.ep.title}\n${patternMd.slice(0, 1500)}`, c.ep.key);
+  // Phase 6: the founder's approved and rejected hooks (with why) and their hook corrections, from journey memory.
+  const verdicts = examplesText(await recallExamples(c.env, c.ep.channel, `${c.ep.title}\n${subniche}\n${patternMd.slice(0, 1000)}`, { types: ["hook", "correction"], selfKey: c.ep.key, n: 8 }));
   const user = [
     channelText(c.ch), episodeText(c),
     `The sub-niche: ${subniche || "(not set on the card: name the audience the brief names)"}`,
@@ -150,7 +153,8 @@ export async function buildHooks(c: Ctx, sn: Snap, patternMd: string): Promise<H
     `Evidence you may cite (kept research, Mechanism and KPI desks):\n${`${stab.text}\n\n${stab.register}`.slice(0, 12000)}`,
     `Kept case ids: ${[...cases].join(", ") || `none (${cs?.hunter?.none || "no kept case"})`}`,
     `KPI decision rule: ${off?.kpi?.decision_rule || BASELINE_RULE}`,
-    examples ? `The founder's approved examples (journey memory; calibrate the direction, never copy):\n${examples.slice(0, 5000)}` : "The founder's approved and rejected hooks: none recorded yet.",
+    examples ? `The founder's approved examples (journey memory; calibrate the direction, never copy):\n${examples.slice(0, 5000)}` : "",
+    verdicts ? verdicts.slice(0, 5000) : examples ? "" : "The founder's approved and rejected hooks: none recorded yet.",
   ].filter(Boolean).join("\n\n");
   const r = await complete(c.env, { episode: c.ep.key, what: "hook builder", model: c.env.MODEL_CHECK, maxTokens: MAX_OUT, exact: true, system: PROMPT(c.ep.channel), user });
   const raw = r.cut ? null : parseJson<any>(r.text);

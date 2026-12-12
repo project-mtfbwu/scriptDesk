@@ -24,6 +24,7 @@ import { CASE_SITES, DOC_SITES, EVIDENCE_ASK, cardValue, evFields, registryText,
 import { rejectedEvidence, type Register } from "./evidence";
 import { buildPattern } from "./pattern";
 import { intelText } from "./headlines";
+import { freshDays, harvest, libHit, libraryCases, libraryEvidence, libraryMetrics, type LibRow } from "./libraries";
 
 /** Same order and ids as the page's DESKS. */
 /** The founder's order: research → dossier (the library of what you kept) → angle → story → assets → script → final. */
@@ -176,6 +177,17 @@ async function candidateOf(c: Ctx, snap?: Snap): Promise<string> {
   const s = snap ?? await snapOf(c), b = await c.get<{ icp?: IcpCard }>("brief");
   return cardValue(b?.icp, s, "candidate_pattern");
 }
+/** The page reader for a desk. Stability mode (phase 6) adds the shared R2 page cache, reused within the Library's
+ *  freshness window; every other episode gets exactly the reader it had before. */
+const readerOf = (c: Ctx) => isStab(c) ? new Reader(c.env, c.ep.key, { cache: { days: freshDays(c.ch) } }) : new Reader(c.env, c.ep.key);
+/** What the libraries are matched against: the candidate pattern, the headline and the sub-niche (phase 6). */
+async function libAbout(c: Ctx, snap: Snap, cand: string) {
+  const b = await c.get<{ icp?: IcpCard }>("brief");
+  return { channel: c.ep.channel, episode: c.ep.key, sheet: Number((c.ep.meta as any)?.icp) || b?.icp?.sheetId || null, days: freshDays(c.ch),
+    about: [cand, c.ep.title, cardValue(b?.icp, snap, "sub_niche"), b?.icp?.sheetName].filter(Boolean).join(" ") };
+}
+/** A library row's mark on an item: the date it was checked, and "re-check" when it's past the window and unconfirmed. */
+const libMark = (r: LibRow | undefined) => r ? { library: r.checked, ...(r.fresh ? {} : { recheck: true }) } : {};
 /** Evidence fields on an item, only in Stability mode (off: nothing is added, so outputs keep their old shape). */
 const evOn = (on: boolean, x: any, sourced: boolean, fallback?: string) => on ? evFields(x, sourced, fallback) : {};
 
@@ -430,12 +442,20 @@ Return JSON {"hypotheses":[{"category":"pain|desire|outcome|relevance","who":"au
 async function mechanismDesk(c: Ctx, snap: Snap) {
   const stab = await stabOf(c, "data", snap), cand = await candidateOf(c, snap);
   const what = cand ? `"${cand}"` : "the candidate method in the approved brief";
-  const s = await search(c, "mechanism desk", `Why could ${what} help this audience reach what they want next? Look for the mechanism in the buyer's or decision-maker's behaviour, not in marketing opinion: independent research (usability studies, peer-reviewed consumer or decision research, credible surveys), platform documentation that explains how the platform evaluates or shows content, and observed behaviour (reviews, Q&A, forums) showing the question or need the method answers. Search just as hard for contradicting evidence and for situations where it would not work (price, product quality, category, audience, stage).\n${stab}`, 4);
-  const empty = { mechanism: "", support: [], against: [], fails_when: [], our_conclusion: "", queries: s.queries };
+  // Phase 6: the evidence library first. Kept evidence from earlier episodes that fits this method joins the results
+  // (with its checked date); with 3 or more fresh items, the desk searches less.
+  const lib = await libraryEvidence(c.env, { ...(await libAbout(c, snap, cand)), types: ["independent research", "platform documentation", "observed behaviour", "counter-evidence"] });
+  const libFresh = lib.filter((r) => r.fresh).length;
+  const s0 = await search(c, "mechanism desk", `Why could ${what} help this audience reach what they want next? Look for the mechanism in the buyer's or decision-maker's behaviour, not in marketing opinion: independent research (usability studies, peer-reviewed consumer or decision research, credible surveys), platform documentation that explains how the platform evaluates or shows content, and observed behaviour (reviews, Q&A, forums) showing the question or need the method answers. Search just as hard for contradicting evidence and for situations where it would not work (price, product quality, category, audience, stage).\n${stab}`, libFresh >= 3 ? 2 : 4);
+  const libBy = new Map(lib.map((r) => [r.url, r] as const));
+  const s = { ...s0, hits: [...s0.hits, ...lib.filter((r) => !s0.hits.some((h) => h.url === r.url)).map((r) => libHit(r, `${r.source} · ${r.evidence_type}`, r.claim))] };
+  const empty = { mechanism: "", support: [], against: [], fails_when: [], our_conclusion: "", queries: s.queries, ...(lib.length ? { library: { used: lib.length, fresh: libFresh } } : {}) };
   if (!s.hits.length) return { ...empty, skipped: s.skipped ?? "Web search found nothing for the mechanism." };
-  const reader = new Reader(c.env, c.ep.key), top = s.hits.slice(0, 4);
+  const reader = readerOf(c), top = s0.hits.slice(0, 4);
   const reads = await Promise.all(top.map((h) => reader.read(h.url, 3000))).finally(() => reader.close());
-  const hitsRead = s.hits.map((h, i) => `[${i + 1}] ${h.title}\n${h.url}${h.date ? ` (${h.date})` : ""}\n${i < top.length && reads[i].text ? `Page text (opened): ${reads[i].text}` : `Snippet only: ${h.snippet}`}`).join("\n\n");
+  // A library item's page text is what was on the page when it was checked; a stale, unconfirmed one is a snippet only.
+  const libText = (url: string) => { const r = libBy.get(url); return r?.fresh ? `${r.excerpt}\n${r.claim}` : ""; };
+  const hitsRead = s.hits.map((h, i) => `[${i + 1}] ${h.title}\n${h.url}${h.date ? ` (${h.date})` : ""}\n${i < top.length && reads[i].text ? `Page text (opened): ${reads[i].text}` : libText(h.url) ? `Page text (checked ${libBy.get(h.url)!.checked}): ${libText(h.url)}` : `Snippet only: ${h.snippet}`}`).join("\n\n");
   const r = await askJson<{ mechanism?: string; support?: any[]; against?: any[]; fails_when?: string[]; our_conclusion?: string }>(c.env, {
     episode: c.ep.key, what: "mechanism desk", model: c.env.MODEL_CHECK, maxTokens: 4000,
     system: `You are the Mechanism desk. Question: WHY could ${what} help this sub-niche reach their desired stability? Use only the search results given.
@@ -447,13 +467,14 @@ Return JSON {"mechanism": "one plain paragraph: what happens in the buyer's head
   });
   // QC I3: an item is evidence only with a word-for-word excerpt from its opened page. A page that wasn't opened gives
   // a lead (excerpt matched in the snippet), shown as a lead and given no evidence id. Anything else is dropped.
-  const pageOf = (url: string) => { const i = top.findIndex((h) => h.url === url); return i >= 0 ? reads[i].text : ""; };
+  const pageOf = (url: string) => { const i = top.findIndex((h) => h.url === url); return (i >= 0 ? reads[i].text : "") || libText(url); };
   const item = (x: any, against: boolean) => { const hit = webHit(s.hits, x?.src), claim = String(x?.claim ?? "").trim();
     const excerpt = String(x?.excerpt ?? "").replace(/^["“]|["”]$/g, "").trim();
     if (!hit || !claim || !excerpt || excerpt.split(/\s+/).length > 25 || excludesContent(snap, x)) return [];
     const page = pageOf(hit.url), opened = !!page;
     if (opened ? !quoteMatches(page, excerpt) : !quoteMatches(`${hit.title} ${hit.snippet}`, excerpt)) return [];
-    return [{ claim, excerpt, src: hit.url, date: hit.date, opened, ...(opened ? {} : { lead: true }), ...evFields({ ...x, evidence_type: x?.type ?? x?.evidence_type ?? (against ? "counter-evidence" : "") }, true) }]; };
+    const fresh = top.some((h, i) => h.url === hit.url && reads[i].text) ? undefined : libBy.get(hit.url);
+    return [{ claim, excerpt, src: hit.url, date: hit.date, opened, ...(opened ? {} : { lead: true }), ...libMark(fresh), ...evFields(fresh ? { ...x, proves: x?.proves || fresh.proves, doesnt_prove: x?.doesnt_prove || fresh.doesnt_prove, evidence_type: fresh.evidence_type } : { ...x, evidence_type: x?.type ?? x?.evidence_type ?? (against ? "counter-evidence" : "") }, true) }]; };
   return { ...empty, mechanism: String(r.mechanism ?? "").trim(), support: (r.support ?? []).flatMap((x) => item(x, false)).slice(0, 5),
     against: (r.against ?? []).flatMap((x) => item(x, true)).slice(0, 4), fails_when: (r.fails_when ?? []).map((x) => String(x).trim()).filter(Boolean).slice(0, 6),
     our_conclusion: String(r.our_conclusion ?? "").trim(), ...(s.skipped ? { skipped: s.skipped } : {}) };
@@ -552,7 +573,7 @@ ${stabOn ? `Stability mode: also look for execution barriers (what stops them ap
   });
   const selected = L.who.flatMap(who => (r.pain ?? []).filter(p=>String(p.who ?? L.who[0]) === who && scope.acceptsFollowUp(p.anchor,p.briefAnchor)).slice(0,3).map(p=>({who,p,hit:webHit(s.hits,p.src)})));
   const links = [...new Set(selected.flatMap(({hit})=>hit ? [hit.url] : []))].slice(0,3);
-  const reader = new Reader(c.env,c.ep.key);
+  const reader = readerOf(c);
   const pages = await Promise.all(links.map(url=>reader.read(url))).finally(()=>reader.close());
   const opened = new Map(links.map((url,i)=>[url,pages[i].text]));
   const out = selected.flatMap(({who,p,hit})=>{
@@ -718,21 +739,31 @@ function onSite(url: string, site: string) {
 async function kpiDesk(c: Ctx) {
   const snap = await snapOf(c), stab = await stabOf(c, "official", snap), cand = await candidateOf(c, snap);
   const what = cand ? `"${cand}"` : "the method in the approved brief";
-  const s = await search(c, "kpi desk", `The viewer will apply ${what}. Find the platform's own help, documentation and seller-education pages that name the metrics and reports to check it worked, and the platform's own test or experiment tool (what it can test, who is eligible). Only the platform's own pages, never blogs or agencies.\n${stab}`, 3, DOC_SITES[c.ep.channel] ? [DOC_SITES[c.ep.channel]] : []);
-  const base = { platform: "", metrics: [] as any[], experiment: null as any, manual_rule: MANUAL_RULE, decision_rule: BASELINE_RULE, limits: [] as string[], queries: s.queries };
+  // Phase 6: the metric library first. Metrics an earlier episode confirmed on the platform's own pages come in with
+  // their checked date; with 3 or more fresh ones, one search instead of three. Only the registry's doc sites count.
+  const docs = docHosts(c.ep.channel);
+  const lib = (await libraryMetrics(c.env, await libAbout(c, snap, cand))).filter((r) => !docs.length || docs.some((d) => onSite(r.url, d)));
+  const libOk = lib.filter((r) => r.fresh);
+  const s0 = await search(c, "kpi desk", `The viewer will apply ${what}. Find the platform's own help, documentation and seller-education pages that name the metrics and reports to check it worked, and the platform's own test or experiment tool (what it can test, who is eligible). Only the platform's own pages, never blogs or agencies.\n${stab}`, libOk.length >= 3 ? 1 : 3, DOC_SITES[c.ep.channel] ? [DOC_SITES[c.ep.channel]] : []);
+  // A library page's text is what it said when it was checked: the names and what they tell. Stale, unconfirmed rows stay out.
+  const libPages = new Map<string, string>();
+  for (const r of libOk) libPages.set(r.url, `${libPages.get(r.url) ?? ""}\n${r.name}${r.place ? ` (${r.place})` : ""}: ${r.tells}`.trim());
+  const s = { ...s0, hits: [...s0.hits, ...[...libPages.keys()].filter((u) => !s0.hits.some((h) => h.url === u)).map((u) => libHit(libOk.find((r) => r.url === u)!, `${libOk.find((r) => r.url === u)!.platform || "Platform"} help page`, libPages.get(u)!))] };
+  const base = { platform: "", metrics: [] as any[], experiment: null as any, manual_rule: MANUAL_RULE, decision_rule: BASELINE_RULE, limits: [] as string[], queries: s.queries, ...(lib.length ? { library: { used: lib.length, fresh: libOk.length, recheck: lib.filter((r) => !r.fresh).map((r) => r.name) } } : {}) };
   // Platform pages only: a broad query can still bring back blogs and agencies, so only the registry's doc sites are read.
-  const docs = docHosts(c.ep.channel), own = s.hits.filter((h) => !docs.length || docs.some((d) => onSite(h.url, d)));
+  const own = s.hits.filter((h) => !docs.length || docs.some((d) => onSite(h.url, d)));
   if (!own.length) return { ...base, skipped: s.skipped ?? "Web search found no platform pages." };
-  const reader = new Reader(c.env, c.ep.key), top = own.slice(0, 4);
-  const reads = await Promise.all(top.map((h) => reader.read(h.url, 4000))).finally(() => reader.close());
-  const opened = new Map(top.flatMap((h, i) => reads[i].text ? [[h.url, reads[i].text] as const] : []));
+  const reader = readerOf(c), fetched = own.filter((h) => !libPages.has(h.url) || s0.hits.some((x) => x.url === h.url)).slice(0, 4), top = [...fetched, ...own.filter((h) => !fetched.includes(h) && libPages.has(h.url))];
+  const reads = await Promise.all(fetched.map((h) => reader.read(h.url, 4000))).finally(() => reader.close());
+  const opened = new Map(top.flatMap((h, i) => (i < fetched.length ? reads[i].text : "") ? [[h.url, reads[i].text] as const] : libPages.has(h.url) ? [[h.url, libPages.get(h.url)!] as const] : []));
+  const fromLib = (url: string) => { const i = fetched.findIndex((h) => h.url === url); return i >= 0 && reads[i].text ? undefined : libOk.find((r) => r.url === url); };
   if (!opened.size) return { ...base, skipped: "None of the platform pages could be opened, so no metric could be confirmed." };
   const r = await askJson<{ platform?: string; metrics?: any[]; experiment?: any; manual_rule?: string; decision_rule?: string; limits?: string[] }>(c.env, {
     episode: c.ep.key, what: "kpi desk", model: c.env.MODEL_CHECK, maxTokens: 3000,
     system: `You are the KPI desk. The viewer will apply ${what}. Tell them how to check it worked, using only what the platform itself provides, named exactly as the platform names it. Use only the opened pages below.
 Return JSON {"platform": the platform's name, "metrics": [{"name": exact name as the page writes it, "where": menu path or report, "tells": what it tells in plain words, "step": "seen"|"clicked"|"converted"|"kept the margin", "src": exact page URL}], "experiment": {"name", "tests": what it can test, "eligibility", "duration": only if the page states it, else "", "src"} or null if the platform has no test tool on these pages, "manual_rule": how to compare their own before and after when they aren't eligible (the same length of time, the same ad budget, no price change or sale in between), "decision_rule": what result means keep, revert or test again, as a comparison to their own baseline, "limits": [what these numbers can't tell them: seasonality, small sample, other changes]}.
 Never give a "good" number, benchmark or expected lift. If a metric can't be confirmed on these pages, leave it out. ${TRUTH} ${PLAIN}`,
-    user: `${stab}\n\nOpened platform pages:\n${[...opened].map(([url, text], i) => `[${i + 1}] ${url}\n${text}`).join("\n\n")}`,
+    user: `${stab}\n\nOpened platform pages:\n${[...opened].map(([url, text], i) => `[${i + 1}] ${url}${fromLib(url) ? ` (from the metric library: what this page said when it was checked, ${fromLib(url)!.checked})` : ""}\n${text}`).join("\n\n")}`,
   });
   const onPage = (url: string, words: unknown) => { const t = opened.get(url); return !!t && String(words ?? "").trim().length >= 3 && (" " + squash(t) + " ").includes(" " + squash(String(words)) + " "); };
   const pageOf = (src: unknown) => { const hit = webHit(top, src); return hit && opened.has(hit.url) ? hit.url : ""; };
@@ -743,9 +774,9 @@ Never give a "good" number, benchmark or expected lift. If a metric can't be con
   const clean = (t: unknown, src = "") => String(t ?? "").trim().split(/(?<=[.!?;])\s+/)
     .filter((x) => x && (!NUMBERISH.test(x) || (src && onPage(src, x.replace(/[.!?;]+$/, ""))))).join(" ").trim();
   const metrics = (r.metrics ?? []).flatMap((m) => { const src = pageOf(m?.src), name = String(m?.name ?? "").trim();
-    return src && onPage(src, name) ? [{ name, where: String(m.where ?? "").trim(), tells: clean(m.tells, src), step: STEPS.includes(m.step) ? m.step : "", src }] : []; }).slice(0, 8);
+    return src && onPage(src, name) ? [{ name, where: String(m.where ?? "").trim(), tells: clean(m.tells, src), step: STEPS.includes(m.step) ? m.step : "", src, ...libMark(fromLib(src)) }] : []; }).slice(0, 8);
   const x = r.experiment, xsrc = pageOf(x?.src), xname = String(x?.name ?? "").trim();
-  const experiment = xsrc && onPage(xsrc, xname) ? { name: xname, tests: clean(x.tests, xsrc), eligibility: clean(x.eligibility, xsrc), duration: onPage(xsrc, x.duration) ? String(x.duration).trim() : "", src: xsrc } : null;
+  const experiment = xsrc && onPage(xsrc, xname) ? { name: xname, tests: clean(x.tests, xsrc), eligibility: clean(x.eligibility, xsrc), duration: onPage(xsrc, x.duration) ? String(x.duration).trim() : "", src: xsrc, ...libMark(fromLib(xsrc)) } : null;
   const decision = String(r.decision_rule ?? "").trim();
   return { ...base, platform: String(r.platform ?? "").trim(), metrics, experiment, manual_rule: clean(r.manual_rule) || MANUAL_RULE, decision_rule: !decision || NUMBERISH.test(decision) ? BASELINE_RULE : decision,
     limits: (r.limits ?? []).map((l) => clean(l)).filter(Boolean).slice(0, 5), opened: [...opened.keys()] };
@@ -806,11 +837,18 @@ async function caseHunter(c: Ctx) {
   const scope = await editorialScope(c), pa = await planAsk(c, "case", scope), snap = await snapOf(c);
   const stab = await stabOf(c, "case", snap), cand = await candidateOf(c, snap), who = c.ep.channel === "PGS" ? "people (students or graduates)" : "businesses";
   const what = cand ? `"${cand}"` : "the method in the approved brief";
-  const s = await search(c, "case scout", `Find real, named ${who} connected to ${what}. Search in tiers: tier 1 the platform's own published cases; tier 2 the brand's or person's own words (their site, blog, founder interviews, LinkedIn, conference talks); tier 3 credible press that names them and quotes someone; tier 4 agency or vendor cases, only if they name the brand. India first, then Asia, then global. Look for the exact move, what changed, and any measured result.${pa ? "\n" + pa : ""}\n${stab}`, 4, CASE_SITES[c.ep.channel] ? [CASE_SITES[c.ep.channel]] : []);
-  const reader = new Reader(c.env, c.ep.key), top = s.hits.slice(0, 5);
+  // Phase 6: the case library first. Cases the founder kept in earlier episodes that fit this method join the results
+  // with their checked date; with 2 or more fresh ones, the hunter searches less. They go through every check below.
+  const lib = await libraryCases(c.env, await libAbout(c, snap, cand)), libFresh = lib.filter((r) => r.fresh).length;
+  const s0 = await search(c, "case scout", `Find real, named ${who} connected to ${what}. Search in tiers: tier 1 the platform's own published cases; tier 2 the brand's or person's own words (their site, blog, founder interviews, LinkedIn, conference talks); tier 3 credible press that names them and quotes someone; tier 4 agency or vendor cases, only if they name the brand. India first, then Asia, then global. Look for the exact move, what changed, and any measured result.${pa ? "\n" + pa : ""}\n${stab}`, libFresh >= 2 ? 2 : 4, CASE_SITES[c.ep.channel] ? [CASE_SITES[c.ep.channel]] : []);
+  const libBy = new Map(lib.filter((r) => !s0.hits.some((h) => h.url === r.url)).map((r) => [r.url, r] as const));
+  const s = { ...s0, hits: [...s0.hits, ...[...libBy.values()].map((r) => libHit(r, `${r.name || r.brand} · ${r.class} · tier ${r.tier}`, [r.changed, r.result].filter(Boolean).join(" · ")))] };
+  const reader = readerOf(c), top = s0.hits.slice(0, 5);
   const reads = await Promise.all(top.map((h) => reader.read(h.url, 3500))).finally(() => reader.close());
-  const text = new Map(top.flatMap((h, i) => reads[i].text ? [[h.url, reads[i].text] as const] : []));
-  const hitsRead = s.hits.map((h, i) => `[${i + 1}] ${h.title}\n${h.url}${h.date ? ` (${h.date})` : ""}\n${text.get(h.url) ? `Page text (opened): ${text.get(h.url)}` : `Snippet only (not opened): ${h.snippet}`}`).join("\n\n") || hitsText([]);
+  // A fresh library case counts as opened (its page was read when it was checked); a stale, unconfirmed one is a lead.
+  const text = new Map([...top.flatMap((h, i) => reads[i].text ? [[h.url, reads[i].text] as const] : []),
+    ...[...libBy.values()].filter((r) => r.fresh).map((r) => [r.url, [r.brand, r.name, r.changed, r.tool, r.result, r.other_changes, r.quote].filter(Boolean).join("\n")] as const)]);
+  const hitsRead = s.hits.map((h, i) => `[${i + 1}] ${h.title}\n${h.url}${h.date ? ` (${h.date})` : ""}\n${text.get(h.url) ? `Page text (${libBy.has(h.url) ? `from the case library, checked ${libBy.get(h.url)!.checked}` : "opened"}): ${text.get(h.url)}` : `Snippet only (not opened): ${h.snippet}`}`).join("\n\n") || hitsText([]);
   const r = await askJson<{ cases?: any[]; none_reason?: string }>(c.env, {
     episode: c.ep.key, what: "case hunter", model: c.env.MODEL_CHECK, maxTokens: 6000,
     system: `You are the Case hunter. Find real, named ${who} connected to the candidate pattern: ${what}. Use only the search results given; a page marked "not opened" is a lead only.
@@ -826,25 +864,26 @@ Return JSON {"cases": [{"brand","who","changed","tool","class","result","other_c
   const rows = (r.cases ?? []).flatMap((x, i) => {
     const hit = webHit(s.hits, x?.src), brand = String(x?.brand ?? "").trim();
     if (!hit || !brand || !scope.acceptsFollowUp(x.anchor, x.briefAnchor) || excludesContent(snap, x)) return [];
-    const page = text.get(hit.url) ?? "", opened = !!page, tier = caseTier(c.ep.channel, hit.url, x);
-    const cls = CASE_CLASSES.includes(x.class) ? x.class : "implementation", result = String(x.result ?? "").trim();
+    const page = text.get(hit.url) ?? "", opened = !!page, L = libBy.get(hit.url), tier = Math.max(caseTier(c.ep.channel, hit.url, x), L?.tier ?? 1);
+    // A library case keeps the class the Case hunter's code gave it when its page was read; the model can't raise it.
+    const cls = L ? (CASE_CLASSES.indexOf(x.class) >= 0 && CASE_CLASSES.indexOf(x.class) < CASE_CLASSES.indexOf(L.class) ? x.class : L.class) : CASE_CLASSES.includes(x.class) ? x.class : "implementation", result = String(x.result ?? "").trim();
     const quote = String(x.quote ?? "").replace(/^["“]|["”]$/g, "").trim();
     const fit = { same_move: n03(x.fit?.same_move), similar_business: n03(x.fit?.similar_business), measured: cls === "implementation" || !result ? 0 : n03(x.fit?.measured) };
     const original = opened && tier <= 3, strong = original && fit.same_move >= 2;
     return [{ id: `M${i + 1}`, name: [brand, String(x.who ?? "").trim()].filter(Boolean).join(" · "), country: String(x.country ?? ""), type: `Tier ${tier} · ${String(x.publisher ?? "").trim() || hostOf(hit.url)}`,
       origin: original ? "Original" : "Retold", snippet: result || String(x.changed ?? ""), src: hit.url, anchor: String(x.anchor ?? ""), date: hit.date,
       reporting: !original ? "Lead only" : tier === 3 ? "Independent reporting" : "Self-reported",
-      caveat: [!opened ? "Search snippet only: not opened" : "", tier === 4 ? "Vendor or agency claim: never the main proof" : "", cls === "implementation" ? "Implementation only: shows it was done, not its effect" : "", String(x.other_changes ?? "").trim() ? `Other changes at the same time: ${String(x.other_changes).trim()}` : ""].filter(Boolean).join(" · "),
+      caveat: [L ? `From the case library (checked ${L.checked}${L.fresh ? "" : "; re-check: past the freshness window and not confirmed"})` : "", !opened ? "Search snippet only: not opened" : "", tier === 4 ? "Vendor or agency claim: never the main proof" : "", cls === "implementation" ? "Implementation only: shows it was done, not its effect" : "", String(x.other_changes ?? "").trim() ? `Other changes at the same time: ${String(x.other_changes).trim()}` : ""].filter(Boolean).join(" · "),
       brand, changed: String(x.changed ?? "").trim(), tool: String(x.tool ?? "").trim(), class: cls, result, other_changes: String(x.other_changes ?? "").trim(),
       quote: quote && quote.split(/\s+/).length <= 20 && quoteMatches(page, quote) ? quote : "", publisher: String(x.publisher ?? "").trim(), tier, fit,
       rec: strong ? ["use", `Same move (${fit.same_move}/3), opened, tier ${tier}.`] : tier === 4 ? ["hold", "A vendor or agency claim is never the main proof."] : ["optional", fit.same_move < 2 ? "Not the same move as the pattern: a side note at most." : "Not opened yet: read the page before using it."],
-      ...evFields({ ...x, evidence_type: TIER_TYPE[tier] }, true) }];
+      ...libMark(L), ...evFields({ ...x, evidence_type: TIER_TYPE[tier] }, true) }];
   }).slice(0, 6);
   const strong = rows.filter((x) => x.rec[0] === "use").length;
   const none = strong ? "" : String(r.none_reason ?? "").trim() || "No case scored 2+ on same move as the pattern.";
   return { cases: [], revision: scope.revision, mentions: { queries: s.queries, rows },
     facts: rows.filter((m) => m.origin === "Original").map((m) => ({ finding: `${m.reporting === "Self-reported" ? "The source reports: " : ""}${m.brand}: ${m.changed}${m.result ? `; result as stated: ${m.result}` : ""}`, src: m.src, anchor: m.anchor, type: "fact" as const })),
-    hunter: { candidate: cand, searched: s.queries, strong, none }, skipped: s.skipped };
+    hunter: { candidate: cand, searched: s.queries, strong, none, ...(lib.length ? { library: { used: lib.length, fresh: libFresh } } : {}) }, skipped: s.skipped };
 }
 
 /* ---------- 5. Reference scout (lane 3) ---------- */
@@ -949,7 +988,7 @@ async function counter(c: Ctx) {
   const scope = await editorialScope(c), pc = await planAsk(c, "counter",scope);
   const ask = `Find the strongest objections to the approved claim, its limits, and where its parallels break.${limits}\n${pc}`;
   const q = await search(c, "counterargument scout", ask, 4);
-  const reader = new Reader(c.env, c.ep.key), top = q.hits.slice(0, 4);
+  const reader = readerOf(c), top = q.hits.slice(0, 4);
   const reads = await Promise.all(top.map((h) => reader.read(h.url, 2500))).finally(() => reader.close());
   const hitsRead = q.hits.map((h, i) => `[${i + 1}] ${h.title}\n${h.url}${h.date ? ` (${h.date})` : ""}\n${i < top.length && reads[i].text ? `Page text (opened): ${reads[i].text}` : `Snippet only: ${h.snippet}`}`).join("\n\n") || hitsText([]);
   const r = await askJson<{ counter: any[] }>(c.env, {
@@ -1024,7 +1063,7 @@ async function fact(c: Ctx) {
 /** Opens each claim's page and checks the claim against it. Claims with `yid` (the founder's) come back in `yours`. */
 export async function checkClaims(c: Ctx, list: any[]) {
   const yours: Record<string, { status: string; finding: string; note: string }> = {};
-  const out: any[] = [], contradicted: { src: string; claim: string; finding: string; note: string }[] = [], reader = new Reader(c.env, c.ep.key);
+  const out: any[] = [], contradicted: { src: string; claim: string; finding: string; note: string }[] = [], reader = readerOf(c);
   let viaBrowser = 0, unread = 0;
   const stabOn = isStab(c);
   try {
@@ -1065,7 +1104,9 @@ For Verified, Softened, or Dropped, return an exact passage from the page as "ex
 async function angle(c: Ctx) {
   // Stability mode (phase 3): this slot runs the Pattern Builder instead (spec stage 7), approved at "you1". The page
   // skips the angle step for every other episode, and off mode never reaches this line, so its angles are unchanged.
-  if (isStab(c)) return { angles: [], pattern: await buildPattern(c), histAt: (await snapOf(c))._at };
+  // Stability mode: the founder just OK'd the dossier (that's the only way here), so its kept evidence, cases and KPI
+  // block go into the channel's reuse libraries first (phase 6; never fails the step), then the Pattern Builder runs.
+  if (isStab(c)) { await harvest(c.env, c.ep.key, "research"); return { angles: [], pattern: await buildPattern(c), histAt: (await snapOf(c))._at }; }
   const [p, d, b, r, f] = await Promise.all([c.get<{rows?: [string,string,string][]}>("premise"), c.get<any>("data"), c.get<any>("buyer"), c.get<any>("culture"), c.get<any>("fact")]);
   const facts = (f?.facts ?? []).map((x: any) => `${x.id} [${x.status}] ${x.finding}`).join("\n");
   const s = await snapOf(c), founder = await founderText(c), input = String(s.input ?? "").trim();

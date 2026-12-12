@@ -622,6 +622,13 @@
     setMode: (key, b) => api(`/episodes/${key}/stability`, { method: "PUT", body: b }),
     card: (key) => flush(key).then(() => api(`/episodes/${key}/icpcard`, { method: "POST" })).then((d) => d.icp),
     research: (b) => api("/icp/research", { method: "POST", body: b }).then((d) => d.result),
+    decide: (id, accept) => api(`/icp/proposals/${id}`, { method: "POST", body: { accept } }),
+  };
+  /* Stability pipeline (phase 6): the channel's reuse libraries. */
+  libApi = {
+    load: () => api("/libraries"),
+    remove: (table, id) => api(`/libraries/${table}/${id}`, { method: "DELETE" }),
+    setFresh: (months) => api("/channel", { method: "PUT", body: { profile: { freshMonths: months } } }),
   };
   /* Stability pipeline (phase 5): the Headline Intelligence Desk. Airtable is read only; "airtable" is the founder's button. */
   hlApi = {
@@ -648,7 +655,7 @@
   const _switch = switchChannel;
   switchChannel = function (k, quiet) {
     const was = state.ch; _switch(k, quiet); if (state.ch === was) return;
-    AT_NEW.length = 0; delete HL_DATA[state.ch]; render();
+    AT_NEW.length = 0; delete HL_DATA[state.ch]; delete LIB_DATA[state.ch]; render();
     boot().then(() => { memApi.load().catch(() => {}); loadIcp(); return loadBoard(false); }).then(() => loadBoard(true));
   };
 

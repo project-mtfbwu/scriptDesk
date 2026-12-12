@@ -26,6 +26,7 @@ import { serperWeb } from "./serper";
 import { evidenceType } from "./stability";
 import { RUN_CTX } from "./util";
 import type { SourceRecord } from "./airtable";
+import { examplesText, recallExamples } from "./examples";
 
 export const MODES = ["improve", "discover", "expand", "investigate", "season", "finalize"] as const;
 export type Mode = (typeof MODES)[number];
@@ -399,6 +400,7 @@ export async function runHeadlineDesk(env: Env, ch: Record<string, any>, chText:
       if (!leads.length) throw new Error("Web search found nothing for this subject. Nothing was saved.");
     }
     const sys = systemPrompt(channel, mode, count);
+    const examples = examplesText(await recallExamples(env, channel, [source.headline, topic, direction].filter(Boolean).join("\n") || channel, { types: ["hook", "correction"], n: 8 }));
     const rejected = (refs.rejected ?? []).slice(0, 15), approved = (refs.approved ?? []).slice(0, 15);
     const user = [
       chText,
@@ -410,6 +412,8 @@ export async function runHeadlineDesk(env: Env, ch: Record<string, any>, chText:
       `ICP intelligence (each line keeps its evidence status):\n${sheetBlock}`,
       approved.length ? `Headlines the founder approved (calibration, never repeat them):\n${approved.map((x) => `- ${x.headline}`).join("\n")}` : "",
       rejected.length ? `Headlines the founder rejected, with why (learn from the reason; never propose them again):\n${rejected.map((x) => `- ${x.headline}${x.reason ? ` · why: ${x.reason}` : ""}`).join("\n")}` : "",
+      // Phase 6: the founder's approved and rejected hooks and their corrections (journey memory), as voice calibration.
+      examples ? `How the founder judges openings and wording (from approved episodes; calibrate the direction, never copy a line):\n${examples.slice(0, 4000)}` : "",
       (refs.titles ?? []).length ? `Episodes and Airtable rows already covered (avoid duplicates):\n${(refs.titles ?? []).slice(0, 150).map((x) => `- ${x.key ? `${x.key}: ` : ""}${x.title}`).join("\n")}` : "",
       leads.length ? `Search leads (snippets, not checked; cite by id):\n${leads.map((l) => `[${l.id}] ${l.title} · ${l.url}${l.date ? ` (${l.date})` : ""}\n${l.snippet}`).join("\n\n").slice(0, 16000)}` : "",
     ].filter(Boolean).join("\n\n");

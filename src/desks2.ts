@@ -287,13 +287,18 @@ const STAB_DOSSIER = `## Why it could work: the Mechanism desk's reading of the 
 ## How they check it worked: the KPI desk's metrics, where to find them, the platform's own test tool and the decision rule against their own baseline, exactly as named, with evidence ids. Never a benchmark or a "good" number.
 `;
 /** Stability mode: the evidence ids of what the founder kept, the Mechanism and KPI desks' output, and the register section. */
-export async function stabDossier(c: Ctx, s: Snap, dat: any, facts?: any[]) {
-  const [reg, off] = await Promise.all([c.get<Register>("evidence"), c.get<any>("official")]);
+/** Which cards the founder kept: Use (or added by hand), not removed, and never a fact the Fact checker dropped.
+ *  The dossier, the Pattern Builder and the reuse libraries (phase 6) all use this one rule. */
+export function keptBy(s: Snap, facts?: any[]) {
   const sel = s.sel ?? {}, add = (s.add ?? {}) as Record<string, any[]>;
   const kept = (kind: string, ref: string) => sel[`${kind}:${ref}`] === "use" || (add[kind] ?? []).some((x: any) => x?.id === ref);
   // Fact sources are also F-cards; a fact the Fact checker dropped is never kept.
   const dropped = new Set((facts ?? []).filter((f: any) => f.status === "Dropped").map((f: any) => f.id));
-  const keep = (kind: string, ref: string) => kept(kind, ref) && !(kind === "facts" && dropped.has(ref)) && !s.drop?.[`${kind}:${ref}`];
+  return (kind: string, ref: string) => kept(kind, ref) && !(kind === "facts" && dropped.has(ref)) && !s.drop?.[`${kind}:${ref}`];
+}
+export async function stabDossier(c: Ctx, s: Snap, dat: any, facts?: any[]) {
+  const [reg, off] = await Promise.all([c.get<Register>("evidence"), c.get<any>("official")]);
+  const keep = keptBy(s, facts);
   const ids = (reg?.items ?? []).filter((x) => x.status === "active" && x.ref && keep(x.kind, x.ref)).map((x) => `${x.ref} → [${x.id}]`);
   const m = dat?.mechanism, k = off?.kpi;
   // One source page can back several items (a metric and the test tool), so an id is found by page and by what it says.

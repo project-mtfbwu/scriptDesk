@@ -13,6 +13,8 @@ export type EvItem = {
   id: string; key: string; kind: string; ref: string; desk: string; url: string; source: string; type: string;
   finding: string; supports: string; doesnt_support: string; intervention?: string; other?: string; group?: string;
   checked: string; status: "active" | "gone";
+  /** Phase 6: the item came from the channel's reuse library; the date its page was last checked there. */
+  lib?: string;
 };
 export type Register = { items: EvItem[]; next: number; at: number };
 type Cand = Omit<EvItem, "id" | "checked" | "status">;
@@ -31,7 +33,8 @@ export function candidates(o: Record<string, any>): Cand[] {
   const add = (kind: string, ref: string, desk: string, x: any, url: string, finding: unknown, extra: Partial<Cand> = {}) => {
     if (!url || !sourceKey(url)) return;
     out.push({ key: ref ? `${kind}:${ref}|${sourceKey(url)}` : `${kind}|${sourceKey(url)}|${sig(finding)}`, kind, ref, desk, url, source: hostOf(url),
-      type: evidenceType(x?.evidence_type, true), finding: str(finding), supports: str(x?.proves), doesnt_support: str(x?.doesnt_prove), ...(x?.group ? { group: str(x.group, 20) } : {}), ...extra });
+      type: evidenceType(x?.evidence_type, true), finding: str(finding), supports: str(x?.proves), doesnt_support: str(x?.doesnt_prove), ...(x?.group ? { group: str(x.group, 20) } : {}),
+      ...(/^\d{4}-\d{2}-\d{2}$/.test(String(x?.library ?? "")) ? { lib: String(x.library) } : {}), ...extra });
   };
   for (const x of o.buyer?.editorial ?? []) add("problem", x.id, "buyer", x, urlOf(x.src), x.text);
   (o.buyer?.rows ?? []).forEach((r: any[], i: number) => {
@@ -49,8 +52,8 @@ export function candidates(o: Record<string, any>): Cand[] {
   for (const x of m?.support ?? []) if (!x.lead) add("mechanism", "", "data", x, urlOf(x.src), x.claim);
   for (const x of m?.against ?? []) if (!x.lead) add("mechanism", "", "data", { ...x, evidence_type: x.evidence_type || "counter-evidence" }, urlOf(x.src), x.claim);
   const k = o.official?.kpi;
-  for (const x of k?.metrics ?? []) add("kpi", "", "official", { evidence_type: "platform documentation", proves: `what ${x.name} measures and where to find it`, doesnt_prove: "that the change will improve it" }, urlOf(x.src), `${x.name}: ${x.tells ?? ""}`);
-  if (k?.experiment?.src) add("kpi", "", "official", { evidence_type: "platform documentation", proves: "that the platform offers this test and who can use it", doesnt_prove: "that a test will win" }, urlOf(k.experiment.src), `${k.experiment.name}: ${k.experiment.tests ?? ""}`);
+  for (const x of k?.metrics ?? []) add("kpi", "", "official", { evidence_type: "platform documentation", proves: `what ${x.name} measures and where to find it`, doesnt_prove: "that the change will improve it", library: x.library }, urlOf(x.src), `${x.name}: ${x.tells ?? ""}`);
+  if (k?.experiment?.src) add("kpi", "", "official", { evidence_type: "platform documentation", proves: "that the platform offers this test and who can use it", doesnt_prove: "that a test will win", library: k.experiment.library }, urlOf(k.experiment.src), `${k.experiment.name}: ${k.experiment.tests ?? ""}`);
   return out;
 }
 
@@ -64,7 +67,8 @@ export function assign(before: Register | null, cands: Cand[], day: string): Reg
     seen.add(c.key);
     const old = byKey.get(c.key);
     if (old) { Object.assign(old, c, { status: "active" }); continue; }
-    const item: EvItem = { ...c, id: `E${String(reg.next++).padStart(3, "0")}`, checked: day, status: "active" };
+    // A library item keeps the date its page was last checked, not today: it wasn't re-read for this episode.
+    const item: EvItem = { ...c, id: `E${String(reg.next++).padStart(3, "0")}`, checked: c.lib || day, status: "active" };
     reg.items.push(item);
     byKey.set(c.key, item);
   }
@@ -94,5 +98,5 @@ export function registerMd(reg: Register | null, kept: (kind: string, ref: strin
   const rows = (reg?.items ?? []).filter((x) => x.status === "active" && (!x.ref || kept(x.kind, x.ref)));
   if (!rows.length) return "";
   const by = (x: EvItem) => x.kind === "mechanism" ? "Mechanism desk" : x.kind === "kpi" ? "KPI desk" : x.ref;
-  return `## Evidence register\n${rows.map((x) => `- [${x.id}] ${x.type} · ${x.source} · ${by(x)}: ${x.finding}${x.intervention ? ` · changed: ${x.intervention}` : ""}${x.other ? ` · also changed: ${x.other}` : ""}${x.supports ? ` · supports: ${x.supports}` : ""}${x.doesnt_support ? ` · does not support: ${x.doesnt_support}` : ""} · checked ${x.checked} · ${x.url}`).join("\n")}`;
+  return `## Evidence register\n${rows.map((x) => `- [${x.id}] ${x.type} · ${x.source} · ${by(x)}: ${x.finding}${x.intervention ? ` · changed: ${x.intervention}` : ""}${x.other ? ` · also changed: ${x.other}` : ""}${x.supports ? ` · supports: ${x.supports}` : ""}${x.doesnt_support ? ` · does not support: ${x.doesnt_support}` : ""} · ${x.lib ? `from library (checked ${x.lib})` : `checked ${x.checked}`} · ${x.url}`).join("\n")}`;
 }

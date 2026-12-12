@@ -17,6 +17,7 @@ import { PLAIN, TRUTH, type Ctx } from "./desks";
 import { stabDossier, type Snap } from "./desks2";
 import { approvedPatternMd, RESULT } from "./pattern";
 import { memoryText } from "./memory";
+import { examplesText, recallExamples } from "./examples";
 import { SPLIT_OVER, WPS } from "./hooks";
 
 /** The quality gate (20 checks). "code" checks are decided by code; the editor still reads them. */
@@ -111,12 +112,15 @@ export async function reviewScript(c: Ctx, sn: Snap, sc: { text: string; blocks:
   const code = codeChecks({ blocks: sc.blocks, hook, allowed, rejected, ctaReady });
   const subniche = cardValue(b?.icp, sn, "sub_niche") || b?.icp?.sheetName || "";
   const memory = await memoryText(c.env, c.ep.channel, `${c.ep.title}\n${sc.text.slice(0, 1500)}`, { selfKey: c.ep.key, scripts: 2 }).catch(() => "");
+  // Phase 6: the founder's before/after corrections on earlier Stability episodes (journey memory examples).
+  const fixes = examplesText(await recallExamples(c.env, c.ep.channel, `${c.ep.title}\n${sc.text.slice(0, 1500)}`, { types: ["correction"], selfKey: c.ep.key, n: 6 }));
   const user = [
     `Episode ${c.ep.key}: ${c.ep.title}`, `The sub-niche: ${subniche || "(not set)"}`,
     `The hook the founder chose (the script must open on it word for word):\n${hook || "(none chosen)"}`,
     approvedPatternMd(sn, angle?.pattern) || "(the approved pattern is missing or stale)",
     `Kept evidence (what each source supports and doesn't):\n${stab.register.slice(0, 10000)}`,
     memory ? `The founder's approved episodes and corrections (journey memory):\n${memory.slice(0, 9000)}` : "The founder's approved episodes: none in journey memory yet. Judge by the checks alone.",
+    ...(fixes ? [fixes.slice(0, 4000)] : []),
     `The script:\n${sc.text.slice(0, 30000)}`,
   ].join("\n\n");
   const r = await complete(c.env, { episode: c.ep.key, what: "stability review", model: c.env.MODEL_CHECK, maxTokens: 4000, exact: true, system: PROMPT(c.ep.channel), user });
