@@ -8,6 +8,8 @@ import { voicesText } from "./leadread";
 import flowPrompt from "../docs/prompts/flow-gaps.md";
 import { lensFor } from "./lens";
 import { approvedPatternMd, type Pattern } from "./pattern";
+import { buildHooks } from "./hooks";
+import { reviewScript } from "./review";
 import { askJson, complete } from "./ai";
 import { registerMd, type Register } from "./evidence";
 import { PLAIN, TRUTH, RESEARCH_SCOPE, isStab, exclusionRules, omitExcluded, excludesContent, approvedResearchBrief, briefText, draftText, channelText, dossierMd, episodeText, founderText, mine, researchLines, type Ctx, type DeskId } from "./desks";
@@ -49,7 +51,7 @@ const DEVICES: [string, string, string][] = [
 
 type AngleRow = { id: string; name: string; line: string; note?: string };
 export type DraftApproval = { blocks: { id: number; beat: string; name: string; md: string }[]; sources: { id: string; title: string; url: string; snippet?: string }[]; earlier?: { beat: string; md: string }[] };
-export type Snap = { scriptScopeBrief?:string; scriptHandoffVersion?:number; _at?: number; approvedBrief?: BriefApproval; approvedDraft?: DraftApproval; research1Approval?: { reviewId: string; cards: {id: string; text: string; who?: string; evidence?: string; topic?: string; benefit?: string; desire?: string}[] }; storyHandoff?: StoryHandoff; knowledge?: { experience?: string; check?: string; exclude?: string }; picked?: string; add?: Record<string, any[]>; edit?: Record<string, Record<string, string>>; build?: Record<string, { use?: string; desk?: { name: string; line: string }; parts?: { part: string; name?: string; gap?: boolean; backs?: string[]; found?: string }[] }>; structure?: { frame?: string; device?: string; rungs?: string[] }; layout?: number[]; blocks?: Record<string, string[]>; defs?: Record<string, { name?: string }>; sel?: Record<string, string>; drop?: Record<string, boolean>; input?: string; version?: number; approvedPattern?: import("./pattern").ApprovedPattern };
+export type Snap = { scriptScopeBrief?:string; scriptHandoffVersion?:number; _at?: number; approvedBrief?: BriefApproval; approvedDraft?: DraftApproval; research1Approval?: { reviewId: string; cards: {id: string; text: string; who?: string; evidence?: string; topic?: string; benefit?: string; desire?: string}[] }; storyHandoff?: StoryHandoff; knowledge?: { experience?: string; check?: string; exclude?: string }; picked?: string; add?: Record<string, any[]>; edit?: Record<string, Record<string, string>>; build?: Record<string, { use?: string; desk?: { name: string; line: string }; parts?: { part: string; name?: string; gap?: boolean; backs?: string[]; found?: string }[] }>; structure?: { frame?: string; device?: string; rungs?: string[] }; layout?: number[]; blocks?: Record<string, string[]>; defs?: Record<string, { name?: string }>; sel?: Record<string, string>; drop?: Record<string, boolean>; input?: string; version?: number; approvedPattern?: import("./pattern").ApprovedPattern; chosenHook?: { id: string; text: string; format?: string; at?: number }; stabDraft?: { at: number; sig: string; parts?: number; bridgeCap?: number; resource?: string; flags?: string[] }; bridgeCap?: number };
 
 /** Your latest History step for this episode (what the page shows right now). */
 export async function snapOf(c: Ctx): Promise<Snap> {
@@ -149,7 +151,12 @@ CB templates:\n${frames.map(([id, n, rule, beats]) => `- ${id} · ${n}: ${beats.
     line: omitExcluded(s,String(cr[id]?.line ?? "")), rec: Array.isArray(cr[id]?.rec) ? cr[id]!.rec!.map(String) : ["optional", ""] }])) };
   const loglines = Object.fromEntries(ids.filter(id => typeof r.loglines?.[id] === "string").map(id => [id,omitExcluded(s,r.loglines![id]).trim()]));
   const flow = Object.fromEntries(frames.filter(([id]) => Array.isArray(r.flow?.[id])).map(([id,,,beats]) => [id, beats.map((_, i) => String(r.flow![id][i] ?? "").slice(0,80))]));
-  return { belief: omitExcluded(s,String(r.belief ?? "")).trim(), flow, loglines, aware: [String(r.aware?.level ?? "Medium"), String(r.aware?.why ?? "")], opts, devices: {}, preview, assets, cta, histAt: s._at };
+  const out = { belief: omitExcluded(s,String(r.belief ?? "")).trim(), flow, loglines, aware: [String(r.aware?.level ?? "Medium"), String(r.aware?.why ?? "")], opts, devices: {}, preview, assets, cta, histAt: s._at };
+  if (!patternMd) return out;
+  // Stability mode (phase 4): the Hook Builder runs after the previews, on the approved pattern. A failed hook call
+  // never costs the founder the CB previews: they are saved, and the hooks panel says to preview again.
+  try { return { ...out, hooks: await buildHooks(c, s, patternMd) }; }
+  catch (e) { return { ...out, hooks: { error: String((e as Error)?.message ?? e).slice(0, 300) } }; }
 }
 
 /* ---------- Flow & gaps desk (prompt: docs/prompts/flow-gaps.md) ---------- */
@@ -220,7 +227,12 @@ ${TRUTH} ${PLAIN} Return JSON {"titles": [[title, short note e.g. "Your directio
   let r = await askJson<PackageReply>(c.env, request);
   if (!readyTitles(r)) r = await askJson<PackageReply>(c.env, {...request, system: request.system + "\nQUALITY REPAIR: The previous package contained missing slots or a conditional/first-person headline. Return exactly eight ready-to-use titles. No first-person title, hypothetical claim of a completed experiment, or use-only-if disclaimer. Use an impersonal how/why title for XDA and honest playbook alternatives for unsupported founder claims."});
   if (!readyTitles(r)) throw new Error("Packaging needs eight ready-to-use headlines without conditional experience claims. Please retry Packaging.");
-  return { script: sc.text, titles: (r.titles ?? []).filter(x => !excludesContent(s,x)).slice(0, 8).map((t) => (Array.isArray(t) ? [String(t[0]), String(t[1] ?? "")] : [String(t), ""])), thumbs: (r.thumbs ?? []).filter(x => !excludesContent(s,x)).slice(0, 3).map(String), hooks: (r.hooks ?? []).filter(x => !excludesContent(s,x)).slice(0, 3).map(String) };
+  const out = { script: sc.text, titles: (r.titles ?? []).filter(x => !excludesContent(s,x)).slice(0, 8).map((t) => (Array.isArray(t) ? [String(t[0]), String(t[1] ?? "")] : [String(t), ""])), thumbs: (r.thumbs ?? []).filter(x => !excludesContent(s,x)).slice(0, 3).map(String), hooks: (r.hooks ?? []).filter(x => !excludesContent(s,x)).slice(0, 3).map(String) };
+  if (!isStab(c) || !sc.blocks.length) return out;
+  // Stability mode (phase 4, spec stage 11): the independent QC review runs on the script sent to Final. It only
+  // suggests; a failed review never blocks the packaging (it is saved with the error, and "Review again" reruns it).
+  try { return { ...out, review: await reviewScript(c, s, sc) }; }
+  catch (e) { return { ...out, review: { error: String((e as Error)?.message ?? e).slice(0, 300), at: Date.now() } }; }
 }
 
 /* ---------- Dossier compiler (the Newsroom): the library of everything the founder kept ----------

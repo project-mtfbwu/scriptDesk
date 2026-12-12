@@ -1597,14 +1597,14 @@ function actionBanner(e){
   if (d.id === "you1" || d.id === "angle") return `<div class="action"><div><b>The angle step is gone</b><span>The story is now one CB template, previewed from your dossier.</span></div><button class="btn primary" data-dosok>Preview the CBs →</button></div>`;
   if (d.id === "you1") return `<div class="action"><div><b>Your turn: pick the angle</b><span>The Angle desk scored ${(ANGLE_SETS[e.key] || ANGLES).length} angles from your dossier. The Story desk waits for your pick.</span></div>${state.phase === "angle" ? "" : `<button class="btn primary" data-phase="angle">Pick the angle</button>`}</div>`;
   if (d.id === "youblocks") return `<div class="action"><div><b>Your turn: set the blocks, then Make script</b><span>${(ES.bplan || []).length} blocks, one per beat of your story order. Add, remove or move blocks and edit each logline.</span></div>${state.phase === "blocks" ? "" : `<button class="btn primary" data-phase="blocks">Open Blocks</button>`}</div>`;
-  if (d.id === "you3") return `<div class="action"><div><b>Your turn: decide the story, then Find the visuals</b><span>${storyTodo().length} of ${STORY_CHECKS.length} still open. The Assets lab finds visuals for each beat before anything is written.</span></div>${state.phase === "story" ? "" : `<button class="btn primary" data-phase="story">Open Story</button>`}</div>`;
+  if (d.id === "you3") return `<div class="action"><div><b>Your turn: decide the story, then Find the visuals</b><span>${storyTodo().length} of ${storyChecks().length} still open. The Assets lab finds visuals for each beat before anything is written.</span></div>${state.phase === "story" ? "" : `<button class="btn primary" data-phase="story">Open Story</button>`}</div>`;
   if (d.id === "youdossier") return `<div class="action"><div><b>Your turn: review the dossier</b><span>Check the research you kept before it goes to Story.</span></div>${state.phase === "dossier" ? "" : `<button class="btn primary" data-phase="dossier">Open the dossier</button>`}</div>`;
   if (d.id === "youedit") return `<div class="action"><div><b>Your turn: edit the script</b><span>Write in Markdown: blank lines stay, **bold**, lists, and // notes. Lines marked Needs research can be researched and rewritten one block at a time. Send it to Final when you're ready.</span></div>${state.phase === "script" ? "" : `<button class="btn primary" data-phase="script">Open the script</button>`}</div>`;
   if (d.id === "youcheck") { const open = gapList().filter(g => !(ES.gapState || {})[g.id]).length; return `<div class="action"><div><b>Your turn: answer the checks</b><span>${open ? open + " suggestion" + (open > 1 ? "s" : "") + " open" : "All answered"}. Nothing in your script changes until you pick.</span></div>${state.phase === "check" ? `<button class="btn primary" data-toassets>Send to Assets lab</button>` : `<button class="btn primary" data-phase="check">Open the checks</button>`}</div>`; }
   if (d.id === "youassets") return `<div class="action"><div><b>Your turn: pick the visuals</b><span>The Writer uses the visuals you mark Use.</span></div>${state.phase === "assets" ? "" : `<button class="btn primary" data-phase="assets">Open Assets</button>`}</div>`;
   if (false) return `<div class="action"><div><b>Your turn: run the Opus final review</b><span>QA and Packaging are done. Opus runs only when you click (auto is off for this channel). You can also skip it and go straight to your edit.</span></div><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-opusskip>Skip to my edit</button><button class="btn primary" data-opusrun>Run Opus review</button></span></div>`;
   if (d.id === "you2") return `<div class="action"><div><b>Final: everything in one place</b><span>Export the script, download all assets as a ZIP, add it to the final scripts folder, then approve.</span></div>${state.phase === "approve" ? "" : `<button class="btn primary" data-phase="approve">Open Final</button>`}</div>`;
-  if (d.id === "writer" && e.stability) return STAB_WRITER_HOLD;
+  if (d.id === "writer" && e.stability) return stabWriterBar(e);
   if (d.id === "writer") return `<div class="action"><div><b>Your turn: write the script</b><span>The Writer writes from the dossier, your story and the visuals you picked.</span></div><button class="btn primary" data-writescript ${WRITING[e.key] ? "disabled" : ""}>${WRITING[e.key] ? "Writing…" : "Write the script →"}</button></div>`;
   const next = DESKS[e.progress + 1];
   return `<div class="action run"><div><b>${esc(d.name)} is working</b><span>${esc(d.job)}${next ? ` · next: ${esc(next.name)}` : ""}</span></div></div>`;
@@ -1613,7 +1613,7 @@ function deskDetail(e, p){
   return `<details class="who"><summary>Who works here (${p.desks.length})</summary><div class="ph-detail">${p.desks.map(id => { const i = deskIdx(id), d = DESKS[i], st = deskStatus(e, i);
     return `<span><span class="ic ${st}"></span><b>${esc(d.name)}</b> ${esc(d.job)}${d.model !== "you" ? ` <span class="model">${esc(d.model)}</span>` : ""}</span>`; }).join("")}</div></details>`;
 }
-const TAB_FN = () => ({blocks:tabBlocks, gaps:tabGaps, assetslab:tabAssets, final:tabFinal, structure:tabStructure, dossier:tabDossier, brief:tabBrief, premise:tabPremise, research:() => tabResearch(1), research2:() => tabResearch(2), input:tabInput, angles:tabAngles, culture:tabCulture, script:e => state.phase === "draft" ? tabFirstDraft(e) : scriptStaleBar(e) + gapPanel(e) + tabScript() + (ES.made && ES.layout.length ? `<div style="margin-top:14px">${qaComputed()}</div>${readAloudHTML()}` : ""), qa:e => ES.made ? qaComputed(e) : tabQA(e), package:tabPackage, review:tabReview});
+const TAB_FN = () => ({blocks:tabBlocks, gaps:tabGaps, assetslab:tabAssets, final:tabFinal, structure:tabStructure, dossier:tabDossier, brief:tabBrief, premise:tabPremise, research:() => tabResearch(1), research2:() => tabResearch(2), input:tabInput, angles:tabAngles, culture:tabCulture, script:e => state.phase === "draft" ? tabFirstDraft(e) : stabDraftNotes(e) + scriptStaleBar(e) + gapPanel(e) + tabScript() + (ES.made && ES.layout.length ? `<div style="margin-top:14px">${qaComputed()}</div>${readAloudHTML()}` : ""), qa:e => ES.made ? qaComputed(e) : tabQA(e), package:tabPackage, review:tabReview});
 /* One "next step" bar at the bottom of the tabs that have no send button of their own. */
 function nextBar(e){
   // One big "next" button at the bottom of every tab. At your turn it does the step (start research, write, send); otherwise it opens the next tab.
@@ -1655,7 +1655,7 @@ function nextBar(e){
       : bar(todo ? `${todo} still to decide` : "Story decided", "The Assets lab finds screenshots, images, data and links for each beat, so you see the visuals before the script is written.", `<button class="btn primary" data-makescript ${todo ? "disabled" : ""}>Find the visuals →</button>`); }
   if (state.tab === "dossier") return at("youdossier") ? bar("Next: Story", dosMD(e).trim() ? "The Story desk uses this dossier to preview the CBs." : "The Story desk can continue from your approved draft.", `<button class="btn primary" data-dosok ${DOS_EDIT === e.key ? "disabled" : ""}>Approve dossier and preview story orders</button>`) : e.progress > deskIdx("youdossier") ? bar("Next: Story", "Changed the dossier? The story and script show they're older than it.", go("story", "Open Story")) : "";
   if (state.tab === "script" && e.progress < deskIdx("writer")) return bar("Next: " + curPhase(e).name, "Continue the current stage to update your draft.", go(curPhase(e).id, "Open " + curPhase(e).name));
-  if (state.tab === "script") return e.progress >= deskIdx("youedit") && ES.made ? bar("Next: Final", "Edit anything first. The Packaging desk writes the titles, thumbnails and hooks from this script.", `<button class="btn primary" data-tofinal>Send to Final →</button>`) : bar("No script yet", e.stability ? "In Stability mode the Writer waits for phase 4: it doesn't read the approved pattern yet." : "The Writer writes from the dossier, your story and the visuals you picked.", `<button class="btn primary" data-writescript ${WRITING[e.key] || e.stability ? "disabled" : ""}>${WRITING[e.key] ? "Writing…" : "Write the script →"}</button>`);
+  if (state.tab === "script") return e.progress >= deskIdx("youedit") && ES.made ? bar("Next: Final", "Edit anything first. The Packaging desk writes the titles, thumbnails and hooks from this script.", `<button class="btn primary" data-tofinal>Send to Final →</button>`) : bar("No script yet", e.stability ? (stabWriterReady(e) || "The Stability Writer opens on your hook word for word and tells your approved pattern.") : "The Writer writes from the dossier, your story and the visuals you picked.", `<button class="btn primary" data-writescript ${WRITING[e.key] || e.stability && stabWriterReady(e) ? "disabled" : ""}>${WRITING[e.key] ? "Writing…" : "Write the script →"}</button>`);
   if (state.tab === "assetslab") return "";
   return "";
 }
@@ -2055,6 +2055,247 @@ document.addEventListener("click", ev => {
   const t = ev.target.closest("[data-patternok]"); if (!t || t.disabled) return;
   const e = EPISODES.find(x => x.key === state.ep); if (e && e.stability) approvePattern(e);
 });
+/* ---------- Stability mode (phase 4): the Hook Builder (Story tab), the Stability Writer and the QC review ----------
+   The Story desk makes 5 hooks with PASS / FAIL checks, the nested curiosity map and the length plan after the CB
+   previews; you pick one hook (and may edit it). The Stability Writer opens on it word for word, tells the approved
+   pattern, follows the length plan and keeps context bridges to their own word limit. The QC review runs with
+   Packaging and only suggests. Off mode never shows any of this: these helpers return "" or [] without Stability. */
+const HOOKS = {}, REVIEW = {}; // live: out.struct.hooks, out.pack.review (Stability mode only)
+const HOOK_CHECKS = [["context","Context"],["stakes","Stakes"],["curiosity","Curiosity"],["connection","Connection"],["coherence","One thought"],["payoff","Payoff"],["subniche","Sub-niche"]];
+const HOOK_ROUTES = {pattern:"Their existing pattern", shift:"The market shift", case:"The real case", mechanism:"The mechanism", day:"A moment from their day"};
+const hookOn = e => !!(e && e.stability && HOOKS[e.key] && !HOOKS[e.key].error && (HOOKS[e.key].hooks || []).length);
+const hookTag = H => "v" + Number(H.at || 0).toString(36).slice(-4); // a new set of hooks gets new card ids
+/* A hook as spoken: the founder-led format is two lines (narrator, then founder); a single hook is one. */
+const hookText = x => (x.narrator || "").trim() && (x.founder || "").trim() ? `${x.narrator.trim()}\n${x.founder.trim()}` : String(x.line || x.narrator || "").trim();
+function hookItems(){
+  const e = EPISODES.find(x => x.key === state.ep); if (!hookOn(e)) return [];
+  const H = HOOKS[e.key], t = hookTag(H);
+  return H.hooks.map((h, i) => ({id:`${h.id} · ${t}`, label:`Hook ${i + 1}`, narrator:h.narrator, founder:h.founder, line:h.line, format:h.format, route:h.route, mechanism:h.mechanism, checks:h.checks, pickable:h.pickable, evidence:h.evidence || []}));
+}
+function hookSection(e){
+  if (!e.stability) return "";
+  const H = HOOKS[e.key], busy = REFRESHING[e.key + "struct"];
+  const again = `<button class="btn sm" data-refresh="struct" ${busy ? "disabled" : ""}>${busy ? "Making them…" : "Make the hooks again"}</button>`;
+  const head = `<h2 class="s-h" id="s-hook">The hook <span class="note" style="font-weight:400">· pick one · the script opens on it word for word · no hook means the reel fails</span></h2>`;
+  if (!H) return `${head}<div class="panel"><div class="panel-b note">No hooks yet. The Story desk makes them with the CB previews, from your approved pattern. ${again}</div></div>`;
+  if (H.error) return `${head}<div class="callout bad" style="margin-bottom:12px;align-items:center"><span style="flex:1"><b>The Hook Builder didn't make the hooks</b> · ${esc(H.error)} Your CB previews are saved.</span>${again}</div>`;
+  const C = ES.chosenHook;
+  const card = x => { const text = hookText(x), picked = C && C.id === x.id && C.text === text, edited = x._you;
+    const checks = HOOK_CHECKS.map(([k, l]) => { const [v, why] = (x.checks || {})[k] || ["FAIL", ""]; return `<span class="pill ${v === "PASS" ? "ok" : "bad"}" title="${esc(why)}">${l} ${v === "PASS" ? "✓" : "✗"}</span>`; }).join(" ");
+    const fails = HOOK_CHECKS.map(([k, l]) => [l, ...((x.checks || {})[k] || [])]).filter(([, v]) => v !== "PASS");
+    const lines = x.narrator && x.founder ? `<p class="cb-logline"><b>Narrator:</b> ${inlineText(x.narrator)}</p><p class="cb-logline"><b>Founder:</b> ${inlineText(x.founder)}</p>` : `<p class="cb-logline">${inlineText(text)}</p>`;
+    const can = edited || x.pickable;
+    return `<div class="angle cb ${picked ? "picked" : ""}"><div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><h3>${esc(x.label)} · ${esc(HOOK_ROUTES[x.route] || x.route)}</h3><span>${x.narrator && x.founder ? `<span class="pill acc">Founder-led</span>` : ""}<span class="pill">${esc(x.mechanism)}</span></span></div>
+      ${lines}${x.evidence.length ? `<p class="note" style="margin:2px 0">Evidence (off-mic) ${evIds(x.evidence)}</p>` : ""}
+      <p style="margin:6px 0;line-height:1.9">${checks}</p>${edited ? `<p class="note" style="margin:0">Edited by you: the checks were for the Hook Builder's version.</p>` : fails.length ? `<ul class="note" style="margin:0 0 6px;padding-left:18px">${fails.map(([l, , why]) => `<li><b>${esc(l)}:</b> ${esc(why || "fails")}</li>`).join("")}</ul>` : ""}
+      <div style="display:flex;gap:6px;align-items:center;margin-top:auto">${picked ? '<span class="pill acc">Your pick</span>' : `<button class="btn sm primary" data-hookpick="${esc(x.id)}" ${can ? "" : `disabled title="A number or case with no kept source: edit it first, or pick another."`}>Use this hook</button>`}<button class="btn sm" data-edit="hook|${esc(x.id)}">Edit</button></div></div>`; };
+  const map = (H.map || []).length ? `<ol class="pv cb-beats">${H.map.map(m => `<li><b>${esc(m.section)}</b><span>Answers: ${esc(m.answers || "—")}</span><span class="note" style="display:block">Opens: ${esc(m.opens || "—")} · ~${m.words} words</span></li>`).join("")}</ol>` : `<p class="note">No map came back.</p>`;
+  const P = H.plan || {parts:[]}, mins = fmtLen(P.seconds || 0);
+  const plan = P.split ? `<p class="note" style="margin:0 0 6px">About ${P.words} words, ~${mins} at 3 words a second (an estimate): over 3 minutes, so ${P.parts.length} parts of about 90 seconds, each with its own short hook.</p><ol class="note" style="margin:0;padding-left:18px">${P.parts.map(p => `<li><b>Part ${p.n}</b> · ~${fmtLen(p.seconds)} · ${p.sections.map(i => esc((H.map[i] || {}).section || "")).join(" → ")}<br>Hook: ${p.n === 1 ? (C ? `your pick, ${esc(C.text.split("\n")[0])}` : "the hook you pick") : esc(p.hook || "none yet: the Writer writes one")}</li>`).join("")}</ol>`
+    : `<p class="note" style="margin:0">About ${P.words || 0} words, ~${mins} at 3 words a second (an estimate): one part.</p>`;
+  return `${head}${(H.flags || []).length ? `<details class="callout" style="display:block;margin-bottom:10px"><summary><b>${H.flags.length} thing${H.flags.length === 1 ? "" : "s"} the checks flagged</b></summary><ul class="note" style="margin:6px 0 0">${H.flags.map(f => `<li>${esc(f)}</li>`).join("")}</ul></details>` : ""}
+    <p class="note" style="margin:-4px 0 8px">5 routes into your approved pattern · ${esc(String(H.model || "").replace(/^anthropic\//, ""))} · sub-niche: <b>${esc(H.subniche || "not set")}</b> · the checks marked "code check" are decided by code. ${again}</p>
+    <div class="angles cbs">${live("hook").map(card).join("")}</div>
+    <div class="panel" style="margin-top:12px"><div class="panel-h"><h2 class="grow">Nested curiosity <span class="note" style="font-weight:400">· the question each section opens, which the next one answers</span></h2></div><div class="panel-b">${map}</div></div>
+    <div class="panel" style="margin-top:12px"><div class="panel-h"><h2 class="grow">Length plan</h2></div><div class="panel-b">${plan}</div></div>`;
+}
+function pickHook(id){
+  const x = live("hook").find(h => h.id === id); if (!x) return;
+  const text = hookText(x); if (!text) { toast("This hook is empty. Edit it first."); return; }
+  commit(`Picked the hook · ${x.label}`, "You", s => { s.chosenHook = {id:x.id, label:x.label, text, narrator:x.narrator && x.founder ? x.narrator.trim() : "", founder:x.narrator && x.founder ? x.founder.trim() : "", format:x.narrator && x.founder ? "founder" : "single", at:(HOOKS[state.ep] || {}).at || 0}; markStale(s); });
+}
+document.addEventListener("click", ev => { const t = ev.target.closest("[data-hookpick]"); if (!t || t.disabled) return; if (stabEp()) pickHook(t.dataset.hookpick); });
+/* The Story checklist in Stability mode also needs the hook. */
+const HOOK_CHECK = ["hook","Hook picked","The script opens on it word for word", () => !!(ES.chosenHook || {}).text, "s-hook"];
+const storyChecks = () => stabEp() ? [HOOK_CHECK, ...STORY_CHECKS] : STORY_CHECKS;
+
+/* ---------- The Stability Writer (spec stages 9 and 10) ---------- */
+const BRIDGE_CAP = 40; // words per beat for a context bridge (spec open decision; a setting per episode)
+const bridgeCapOf = s => Number.isFinite(+s.bridgeCap) && s.bridgeCap !== "" && s.bridgeCap != null ? Math.max(0, Math.min(120, Math.round(+s.bridgeCap))) : BRIDGE_CAP;
+/* The coverage checklist (spec stage 9 + the founder's spine), as the beat keys the Writer tags each block with. */
+const STAB_COVER = [["recognize","Recognize and agree"],["gap","The gap, and why now"],["case","The real case"],["method","The method"],["selftest","The self-test"],["breaks","Where it breaks"],["paths","Two paths"],["next","The next level"]];
+const STAB_NUM = /\d+(?:\.\d+)?\s*(?:%|percent|x\b|×)|[₹$€£]\s?\d|\d[\d,.]*\s*(?:lakhs?|crores?|k|million|mn|cr)\b|\b(?:doubl|tripl)(?:e[sd]?|ing)\b|\d+\s*(?:times|-?fold)\b|\bguarantee|\bproven\b|\bbenchmark|industry average|\d[\d,.]*\s*(?:orders|sales|units|customers|buyers|leads)\b/i;
+/* Why the Stability Writer can't run yet, or "" when it can. */
+function stabWriterReady(e){
+  const P = PATTERN[e.key], A = ES.approvedPattern;
+  if (!A || !P || A.at !== P.at) return "Approve the pattern on the Story tab first.";
+  if (A.sig && A.sig !== patSig()) return "The pattern changed since you approved it: approve it again on the Story tab.";
+  if (!(ES.chosenHook || {}).text) return "Pick a hook on the Story tab first.";
+  return "";
+}
+const bridgeInput = () => `<label class="note" style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap">Context bridges up to <input type="number" data-bridgecap min="0" max="120" step="5" value="${bridgeCapOf(ES)}" style="width:62px;padding:2px 6px"> words a beat</label>`;
+function stabWriterBar(e){
+  const why = stabWriterReady(e);
+  return `<div class="action"><div><b>${why ? "The Stability Writer needs one thing first" : "Your turn: write the script"}</b><span>${why ? esc(why) : "The Stability Writer opens on your hook word for word, tells your approved pattern in a natural story, and follows the length plan."}</span></div><span style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${bridgeInput()}<button class="btn primary" data-writescript ${why || WRITING[e.key] ? "disabled" : ""}>${WRITING[e.key] ? "Writing…" : "Write the script →"}</button></span></div>`;
+}
+document.addEventListener("change", ev => { const t = ev.target.closest && ev.target.closest("[data-bridgecap]"); if (!t || !stabEp()) return;
+  const v = Math.max(0, Math.min(120, Math.round(+t.value || 0))); if (v === bridgeCapOf(ES)) return; commit(`Context bridges up to ${v} words a beat`, "You", s => { s.bridgeCap = v; }); });
+/* The E-ids the founder kept (Use cards, plus the Mechanism and KPI desks' sources), the same rule as the server's. */
+function stabKept(){
+  const rejected = rejectedCitations(ES);
+  return evItems().filter(x => x.status === "active" && (!x.ref || ((selOf(x.kind, x.ref) === "use" || ((ES.add || {})[x.kind] || []).some(a => a.id === x.ref)) && !rejected.has(x.ref) && !rejected.has(x.id))));
+}
+/* The free resource for the comment-keyword CTA: the approved pattern's, else your Story pick. Ready only when the
+   channel profile lists it under "Ready to send by comment DM" (the server's review uses the same rule). */
+function stabResource(){
+  const r = ((ES.approvedPattern || {}).items || []).find(x => x.kind === "pattern" && x.label === "Free resource");
+  const raw = r ? String(r.value || "").trim() : assetShort(ES.structure || {}) ? `${assetShort(ES.structure || {})} (to make: not ready yet)` : "";
+  const title = raw.replace(/\s*\((?:exists|to make)[^)]*\)\s*$/i, "").trim();
+  const n = t => String(t || "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim(), r0 = n(title);
+  const lines = (Array.isArray(CHANNEL.dmReady) ? CHANNEL.dmReady : String(CHANNEL.dmReady || "").split("\n")).map(n).filter(Boolean);
+  const ready = !!r0 && !/to make/i.test(raw) && lines.some(l => l === r0 || (l.split(" ").length >= 3 && r0.includes(l)) || (r0.split(" ").length >= 3 && l.includes(r0)));
+  return {title, raw, ready};
+}
+const patternText = A => `## The approved pattern: ${A.name} (a proposed method, not a proven sequence)\n` + (A.items || []).map(x => x.kind === "pstep"
+  ? `### ${x.label}: ${x.what}\n- Why: ${x.why}\n- How: ${x.how}\n- Example (${x.exampleSource === "illustration" ? "illustration" : x.exampleSource}): ${x.example}\n- Evidence: ${(x.evidence || []).join(", ") || "none"}\n- Measure: ${x.measure}\n- Fails when: ${x.fails_when}`
+  : `### ${x.label}\n${x.value}`).join("\n\n");
+const stabSig = e => JSON.stringify([(ES.approvedPattern || {}).at, (ES.approvedPattern || {}).sig || "", (ES.chosenHook || {}).text || "", (HOOKS[e.key] || {}).at || 0]);
+/* Bridges keep to their limit by whole sentences; a bridge with no sentence short enough is left out. */
+function capBridge(text, cap){ const out = []; let n = 0;
+  for (const x of String(text || "").split(/(?<=[.!?])\s+/).map(y => y.trim()).filter(Boolean)) { const w = countWords([x]); if (n + w > cap) break; out.push(x); n += w; }
+  return out.join(" "); }
+/* Citations: only kept E-ids and your Use cards; any other tag is removed. A number, result or promise with no tag
+   left gets [confirm: …], which approval refuses until you resolve it. */
+function stabCites(text, ok){
+  const t = String(text || "").replace(/\s*\[([A-Z]{1,2}\d+)\]/g, (m, id) => ok.has(id) ? m : "");
+  return t.split("\n").map(line => line.trim().startsWith("//") ? line : line.split(/(?<=[.!?])\s+/).map(x => STAB_NUM.test(x) && !/\[[A-Z]{1,2}\d+\]/.test(x) && !/\[confirm:/i.test(x) ? `${x} [confirm: needs a kept source id]` : x).join(" ")).join("\n");
+}
+async function writeStability(e, useDeepSeek){
+  const why = stabWriterReady(e); if (why) { toast(why); return; }
+  const handoff = approvedAssetHandoff(e);
+  if (JSON.stringify(ES.assetHandoff) !== JSON.stringify(handoff)) commit("Approved visuals for the Writer", "You", s => { s.assetHandoff = handoff; });
+  const start = cur;
+  WRITING[e.key] = true; render();
+  try {
+    await persistHandoff(e.key);
+    if (state.ep !== e.key || cur !== start) return;
+    delete WRITE_ERR[e.key];
+    // A Stability draft for this pattern and hook exists: later runs are polish runs, with the existing caps
+    // (6 edits, +10%), the hook locked, and bridges within their limit. A new pattern or hook writes a new draft.
+    const D = ES.stabDraft;
+    if (D && D.sig === stabSig(e) && ES.made && (D.blocks || []).length) await updateApprovedDraft(e, {blocks:D.blocks, sources:ES.webSrc || []}, useDeepSeek, handoff);
+    else await stabilityDraft(e, useDeepSeek, handoff);
+  } catch (error) { WRITE_ERR[e.key] = error.message; toast(error.message); }
+  finally { delete WRITING[e.key]; render(); }
+}
+async function stabilityDraft(e, useDeepSeek, handoff){
+  const start = cur, s = ES, rejected = rejectedCitations(s), excluded = excludedPhrases(s);
+  const clean = text => removeRejected(text, rejected).split("\n").filter(line => !containsExcluded(line, excluded)).join("\n").trim();
+  const H = HOOKS[e.key] || {}, map = H.map || [], plan = H.plan || {split:false, parts:[]}, hook = s.chosenHook, cap = bridgeCapOf(s);
+  const kept = stabKept(), res = stabResource(), kw = String((CTA_EP[e.key] || {}).kw || "").trim();
+  const selected = ["facts","problem","cases","refs","pain","buyer","counter","leads"].flatMap(kind => list(kind).filter(x => !x._drop && !x.ask && selOf(kind, x.id) === "use" && !rejected.has(x.id) && !containsExcluded(x, excluded)).map(x => x.id));
+  const ok = new Set([...kept.map(x => x.id), ...selected]);
+  const dossier = dosMD(e).split(/\n\s*\n/).filter(p => !citationIds(p).some(id => rejected.has(id)) && !containsExcluded(p, excluded)).join("\n\n");
+  const parts = plan.split ? plan.parts.map(p => ({part:p.n, sections:p.sections.map(i => (map[i] || {}).section), seconds:p.seconds})) : null;
+  const input = {
+    chosenHook:hook.text, curiosityMap:map.map(m => ({section:m.section, answers:m.answers, opens:m.opens})), lengthPlan:parts || "one part",
+    approvedPattern:patternText(s.approvedPattern), evidence:kept.map(x => ({id:x.id, type:x.type, source:x.source, finding:x.finding, supports:x.supports, doesNotSupport:x.doesnt_support})),
+    dossier, founderLines:{yourVersion:s.myVersion || "", storyNotes:s.cbInput || "", input:s.input || "", firsthand:(s.knowledge || {}).experience || ""},
+    story:handoff.story ? {cb:handoff.story.title, belief:handoff.story.belief} : null, bridgeLimit:cap,
+  };
+  const prompt = `Stability script draft\n${writerVoice("a Stability short-video script")}
+You write the first draft for the audience on the approved card. Tell the approved pattern as a natural spoken story. The strategy is already decided: never invent strategy, steps, cases or evidence.
+The app places the founder's chosen hook first, word for word: never write it or repeat it. Start right after it; everything pays it off.
+Cover these, in the order that tells the story best (a coverage checklist, not one block each), and tag each block's "beat" with one key: ${STAB_COVER.map(([k, l]) => `"${k}" (${l})`).join(", ")}.
+- recognize: enter their existing situation and agree with the valid part of what they already do, before you expand it.
+- gap: why the gap matters now, in their world, as an opportunity; let the "how?" question be felt before it is answered.
+- case: the real, named case: what they did, what happened, its evidence id, and what it can't prove, said aloud (implementation, reported or tested). With no real case in the pattern, say plainly that no named case was found yet; never a stand-in.
+- method: every approved step, in order, with its why and its example (an illustration said as one).
+- selftest: "will it work for me?": the self-test with the platform's own metric names and the decision rule against their own baseline. No thresholds, no benchmarks.
+- breaks: where it breaks, and what to fix first.
+- paths: two paths, doing it yourself or getting help, with one question to ask any provider.
+- next: the higher stability, the next level.
+The app places the comment-keyword CTA: never write a CTA.
+Nested curiosity: each answer raises the next question (the curiosity map). Give each idea the context and the why it needs. Do not compact.
+Context bridges: when the next idea needs a why to be understood, put it in the block's "bridge" field, never in "md": at most ${cap} words, a reason, an example or an everyday analogy from their world, never a generic transition.
+${parts ? `Length plan: over 3 minutes, so ${parts.length} parts of about 90 seconds, as listed in lengthPlan. Return them in order; each part resolves its own question and connects naturally to the next, with no forced cliffhanger. The app opens each part after the first on its own short hook.` : "Length plan: one part."}
+Evidence: cite only the evidence ids given, right after the claim, like [E004] (off-mic). Never a number, result or promise without its id. Mark anything unverified [confirm: …].
+The founder's own lines (founderLines) outrank yours: keep them word for word where they fit. Never rewrite an approved line.
+Return JSON only: {"parts": [{"title": "a short part title", "hook": "only for parts after the first: one short, complete hook line", "blocks": [{"beat": one key, "name": "2–5 word block name", "md": "the spoken block in Markdown", "bridge": "the context bridge, or \\"\\""}]}]}.
+
+${JSON.stringify(input)}`;
+  const sampler = await getSampler();
+  if (!sampler) throw new Error("The Stability Writer needs the live app.");
+  const out = await sampler.json(prompt, {modelTier:useDeepSeek ? "deepseek" : "complex", cache:false});
+  const P = Array.isArray(out?.parts) ? out.parts : Array.isArray(out?.blocks) ? [{blocks:out.blocks}] : null;
+  if (!P || !P.some(p => Array.isArray(p?.blocks) && p.blocks.length)) throw new Error("The Stability Writer didn't return a script. Nothing changed; click Write again.");
+  if (state.ep !== e.key || cur !== start) return;
+  const flags = [], blocks = [], cover = new Set();
+  let id = Math.max(700, ...Object.keys(s.defs || {}).map(Number).filter(Number.isFinite)) + 1;
+  // The chosen hook, word for word, then each part's own short hook. Both are locked: polish never touches them.
+  const hookMd = hook.narrator && hook.founder ? `**Narrator:** ${hook.narrator}\n\n**Founder:** ${hook.founder}` : hook.text;
+  P.forEach((p, i) => {
+    if (i === 0) blocks.push({id:id++, beat:"Hook", name:"Hook", md:hookMd, lock:true});
+    else { const h = String((plan.parts[i] || {}).hook || p.hook || "").trim();
+      if (!h) flags.push(`Part ${i + 1} has no hook of its own: write one before you publish.`);
+      blocks.push({id:id++, beat:`Part ${i + 1} opener`, name:`Part ${i + 1} · ${String(p.title || "").slice(0, 40)}`.replace(/ · $/, ""), md:h || `[confirm: Part ${i + 1}'s own short hook]`, lock:!!h}); }
+    for (const b of (Array.isArray(p.blocks) ? p.blocks : [])) {
+      const beat = String(b?.beat || "").toLowerCase(), key = STAB_COVER.find(([k]) => k === beat)?.[0];
+      let md = stabCites(clean(String(b?.md || "")), ok);
+      if (!md.trim()) continue;
+      if (key) cover.add(key);
+      const br = stabCites(clean(String(b?.bridge || "")), ok).trim(), kept = capBridge(br, cap);
+      if (br && kept !== br) flags.push(`A bridge in "${String(b?.name || beat)}" ran over ${cap} words; ${kept ? "it was cut to whole sentences" : "it was left out"}.`);
+      if (kept) md += `\n\n${kept}`;
+      blocks.push({id:id++, beat:(STAB_COVER.find(([k]) => k === beat) || [, String(b?.beat || "Beat")])[1], name:String(b?.name || "Beat").slice(0, 40), md});
+    }
+  });
+  const missing = STAB_COVER.filter(([k]) => !cover.has(k)).map(([, l]) => l);
+  if (missing.length) flags.push(`Not covered by any block: ${missing.join(", ")}.`);
+  // The founder's own lines: say which didn't make it in word for word (nothing is rewritten for you).
+  const flat = t => String(t || "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim(), all = flat(blocks.map(b => b.md).join(" "));
+  const mine = [s.myVersion, s.cbInput].flatMap(t => String(t || "").split(/(?<=[.!?])\s+|\n/)).map(x => x.trim()).filter(x => countWords([x]) >= 6);
+  const lost = mine.filter(x => !all.includes(flat(x)));
+  if (lost.length) flags.push(`${lost.length} of your line${lost.length > 1 ? "s aren't" : " isn't"} in the draft word for word: "${lost[0].slice(0, 80)}"${lost.length > 1 ? " …" : ""}`);
+  // The comment-keyword CTA (spec "CTA: comment keyword"): the episode's keyword and a named resource, never "a secret".
+  const ctaMd = `Comment **${kw || "KEYWORD"}** and we'll send you ${res.title ? `the ${res.title}` : "[confirm: name the free resource]"}.${kw ? "" : " [confirm: the episode's comment keyword]"}${res.ready ? "" : `\n// CTA pending: ${res.title ? `"${res.title}" isn't listed as ready to send by comment DM in the channel profile` : "no free resource is named yet"}. Comment-to-DM delivery and the resource must both exist before this goes out.`}`;
+  const ctaId = id++;
+  placeApprovedVisuals(blocks, (handoff.story || {}).beats || [], handoff.visuals, blocks);
+  const version = s.version + 1;
+  e.progress = deskIdx("youedit"); e.stage = "edit"; e.gate = "wait";
+  commit(`v${version} · Stability draft · ${P.length} part${P.length > 1 ? "s" : ""}, ${blocks.length} blocks`, "Stability Writer", next => {
+    const defs = {...next.defs}, script = {...next.blocks};
+    next.scriptScopeBrief = s.approvedBrief?.md || "";
+    next.scriptHandoffVersion = 2;
+    next.layout = blocks.map(b => b.id);
+    for (const b of blocks) { script[b.id] = [b.md]; defs[b.id] = {name:b.name, tags:[b.beat], ...(b.lock ? {hookLock:true} : {})}; }
+    next.layout.push(ctaId); script[ctaId] = [ctaMd]; defs[ctaId] = {name:"CTA · comment keyword", tags:["CTA"], stabCta:true};
+    const closing = blocks.at(-1)?.md || "";
+    rungsFor().filter(r => r.id !== "comment" && (next.structure?.rungs || []).includes(r.id)).forEach(r => {
+      const line = fillRung(r, next.structure); if (closingHasCTA(closing, line)) return;
+      const rid = id++; next.layout.push(rid); script[rid] = [line]; defs[rid] = {name:r.name, tags:["CTA"]}; });
+    const body = blocks.filter(b => b.md.trim());
+    Object.assign(next, {blocks:script, defs, version, writtenBlocks:Object.fromEntries(body.map(b => [b.id, b.md])), updated:true, made:true, stale:false, hookVariants:[],
+      writtenDos:dosMD(e), writtenFromPicks:writerPicksSig(), writtenStoryFrame:handoff.story?.frame ?? null,
+      stabDraft:{at:Date.now(), sig:stabSig(e), parts:P.length, bridgeCap:cap, resource:res.raw, ctaReady:res.ready, flags, blocks:body.map(b => ({id:b.id, beat:b.beat, name:b.name, md:b.md}))}});
+  });
+  state.phase = "script"; state.tab = "script"; state.scriptMode = "edit"; render();
+  toast(`The Stability draft is ready: ${P.length} part${P.length > 1 ? "s" : ""}${flags.length ? `, ${flags.length} note${flags.length > 1 ? "s" : ""} to read` : ""}. Edit anything before Final.`);
+}
+/* The Writer's notes on the Stability draft, above the script. */
+function stabDraftNotes(e){
+  if (!e || !e.stability || !ES.stabDraft || !ES.made) return "";
+  const D = ES.stabDraft, F = D.flags || [], stale = D.sig !== stabSig(e);
+  return `<div class="callout${F.length || stale ? "" : " ok"}" style="display:block;margin-bottom:12px"><b>Stability draft</b> · opens on your hook word for word · ${D.parts} part${D.parts > 1 ? "s" : ""} · bridges up to ${D.bridgeCap} words a beat · CTA ${D.ctaReady ? "ready" : "pending"}${stale ? ` · <b>your pattern or hook changed since: Write again makes a new draft</b>` : " · Update script runs a polish (6 edits, +10%, your hook locked)"} ${bridgeInput()}
+    ${F.length ? `<ul class="note" style="margin:6px 0 0">${F.map(f => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}</div>`;
+}
+/* The Stability polish rules, added to the Writer's update pass (spec stage 10) in Stability mode only. */
+const stabPolishRules = s => ` Stability mode: the opening is the founder's chosen hook, and each part's own hook: never patch them; return "hooks": []. Never rewrite a founder-approved line. You may add a missing context bridge (the why that makes the next idea understandable), up to ${bridgeCapOf(s)} words per beat. Never add a claim without its source id; cite only ids already in the script or in "selected". Keep the comment-keyword CTA as it is.`;
+
+/* ---------- The QC review (spec stage 11): runs with Packaging; suggests only ---------- */
+function stabReviewPanel(){
+  const e = EPISODES.find(x => x.key === state.ep); if (!e || !e.stability) return "";
+  const R = REVIEW[e.key], busy = REFRESHING[e.key + "pack"];
+  const again = `<button class="btn sm" data-refresh="pack" ${busy ? "disabled" : ""} title="Reruns the Packaging desk: new titles and a new review of the current script.">${busy ? "Reviewing…" : "Review again"}</button>`;
+  const head = t => `<div class="panel-h"><h2 class="grow">QC review <span class="note" style="font-weight:400">· an independent editor · suggestions only: it never edits your script${t}</span></h2>${again}</div>`;
+  if (!R) return `<div class="panel" style="margin-bottom:12px">${head("")}<div class="panel-b note">It runs with Packaging when you send the script to Final.</div></div>`;
+  if (R.error) return `<div class="callout bad" style="margin-bottom:12px;align-items:center"><span style="flex:1"><b>The QC review didn't run</b> · ${esc(R.error)} Your titles are saved.</span>${again}</div>`;
+  const rows = R.rows || [], rev = rows.filter(r => r.verdict === "REVISE").length;
+  return `<div class="panel" style="margin-bottom:12px">${head(` · ${esc(String(R.model || "").replace(/^anthropic\//, ""))} · ${R.examples ? "compared with your approved episodes" : "no approved episodes in journey memory yet"}`)}
+    ${typeof packMatches === "function" && !packMatches(e) ? `<div class="panel-b note"><b>Your script changed since this review.</b> Send it to Final again, or click Review again.</div>` : ""}
+    <div class="panel-b note" style="padding-bottom:0">${rev ? `${rev} of ${rows.length} to revise` : `All ${rows.length} pass`}. Checks marked "code" are decided by code.</div>
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>#</th><th>Check</th><th>Result</th><th>The line</th><th>Suggested fix</th></tr></thead><tbody>${rows.map(r => `<tr><td>${r.n}</td><td>${esc(r.check)}${r.by === "code" ? ` <span class="pill">code</span>` : ""}</td><td><span class="pill ${r.verdict === "PASS" ? "ok" : "warn"}">${r.verdict === "PASS" ? "Pass" : "Revise"}</span></td><td>${r.line ? `<q>${esc(r.line)}</q>` : "—"}</td><td>${esc(r.fix || "—")}</td></tr>`).join("")}</tbody></table></div></div>`;
+}
 /* What · Why · How: the episode's direction. The Brief desk drafts it; you approve or rewrite it, then the Premise check runs. */
 const WWW = {}, WWW_WORKING = {}; let WWW_EDIT = null, wwwApi = null; // live: {redraft(key)}
 const wwwNow = e => (ES.www && ES.www.what) ? ES.www : WWW[e.key] || null;
@@ -2296,9 +2537,6 @@ const researchAnchor = x => x.anchor ? `<p class="note">Supports <q>${esc(x.anch
    Stability mode off looks exactly as before. ---------- */
 const EV_REG = {}, MECH = {}, KPI = {}, HUNTER = {}; // live: the evidence register, data.mechanism, official.kpi, case.hunter
 const stabEp = () => !!EPISODES.find(x => x.key === state.ep)?.stability;
-/* Stability mode, until phase 4: today's Writer writes the old lesson spine and doesn't read the approved pattern, so
-   it is held. The pattern is saved in History (approvedPattern) and Story already tells it. */
-const STAB_WRITER_HOLD = `<div class="callout" role="status" style="align-items:center"><div class="grow"><b>The Writer waits for phase 4 in Stability mode</b><p>Your approved pattern and Story are saved. The Writer doesn't read the pattern yet, so it's held to keep it from writing the old lesson instead.</p></div><button class="btn primary" data-writescript disabled>Write the script →</button></div>`;
 const evItems = () => stabEp() ? (EV_REG[state.ep]?.items || []) : [];
 const evOf = (kind, id) => evItems().find(x => x.kind === kind && x.ref === id && x.status === "active");
 const evById = id => evItems().find(x => x.id === id);
@@ -2903,6 +3141,7 @@ function addBlockAt(idx, kind){ const m = newN(), par = kind === "parallel", x =
 let sampler; const getSampler = async () => { if (sampler !== undefined) return sampler; try { sampler = await window.claude?.use?.("sample") ?? null; } catch { sampler = null; } return sampler; };
 getSampler();
 async function polishBlock(n){
+  if (stabEp() && def(n).hookLock) { toast("This is your chosen hook: it stays word for word."); return; }
   const i = ES.layout.indexOf(n), prev = ES.layout[i - 1], next = ES.layout[i + 1], mine = mdOf(ES.blocks[n]);
   const txt = k => k == null ? "(none)" : spoken(ES.blocks[k] || []);
   const prompt = `You polish one block of a short-video script written by the founder of OAS. KEEP HIS WORDS.
@@ -3179,6 +3418,7 @@ async function updateApprovedDraft(e, approved, useDeepSeek = false, handoff = a
   const current = draftSnapshot(s).blocks, last = s.writtenBlocks;
   const originals = new Map(approved.blocks.map(b => [b.id,b]));
   const locked = new Set(last ? current.filter(b => last[b.id] !== b.md).map(b => b.id) : []);
+  if (e.stability) { for (const b of current) if (s.defs?.[b.id]?.hookLock) locked.add(b.id); for (const x of stabKept()) allowed.add(x.id); } // Stability polish: hooks locked; kept E-ids citable
   const base = last ? current.map(b => !locked.has(b.id) ? originals.get(b.id) || b : b) : approved.blocks;
   const beats = (handoff.story?.beats || []).map(beat => ({...beat,line:staleDossier ? "" : clean(beat.line)}));
   const blocks = base.map(b => ({...b,md:clean(b.md.replace(/^[ \t]*\/\/ visual: [-\w]+ · [^\n]*$/gim,""))})).filter(b => b.md);
@@ -3192,7 +3432,7 @@ async function updateApprovedDraft(e, approved, useDeepSeek = false, handoff = a
     founderStory:s.cbInput || s.myVersion || "", anjayInput:s.input || "", dossier, selected, selectedCTAs:rungsFor().filter(r=>(s.structure?.rungs || []).includes(r.id)).map(r=>fillRung(r,s.structure)),
     verified:verified.map(x => ({id:x.id, finding:FACT_YOURS[e.key]?.[x.id]?.finding || x.finding}))};
   const sampler = await getSampler();
-  const prompt = writerVoice("a short-video script update") + "\nFollow the Story handoff for the beat order and opening. Use the founder's approved draft as the source of the spoken text. Apply the job for each matched beat and use the selected visuals to inform small, supported edits on their assigned beats. Asset instructions stay off-mic. The app places visual cues, so do not repeat them in patches. Open on the viewer's desire and a genuine opportunity. Treat pain as an obstacle and show a credible way forward. Use the dossier’s Story material by beat to bring approved research into the spoken story. A verified fact earns the claim. A short, relatable parallel or a concrete moment makes it stick. Use the parallel where it helps this audience understand the same move, choice, or desire. Keep sourced accounts attributed and fictional or imagined examples clearly framed. Prefer one vivid detail over a stack of references. " + (isOpener(e) ? "This is the channel's opening episode: early on, the founder says plainly who is talking, what this channel does for the viewer and why now (never years or credentials). " : "The founder is plugged in subtly: at most one natural line on who is talking or why they care, never an introduction. ") + "Also write 3 to 5 alternative openings for the first block, each a different type (curiosity gap, desire, lived moment or contradiction, belief to break, opportunity): first line 4 to 10 words, readable in 2 seconds, specific, built only from the draft and verified material, desire- or opportunity-led, never a fear hook. Return JSON {\"patches\":[{\"id\":number,\"from\":\"one exact excerpt\",\"to\":\"short replacement or the exact excerpt with an addition\"}],\"hooks\":[{\"type\":\"...\",\"line\":\"the opening, 1 to 2 short lines\"}]}. Up to six edits. Carry explicit founder additions such as a practical mobile check into the spoken teaching when requested, not only into visual notes. The selectedCTAs are the approved closing actions. Keep an existing closing that already serves the same action and do not repeat it. Preserve the Brief’s teaching and the founder’s wording. Keep every approved beat. If a note directs you to leave something out, omit it and build no replacement angle. Keep a hypothesis or illustration clearly framed as such. Only change the opening if retaining its point and promise, resolve a [confirm: …] with a verified F citation, or add a well-placed verified fact, selected case, attributed firsthand observation, parallel or counterpoint. Cite selected evidence by id. Broad factual claims require a verified F id. Leave unverified requests open. Return an empty array when nothing needs an edit.\n\n" + JSON.stringify(input);
+  const prompt = writerVoice("a short-video script update") + "\nFollow the Story handoff for the beat order and opening. Use the founder's approved draft as the source of the spoken text. Apply the job for each matched beat and use the selected visuals to inform small, supported edits on their assigned beats. Asset instructions stay off-mic. The app places visual cues, so do not repeat them in patches. Open on the viewer's desire and a genuine opportunity. Treat pain as an obstacle and show a credible way forward. Use the dossier’s Story material by beat to bring approved research into the spoken story. A verified fact earns the claim. A short, relatable parallel or a concrete moment makes it stick. Use the parallel where it helps this audience understand the same move, choice, or desire. Keep sourced accounts attributed and fictional or imagined examples clearly framed. Prefer one vivid detail over a stack of references. " + (isOpener(e) ? "This is the channel's opening episode: early on, the founder says plainly who is talking, what this channel does for the viewer and why now (never years or credentials). " : "The founder is plugged in subtly: at most one natural line on who is talking or why they care, never an introduction. ") + "Also write 3 to 5 alternative openings for the first block, each a different type (curiosity gap, desire, lived moment or contradiction, belief to break, opportunity): first line 4 to 10 words, readable in 2 seconds, specific, built only from the draft and verified material, desire- or opportunity-led, never a fear hook. Return JSON {\"patches\":[{\"id\":number,\"from\":\"one exact excerpt\",\"to\":\"short replacement or the exact excerpt with an addition\"}],\"hooks\":[{\"type\":\"...\",\"line\":\"the opening, 1 to 2 short lines\"}]}. Up to six edits. Carry explicit founder additions such as a practical mobile check into the spoken teaching when requested, not only into visual notes. The selectedCTAs are the approved closing actions. Keep an existing closing that already serves the same action and do not repeat it. Preserve the Brief’s teaching and the founder’s wording. Keep every approved beat. If a note directs you to leave something out, omit it and build no replacement angle. Keep a hypothesis or illustration clearly framed as such. Only change the opening if retaining its point and promise, resolve a [confirm: …] with a verified F citation, or add a well-placed verified fact, selected case, attributed firsthand observation, parallel or counterpoint. Cite selected evidence by id. Broad factual claims require a verified F id. Leave unverified requests open. Return an empty array when nothing needs an edit." + (e.stability ? stabPolishRules(s) : "") + "\n\n" + JSON.stringify(input);
   const result = sampler ? await sampler.json(prompt, {modelTier:useDeepSeek ? "deepseek" : "complex", cache:false}) : {patches:[]};
   if (!Array.isArray(result?.patches)) throw new Error("The Writer did not return a valid edit list.");
   if (state.ep !== e.key || cur !== start) return;
@@ -3205,7 +3445,7 @@ async function updateApprovedDraft(e, approved, useDeepSeek = false, handoff = a
     if (!row || locked.has(row.id) || edited.has(row.id) || typeof p.from !== "string" || !p.from.trim() || typeof p.to !== "string" || !p.to.trim() || !row.md.includes(p.from) || row.md.indexOf(p.from) !== row.md.lastIndexOf(p.from)) continue;
     const tags = citationIds(p.to), confirm = /\[confirm:/i.test(p.from), hook = row.id === blocks[0]?.id && (!beats.length || storySlot(row,beats)?.number === 1);
     if (containsExcluded(p.to,excluded) || tags.some(id => rejected.has(id) || !allowed.has(id)) || confirm && !tags.some(id => proofIds.has(id))) continue;
-    if (countWords([p.to]) > countWords([p.from]) + 70) continue;
+    if (countWords([p.to]) > countWords([p.from]) + (e.stability ? bridgeCapOf(s) : 70)) continue;
     if (hook && !confirm && countWords([p.from]) > 45) continue;
     const change = countWords([p.to]) - countWords([p.from]);
     if (words + change > wordLimit && change > 0) continue;
@@ -3227,7 +3467,8 @@ async function updateApprovedDraft(e, approved, useDeepSeek = false, handoff = a
     }
     const closing = blocks.at(-1)?.md || "";
     const startId = Math.max(0, ...Object.keys(defs).map(Number)) + 1;
-    rungsFor().filter(r => (next.structure?.rungs || []).includes(r.id)).forEach((r,i) => {
+    if (e.stability) next.layout.push(...cta.filter(id => defs[id]?.stabCta)); // the comment-keyword CTA stays as written
+    rungsFor().filter(r => (next.structure?.rungs || []).includes(r.id) && !(e.stability && r.id === "comment")).forEach((r,i) => {
       const line = fillRung(r,next.structure);
       if (closingHasCTA(closing,line)) return;
       const existing = cta.find(id => defs[id]?.name === r.name);
@@ -3236,7 +3477,7 @@ async function updateApprovedDraft(e, approved, useDeepSeek = false, handoff = a
       if (existing == null) { script[id] = [line]; defs[id] = {name:r.name,tags:["CTA"]}; }
     });
     const writtenBlocks = Object.fromEntries(blocks.filter(b => !locked.has(b.id)).map(b => [b.id,b.md]));
-    next.hookVariants = (Array.isArray(result.hooks) ? result.hooks : []).filter(h => h && typeof h.line === "string" && h.line.trim() && !containsExcluded(h.line,excluded) && !citationIds(h.line).some(id => rejected.has(id) || !allowed.has(id))).slice(0,5).map(h => ({type:String(h.type || ""), line:h.line.trim()}));
+    next.hookVariants = (e.stability ? [] : Array.isArray(result.hooks) ? result.hooks : []).filter(h => h && typeof h.line === "string" && h.line.trim() && !containsExcluded(h.line,excluded) && !citationIds(h.line).some(id => rejected.has(id) || !allowed.has(id))).slice(0,5).map(h => ({type:String(h.type || ""), line:h.line.trim()}));
     Object.assign(next,{blocks:script,defs,version,approvedDraft:approved,webSrc:approved.sources,writtenBlocks,updated:true,made:true,stale:false,writtenDos:rawDossier,writtenFromPicks:writerPicksSig(),writtenStoryFrame:handoff.story?.frame ?? null});
   });
   state.phase = "script"; state.tab = "script"; state.scriptMode = "edit"; render();
@@ -3244,6 +3485,7 @@ async function updateApprovedDraft(e, approved, useDeepSeek = false, handoff = a
 }
 async function writeFromDossier(e, useDeepSeek = false){
   if (!e || WRITING[e.key] || e.progress < deskIdx("youassets")) return;
+  if (e.stability) return writeStability(e, useDeepSeek); // Stability mode (phase 4): the pattern and the chosen hook, not the old draft
   const approved = approvedDraft();
   if (!approved) { toast("Approve a first draft before writing the script."); return; }
   const handoff = approvedAssetHandoff(e);
@@ -3316,7 +3558,7 @@ function lengthBar(){ const cap = ES.lenCap || 0, w = scriptWords(), sec = Math.
     ${TRIM_ERR[state.ep] ? `<span class="note" style="color:var(--warn,#b45309)">${esc(TRIM_ERR[state.ep])}</span>` : ""}</div>`; }
 const TRIMMING = {}, TRIM_ERR = {};
 async function trimScript(e){ const cap = ES.lenCap || 0; if (!cap || TRIMMING[e.key]) return;
-  const body = ES.layout.filter(n => !ES.draftSkipped?.[n] && !isCTA(n)), target = Math.max(60, cap * SAY_WPS - scriptWords(true));
+  const body = ES.layout.filter(n => !ES.draftSkipped?.[n] && !isCTA(n) && !(stabEp() && def(n).hookLock)), target = Math.max(60, cap * SAY_WPS - scriptWords(true) - (stabEp() ? ES.layout.filter(n => def(n).hookLock).reduce((a, n) => a + countWords(ES.blocks[n] || []), 0) : 0));
   const sm = await getSampler(); if (!sm) { toast("Trim needs the live app."); return; }
   const blocksTxt = body.map(n => `### id ${n} · beat: ${(def(n).tags || [])[0] || ""} · name: ${def(n).name}\n${mdOf(ES.blocks[n])}`).join("\n\n");
   const ask = (now, extra) => `${writerVoice("a short-video script")}
@@ -3479,7 +3721,7 @@ function tabQA(){
 }
 function tabPackage(){
   const col = (title, list) => `<div class="panel"><div class="panel-h"><h2>${title}</h2></div><div class="panel-b">${list}</div></div>`;
-  return `<p class="note" style="margin:0 0 12px">Headlines: current direction, benefit, practical opportunity, curiosity gap, reverse belief, XDA-style explainer, founder case and founder playbook. Case and viral claims need evidence in the script. Thumbnail and spoken hook complement the headline.</p><div class="gates">
+  return `${stabReviewPanel()}<p class="note" style="margin:0 0 12px">Headlines: current direction, benefit, practical opportunity, curiosity gap, reverse belief, XDA-style explainer, founder case and founder playbook. Case and viral claims need evidence in the script. Thumbnail and spoken hook complement the headline.</p><div class="gates">
     ${col("Titles", PACK.titles.map(([t,n],i) => `<div class="check"><span>${esc(t)}</span><span class="end">${i === 0 ? `<span class="pill acc">Current</span>` : ""}${rv("title-" + i)}</span><small>${esc(n)}</small></div>`).join(""))}
     ${col("Thumbnail text", PACK.thumbs.map(t => `<div class="check"><span style="font-weight:700;letter-spacing:.03em">${esc(t)}</span><span></span></div>`).join(""))}
     ${col("Spoken hooks", PACK.hooks.map(t => `<div class="check"><span>${esc(t)}</span><span></span></div>`).join(""))}
@@ -3863,12 +4105,12 @@ const STORY_CHECKS = [
   ["asset","Free asset", "", () => !!(ES.structure || {}).asset, "s-asset"],
   ["cta","CTA rungs", "At least one", () => ((ES.structure || {}).rungs || []).length > 0, "s-cta"]
 ];
-const storyTodo = () => STORY_CHECKS.filter(c => !c[3]());
+const storyTodo = () => storyChecks().filter(c => !c[3]());
 /* What each story pick is and who made it: you, or the Story desk's recommendation. */
 const STORY_KEYS = [["frame","CB"],["asset","free asset"],["rungs","CTA rungs"]];
 const storyMissing = () => { const st = ES.structure || {}; return STORY_KEYS.filter(([k]) => k === "rungs" ? !(st.rungs || []).length : !st[k]); };
 function storyPickLine(k){ const st = ES.structure || {}, by = (st.by || {})[k];
-  const val = k === "device" ? DEVICES.find(x => x.id === st.device)?.name : k === "frame" ? FRAMES.find(x => x.id === st.frame)?.name
+  const val = k === "hook" ? ((ES.chosenHook || {}).text || "").split("\n")[0].slice(0, 90) : k === "device" ? DEVICES.find(x => x.id === st.device)?.name : k === "frame" ? FRAMES.find(x => x.id === st.frame)?.name
     : k === "asset" ? (st.asset === "own" ? st.assetOwn || "your own" : st.asset === "none" ? "No free asset" : (assetsFor().find(a => a.id === st.asset) || {}).name)
     : (st.rungs || []).map(id => (rungsFor().find(c => c.id === id) || {}).name || id).join(", ");
   if (!val) return "Not picked yet";
@@ -3876,7 +4118,7 @@ function storyPickLine(k){ const st = ES.structure || {}, by = (st.by || {})[k];
 function checklist(e){
   const todo = storyTodo(), made = ES.made;
   return `<div class="panel cl-panel"><div class="panel-h"><h2 class="grow">Your story checklist</h2><span class="pill ${todo.length ? "warn" : "ok"}">${todo.length ? todo.length + " open" : "Ready"}</span></div>
-    <ul class="cl">${STORY_CHECKS.map(([id, name, hint, ok, to]) => {
+    <ul class="cl">${storyChecks().map(([id, name, hint, ok, to]) => {
       const picked = storyPickLine(id === "cta" ? "rungs" : id);
       return `<li><span class="ic ${ok() ? "done" : "wait"}"></span><span class="grow"><b>${name}</b><small>${esc(ok() ? picked : hint || picked)}</small></span><button class="linkish" data-scrollto="${to}">Go</button></li>`;
     }).join("")}</ul>
@@ -3889,7 +4131,7 @@ function checklist(e){
 function tabStructure(e){
   // Stability mode: the pattern comes first; until it's approved at "you1" it is the whole Story tab.
   if (e.stability && patEarly(e)) return patternSection(e);
-  const pat = e.stability ? patternSection(e) : "";
+  const pat = e.stability ? patternSection(e) + hookSection(e) : "";
   const O = STRUCT_OPTS[e.key] || {}, pick = ES.structure || {}, rungs = pick.rungs || [], ta = TOPIC_AWARE[e.key];
   const CB = framesFor().filter(o => isCB(o.id)), old = pick.frame && !isCB(pick.frame) ? FRAMES.find(f => f.id === pick.frame) : null;
   const beatLine = t => esc(t).replace(/\[your story:([^\]]*)\]/gi, '<mark class="slot">[your story:$1]</mark>');
@@ -4212,6 +4454,8 @@ const KINDS = {
     fields:[["value","Value","area"]], noAdd:true},
   // Stability mode only (phase 3): the Pattern Builder's parts and steps. Off mode: no cards, so nothing changes.
   pattern:{desk:"Pattern Builder", noun:"pattern part", base:patternItems, fields:[["value","Value","area"]], noAdd:true},
+  // Stability mode only (phase 4): the Hook Builder's 5 hooks. You pick one with "Use this hook"; Edit keeps your words.
+  hook:{desk:"Hook Builder", noun:"hook", base:hookItems, fields:[["narrator","Narrator (founder-led format): interest → opportunity → curiosity. Names the sub-niche.","area"],["founder","Founder (founder-led format): an affirmation for their reality → an invitation","area"],["line","Or one line (single voice; leave the two above empty)","area"]], noAdd:true},
   pstep:{desk:"Pattern Builder", noun:"pattern step", base:patternSteps, fields:[["what","What to do","area"],["why","Why it matters","area"],["how","How to do it","area"],["example","Example (keep it an illustration unless it cites a kept evidence id)","area"],["measure","What to measure","area"],["fails_when","Fails when","area"]], noAdd:true},
   premise:{desk:"Premise checker", noun:"assumption", prefix:"P", base:() => (R("premise") || PREMISE).map(([text,verdict,why],i) => ({id:"P" + (i + 1), text, verdict, why})),
     fields:[["text","Assumption","area"],["verdict","Verdict",SEL(["ok","Supported"],["evidence","Needs evidence"],["reject","Reject"])],["why","Why","area"]],
@@ -4352,10 +4596,10 @@ function openEditor(kind, id, mode){
   };
   const sc = document.createElement("div"); sc.className = "scrim"; sc.id = "scrim";
   sc.innerHTML = `<form class="modal" id="eform" aria-labelledby="et">
-    <div class="modal-h"><h2 id="et" style="flex:1">${isNew ? "Add " + K.noun : "Edit " + (kind === "brief" || kind === "icp" ? id : PAT_KINDS.includes(kind) ? item.label : K.noun + " " + id)}</h2><span class="pill">${esc(K.desk)}</span></div>
+    <div class="modal-h"><h2 id="et" style="flex:1">${isNew ? "Add " + K.noun : "Edit " + (kind === "brief" || kind === "icp" ? id : PAT_KINDS.includes(kind) || kind === "hook" ? item.label : K.noun + " " + id)}</h2><span class="pill">${esc(K.desk)}</span></div>
     <div class="modal-b">${K.fields.map(field).join("")}
       <p class="note" style="margin:0">${item.channel ? "This comes from the channel profile. Change it only to narrow who this one episode talks to. " : ""}${kind === "facts" || kind === "cases" ? "The Fact checker opens the source again before the Writer can cite this. " : ""}${USE_KINDS.includes(kind) ? "Saving marks this card <b>Use</b>: the next stage's worker reads it in your words. " : ""}Saving adds a step to History, so you can undo it.</p></div>
-    <div class="modal-f">${isNew || kind === "brief" || kind === "icp" || PAT_KINDS.includes(kind) ? "" : `<button type="button" class="btn bad" id="edrop" style="margin-right:auto">Remove</button>`}<button type="button" class="btn" id="cancel">Cancel</button><button type="submit" class="btn primary">${USE_KINDS.includes(kind) ? (isNew ? "Add and Use" : "Save and Use") : isNew ? "Add" : "Save"}</button></div></form>`;
+    <div class="modal-f">${isNew || kind === "brief" || kind === "icp" || PAT_KINDS.includes(kind) || kind === "hook" ? "" : `<button type="button" class="btn bad" id="edrop" style="margin-right:auto">Remove</button>`}<button type="button" class="btn" id="cancel">Cancel</button><button type="submit" class="btn primary">${USE_KINDS.includes(kind) ? (isNew ? "Add and Use" : "Save and Use") : isNew ? "Add" : "Save"}</button></div></form>`;
   document.body.append(sc);
   sc.querySelector("[data-f]").focus();
   sc.addEventListener("click", ev => {
@@ -4552,7 +4796,7 @@ function openForm(title, fields, o){
 }
 const busy = (b, on, label) => { if (b) { b.disabled = on; if (label) b.textContent = label; } };
 function editProfile(){ const c = CHANNEL;
-  openForm(`Edit the ${state.ch} profile`, [["name","Channel name","text",c.name],["northStar","North Star","text",c.northStar],["position","Position","area",c.position],["message","Channel message","area",c.message],["icp","Who we talk to (one per line)","list",c.icp],["notIcp","Not for (one per line)","list",c.notIcp],["voice","Voice","area",c.voice],["ctas","CTAs, one per line: LEAD: the action","list",c.ctas]], {submit:(v, s) => {
+  openForm(`Edit the ${state.ch} profile`, [["name","Channel name","text",c.name],["northStar","North Star","text",c.northStar],["position","Position","area",c.position],["message","Channel message","area",c.message],["icp","Who we talk to (one per line)","list",c.icp],["notIcp","Not for (one per line)","list",c.notIcp],["voice","Voice","area",c.voice],["ctas","CTAs, one per line: LEAD: the action","list",c.ctas],["dmReady","Ready to send by comment DM (Stability mode): one free resource per line, only once it exists and comment-to-DM delivery is set up","list",c.dmReady || []]], {submit:(v, s) => {
     const {name, ...profile} = {...v, ctas:v.ctas.map(l => { const m = l.match(/^(LEAD|SELL|SCALE)\s*[:·-]\s*(.+)$/i); return m ? [m[1].toUpperCase(), m[2].trim()] : ["LEAD", l]; })};
     const done = () => { Object.assign(CHANNEL, profile, name ? {name} : {}); s.remove(); render(); };
     if (!chApi) { done(); toast("Saved in the prototype only."); return; }
@@ -5065,7 +5309,7 @@ document.addEventListener("click", ev => {
   else if (t.hasAttribute("data-useteach")) useTeach();
   else if (t.dataset.lencap != null) { const v = +t.dataset.lencap; if ((ES.lenCap || 0) === v) return; delete TRIM_ERR[state.ep]; commit(`Script length: ${lenLabel(v)}`, "You", s => { s.lenCap = v; }); }
   else if (t.hasAttribute("data-trim")) { if (t.disabled) return; const e = EPISODES.find(x => x.key === state.ep); if (e) trimScript(e); }
-  else if (t.hasAttribute("data-writescript")) { if (t.disabled) return; const e = EPISODES.find(x => x.key === state.ep); if (e?.stability) return toast("In Stability mode the Writer waits for phase 4: it doesn't read the approved pattern yet."); if (e) writeFromDossier(e,t.dataset.writescript === "deepseek"); }
+  else if (t.hasAttribute("data-writescript")) { if (t.disabled) return; const e = EPISODES.find(x => x.key === state.ep); if (e?.stability && stabWriterReady(e)) return toast(stabWriterReady(e)); if (e) writeFromDossier(e,t.dataset.writescript === "deepseek"); }
   else if (t.dataset.dos) dosAct(t.dataset.dos);
   else if (t.hasAttribute("data-doswrite")) writeFromDossier(EPISODES.find(x => x.key === state.ep));
   else if (t.hasAttribute("data-structgo")) {

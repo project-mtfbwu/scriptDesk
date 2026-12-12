@@ -71,6 +71,9 @@
     if (out.gapsOpus?.gaps) OPUS_GAPS[key] = out.gapsOpus.gaps;
     if (out.qa?.rows) QAX[key] = out.qa;
     if (out.pack?.titles) PACKS[key] = out.pack;
+    // Stability mode only (phase 4): the Hook Builder rides on the Story desk's output, the QC review on Packaging's.
+    if (out.struct) { if (out.struct.hooks) HOOKS[key] = out.struct.hooks; else delete HOOKS[key]; }
+    if (out.pack) { if (out.pack.review) REVIEW[key] = out.pack.review; else delete REVIEW[key]; }
     if (out.assets?.items) ASSET_LAB[key] = out.assets.items;
     if (out.inputread) INPUT_READ[key] = out.inputread;
     if (out.briefwrite && typeof out.briefwrite.md === "string") EBRIEF[key] = out.briefwrite;

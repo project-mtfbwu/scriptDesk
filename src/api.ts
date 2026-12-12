@@ -19,7 +19,7 @@ import { draftChannel } from "./chdraft";
 import { lensFor } from "./lens";
 import { DESK_IDS, RESEARCH_SCOPE, SERVER, STAGE1, approvedResearchBrief, channelText, exclusionRules, excludesContent, stabilityCard, type Ctx, type DeskId } from "./desks";
 import { channelExists, costOf, createEpisode, getChannel, getEpisode, getOutput, saveOutput, setRun } from "./store";
-import { ICP_FIELDS, ICP_STATUS, cleanConflicts, cleanFields, deleteSheet, draftSheet, getSheet, listSheets, saveSheet } from "./icp";
+import { ICP_FIELDS, ICP_STATUS, cleanConflicts, cleanFields, deleteSheet, draftSheet, getSheet, listSheets, saveSheet, stabilityRules } from "./icp";
 import { ICP_BUDGET, researchSheet } from "./icpresearch";
 import { rejectedEvidence, type Register } from "./evidence";
 import { istDay, json } from "./util";
@@ -431,9 +431,13 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
       if (!prompt.trim()) return json({ error: "The page sent an empty request." }, 400);
       if (prompt.length > 120000) return json({ error: `The request is too long (${prompt.length} characters, the limit is 120000). Shorten the dossier and try again.` }, 400);
       const check = /^\s*You are the Fact checker/.test(prompt);
-      const what = check ? "parallel check" : /polish one block/i.test(prompt) ? "polish" : /write one block/i.test(prompt) ? "writer draft" : /short-video script update/i.test(prompt) ? "writer update" : "page ask";
+      let what = check ? "parallel check" : /polish one block/i.test(prompt) ? "polish" : /write one block/i.test(prompt) ? "writer draft" : /short-video script update/i.test(prompt) ? "writer update" : "page ask";
       const writer = what === "writer update";
-      const model = writer ? (b.tier === "deepseek" ? env.MODEL_DRAFT : env.MODEL_SCRIPT) : check ? env.MODEL_CHECK : env.MODEL_WRITE;
+      // Stability mode (phase 4): the Stability Writer's first draft (spec stage 9) is a whole script, not a patch list,
+      // so it gets its own label, the script model and more room. Only a Stability episode can send this marker.
+      const stabDraft = !!(e.meta as any)?.stability && !writer && /^Stability script draft\b/m.test(prompt);
+      if (stabDraft) what = "stability writer";
+      const model = writer || stabDraft ? (b.tier === "deepseek" ? env.MODEL_DRAFT : env.MODEL_SCRIPT) : check ? env.MODEL_CHECK : env.MODEL_WRITE;
       const accepts = writer ? (text: string, cut: boolean) => {
         if (cut) return false;
         try {
@@ -442,16 +446,17 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
         } catch { return false; }
       } : undefined;
       try {
-        const editorial = writer || what === "writer draft" || what === "polish";
+        const editorial = writer || stabDraft || what === "writer draft" || what === "polish";
         const context: Ctx = { env, ep:e, ch:{}, note:"", get:d => getOutput(env,key,d) };
         const snap = editorial ? await snapOf(context) : {};
-        if (writer) for (const parent of ["news","struct","assets"] as DeskId[]) {
+        if (writer || stabDraft) for (const parent of ["news","struct","assets"] as DeskId[]) {
           requireCurrentHandoff(snap.approvedBrief?.md ?? "",await context.get(parent),parent);
         }
         const brief = editorial && (await approvedResearchBrief(context,snap)).text;
-        const system = (editorial ? [RESEARCH_SCOPE,exclusionRules(snap)].filter(Boolean).join("\n\n") : "Follow the instructions in the user message exactly.") + (b.json ? " Return only the JSON asked for." : "");
+        // Stability mode: the stage-0 rules and the channel rule go into every writing prompt too (phase 4).
+        const system = (editorial ? [RESEARCH_SCOPE,exclusionRules(snap),(e.meta as any)?.stability ? stabilityRules(e.channel) : ""].filter(Boolean).join("\n\n") : "Follow the instructions in the user message exactly.") + (b.json ? " Return only the JSON asked for." : "");
         const user = brief ? `APPROVED BRIEF:\n${brief}\n\nSCRIPT TASK:\n${prompt}` : prompt;
-        const r = await complete(env, { episode: key, what, system, user, model, maxTokens: writer ? 2200 : 3000, accepts, fallback: writer && model !== env.MODEL_DRAFT ? env.MODEL_DRAFT : undefined });
+        const r = await complete(env, { episode: key, what, system, user, model, maxTokens: writer ? 2200 : stabDraft ? 7000 : 3000, accepts, fallback: (writer || stabDraft) && model !== env.MODEL_DRAFT ? env.MODEL_DRAFT : undefined });
         const value = b.json ? parseJson(r.text) : undefined;
         if (writer && value && typeof value === "object" && "patches" in value && Array.isArray(value.patches)) {
           value.patches = value.patches.filter(patch => !excludesContent(snap,patch?.to));
@@ -510,7 +515,8 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
     const b = await body<{ autoOpus?: boolean; airtableUrl?: string; profile?: Record<string, any>; lens?: Record<string, any> | null; name?: string }>(req);
     const ch = await getChannel(env, chKey), { key: _k, name: _n, ...profile } = ch;
     // Edit profile and How the desks think. Only these fields; a null lens goes back to the built-in one.
-    const P = ["northStar", "position", "message", "icp", "notIcp", "voice", "ctas", "formulas", "about"];
+    // dmReady (Stability mode, phase 4): resources ready to send by comment DM; the comment-keyword CTA is pending until listed.
+    const P = ["northStar", "position", "message", "icp", "notIcp", "voice", "ctas", "formulas", "about", "dmReady"];
     if (b.profile) for (const k of P) if (b.profile[k] !== undefined) profile[k] = b.profile[k];
     if (b.lens !== undefined) { if (b.lens) profile.lens = b.lens; else delete profile.lens; }
     if (b.name && String(b.name).trim()) await env.DB.prepare("UPDATE channels SET name = ? WHERE key = ?").bind(String(b.name).trim().slice(0, 80), chKey).run();
