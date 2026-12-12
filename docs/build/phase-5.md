@@ -112,3 +112,53 @@ $0.00. No real model, Serper or Airtable call was made.
 ## Deviations from the spec, and why
 - Finalize is not a separate desk run from this screen; it is the Packaging desk in Stability mode (keeps DESK_IDS and progress untouched).
 - Develop doesn't auto-start the Brief (the founder presses ▶) to keep spend founder-controlled.
+
+## Fix round (QC verdict FIX, `docs/build/phase-5-qc.md`)
+
+### Fixed
+- **I1 · PGS promises** (`src/headlines.ts`). The promise check now catches:
+  - a delivering verb (get, got, win, land, secure, receive, grab…) followed by admission, admitted, accepted, "into", visa, approval, scholarship, fully funded, "for free", job, placement, offer, PR or residency;
+  - an outcome stamped approved, guaranteed, sorted, confirmed, granted or assured;
+  - "for free" or "free tuition".
+  
+  A "might/could/may" exempts the line only when it sits right before the promise verb ("How You Might Win a Scholarship"). It no longer exempts a line because "might" appears somewhere else in it.
+- **I2 · numbers and urgency**:
+  - Any digit is a claim unless it counts the method's own parts ("3 buying questions", "7 image jobs": steps, questions, ways, images, checks, rules, tips, parts, jobs…).
+  - Result words always fail, digits or not: double, proven, in half, halve, always works, works every time, sell out, got in.
+  - New urgency phrases: don't wait, apply now, now before, this week, seats fill(ing), before seats fill, deadline near, "before … update hits".
+  - "Before Your Next Product Shoot, Do This" still passes.
+  - Evidence status also treats these as claims.
+- **I3 · competitors**:
+  - "better than" is no longer a hard fail. Any mention of a competitor that isn't negative gets a soft "compare" flag. The founder's line "This is how you position your brand better than your competition." passes.
+  - Hard fail: a competitor or rival plus a taking or losing verb (steal, beat, crush, outsell, choose, prefer, lose, taking, "are already using/doing/winning/selling"), plus "for theirs", "instead of you" and "over yours".
+  - "Leaving money on the table" and "money you're losing/leaving" were added to the fear list.
+- **I4 · Finalize** (`src/finalize.ts`):
+  - Thumbnails, spoken hooks and the caption now go through the gate's content checks (negative, insult, numbers, urgency, promise). A failing item is dropped with a flag that names the reason.
+  - In Finalize, every digit goes through the script-backing check. A counted part must be said in the script; any other number must be said on a line with a kept evidence id.
+- **M1 · develop key** (`src/api.ts`, `src/airtable.ts`):
+  - Develop picks the next key that no Airtable row already carries, and passes it to `createEpisode`.
+  - `boardRows` now exposes the keys typed into fresh rows. They were blanked before, so the clash couldn't be seen.
+- **M8**: a short two-thought line ending in a question (under 10 words) is a soft fragment flag, not a hard fail. "Your customers have moved. Has your brand?" passes; "Packaging. That Sells. Without a Salesman, Every Day." still fails.
+- **M9**: Stability Packaging with no script returns the working headline alone plus a plain note: no model call, no review, no error.
+  - This is a behaviour change for Stability episodes: before this phase they got the 7 styles without a script.
+
+### Re-verification (local, $0, no network, the write-back never called)
+- **QC regression harness** (`gateHeadline` and `finalizeClean` from a fresh bundle): 43 checks pass.
+  - Every failing headline in the QC file is now a must-fail case.
+  - The founder's lines and anchors are must-pass cases: "How You Might Win a Scholarship in Germany", the MBBS lines, the Shortlist Playbook, "Before Your Next Product Shoot, Do This", "Find 3 Buying Questions…", the "better than your competition" line, "Find customers before cold calling with this formula.", "Let's find advertising ideas inside your customer reviews.", "Your customers have moved. Has your brand?".
+  - The QC's Finalize case now drops DOUBLE YOUR SALES, GUARANTEED CLICKS, the 10x and "stealing your buyers" hooks, the guaranteed caption and the 10,000-units title. A "3 Buying Questions" title the script says stands.
+- **M1 / M9 harness**: with a saved board holding typed keys OAS-110 and OAS-111, Develop made OAS-112. Stability Packaging without a script makes no model call and returns the note.
+- The earlier harnesses still pass: pure 51/51, routes 56/56. Off mode is still byte-identical to 6ab33f5 (14/14: Brief, the 7-style Packaging, the profile save through the real form body, Draft, bootstrap, episode read, every model request). This round made no page change.
+- `npx tsc --noEmit` is clean. Real model spend: $0.00.
+
+### Still open (QC minor items, not fixed)
+- M2: write-back leaves an unlinked row on the Board (a duplicate-episode trap). `typecast: true` can add a "Headline Desk" option to a single-select Source column.
+- M3: in Finalize, the episode's own candidate counts as an "approved duplicate" of near-copies of the working headline.
+- M4: Improve on a row that's already an episode: close rewordings fail as duplicates of their own source episode.
+- M5: Approve uses the gate stored at creation, not a fresh one.
+- M6: `intelText` doesn't pass on the leads, evidence ids or `why_distinct`.
+- M7: a cut-off run saves nothing; the finished candidates could be recovered.
+- M9 (rest):
+  - Founder corrections aren't loaded (that's Phase 6, journey memory).
+  - Improve's `separate_episode` isn't forced to Discovered.
+  - Saved anchors appear in chdraft's profile prompt once the founder saves them.

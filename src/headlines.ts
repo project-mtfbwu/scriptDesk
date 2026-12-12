@@ -81,12 +81,26 @@ export function similarity(a: string, b: string): number {
   return n / (A.size + B.size - n);
 }
 const NUMBER = /\d+(?:\.\d+)?\s*(?:%|percent\b)|\b\d+\s*[x×]\b|\b\d+x\b/i;
-const URGENCY = /\b(?:now or never|today only|hurry|last chance|before it'?s too late|don'?t miss(?: out)?|limited time|urgent(?:ly)?|right now|immediately|act now|this week only|in (?:24|48) hours|overnight|while you still can)\b/i;
+const URGENCY = /\b(?:now or never|today only|hurry|last chance|before it'?s too late|don'?t miss(?: out)?|limited time|urgent(?:ly)?|right now|immediately|act now|this week(?: only)?|in (?:24|48) hours|overnight|while you still can|don'?t wait|apply now|now before|before (?:seats|spots|places) (?:fill|run out)|seats? (?:are )?fill(?:s|ing)?(?: up)?|deadline (?:is )?(?:near|close|coming)|before [^.?!,]{0,30}\b(?:update|deadline|change)s? (?:hits?|lands?|kicks? in))\b/i;
+/** Result claims RESULT (pattern.ts) misses: halving, "always works", PGS "got in". Always a claim, never a count. */
+const RESULT_MORE = /\b(?:in half|halve[sd]?|by half|always works|works every time|sells? out|sold out|got in)\b/i;
+/** A digit that counts the method's own parts ("3 buying questions", "7 image jobs") is structure, not a claim. */
+const COUNT = /\b\d+\s+(?:[\p{L}'’-]+\s+)?(?:steps?|questions?|ways?|images?|photos?|checks?|rules?|tips?|things|signals?|parts?|mistakes?|prompts?|pages?|jobs?|lessons?|fields?|moves?|habits?|principles?|ideas?)\b/giu;
+export const claimDigits = (t: string) => /\d/.test(String(t).replace(COUNT, ""));
+export const COUNT_RE = () => new RegExp(COUNT.source, COUNT.flags);
 const PROMISE = /\bguarantee[ds]?\b|\bguaranteed\b|\bnever fails?\b|\b100\s*%|\bbestsellers?\b|\binstant(?:ly)?\b|\bskyrocket|\bexplode\b|\bsecrets?\b|\bwill (?:double|triple|multiply|explode|skyrocket)\b|\bno[- ]fail\b|\bovernight\b/i;
-const PGS_PROMISE = /\b(?:get|gets|getting|guarantee[ds]?|secure|secures|land|lands|win|wins)\b[^.?!]{0,30}\b(?:admission|admit|visas?|scholarships?|jobs?|offer letters?)\b/i;
-const COMPETITOR = /\b(?:competitors?|competition|rivals?)\b/i;
-const NEG_COMPETE = /\b(?:beat(?:ing|s)?|steal(?:ing|s)?|crush(?:ing|es)?|destroy|kill|winning|win(?:s)?|choose|chose|outsell|losing|lose|better than|stealing)\b/i;
-const FEAR = /\b(?:costing you|killing (?:your|you)|ruin(?:ing|s)?|destroy(?:ing|s)?|losing (?:you |your )?(?:sales|money|customers|buyers)|stop (?:doing|making|wasting)|mistakes? (?:that|you)|you'?re doing it wrong|warning|scam|dying)\b/i;
+/* PGS (formula §5, handoff §4): never promise admission, visas, scholarships, offers or jobs. A verb that delivers the
+   outcome, or the outcome stamped approved/guaranteed, or "for free". A hedge counts only when it governs the verb. */
+const PGS_OUTCOME = String.raw`(?:admi(?:ssions?|tted|ts?)|accepted|acceptances?|into\b|visas?|approv(?:ed|als?)|scholarships?|fully[- ]funded|for free|jobs?|placements?|offers?(?: letters?)?|PR\b|residency)`;
+const PGS_PROMISE = new RegExp(String.raw`\b(?:get|gets|getting|got|guarantee[ds]?|secure[sd]?|securing|land(?:s|ed)?|win(?:s|ning)?|won|receive[sd]?|grab(?:s|bed)?)\b[^.?!]{0,30}?\b${PGS_OUTCOME}`, "i");
+const PGS_STAMP = /\b(?:visas?|admissions?|offers?(?: letters?)?|scholarships?|jobs?|PR)\b[^.?!]{0,20}\b(?:approved|guaranteed|sorted|confirmed|granted|assured)\b|\b(?:for free|fully[- ]funded|free (?:tuition|education|degree|study))\b/i;
+const HEDGED = /\b(?:might|could|may)\s+(?:[\p{L}'’]+\s+){0,2}$/iu; // the text right before the promise verb
+const COMPETITOR = /\b(?:competitors?|competition|rivals?|other (?:brands|sellers|shops))\b/i;
+/* Hard: a competitor plus a taking or losing verb. "Better/more than your competition" is a positive advantage the
+   founder uses ("This is how you position your brand better than your competition."): a soft flag only. */
+const NEG_COMPETE = /\b(?:beat(?:ing|s)?|steal(?:ing|s)?|stole|crush(?:ing|es)?|destroy(?:ing|s)?|kill(?:ing|s)?|outsell(?:ing|s)?|choos(?:e|es|ing)|chose|prefer(?:s|red)?|losing|lose|lost|taking|took|winning|(?:are|is) (?:already )?(?:using|doing|winning|selling))\b/i;
+const THEIRS = /\b(?:for theirs|instead of (?:you|yours|your)|over yours)\b/i;
+const FEAR = /\b(?:costing you|killing (?:your|you)|ruin(?:ing|s)?|destroy(?:ing|s)?|losing (?:you |your )?(?:sales|money|customers|buyers)|stop (?:doing|making|wasting)|mistakes? (?:that|you)|you'?re doing it wrong|warning|scam|dying|leaving money on the table|money you'?re (?:losing|leaving))\b/i;
 const INSULT = /\b(?:stupid|dumb|idiots?|lazy|clueless|amateurs?|ugly|terrible|pathetic|useless|lousy|losers?|fools?|ignorant|worst)\b/i;
 const DOUBT = /^(?:could|can|should|are|is|do|does|did|why|have|has)\b[^?]*\?\s*$/i;
 const PRESENTER = /^(?:i|i'm|i’m|i've|i’ve|i'd|my)\b/i;
@@ -102,17 +116,22 @@ export function gateHeadline(text: string, r: GateRefs): Gate {
   const add = (id: string, label: string, ok: boolean, hard: boolean, note = "") => checks.push({ id, label, ok, hard, note: ok ? "" : note });
   const pgsForm = r.channel === "PGS" && PGS_FORM.test(t);
   checks.push({ id: "words", label: "7–8 words", ok: n >= 7 && n <= 8, hard: false, note: n >= 7 && n <= 8 ? "" : `${n} words${pgsForm ? ": a natural PGS exception (sitcom or playbook form)" : ": an exception to 7–8; keep it only if it reads clearer"}` });
-  const comp = COMPETITOR.test(t) && NEG_COMPETE.test(t), fear = FEAR.exec(t)?.[0];
-  add("negative", "No negative competitor framing, never fear-led", !comp && !fear, true, comp ? "It frames the gain against competitors. Say the positive advantage for the owner instead." : `"${fear}" is fear-led. Open on the real opportunity instead.`);
+  const comp = (COMPETITOR.test(t) && NEG_COMPETE.test(t)) || THEIRS.test(t), fear = FEAR.exec(t)?.[0];
+  add("negative", "No negative competitor framing, never fear-led", !comp && !fear, true, comp ? "It frames the gain as competitors taking from the owner. Say the positive advantage for the owner instead." : `"${fear}" is fear-led. Open on the real opportunity instead.`);
+  if (!comp && COMPETITOR.test(t)) add("compare", "A positive advantage, not a put-down", false, false, "It names the competition. Check it reads as the owner's positive advantage, never a put-down.");
   add("insult", "No insults", !INSULT.test(t), true, `"${INSULT.exec(t)?.[0]}" talks down to the audience.`);
-  const num = RESULT.exec(t)?.[0] ?? NUMBER.exec(t)?.[0];
-  // Finalize only: a digit the script says on a line with a kept evidence id stands. "Double", "proven"… never do.
-  add("numbers", "No invented numbers or results", !num || (/\d/.test(num) && !!r.numbersOk?.(t)), true, `"${num}" is a number or result with no source behind it. Take it out, or prove it in the episode first.`);
+  // Result words ("double", "proven", "in half", "got in") never stand. Digits: on the desk, only a count of the
+  // method's own parts stands; in Finalize (numbersOk given) every digit must be backed by the script.
+  const word = [RESULT.exec(t)?.[0], NUMBER.exec(t)?.[0], RESULT_MORE.exec(t)?.[0]].find((x) => x && !/\d/.test(x));
+  const digit = /\d/.test(t) && (r.numbersOk ? !r.numbersOk(t) : claimDigits(t)) ? (RESULT.exec(t)?.[0] ?? NUMBER.exec(t)?.[0] ?? t.match(/\S*\d\S*(?:\s+\S+)?/)?.[0]) : undefined;
+  const num = word ?? digit;
+  add("numbers", "No invented numbers or results", !num, true, `"${num}" is a number or result with no source behind it. Take it out, or prove it in the episode first.`);
   add("urgency", "No invented urgency", !URGENCY.test(t), true, `"${URGENCY.exec(t)?.[0]}" is manufactured urgency.`);
-  const pro = PROMISE.exec(t)?.[0] ?? (r.channel === "PGS" && PGS_PROMISE.test(t) && !/\b(?:might|could)\b/i.test(t) ? PGS_PROMISE.exec(t)?.[0] : undefined);
+  const pgs = r.channel === "PGS" ? PGS_PROMISE.exec(t) : null;
+  const pro = PROMISE.exec(t)?.[0] ?? (pgs && !HEDGED.test(t.slice(0, pgs.index)) ? pgs[0] : undefined) ?? (r.channel === "PGS" ? PGS_STAMP.exec(t)?.[0] : undefined);
   add("promise", "No promise beyond the method", !pro, true, `"${pro}" promises more than a method can deliver${r.channel === "PGS" ? " (never promise admission, visas, scholarships or jobs)" : ""}.`);
-  const frag = fragment(t);
-  add("fragment", "One natural thought, not slogan fragments", !frag, true, `"${frag}" is a fragment. Write it as one thought.`);
+  const frag = fragment(t), asks = /\?\s*$/.test(t) && n < 10; // "Your customers have moved. Has your brand?": two whole thoughts
+  add("fragment", "One natural thought, not slogan fragments", !frag, !asks, asks ? `"${frag}" is short. Two thoughts and a question can work; check it still names a concrete gain.` : `"${frag}" is a fragment. Write it as one thought.`);
   add("protagonist", "The audience is the protagonist", !PRESENTER.test(t), true, "It starts with the presenter. Make the owner or student the one who gains.");
   if (r.channel === "OAS") add("doubt", "Said with confidence (OAS sells)", !DOUBT.test(t), false, "A doubtful question. OAS offers a confident method; the founder rejected the tentative version.");
   // Duplicates: the original headline, episodes already made, the Airtable rows, and approved or rejected candidates.
@@ -146,7 +165,7 @@ export function batchFlags(heads: string[]): string[] {
  *  "requires validation"; a method to research and test is "proposed". Never "verified" here. */
 const SHIFT = /\b(?:new|now|just changed|changed|changing|moved|moving|rising|trend(?:ing)?|this year|20\d\d)\b/i;
 export function evidenceStatus(headline: string, claims: string[], leads: number): IntelRecord["evidence_status"] {
-  return claims.length || leads || SHIFT.test(headline) || RESULT.test(headline) || NUMBER.test(headline) ? "requires validation" : "proposed";
+  return claims.length || leads || SHIFT.test(headline) || RESULT.test(headline) || NUMBER.test(headline) || RESULT_MORE.test(headline) || claimDigits(headline) ? "requires validation" : "proposed";
 }
 
 /** Rank by the six criteria in order (formula §12); gate passes first. Season candidates keep their order. */

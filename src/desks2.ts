@@ -236,6 +236,7 @@ ${TRUTH} ${PLAIN} Return JSON {"titles": [[title, short note e.g. "Your directio
  *  only suggests; a failed review never blocks the packaging (it is saved with the error, and "Review again" reruns it). */
 async function stabPack(c: Ctx, s: Snap, sc: ReturnType<typeof scriptText>) {
   const fin = await finalizePack(c, s, sc);
+  if (!fin.script) return fin; // no script yet: a plain note, no model call, no review
   const out = { ...fin, titles: fin.titles.filter(x => !excludesContent(s,x)), thumbs: fin.thumbs.filter(x => !excludesContent(s,x)), hooks: fin.hooks.filter(x => !excludesContent(s,x)) };
   try { return { ...out, review: await reviewScript(c, s, sc) }; }
   catch (e) { return { ...out, review: { error: String((e as Error)?.message ?? e).slice(0, 300), at: Date.now() } }; }

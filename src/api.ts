@@ -607,7 +607,11 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
         const context = [`From the Headline Desk: candidate H${id} (${MODE_LABEL[c.mode] ?? c.mode}). Evidence status: ${r.evidence_status}; the research checks it.`,
           c.source_headline && c.source_headline !== c.headline ? `Original headline (kept as written${c.source_rec ? `, Airtable ${c.source_rec}` : ""}): ${c.source_headline}` : "",
           r.logline && `Logline: ${r.logline}`, r.what && `What: ${r.what}`, r.why && `Why: ${r.why}`, r.how && `How: ${r.how}`, r.missing_knowledge && `The gap: ${r.missing_knowledge}`, r.direction && `Founder direction: ${r.direction}`].filter(Boolean).join("\n");
-        const key = await createEpisode(env, { channel: chKey, title: c.headline, context, meta: { slot: "Not scheduled", stability: true, icp: sheet, intel: { candidate: id, mode: c.mode, direction: r.direction, at: new Date().toISOString(), record: r } } });
+        // A key no Airtable row already carries (a typed-in key would let the next pull link and overwrite it).
+        const taken = new Set((await boardRows(env, chKey)).rows.map((x) => x.key).filter(Boolean));
+        const mx = await env.DB.prepare("SELECT MAX(CAST(SUBSTR(key, ?) AS INTEGER)) AS n FROM episodes WHERE key LIKE ?").bind(chKey.length + 2, `${chKey}-%`).first<{ n: number | null }>();
+        let n = (mx?.n ?? 100) + 1; while (taken.has(`${chKey}-${n}`)) n++;
+        const key = await createEpisode(env, { channel: chKey, key: `${chKey}-${n}`, title: c.headline, context, meta: { slot: "Not scheduled", stability: true, icp: sheet, intel: { candidate: id, mode: c.mode, direction: r.direction, at: new Date().toISOString(), record: r } } });
         await markDeveloped(env, chKey, id, key);
         return json({ key, candidate: await getCandidate(env, chKey, id) });
       } catch (x) {

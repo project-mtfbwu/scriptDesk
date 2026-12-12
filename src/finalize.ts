@@ -18,7 +18,7 @@ import { cardValue } from "./stability";
 import { PLAIN, TRUTH, type Ctx } from "./desks";
 import { stabDossier, type Snap } from "./desks2";
 import { approvedPatternMd } from "./pattern";
-import { CHANNEL_RULES, contentWords, gateHeadline, gateRefs, wordCount, type Gate, type GateRefs } from "./headlines";
+import { CHANNEL_RULES, COUNT_RE, claimDigits, contentWords, gateHeadline, gateRefs, wordCount, type Gate, type GateRefs } from "./headlines";
 
 const MAX_OUT = 3000;
 export type FinalOption = { title: string; form: string; why: string; delivers: string; words: number; gate: Gate; kept: boolean };
@@ -27,12 +27,20 @@ export type Finalize = { at: number; model: string; options: FinalOption[]; part
 const s = (v: unknown, max = 400) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, max);
 const spoken = (t: string) => t.split("\n").filter((l) => !l.trim().startsWith("//")).join("\n");
 
-/** True when every number in `t` is said in the script on a line that cites a kept evidence id. */
+/** True when every number in `t` is backed: a count of the method's parts ("3 questions") must be said in the script;
+ *  any other number must be said on a line that cites a kept evidence id. */
 export function numbersBacked(t: string, script: string, allowed: Set<string>): boolean {
-  const nums = [...String(t).matchAll(/\d[\d,.]*/g)].map((m) => m[0].replace(/[.,]$/, ""));
-  if (!nums.length) return true;
-  const lines = spoken(script).split("\n").filter((l) => [...l.matchAll(/\[(E\d{3,4})\]/g)].some((m) => allowed.has(m[1])));
-  return nums.every((n) => lines.some((l) => l.includes(n)));
+  const nums = (x: string) => [...x.matchAll(/\d[\d,.]*/g)].map((m) => m[0].replace(/[.,]$/, ""));
+  const all = nums(String(t)), claims = claimDigits(t) ? nums(String(t).replace(COUNT_RE(), "")) : [];
+  if (!all.length) return true;
+  const said = spoken(script), lines = said.split("\n").filter((l) => [...l.matchAll(/\[(E\d{3,4})\]/g)].some((m) => allowed.has(m[1])));
+  return claims.every((n) => lines.some((l) => l.includes(n))) && all.every((n) => said.includes(n));
+}
+/** Thumbnails, spoken hooks and the caption: the gate's content checks only (no word count, fragment or duplicate). */
+const CONTENT = new Set(["negative", "insult", "numbers", "urgency", "promise"]);
+function contentFail(x: string, channel: string, numbersOk: (t: string) => boolean): string | undefined {
+  const g = gateHeadline(x, { channel, numbersOk });
+  return g.checks.find((c) => CONTENT.has(c.id) && !c.ok)?.note;
 }
 /** How much of a title the script says: the share of its content words (by their first 5 letters) found in the script. */
 export function scriptMatch(title: string, script: string): { share: number; missing: string[] } {
@@ -58,16 +66,14 @@ export function finalizeClean(raw: any, a: { working: string; script: string; al
   if (!keep.length) flags.push("No option passed the gate: your working headline stands alone. Make the package again, or write your own.");
   const titles: [string, string][] = [[a.working, `Your working headline · kept unchanged · ${wordCount(a.working)} words`], ...keep.map((o): [string, string] => [o.title, `${o.form} · ${o.why || "fits this lesson"} · ${o.words} words`])];
   // Thumbnails: 2–4 words, caps; a number only when the script cites it with a kept id.
-  const thumbs = (Array.isArray(raw?.thumbs) ? raw.thumbs : []).map((t: unknown) => s(t, 60).toUpperCase()).filter((t: string) => {
-    if (!t) return false;
-    if (!numbersOk(t)) { flags.push(`Thumbnail "${t}" dropped: its number isn't said in the script with a kept evidence id.`); return false; }
-    return true;
-  }).slice(0, 3);
-  const hooks = (Array.isArray(raw?.hooks) ? raw.hooks : []).map((h: unknown) => s(h, 300)).filter(Boolean).slice(0, 3);
+  const ch = a.refs.channel, ok = (what: string) => (x: string) => { const f = contentFail(x, ch, numbersOk); if (f) flags.push(`${what} "${x}" dropped: ${f}`); return !f; };
+  const thumbs = (Array.isArray(raw?.thumbs) ? raw.thumbs : []).map((t: unknown) => s(t, 60).toUpperCase()).filter(Boolean).filter(ok("Thumbnail")).slice(0, 3);
+  const hooks = (Array.isArray(raw?.hooks) ? raw.hooks : []).map((h: unknown) => s(h, 300)).filter(Boolean).filter(ok("Spoken hook")).slice(0, 3);
   const parts = a.parts > 1 ? (Array.isArray(raw?.parts) ? raw.parts : []).slice(0, a.parts).map((p: unknown) => { const title = s(p, 200), g = gateHeadline(title, { channel: a.refs.channel, numbersOk }); return { title, words: g.words, flags: g.flags }; }).filter((p: { title: string }) => p.title) : [];
   if (a.parts > 1 && parts.length < a.parts) flags.push(`${a.parts} parts, ${parts.length} part titles: write the rest yourself.`);
   let caption = s(raw?.caption, 600);
-  if (caption && !numbersOk(caption)) { flags.push("The caption had a number the script doesn't cite with a kept evidence id, so it was left out. Write the caption yourself."); caption = ""; }
+  const capFail = caption ? contentFail(caption, ch, numbersOk) : undefined;
+  if (capFail) { flags.push(`The caption was left out: ${capFail} Write the caption yourself.`); caption = ""; }
   return { titles, thumbs, hooks, finalize: { at: Date.now(), model: a.model, options, parts, caption, flags } };
 }
 
@@ -84,9 +90,12 @@ Caption: one or two plain sentences: the gain, what's inside, and the comment-ke
 ${TRUTH} ${PLAIN}
 Return JSON only: {"options": [{"title": "", "form": "", "why": "why this form fits", "delivers": "", "keep": true}], "parts": [".."], "thumbs": [".."], "hooks": [".."], "caption": ""}.`;
 
-/** The Packaging desk's work in Stability mode. Throws when there's no script: Finalize packages the finished script. */
+export const NO_SCRIPT = "Finalize packages the finished script, and there's no script yet. Write it, send it to Final, then make the package again.";
+/** With no script: no model call, the working headline alone and a plain note (shown on the Packaging tab). */
+export const finalizeEmpty = (working: string) => ({ script: "", titles: [[working, `Your working headline · kept unchanged · ${wordCount(working)} words`]] as [string, string][], thumbs: [] as string[], hooks: [] as string[], finalize: { at: Date.now(), model: "", options: [], parts: [], caption: "", flags: [NO_SCRIPT] } as Finalize });
+/** The Packaging desk's work in Stability mode. */
 export async function finalizePack(c: Ctx, sn: Snap, sc: { text: string; blocks: { name: string; md: string }[] }) {
-  if (!sc.blocks.some((b) => b.md.trim())) throw new Error("Finalize packages the finished script, and there's no script yet. Write it, then send it to Final.");
+  if (!sc.blocks.some((b) => b.md.trim())) return finalizeEmpty(c.ep.title);
   const [b, dat, fa, angle] = await Promise.all([c.get<{ icp?: IcpCard }>("brief"), c.get<any>("data"), c.get<any>("fact"), c.get<any>("angle")]);
   const stab = await stabDossier(c, sn, dat, fa?.facts);
   const allowed = new Set([...String(stab.register).matchAll(/^- \[(E\d{3,4})\]/gm)].map((m) => m[1]));

@@ -342,7 +342,7 @@ export async function boardRows(env: Env, chKey: string): Promise<{ ready: boole
   const b = await saved(env, chKey);
   if (!b) return { ready: false, note: env.AIRTABLE_TOKEN ? "No Airtable pull saved yet. Sync the Board first." : "Airtable isn't connected here (no AIRTABLE_TOKEN). Paste a headline instead.", synced: "", rows: [] };
   const rows = [
-    ...b.fresh.map((f) => ({ rec: f.rec, n: f.n, title: f.title, context: f.context, key: "" })),
+    ...b.fresh.map((f) => ({ rec: f.rec, n: f.n, title: f.title, context: f.context, key: String((f as any).key ?? "") })),
     ...Object.entries(b.links).map(([key, rec]) => ({ rec, n: Number(b.eps[key]?.n) || 1e6, title: String(b.eps[key]?.title ?? ""), context: String(b.eps[key]?.context ?? ""), key })),
   ].filter((r) => r.title).sort((a, z) => a.n - z.n);
   return { ready: b.ready, note: b.note || b.error || "", synced: b.synced, rows };
