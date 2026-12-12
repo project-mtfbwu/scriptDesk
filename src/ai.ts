@@ -46,12 +46,13 @@ function costOf(model: string, usage: any): { input: number; output: number; usd
   return { input: plain + read + write - cached, output, usd: ((plain - cached + (model === DEEPSEEK ? 0.02 : 0.1) * read + 1.25 * write) * pi + output * po) / 1e6 };
 }
 
-export type Ask = { episode: string; what: string; system: string; user: string; model?: string; maxTokens?: number; whole?: boolean; thinking?: "disabled"; fallback?: string; accepts?: (text: string, cut: boolean) => boolean };
+export type Ask = { episode: string; what: string; system: string; user: string; model?: string; maxTokens?: number; whole?: boolean; thinking?: "disabled"; fallback?: string; accepts?: (text: string, cut: boolean) => boolean; exact?: boolean };
 
 /** "Rerun with 2× / 3× limit": the run sets a multiplier per episode while its desk works (run.ts). */
 export const BOOST = new Map<string, number>();
 const MAX_OUT = 32000;
-const roomFor = (a: Ask) => Math.min(Math.round((a.maxTokens ?? 4000) * (BOOST.get(a.episode) ?? 1)), MAX_OUT);
+// `exact`: a call under a cost cap (the Pattern Builder) ignores the boost, so its worst-case estimate holds.
+const roomFor = (a: Ask) => Math.min(Math.round((a.maxTokens ?? 4000) * (a.exact ? 1 : BOOST.get(a.episode) ?? 1)), MAX_OUT);
 
 /** True when the model stopped because it hit the length limit. */
 function wasCut(r: any): boolean {

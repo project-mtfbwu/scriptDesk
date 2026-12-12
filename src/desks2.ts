@@ -7,6 +7,7 @@ import type { StoryHandoff } from "./desks3";
 import { voicesText } from "./leadread";
 import flowPrompt from "../docs/prompts/flow-gaps.md";
 import { lensFor } from "./lens";
+import { approvedPatternMd, type Pattern } from "./pattern";
 import { askJson, complete } from "./ai";
 import { registerMd, type Register } from "./evidence";
 import { PLAIN, TRUTH, RESEARCH_SCOPE, isStab, exclusionRules, omitExcluded, excludesContent, approvedResearchBrief, briefText, draftText, channelText, dossierMd, episodeText, founderText, mine, researchLines, type Ctx, type DeskId } from "./desks";
@@ -87,6 +88,9 @@ async function angleText(c: Ctx, s: Snap): Promise<string> {
 /* ---------- Structure desk ---------- */
 async function struct(c: Ctx) {
   const s = await snapOf(c);
+  // Stability mode: the story orders tell the pattern the founder approved at "you1"; without one there is nothing to tell.
+  const patternMd = isStab(c) ? approvedPatternMd(s, (await c.get<{ pattern?: Pattern }>("angle"))?.pattern) : "";
+  if (isStab(c) && !patternMd) throw new Error("Approve the pattern first.");
   const [prem, cases] = await Promise.all([c.get<{ rows?: string[][] }>("premise"), c.get<{ mentions?: { rows?: { name: string; origin: string }[] } }>("case")]);
   // "Shorts by Anjay" orders are written for OAS; other channels don't get them.
   // The story is one CB template, picked by the founder; it carries the opening, so there are no devices to judge.
@@ -119,6 +123,7 @@ Preview lines: what this episode says at that beat, max 25 words each, plain: th
 CB templates:\n${frames.map(([id, n, rule, beats]) => `- ${id} · ${n}: ${beats.join(" → ")} (${rule})`).join("\n")}`,
     user: `${channelText(c.ch)}\n\n${await briefText(c)}\n${await angleText(c, s)}\n\n${(await draftText(c, s)).replace("your job is to find what proves it, makes it real and catches attention", "each story order only shows how to tell THIS draft: its opening style and how the beats connect")}\n\nPremise check: ${JSON.stringify(mine(s,"premise",(prem?.rows ?? []).map(([text,verdict,why],i)=>({id:`P${i+1}`,text,verdict,why}))).filter(p=>s.sel?.[`premise:${p.id}`] === "use"))}\nCase leads: ${JSON.stringify(mine(s,"leads",cases?.mentions?.rows).filter(m=>s.sel?.[`leads:${m.id}`] === "use").map((m) => `${m.name} (${m.origin})`))}\nFacts the founder kept (cite only these, and the cards in the dossier):\n${facts}${dos ? `\n\nThe approved dossier:\n${dos}` : ""}${more ? `\n\nThe founder's input for the story (use it first):\n${more}` : ""}${mv ? `\n\nThe founder's own version of the script (the spine):\n${mv}` : ""}${founder ? `\n\n${founder}` : ""}${(v => v ? `\n\n${v}` : "")(await voicesText(c))}`,
   };
+  if (patternMd) request.user += `\n\n${patternMd}\n(Stability mode: this approved pattern is the lesson. Every story order teaches these steps, in this order, with these examples; it adds no step and drops none.)`;
   let r = await askJson<StoryReply>(c.env, request);
   const missingPreviews = () => frames.filter(([id,,,beats]) => !Array.isArray(r.preview?.[id]) || r.preview[id].length !== beats.length || r.preview[id].some(line => typeof line !== "string" || !line.trim())).map(([id])=>id);
   if (missingPreviews().length) {

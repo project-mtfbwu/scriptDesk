@@ -198,3 +198,73 @@ Builder report, 2026-12-12. Branch `stability-pipeline`, on top of c35210a. Ever
 - **Cases are `{id, class, name, shows}`, with the class set by code** from the Case hunter, not by the model (stricter than the spec's `{id, class}`).
 - **`teach` is reduced, not removed,** for the reasons in section 3.
 - **One call, no retry, $0.50 cap.** The spec's open decision ("Opus or Haiku") was decided by the brief: Opus.
+
+## Fix round (QC verdict FIX, `docs/build/phase-3-qc.md`)
+All fixes are gated to Stability mode, or use a marker that off mode never produces (`[no retry]`).
+
+- **B1, the $0.50 cap is now a true ceiling.**
+  - Every Pattern Builder error starts with `[no retry]`: the budget guard, a failed call, a cut-off answer, bad JSON, no steps, and any error in the honesty pass.
+  - `workflow.ts` never retries such an error. In the main loop it joins the existing capacity path. In `ask()` (used by Build it again and rescout), the step returns the error instead of throwing it, then fails the run after the step, so Cloudflare's step retries never fire. Every other error is rethrown exactly as before.
+  - `Ask` in `ai.ts` has a new `exact` option. `roomFor` ignores BOOST when it's set, and the Pattern Builder passes `exact: true`, so a 2×/3× boost can't raise its 5,000-token ceiling.
+  - On the page, `failWhy` recognises `[no retry]` before the "limit" check. The fail card shows one "Build it again" button (a plain rerun, boost 1) and never the 2×/3× buttons. When the budget guard is what stopped it, it says the inputs were over the cap.
+- **I1, the approved pattern is read.**
+  - In Stability mode, Struct calls `approvedPatternMd(snap, angle.pattern)` and appends it to the user prompt with "this approved pattern is the lesson…".
+  - It throws "Approve the pattern first." before any model call when the pattern is missing or stale.
+  - Until phase 4, the page holds the Writer in Stability mode: a callout with a disabled "Write the script" button in the action banner, a disabled button in the Script tab's empty bar, and a guard in the click handler. Off mode is unchanged.
+- **I2, the `cleanPattern` bypasses are closed.**
+  - `text()` catches every E-id form: `[E001]`, `(E999)`, bare `E777`, and lists like `[E001, E999]` / `[E002 ; E888]`. A disallowed id is removed; a group with no allowed ids left is removed with its brackets.
+  - A sentence counts as cited only if it holds an allowed id.
+  - The new `RESULT` regex covers money (₹/$/€/£, lakh/crore/k/million), multiples (double, triple, N times, -fold), promises (will increase/boost/grow/double, proven, guaranteed), result phrases (from N to M, N orders/sales/units/customers/leads) and ranges. A BENCH or RESULT sentence stays only when cited. In an illustration example it never stays.
+  - `text()` now also runs on pattern_name, `founder_method.summary`, the worksheet title and columns, open_questions, the resource title and the model's offer string.
+- **I3, offers.**
+  - `offerLines(ch)` splits the CTAs ([label, text]) and the offer and offers fields into whole lines (with "Label: text" parsed). It ignores "—", "To decide" and "not used" lines.
+  - The model's offer must equal a line, its label or its text part (normalised), or contain the whole text part (8 characters or more).
+  - The stored value is the profile's line, verbatim.
+  - Decision: `text()` runs on the model's string before matching, not on the stored profile line, because a price in the founder's own profile is their fact, not a model claim.
+- **I4, the decision rule** must match `BASELINE_OK` (`baseline|before|your own|version a|a vs b|than a/before/last/your`) and still carry no number or value word. Otherwise it falls back to the KPI desk's rule (or `BASELINE_RULE`) with a flag that says why.
+- **I5, the founder's method.**
+  - `founder_method.source` is the founder's own text, set by code.
+  - The "Your method" card shows it verbatim ("In your words: …") above "How the pattern builds on it". The model's summary is shown only when there's no source.
+  - `ep.context` counts as a method only when `METHOD_SIGNAL` finds a list, steps or "my method / I do / I use…". The founder's notes, input, version and story notes count whenever they exist.
+  - When there's a method but no step has `from: "founder"`, a "No step builds on your method" flag is raised (and it says so too when `how_built_on` is empty).
+  - Any input section that the cap trims ends in "… (cut)".
+- **I6, edits after approval.**
+  - The approval stores `sig = JSON.stringify(PAT_KINDS.map(k => live(k).map(x => [x.id, selOf(k, x.id), x])))`.
+  - `stale = A && (A.at !== P.at || A.sig !== patSig())`. The callout says "Built again" or "Changed since you approved it", and the Approve button shows.
+  - An approval saved before this fix has no sig, so it reads as stale once (approve again).
+- **I7, research reads the note as context.**
+  - In Stability mode, `draftToResearch1` labels the Kept Draft section "(Stability mode: what they already know: context for research, not the lesson.)".
+  - Both the Research 1 handoff prompt and the Input planner prompt get one gated sentence (`STAB_KNOWN_RULE`). The handoff's cache hash uses the gated prompt.
+  - `draftBlocks` in Stability mode keeps only blocks whose beat is `KNOWN_BEAT` (or starts with it, which covers the founder-edited note). Otherwise it falls back to the `teach` output only if that output is a Stability note, so an older pre-Stability lesson never leaks in. `KNOWN_BEAT` moved to `desks.ts` (teach imports it) to avoid a new import cycle.
+
+### Re-verification
+- **Off mode, harness (old c35210a worktree vs this tree):** teach, angle, news, struct, plan (Input planner), official and draftText are all IDENTICAL. The worktree was removed afterwards.
+- **On mode, harness:** 50/50 pass. That's the 30 earlier checks plus new ones for:
+  - every E-id form and bracket cleanup
+  - RESULT sentences, kept when cited and stripped in illustrations
+  - the cleaned worksheet, open questions and name
+  - offerLines and the verbatim offer, with a partial name rejected
+  - baseline rule fallback and keep
+  - `founder_method.source` and the no-founder-step flag; METHOD_SIGNAL
+  - `[no retry]` on bad JSON and on no steps, with exactly one call and 5,000 tokens even with `boost: 3`
+  - Struct blocked without approval, and its prompt carrying the approved pattern
+  - draftBlocks ignoring an old lesson and falling back to the note
+  - in Stability mode, the planner prompt carries `STAB_KNOWN_RULE`; off mode doesn't
+- **Page (local preview, read-only):**
+  - `failWhy` for a `[no retry]` note gives kind "pattern"
+  - the fail card has "Build it again" and no 2×/3× buttons
+  - an ordinary length-limit note still gives "limit"
+  - the Writer hold renders disabled
+  - no new console errors
+  - the script parses (`node --check`)
+- **Typecheck:** `npx tsc --noEmit` is clean. **Spend:** $0 (no real model call).
+
+### Open after the fix round (QC minor items, not fixed)
+- **m1:** `text()` joins newline-split parts with spaces, so a numbered `how` collapses into one paragraph.
+- **m2:** "exists" for the resource is a substring match. A short title like "worksheet" matches any founder note that mentions one; it should need about 3 words.
+- **m3:** Re-OKing the dossier in Stability mode with no approval, and progress past you1, sends the run back to `angle`: a new paid build each time. Add a confirm.
+- **m4:** The Stability note is still written to journey memory as `approvedDraft` (`memory.ts`), so future "how the founder teaches" recall can pick it up. Skip it in Stability mode.
+- **m5:** The Input reader still runs after the Pattern Builder (one small Haiku call on an empty angles list). Same as open item 6.
+- **m6:** Mechanism-register ids count as kept without a founder pick (a phase 2 decision; noted for consistency).
+- **m7:** The same workflow-retry gap probably applies to phase 2's Opus desks. Not checked or changed here. The `[no retry]` marker and `NO_RETRY` in `workflow.ts` are ready for them to use.
+- Open item 2 above is now partly handled: the Writer is held in Stability mode until phase 4 rewrites it to read `approvedPattern`.

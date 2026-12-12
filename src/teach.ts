@@ -5,7 +5,7 @@
 import { askJson } from "./ai";
 import { briefToDraft, DRAFT_NORTH_STAR, missingDraftTopics } from "./draft-handoff";
 import { storyConnectionText } from "./story-connection";
-import { PLAIN, TRUTH, RESEARCH_SCOPE, exclusionRules, excludesContent, approvedResearchBrief, isStab, type Ctx, type DeskId } from "./desks";
+import { PLAIN, TRUTH, RESEARCH_SCOPE, exclusionRules, excludesContent, approvedResearchBrief, isStab, KNOWN_BEAT, type Ctx, type DeskId } from "./desks";
 import { keptCard } from "./stability";
 import type { IcpCard } from "./icp";
 import { serperWeb, type WebResult } from "./serper";
@@ -79,7 +79,6 @@ Return JSON only: {"blocks": [{"beat": the beat name exactly as written above, "
    working) but it writes one short block, by code and with no model call: what the audience already knows and does,
    taken from the approved brief's "What they already know and do" (phase 1), else from the card lines the founder
    kept. The founder edits it and OKs it as before; research reads it as context, never as the lesson. */
-export const KNOWN_BEAT = "What they already know";
 async function knownNote(c: Ctx) {
   const s = await snapOf(c), brief = (await approvedResearchBrief(c, s)).brief;
   if (!brief.trim()) throw new Error("Approve a brief before writing the first draft.");

@@ -30,11 +30,14 @@ const OPUS = "anthropic/claude-opus-5.5";
 /** The per-build cap (spec: about $0.15–0.40 an episode on Opus). The estimate is the worst case, not the usual cost. */
 export const PATTERN_CAP = 0.5;
 const MAX_OUT = 5000;
+/** Every Pattern Builder error starts with this: the workflow never retries it (a retry would be a second paid call). */
+export const NO_RETRY = "[no retry]";
 
 export type PatternStep = { what: string; why: string; how: string; example: { text: string; source: string }; evidence: string[]; measure: string; fails_when: string; from: "founder" | "research" | "ours" };
 export type Pattern = {
   at: number; model: string; estimate: number; status: "proposed";
-  founder_method: { given: boolean; summary: string; how_built_on: string; concerns: { concern: string; evidence: string[] }[] };
+  /** source: the founder's own text, verbatim, set by code (never by the model). */
+  founder_method: { given: boolean; source?: string; summary: string; how_built_on: string; concerns: { concern: string; evidence: string[] }[] };
   knowledge_gap: string; pattern_name: string; summary: string; mechanism: { text: string; evidence: string[] };
   steps: PatternStep[];
   cases: { id: string; class: string; name: string; shows: string }[]; cases_none?: string;
@@ -46,43 +49,73 @@ export type Pattern = {
   flags: string[];
 };
 /** What the page saves in the History snapshot when the founder approves at "you1" (phase 4's Writer reads this). */
-export type ApprovedPattern = { at: number; name: string; status: "proposed"; items: { kind: "pattern" | "pstep"; label: string; [field: string]: unknown }[] };
+export type ApprovedPattern = { at: number; name: string; status: "proposed"; sig?: string; items: { kind: "pattern" | "pstep"; label: string; [field: string]: unknown }[] };
 
 const s = (v: unknown, max = 1200) => String(v ?? "").replace(/\s+\n/g, "\n").trim().slice(0, max);
 const arr = (v: unknown, max = 12) => (Array.isArray(v) ? v : []).map((x) => s(x, 400)).filter(Boolean).slice(0, max);
 const BENCH = /\d+(?:\.\d+)?\s*(?:%|percent|x\b|×)|\bbenchmark|industry average|typical (?:rate|lift|conversion)|guarantee/i;
+/** Money, multiples, promises and result claims ("from 3 to 9 orders", "₹40k", "doubles sales", "proven"), and ranges of them. */
+export const RESULT = /[₹$€£]\s?\d|\d[\d,.]*\s*(?:lakhs?|crores?|k|million|mn|cr)\b|\b(?:doubl(?:e[sd]?|ing)|tripl(?:e[sd]?|ing))\b(?!-check)|\d+\s*(?:times|-?fold)\b|\bwill (?:increase|boost|grow|double|triple|multiply)|\bproven\b|guarantee|\bfrom\s+[₹$€£]?\d[\d,.]*\s*\S*\s+to\s+[₹$€£]?\d|\d[\d,.]*\s*(?:orders|sales|units|customers|buyers|leads)\b|\d[\d,.]*\s*(?:-|–|—|to)\s*\d[\d,.]*\s*(?:%|x\b|×|times|orders|sales|units|lakhs?|crores?|k\b)/i;
+/** A decision rule must compare against the viewer's own baseline or version A. */
+const BASELINE_OK = /\b(baseline|before|your own|version a|a vs\.? b|than (?:a|before|last|your))\b/i;
+/** Profile lines that are not offers. */
+const NOT_OFFER = /^\s*(?:—|-|–)?\s*$|^\s*—|\bto decide\b|\bnot used\b/i;
+export type OfferLine = { label: string; text: string; line: string };
+/** The channel profile's offers as whole lines: CTAs as [label, text], offer / offers split into lines ("Label: text"). */
+export function offerLines(ch: any): OfferLine[] {
+  const out: OfferLine[] = [];
+  const add = (label: string, text: string, line: string) => { if (text.trim() && !NOT_OFFER.test(text) && !NOT_OFFER.test(line)) out.push({ label: label.trim(), text: text.trim(), line: line.trim() }); };
+  for (const x of Array.isArray(ch?.ctas) ? ch.ctas : []) {
+    if (Array.isArray(x)) add(String(x[0] ?? ""), String(x[1] ?? ""), x.filter(Boolean).join(": "));
+    else add("", String(x ?? ""), String(x ?? ""));
+  }
+  for (const v of [ch?.offer, ch?.offers]) for (const line of String(Array.isArray(v) ? v.join("\n") : v ?? "").split(/\n+/)) {
+    const l = line.replace(/^\s*[-*•]\s*/, "").trim(), m = l.match(/^([^:]{1,60}):\s*(.+)$/);
+    if (l) add(m ? m[1] : "", m ? m[2] : l, l);
+  }
+  return out;
+}
 
 /** The honesty pass. Pure, so the harness can test it: `allowed` = kept evidence ids, `caseRows` = E-id → case row. */
-export function cleanPattern(raw: any, a: { allowed: Set<string>; caseRows: Map<string, { class: string; name: string }>; hunterNone: string; kpiRule: string; offers: string; founderText: string; founderGiven: boolean; model: string; estimate: number }): Pattern {
+export function cleanPattern(raw: any, a: { allowed: Set<string>; caseRows: Map<string, { class: string; name: string }>; hunterNone: string; kpiRule: string; offers: OfferLine[]; founderText: string; founderGiven: boolean; model: string; estimate: number }): Pattern {
   const flags: string[] = [];
   const ids = (v: unknown, where: string) => [...new Set((Array.isArray(v) ? v : [v]).map((x) => String(x ?? "").trim().toUpperCase()).filter(Boolean))].filter((id) => {
     if (a.allowed.has(id)) return true;
     flags.push(`${where}: ${id} isn't a kept item in the evidence register, so it was removed.`);
     return false;
   });
-  // [E…] inside text: kept only when allowed. A % / benchmark sentence stays only when it cites a kept id.
-  const text = (v: unknown, where: string, max = 1200) => {
-    const t = s(v, max).replace(/\s*\[(E\d{3,4})\]/gi, (m, id) => {
-      if (a.allowed.has(id.toUpperCase())) return m;
-      flags.push(`${where}: ${id} isn't a kept item in the evidence register, so the citation was removed.`);
-      return "";
-    });
+  // E-ids inside text, in every form ([E001], (E999), bare E777, [E001, E999]): kept only when allowed; a disallowed
+  // id goes with its brackets. A %, benchmark, money, multiple, promise or result sentence stays only when it cites an
+  // allowed id; in an illustration it never stays (an illustration has no source to cite).
+  const drop = (id: string, where: string) => flags.push(`${where}: ${id.toUpperCase()} isn't a kept item in the evidence register, so the citation was removed.`);
+  const cites = (sent: string) => [...sent.matchAll(/\bE\d{3,4}\b/gi)].some((m) => a.allowed.has(m[0].toUpperCase()));
+  const text = (v: unknown, where: string, max = 1200, illustration = false) => {
+    const t = s(v, max)
+      .replace(/\s*([\[(])\s*(E\d{3,4}(?:\s*[,;/&]\s*(?:and\s+)?E\d{3,4})*)\s*([\])])/gi, (m, open, list, close) => {
+        const all = String(list).match(/E\d{3,4}/gi) ?? [], ok = all.filter((id) => a.allowed.has(id.toUpperCase()));
+        all.filter((id) => !a.allowed.has(id.toUpperCase())).forEach((id) => drop(id, where));
+        return ok.length === all.length ? m : ok.length ? ` ${open}${ok.map((x) => x.toUpperCase()).join(", ")}${close}` : "";
+      })
+      .replace(/\bE\d{3,4}\b/gi, (id) => (a.allowed.has(id.toUpperCase()) ? id : (drop(id, where), "")))
+      .replace(/[ \t]{2,}/g, " ").replace(/\s+([.,;:!?])/g, "$1");
     return t.split(/(?<=[.!?])\s+|\n/).filter((sent) => {
-      if (!BENCH.test(sent) || /\[E\d{3,4}\]/i.test(sent)) return true;
-      flags.push(`${where}: removed "${sent.slice(0, 80)}" (a number, benchmark or promise with no kept source).`);
+      if (!BENCH.test(sent) && !RESULT.test(sent)) return true;
+      if (!illustration && cites(sent)) return true;
+      flags.push(`${where}: removed "${sent.slice(0, 80)}" (${illustration ? "an illustration can't carry a number, result or promise" : "a number, result, benchmark or promise with no kept source"}).`);
       return false;
     }).join(" ").trim();
   };
   const fromOk = (v: unknown) => (v === "founder" && a.founderGiven ? "founder" : v === "research" ? "research" : "ours") as PatternStep["from"];
   const steps: PatternStep[] = (Array.isArray(raw?.steps) ? raw.steps : []).slice(0, 10).map((x: any, i: number) => {
-    const where = `Step ${i + 1}`, ex = x?.example ?? {}, exText = text(typeof ex === "string" ? ex : ex.text, `${where} example`, 600);
+    const where = `Step ${i + 1}`, ex = x?.example ?? {};
     const src = String((typeof ex === "string" ? "" : ex.source) ?? "").trim().toUpperCase();
     const real = a.allowed.has(src);
     if (src && src !== "ILLUSTRATION" && !real) flags.push(`${where} example: ${src} isn't a kept evidence id, so the example is labelled an illustration.`);
+    const exText = text(typeof ex === "string" ? ex : ex.text, `${where} example`, 600, !real);
     return { what: text(x?.what, where, 300), why: text(x?.why, where, 800), how: text(x?.how, where, 1200), example: { text: exText, source: real ? src : "illustration" },
       evidence: ids(x?.evidence, where), measure: text(x?.measure, `${where} measure`, 400), fails_when: text(x?.fails_when, where, 500), from: fromOk(x?.from) };
   }).filter((x: PatternStep) => x.what);
-  if (!steps.length) throw new Error("The Pattern Builder returned no steps, so nothing was saved. Build it again.");
+  if (!steps.length) throw new Error(NO_RETRY + " The Pattern Builder returned no steps, so nothing was saved. Build it again.");
   // Cases: only kept Case hunter ids; the class is the Case hunter's, not the model's.
   const cases = (Array.isArray(raw?.cases) ? raw.cases : []).flatMap((x: any) => {
     const id = String(x?.id ?? "").trim().toUpperCase(), row = a.caseRows.get(id);
@@ -91,33 +124,36 @@ export function cleanPattern(raw: any, a: { allowed: Set<string>; caseRows: Map<
   }).slice(0, 4);
   // The decision rule is always relative to their own baseline; any number or value word falls back to the KPI desk's rule.
   let rule = text(raw?.validation?.decision_rule, "Decision rule", 500);
-  if (!rule || /\d|percent|\blift\b|benchmark|\bgood\b|healthy|average|typical/i.test(rule)) { if (rule) flags.push(`Decision rule: "${rule.slice(0, 80)}" was replaced by the rule against your own baseline.`); rule = a.kpiRule || BASELINE_RULE; }
+  if (!rule || !BASELINE_OK.test(rule) || /\d|percent|\blift\b|benchmark|\bgood\b|healthy|average|typical/i.test(rule)) { if (rule) flags.push(`Decision rule: "${rule.slice(0, 80)}" ${BASELINE_OK.test(rule) ? "used a number or a value word" : "didn't compare against your own baseline"}, so it was replaced by the rule against your own baseline.`); rule = a.kpiRule || BASELINE_RULE; }
   // The offer must be one the channel profile names.
   const norm = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-  let offer = s(raw?.commercial?.course_or_service, 300);
-  if (offer && !(a.offers && (norm(a.offers).includes(norm(offer)) || a.offers.split("\n").some((o) => norm(o).length > 3 && norm(offer).includes(norm(o)))))) {
-    flags.push(`Offer: "${offer.slice(0, 80)}" isn't named in the channel profile, so it was left out. Add the offer to the profile's CTAs to use it.`); offer = "";
-  }
-  const res = raw?.commercial?.resource ?? {}, resTitle = s(typeof res === "string" ? res : res.title, 200);
-  const named = resTitle && norm(`${a.offers}\n${a.founderText}`).includes(norm(resTitle));
+  // Matched against whole profile lines only (the line, its label or its text part), and stored as the profile's line.
+  const asked = norm(text(raw?.commercial?.course_or_service, "Offer", 300));
+  const hit = asked ? a.offers.find((o) => [o.line, o.label, o.text].some((p) => norm(p).length > 2 && norm(p) === asked) || (norm(o.text).length >= 8 && asked.includes(norm(o.text)))) : undefined;
+  if (asked && !hit) flags.push(`Offer: "${String(raw?.commercial?.course_or_service).slice(0, 80)}" isn't a line in the channel profile, so it was left out. Add the offer to the profile's CTAs to use it.`);
+  const offer = hit?.line ?? "";
+  const res = raw?.commercial?.resource ?? {}, resTitle = text(typeof res === "string" ? res : res.title, "Resource", 200);
+  const named = resTitle && norm(`${a.offers.map((o) => o.line).join("\n")}\n${a.founderText}`).includes(norm(resTitle));
   const conc = (Array.isArray(raw?.founder_method?.concerns) ? raw.founder_method.concerns : []).slice(0, 5).flatMap((x: any) => {
     const ev = ids(x?.evidence, "A concern about your method");
     // The founder's method is built on; only an evidence-based concern may be raised against it.
     if (!ev.length) { if (x?.concern) flags.push(`A concern about your method had no kept evidence, so it was left out: "${s(x.concern, 80)}"`); return []; }
     return [{ concern: text(x?.concern, "Concern", 400), evidence: ev }];
   });
+  const howBuilt = a.founderGiven ? text(raw?.founder_method?.how_built_on, "Your method", 800) : "";
+  if (a.founderGiven && !steps.some((x) => x.from === "founder")) flags.push(`No step builds on your method: no step is marked as yours${howBuilt ? "" : " and the builder didn't say how it keeps your method"}. Check the steps against "Your method" before you approve.`);
   return {
     at: Date.now(), model: a.model, estimate: Math.round(a.estimate * 1000) / 1000, status: "proposed",
-    founder_method: { given: a.founderGiven, summary: a.founderGiven ? s(raw?.founder_method?.summary, 800) : "", how_built_on: a.founderGiven ? text(raw?.founder_method?.how_built_on, "Your method", 800) : "", concerns: conc },
-    knowledge_gap: text(raw?.knowledge_gap, "Knowledge gap", 600), pattern_name: s(raw?.pattern_name, 80) || "Untitled pattern", summary: text(raw?.summary ?? raw?.pattern_summary, "Summary", 800),
+    founder_method: { given: a.founderGiven, ...(a.founderGiven ? { source: a.founderText } : {}), summary: a.founderGiven ? text(raw?.founder_method?.summary, "Your method (summary)", 800) : "", how_built_on: howBuilt, concerns: conc },
+    knowledge_gap: text(raw?.knowledge_gap, "Knowledge gap", 600), pattern_name: text(raw?.pattern_name, "Pattern name", 80) || "Untitled pattern", summary: text(raw?.summary ?? raw?.pattern_summary, "Summary", 800),
     mechanism: { text: text(raw?.mechanism?.text ?? raw?.mechanism, "Mechanism", 1200), evidence: ids(raw?.mechanism?.evidence ?? raw?.evidence_refs, "Mechanism") },
     steps, cases, ...(cases.length ? {} : { cases_none: a.hunterNone || "No case you kept fits this pattern yet. Say so on screen; never use a stand-in." }),
     validation: { self_test: text(raw?.validation?.self_test, "Self-test", 800), decision_rule: rule },
     limitations: arr(raw?.limitations, 8).map((x) => text(x, "Limitations", 400)).filter(Boolean),
-    worksheet: { title: s(raw?.worksheet?.title, 120), columns: arr(raw?.worksheet?.columns, 12) },
+    worksheet: { title: text(raw?.worksheet?.title, "Worksheet", 120), columns: arr(raw?.worksheet?.columns, 12).map((x) => text(x, "Worksheet column", 400)).filter(Boolean) },
     pro_checklist: arr(raw?.pro_checklist, 10).map((x) => text(x, "Pro checklist", 300)).filter(Boolean),
     commercial: { diy: text(raw?.commercial?.diy, "DIY", 800), resource: { title: resTitle, readiness: named && (res?.readiness === "exists") ? "exists" : "to make" }, course_or_service: offer },
-    higher_stability: text(raw?.higher_stability, "Higher stability", 600), open_questions: arr(raw?.open_questions, 8),
+    higher_stability: text(raw?.higher_stability, "Higher stability", 600), open_questions: arr(raw?.open_questions, 8).map((x) => text(x, "Open questions", 400)).filter(Boolean),
     flags: [...new Set(flags)].slice(0, 30),
   };
 }
@@ -140,11 +176,14 @@ Stage 6, commercial application: the complete DIY route · a checklist for judgi
 Cite evidence only with the E-ids listed under "Evidence you may cite". Do not write dialogue, hooks or headlines. Be concise: short plain sentences.
 Return JSON only: {"founder_method": {"summary": the founder's method in their words, or "" if none, "how_built_on": how the pattern keeps and extends it, "concerns": [{"concern", "evidence": ["E…"]}]}, "knowledge_gap", "pattern_name": 2–6 words, "summary": 2–3 sentences, "mechanism": {"text", "evidence": ["E…"]}, "steps": [{"what", "why", "how", "example": {"text", "source": "E…" or "illustration"}, "evidence": ["E…"], "measure", "fails_when", "from": "founder"|"research"|"ours"}], "cases": [{"id": "E…", "shows": what it shows for this pattern and what it doesn't}], "validation": {"self_test", "decision_rule"}, "limitations": [".."], "worksheet": {"title", "columns": [".."]}, "pro_checklist": [".."], "commercial": {"diy", "resource": {"title", "readiness": "exists"|"to make"}, "course_or_service"}, "higher_stability", "open_questions": [".."]}`;
 
-/** The founder's own method, from everything they wrote for this episode. "" when they wrote nothing. */
-function founderMethod(c: Ctx, sn: Snap): string {
-  const x = sn as any;
+/** The episode context counts as a method only when it reads like one (a list, steps, "I do / I use…"), not just because
+ *  it exists: the context is often a one-line topic note. */
+export const METHOD_SIGNAL = /^\s*(?:\d+[.)]|[-*•])\s+\S|\b(?:step|steps|first|then|next|my (?:method|way|process|system|rule)|i (?:do|use|tell|teach|ask|check|make|always))\b/im;
+/** The founder's own method, from everything they wrote for this episode. "" when they wrote nothing method-like. */
+export function founderMethod(c: Ctx, sn: Snap): string {
+  const x = sn as any, ctx = String(c.ep.context ?? "").trim();
   return [
-    c.ep.context && `Episode context (the founder's first note):\n${c.ep.context}`,
+    ctx && METHOD_SIGNAL.test(ctx) && `Episode context (the founder's first note):\n${ctx}`,
     founderKnowledge(sn),
     String(x.input ?? "").trim() && `Anjay input (the founder's own direction):\n${String(x.input).trim()}`,
     String(x.myVersion ?? "").trim() && `The founder's own version of the episode:\n${String(x.myVersion).trim()}`,
@@ -168,7 +207,7 @@ export async function buildPattern(c: Ctx): Promise<Pattern> {
   }
   const counter = (co?.counter ?? []).filter((x: any) => sn.sel?.[`counter:${x.id}`] === "use").map((x: any) => `- ${x.id} (${x.kind ?? "Objection"}): ${x.text}${x.answer ? ` · honest answer: ${x.answer}` : ""}`).join("\n");
   const method = founderMethod(c, sn), note = await draftText(c, sn);
-  const offers = [...(Array.isArray(c.ch.ctas) ? c.ch.ctas : []).map((x: unknown) => Array.isArray(x) ? x.join(": ") : String(x)), c.ch.offer, c.ch.offers].filter(Boolean).join("\n");
+  const offers = offerLines(c.ch);
   const parts: [string, string, number][] = [
     ["Channel", channelText(c.ch), 2500],
     ["Episode", episodeText(c), 3000],
@@ -183,16 +222,21 @@ export async function buildPattern(c: Ctx): Promise<Pattern> {
     ["Approved dossier (context)", await dossierMd(c).catch(() => ""), 6000],
   ];
   const sys = PROMPT(c.ep.channel);
-  const userOf = (scale: number) => parts.filter(([, t]) => String(t ?? "").trim()).map(([h, t, max]) => `## ${h}\n${String(t).slice(0, Math.floor(max * scale))}`).join("\n\n");
+  // A section the cap trims is marked "(cut)", so the model knows the founder's text (or any other) goes on.
+  const userOf = (scale: number) => parts.filter(([, t]) => String(t ?? "").trim()).map(([h, t, max]) => { const n = Math.floor(max * scale), x = String(t); return `## ${h}\n${x.length > n ? `${x.slice(0, n)}… (cut)` : x}`; }).join("\n\n");
   // Cost guard: trim the inputs until the worst case of one call fits the cap; refuse if it never does.
   let scale = 1, user = userOf(1), est = estimateUsd(OPUS, sys.length + user.length, MAX_OUT, c.env.MODEL_CHECK);
   while (est > PATTERN_CAP && scale > 0.3) { scale -= 0.1; user = userOf(scale); est = estimateUsd(OPUS, sys.length + user.length, MAX_OUT, c.env.MODEL_CHECK); }
-  if (est > PATTERN_CAP) throw new Error(`Budget guard: the Pattern Builder could cost up to $${est.toFixed(2)}, over the $${PATTERN_CAP.toFixed(2)} cap. Nothing ran.`);
-  const r = await complete(c.env, { episode: c.ep.key, what: "pattern builder", model: OPUS, fallback: c.env.MODEL_CHECK, maxTokens: MAX_OUT, system: sys, user });
+  if (est > PATTERN_CAP) throw new Error(`${NO_RETRY} Budget guard: the Pattern Builder could cost up to $${est.toFixed(2)}, over the $${PATTERN_CAP.toFixed(2)} cap. Nothing ran.`);
+  // exact: the 2×/3× limit boost never applies here, so MAX_OUT (and the estimate) is the true ceiling.
+  // Any failure of the paid call is marked no-retry too: a step retry would be a second call over the same cap.
+  const r = await complete(c.env, { episode: c.ep.key, what: "pattern builder", model: OPUS, fallback: c.env.MODEL_CHECK, maxTokens: MAX_OUT, exact: true, system: sys, user })
+    .catch((e) => { throw new Error(`${NO_RETRY} The Pattern Builder's call failed, so nothing was saved: ${String((e as Error)?.message ?? e).replace(/^\[no retry\]\s*/, "")}`); });
   // One call, no JSON retry, so the estimate holds. A cut-off answer is never patched into a half pattern.
   const raw = r.cut ? null : parseJson<any>(r.text);
-  if (!raw) throw new Error(`The Pattern Builder's answer ${r.cut ? "was cut off" : "wasn't valid JSON"}, so nothing was saved. Build it again.`);
-  return cleanPattern(raw, { allowed, caseRows, hunterNone: cs?.hunter?.none ?? "", kpiRule: off?.kpi?.decision_rule || BASELINE_RULE, offers, founderText: method, founderGiven: !!method, model: r.model, estimate: est });
+  if (!raw) throw new Error(`${NO_RETRY} The Pattern Builder's answer ${r.cut ? "was cut off" : "wasn't valid JSON"}, so nothing was saved. Build it again.`);
+  try { return cleanPattern(raw, { allowed, caseRows, hunterNone: cs?.hunter?.none ?? "", kpiRule: off?.kpi?.decision_rule || BASELINE_RULE, offers, founderText: method, founderGiven: !!method, model: r.model, estimate: est }); }
+  catch (e) { const m = String((e as Error)?.message ?? e); throw new Error(m.startsWith(NO_RETRY) ? m : `${NO_RETRY} ${m}`); }
 }
 
 /** The approved pattern as Markdown for a later desk (phase 4: hooks, Writer), or "" when it isn't approved or the

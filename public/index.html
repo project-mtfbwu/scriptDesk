@@ -1604,6 +1604,7 @@ function actionBanner(e){
   if (d.id === "youassets") return `<div class="action"><div><b>Your turn: pick the visuals</b><span>The Writer uses the visuals you mark Use.</span></div>${state.phase === "assets" ? "" : `<button class="btn primary" data-phase="assets">Open Assets</button>`}</div>`;
   if (false) return `<div class="action"><div><b>Your turn: run the Opus final review</b><span>QA and Packaging are done. Opus runs only when you click (auto is off for this channel). You can also skip it and go straight to your edit.</span></div><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-opusskip>Skip to my edit</button><button class="btn primary" data-opusrun>Run Opus review</button></span></div>`;
   if (d.id === "you2") return `<div class="action"><div><b>Final: everything in one place</b><span>Export the script, download all assets as a ZIP, add it to the final scripts folder, then approve.</span></div>${state.phase === "approve" ? "" : `<button class="btn primary" data-phase="approve">Open Final</button>`}</div>`;
+  if (d.id === "writer" && e.stability) return STAB_WRITER_HOLD;
   if (d.id === "writer") return `<div class="action"><div><b>Your turn: write the script</b><span>The Writer writes from the dossier, your story and the visuals you picked.</span></div><button class="btn primary" data-writescript ${WRITING[e.key] ? "disabled" : ""}>${WRITING[e.key] ? "Writing…" : "Write the script →"}</button></div>`;
   const next = DESKS[e.progress + 1];
   return `<div class="action run"><div><b>${esc(d.name)} is working</b><span>${esc(d.job)}${next ? ` · next: ${esc(next.name)}` : ""}</span></div></div>`;
@@ -1654,7 +1655,7 @@ function nextBar(e){
       : bar(todo ? `${todo} still to decide` : "Story decided", "The Assets lab finds screenshots, images, data and links for each beat, so you see the visuals before the script is written.", `<button class="btn primary" data-makescript ${todo ? "disabled" : ""}>Find the visuals →</button>`); }
   if (state.tab === "dossier") return at("youdossier") ? bar("Next: Story", dosMD(e).trim() ? "The Story desk uses this dossier to preview the CBs." : "The Story desk can continue from your approved draft.", `<button class="btn primary" data-dosok ${DOS_EDIT === e.key ? "disabled" : ""}>Approve dossier and preview story orders</button>`) : e.progress > deskIdx("youdossier") ? bar("Next: Story", "Changed the dossier? The story and script show they're older than it.", go("story", "Open Story")) : "";
   if (state.tab === "script" && e.progress < deskIdx("writer")) return bar("Next: " + curPhase(e).name, "Continue the current stage to update your draft.", go(curPhase(e).id, "Open " + curPhase(e).name));
-  if (state.tab === "script") return e.progress >= deskIdx("youedit") && ES.made ? bar("Next: Final", "Edit anything first. The Packaging desk writes the titles, thumbnails and hooks from this script.", `<button class="btn primary" data-tofinal>Send to Final →</button>`) : bar("No script yet", "The Writer writes from the dossier, your story and the visuals you picked.", `<button class="btn primary" data-writescript ${WRITING[e.key] ? "disabled" : ""}>${WRITING[e.key] ? "Writing…" : "Write the script →"}</button>`);
+  if (state.tab === "script") return e.progress >= deskIdx("youedit") && ES.made ? bar("Next: Final", "Edit anything first. The Packaging desk writes the titles, thumbnails and hooks from this script.", `<button class="btn primary" data-tofinal>Send to Final →</button>`) : bar("No script yet", e.stability ? "In Stability mode the Writer waits for phase 4: it doesn't read the approved pattern yet." : "The Writer writes from the dossier, your story and the visuals you picked.", `<button class="btn primary" data-writescript ${WRITING[e.key] || e.stability ? "disabled" : ""}>${WRITING[e.key] ? "Writing…" : "Write the script →"}</button>`);
   if (state.tab === "assetslab") return "";
   return "";
 }
@@ -1691,6 +1692,8 @@ document.addEventListener("click", async ev => {
 });
 /* A failed run says why on the tab, in plain words, with the rerun that fits the reason. */
 function failWhy(note){ const n = String(note || "");
+  // The Pattern Builder (Stability mode) runs under a $0.50 cap: its errors say "[no retry]" and get no bigger-limit rerun.
+  if (/\[no retry\]/.test(n)) return { kind: "pattern", title: "The Pattern Builder stopped", text: /Budget guard/i.test(n) ? "Its worst-case cost was over the $0.50 cap, so nothing ran. Keep fewer research items, then build it again." : "Nothing was saved and nothing was retried, so the cost stayed under the $0.50 cap. Build it again; it runs once with the same limit." };
   const omitted = n.match(/First Draft left out approved topics: (.+?)\. Redo First Draft/i);
   if (omitted) return {kind:"other",title:"The draft missed approved topics",text:`The draft left out ${omitted[1]}. Redo First Draft to try again from your approved Brief.`};
   if (/Research inputs changed after the planner ran/i.test(n)) return {kind:"handoff", title:"Research inputs changed", text:"Redo Research 2 from the Input planner to use the latest brief, draft and research picks."};
@@ -1701,7 +1704,7 @@ function failWhy(note){ const n = String(note || "");
   return { kind: "other", title: "The desk stopped with an error", text: "Rerun it. If it fails again the same way, the details below say what broke." };
 }
 function failCard(e){ const d = DESKS[e.progress], w = failWhy(e._fail), boost = e._boost || 1;
-  const btns = w.kind === "handoff" ? '<button class="btn sm primary" data-r2redo>Redo Research 2</button>' : w.kind === "limit"
+  const btns = w.kind === "handoff" ? '<button class="btn sm primary" data-r2redo>Redo Research 2</button>' : w.kind === "pattern" ? '<button class="btn sm primary" data-failrerun="1">Build it again</button>' : w.kind === "limit"
     ? (boost < 2 ? `<button class="btn sm primary" data-failrerun="2">Rerun with 2× limit</button><button class="btn sm" data-failrerun="3">3× limit</button>` : boost < 3 ? `<button class="btn sm primary" data-failrerun="3">Rerun with 3× limit</button>` : `<button class="btn sm primary" data-failrerun="3">Rerun with 3× limit again</button>`)
     : `<button class="btn sm primary" data-failrerun="1">Rerun ${esc(d?.name || "it")}</button>`;
   return `<div class="callout bad" data-fail style="margin-bottom:14px;flex-wrap:wrap;align-items:center"><span style="flex:1;min-width:220px"><b>${esc(d?.name || "A desk")} stopped: ${esc(w.title.toLowerCase())}</b><br>${esc(w.text)}${w.kind === "limit" && boost > 1 ? ` It already ran with ${boost}× the limit.` : ""}</span><span style="display:flex;gap:8px;flex-wrap:wrap">${btns}</span>
@@ -1987,7 +1990,7 @@ function patternItems(){
   const t = patTag(P), lines = a => (a || []).join("\n");
   const fm = P.founder_method || {};
   return [
-    fm.given && {id:`Your method · ${t}`, label:"Your method", value:[fm.summary, fm.how_built_on && `How the pattern builds on it: ${fm.how_built_on}`, ...(fm.concerns || []).map(c => `Concern: ${c.concern} ${c.evidence.map(id => `[${id}]`).join("")}`)].filter(Boolean).join("\n")},
+    fm.given && {id:`Your method · ${t}`, label:"Your method", value:[fm.source ? `In your words:\n${fm.source}` : fm.summary, fm.how_built_on && `How the pattern builds on it: ${fm.how_built_on}`, ...(fm.concerns || []).map(c => `Concern: ${c.concern} ${c.evidence.map(id => `[${id}]`).join("")}`)].filter(Boolean).join("\n")},
     {id:`Knowledge gap · ${t}`, label:"Knowledge gap", value:P.knowledge_gap},
     {id:`The pattern · ${t}`, label:"The pattern", value:`${P.pattern_name}: ${P.summary}`},
     {id:`Why it works · ${t}`, label:"Why it works", value:P.mechanism?.text || "", evidence:P.mechanism?.evidence || []},
@@ -2010,6 +2013,8 @@ function patternSteps(){
 }
 const PAT_FROM = {founder:["acc","Your step"], research:["info","From research"], ours:["warn","Our conclusion"]};
 const evIds = a => (a || []).map(id => inlineText(`[${id}]`)).join("") || `<span class="note">none</span>`;
+/* The founder's decisions on the pattern (ids, Use/Skip, edited values): saved at approval, compared on every render. */
+const patSig = () => JSON.stringify(PAT_KINDS.map(k => live(k).map(x => [x.id, selOf(k, x.id), x])));
 function patternSection(e){
   const P = PATTERN[e.key], working = ["running","pausing"].includes(runOf(e).status) && DESKS[e.progress]?.id === "angle";
   const rebuild = `<button class="btn sm" data-refresh="angle" ${working || REFRESHING[e.key + "angle"] ? "disabled" : ""} title="Opus builds it again from your latest research, input and brief (one call, never more than $0.50). Your picks on the old version stay in History.">${P ? "Build it again" : "Build the pattern"}</button>`;
@@ -2017,7 +2022,8 @@ function patternSection(e){
   if (!P) return `<section class="panel" style="margin-bottom:14px">${head}<div class="panel-b note">${working ? "The Pattern Builder is building the complete solution from your research and your method." : "No pattern yet. In Stability mode it's built after the dossier, before the story: OK the dossier, or click Build the pattern."}</div></section>`;
   const items = live("pattern"), steps = live("pstep"), all = [...items.map(x => ["pattern", x]), ...steps.map(x => ["pstep", x])];
   const cnt = v => all.filter(([k, x]) => selOf(k, x.id) === v).length, open = all.filter(([k, x]) => !selOf(k, x.id)).length;
-  const A = ES.approvedPattern, approved = A && A.at === P.at, stale = A && A.at !== P.at;
+  // stale: rebuilt since the approval, or a part was edited, re-picked or added since (the decision signature changed).
+  const A = ES.approvedPattern, rebuilt = A && A.at !== P.at, stale = A && (rebuilt || A.sig !== patSig()), approved = A && !stale;
   const ctl = (k, x) => `${selBtns(k, x)}<button class="bf-ed" data-edit="${k}|${esc(x.id)}" aria-label="Edit ${esc(x.label)}" title="Edit">${PENCIL}</button>`;
   const card = x => `<div class="bf-item ${selCls("pattern", x)}"><div class="bf-l"><span>${esc(x.label)}</span>${x._you ? `<span class="tag-you">Edited by you</span>` : ""}${ctl("pattern", x)}</div><p style="white-space:pre-line">${inlineText(x.value)}</p>${x.evidence?.length ? `<p class="note" style="margin:2px 0 0">Evidence ${evIds(x.evidence)}</p>` : ""}</div>`;
   const row = x => { const [c, l] = PAT_FROM[x.from] || PAT_FROM.ours;
@@ -2025,7 +2031,7 @@ function patternSection(e){
       <td>${x.exampleSource === "illustration" ? `<span class="pill" title="A teaching example, never evidence">Illustration</span> ` : `<span class="pill ok">Real</span> `}${inlineText(x.example)}${x.exampleSource !== "illustration" ? evIds([x.exampleSource]) : ""}</td><td>${evIds(x.evidence)}</td><td>${inlineText(x.measure || "—")}</td><td>${inlineText(x.fails_when || "—")}</td><td style="white-space:nowrap">${ctl("pstep", x)}</td></tr>`; };
   const body = `<div class="panel-b">
     <p class="note" style="margin:0 0 8px"><b>${esc(P.pattern_name)}</b> · a proposed method, not a proven sequence · ${esc(String(P.model || "").replace(/^anthropic\//, ""))} · up to $${Number(P.estimate || 0).toFixed(2)}${all.length ? ` · ${cnt("use")} Use · ${cnt("skip")} Skip · ${open} not decided` : ""}</p>
-    ${stale ? `<div class="callout" style="margin-bottom:10px"><b>Built again since you approved it.</b> <span>Decide the new version and approve it again; the hooks and the Writer read only an approved pattern.</span></div>` : approved ? `<div class="callout ok" style="margin-bottom:10px"><b>Approved</b> <span>The hooks and the Writer read the parts you kept, in your words.</span></div>` : ""}
+    ${stale ? `<div class="callout" style="margin-bottom:10px"><b>${rebuilt ? "Built again since you approved it." : "Changed since you approved it."}</b> <span>${rebuilt ? "Decide the new version and approve it again" : "Approve it again to save your latest picks and edits"}; the Story desk, the hooks and the Writer read only the version you approved.</span></div>` : approved ? `<div class="callout ok" style="margin-bottom:10px"><b>Approved</b> <span>The hooks and the Writer read the parts you kept, in your words.</span></div>` : ""}
     ${(P.flags || []).length ? `<details class="callout" style="display:block;margin-bottom:10px"><summary><b>${P.flags.length} thing${P.flags.length === 1 ? "" : "s"} the honesty check removed or relabelled</b></summary><ul class="note" style="margin:6px 0 0">${P.flags.map(f => `<li>${esc(f)}</li>`).join("")}</ul></details>` : ""}
     <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Step</th><th>What · why</th><th>How</th><th>Example</th><th>Evidence</th><th>Measure</th><th>Fails when</th><th></th></tr></thead><tbody>${steps.map(row).join("")}</tbody></table></div>
     <div style="margin-top:12px">${items.map(card).join("")}</div>
@@ -2040,7 +2046,8 @@ function approvePattern(e){
   const strip = ({_drop, _you, id, ...x}) => x;
   const items = [...live("pstep").filter(x => pick("pstep", x)).map(x => ({kind:"pstep", ...strip(x)})), ...live("pattern").filter(x => pick("pattern", x)).map(x => ({kind:"pattern", ...strip(x)}))];
   if (!items.some(x => x.kind === "pstep")) { toast("Keep at least one step: the pattern is what the episode teaches."); return; }
-  commit(`Approved the pattern · ${P.pattern_name}`, "You", s => { s.approvedPattern = {at:P.at, name:P.pattern_name, status:"proposed", items}; });
+  const sig = patSig();
+  commit(`Approved the pattern · ${P.pattern_name}`, "You", s => { s.approvedPattern = {at:P.at, name:P.pattern_name, status:"proposed", items, sig}; });
   if (e.progress === deskIdx("you1")) { e.progress = deskIdx("struct"); e.stage = "angle"; e.gate = "run"; state.phase = "story"; state.tab = "structure"; render(); advance(e, deskIdx("you3")); toast("Pattern approved. The Story desk is previewing each CB from your dossier."); }
   else { render(); toast("Pattern approved."); }
 }
@@ -2289,6 +2296,9 @@ const researchAnchor = x => x.anchor ? `<p class="note">Supports <q>${esc(x.anch
    Stability mode off looks exactly as before. ---------- */
 const EV_REG = {}, MECH = {}, KPI = {}, HUNTER = {}; // live: the evidence register, data.mechanism, official.kpi, case.hunter
 const stabEp = () => !!EPISODES.find(x => x.key === state.ep)?.stability;
+/* Stability mode, until phase 4: today's Writer writes the old lesson spine and doesn't read the approved pattern, so
+   it is held. The pattern is saved in History (approvedPattern) and Story already tells it. */
+const STAB_WRITER_HOLD = `<div class="callout" role="status" style="align-items:center"><div class="grow"><b>The Writer waits for phase 4 in Stability mode</b><p>Your approved pattern and Story are saved. The Writer doesn't read the pattern yet, so it's held to keep it from writing the old lesson instead.</p></div><button class="btn primary" data-writescript disabled>Write the script →</button></div>`;
 const evItems = () => stabEp() ? (EV_REG[state.ep]?.items || []) : [];
 const evOf = (kind, id) => evItems().find(x => x.kind === kind && x.ref === id && x.status === "active");
 const evById = id => evItems().find(x => x.id === id);
@@ -5055,7 +5065,7 @@ document.addEventListener("click", ev => {
   else if (t.hasAttribute("data-useteach")) useTeach();
   else if (t.dataset.lencap != null) { const v = +t.dataset.lencap; if ((ES.lenCap || 0) === v) return; delete TRIM_ERR[state.ep]; commit(`Script length: ${lenLabel(v)}`, "You", s => { s.lenCap = v; }); }
   else if (t.hasAttribute("data-trim")) { if (t.disabled) return; const e = EPISODES.find(x => x.key === state.ep); if (e) trimScript(e); }
-  else if (t.hasAttribute("data-writescript")) { if (t.disabled) return; const e = EPISODES.find(x => x.key === state.ep); if (e) writeFromDossier(e,t.dataset.writescript === "deepseek"); }
+  else if (t.hasAttribute("data-writescript")) { if (t.disabled) return; const e = EPISODES.find(x => x.key === state.ep); if (e?.stability) return toast("In Stability mode the Writer waits for phase 4: it doesn't read the approved pattern yet."); if (e) writeFromDossier(e,t.dataset.writescript === "deepseek"); }
   else if (t.dataset.dos) dosAct(t.dataset.dos);
   else if (t.hasAttribute("data-doswrite")) writeFromDossier(EPISODES.find(x => x.key === state.ep));
   else if (t.hasAttribute("data-structgo")) {

@@ -1,5 +1,5 @@
 import { askJson } from "./ai";
-import { excludesContent, omitExcluded, type Ctx } from "./desks";
+import { excludesContent, isStab, omitExcluded, STAB_KNOWN_RULE, type Ctx } from "./desks";
 import type { Snap } from "./desks2";
 import { saveOutput } from "./store";
 import { approvedWhat, internshipScope, researchOnlyInternship } from "./brief-scope";
@@ -34,18 +34,19 @@ export async function draftToResearch1(c: Ctx, snap: Snap, parent: {brief: strin
   const input = [
     `Approved Brief:\n${parent.brief}`,
     direction && `Effective scope for the handoff:\n${direction}`,
-    `Kept Draft, in the editor’s wording:\n${parent.beats.map(b => `## ${b.beat}\n${b.md}`).join("\n\n")}`,
+    `Kept Draft, in the editor’s wording:\n${isStab(c) ? "(Stability mode: what they already know: context for research, not the lesson.)\n" : ""}${parent.beats.map(b => `## ${b.beat}\n${b.md}`).join("\n\n")}`,
     inherited.length && `Brief → Draft story connections to check against the current approved material:\n${storyConnectionText(inherited)}`,
     briefChange && `Previous What, for comparison only:\n${briefChange.before}`,
     earlier.length && `Earlier wording for the same kept beats, for comparison only:\n${earlier.map(b => `## ${b.beat}\n${b.md}`).join("\n\n")}`,
   ].filter(Boolean).join("\n\n");
-  const hash = await crypto.subtle.digest("SHA-256",new TextEncoder().encode(RESEARCH1_HANDOFF_PROMPT + input));
+  const system = isStab(c) ? `${RESEARCH1_HANDOFF_PROMPT}\n${STAB_KNOWN_RULE}` : RESEARCH1_HANDOFF_PROMPT;
+  const hash = await crypto.subtle.digest("SHA-256",new TextEncoder().encode(system + input));
   const revision = Array.from(new Uint8Array(hash), value => value.toString(16).padStart(2,"0")).join("");
   const saved = await c.get<{ revision: string; changes: DraftChange[]; problem: Assignment[]; audience: Assignment[]; storyConnections?: StoryConnection[] }>("research1handoff");
   if (saved?.revision === revision) return saved;
   const reply = await askJson<ResearchPlan>(c.env, {
     episode:c.ep.key, what:"draft → research 1 handoff", model:c.env.MODEL_CHECK,
-    maxTokens:4000, whole:true, system:RESEARCH1_HANDOFF_PROMPT, user:input,
+    maxTokens:4000, whole:true, system, user:input,
   });
   const assignments = (rows?: Assignment[]) => (Array.isArray(rows) ? rows : []).filter(row =>
     row && typeof row.anchor === "string" && typeof row.task === "string" && row.task.trim() &&

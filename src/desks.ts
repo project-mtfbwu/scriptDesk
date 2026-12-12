@@ -90,6 +90,20 @@ export function episodeText(c: Ctx): string {
 /** The First draft as the founder left it: their edited script version while it is still the draft (before the
  *  Writer's update pass), else the First draft desk's own blocks. CTA lines and "//" notes are left out. */
 export async function draftBlocks(c: Ctx): Promise<{ beat: string; md: string }[]> {
+  const all = await keptDraftBlocks(c);
+  if (!isStab(c)) return all;
+  // Stability mode: only the "what they already know" note (as the founder left it) is the kept draft. An older lesson
+  // from before the switch is never used; without a note, the note desk's own output is used.
+  const known = all.filter((b) => b.beat === KNOWN_BEAT || b.beat.startsWith(`${KNOWN_BEAT} `));
+  if (known.length) return known;
+  const t = await c.get<{ stability?: string; blocks?: { beat: string; md: string }[] }>("teach");
+  return t?.stability ? (t.blocks ?? []).map(({ beat, md }) => ({ beat, md })) : [];
+}
+/** The one beat of the Stability-mode "what they already know" note (teach.ts). */
+export const KNOWN_BEAT = "What they already know";
+/** In Stability mode the research desks read the kept draft as context only. */
+export const STAB_KNOWN_RULE = "In Stability mode the kept draft is only what the audience already knows; aim research at the brief's research questions.";
+async function keptDraftBlocks(c: Ctx): Promise<{ beat: string; md: string }[]> {
   const o = await c.env.FILES.get(`episodes/${c.ep.key}/history.json`);
   if (o) {
     try {
@@ -650,7 +664,7 @@ ${RESEARCH_SCOPE} Use the founder’s explicit in-scope verification requests as
 For an approved pain-and-workaround hypothesis, ask the Pain and Case scouts for accounts that support or challenge the pain and what people actually do. Ask the Parallel finder to illustrate the same workaround, motivation or trade-off on the draft beat. Keep the hypothesis open until supported and never turn an analogy into evidence.
 Turn Anjay input into a reporting and storytelling brief for Research 2. For each new direction, identify what to substantiate, what lived detail or concrete example would bring it to life, and where a recognizable parallel would help. Aim each scout at a gap the approved Research 1 cards left open. Use Research 1 as background and look for additions. If a comparison is provided by the founder, preserve their intent and verify any factual details.
 If the founder adds a step absent from the draft, return up to three "layers" in story order: {"quote": an exact continuous phrase from Anjay input, 12–220 characters, "briefAnchor": an exact phrase from the approved brief that the new step helps deliver, "gap": what the named audience may not know or what they need at that point, "bridge": a specific spoken or visual step that gets them to the next part of the story}. Handle discovery before comparison or application when the audience may not know the option exists. Explain what it is in everyday language and how someone might first encounter it. The option may be new to a student and familiar to a parent, or the reverse. An unawareness note is an editorial cue to explain the basics; any claim about how widespread it is goes in "claims" and needs evidence.
-When there is a first draft (the lesson, written before research), aim every scout at what the draft needs: "official" = each [confirm: …] line and the official page for each kind it teaches; "pain" and "case" = real students, parents or owners living the hook and the kinds (stories, posts, case studies, with links); "parallel" = a pop-culture or game moment, a familiar hypothetical scene, or a sourced person making the same move; "culture" = famous references that fit; "counter" = where doing it yourself breaks, and the strongest objection to the draft's rule. ${TRUTH}`,
+When there is a first draft (the lesson, written before research), aim every scout at what the draft needs: "official" = each [confirm: …] line and the official page for each kind it teaches; "pain" and "case" = real students, parents or owners living the hook and the kinds (stories, posts, case studies, with links); "parallel" = a pop-culture or game moment, a familiar hypothetical scene, or a sourced person making the same move; "culture" = famous references that fit; "counter" = where doing it yourself breaks, and the strongest objection to the draft's rule. ${TRUTH}${isStab(c) ? `\n${STAB_KNOWN_RULE}` : ""}`,
     user: `${channelText(c.ch)}\n\n${await planAsk(c, "planner",scope)}`,
   });
   const A = r.asks ?? {};
