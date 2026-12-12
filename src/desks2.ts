@@ -10,6 +10,7 @@ import { lensFor } from "./lens";
 import { approvedPatternMd, type Pattern } from "./pattern";
 import { buildHooks } from "./hooks";
 import { reviewScript } from "./review";
+import { finalizePack } from "./finalize";
 import { askJson, complete } from "./ai";
 import { registerMd, type Register } from "./evidence";
 import { PLAIN, TRUTH, RESEARCH_SCOPE, isStab, exclusionRules, omitExcluded, excludesContent, approvedResearchBrief, briefText, draftText, channelText, dossierMd, episodeText, founderText, mine, researchLines, type Ctx, type DeskId } from "./desks";
@@ -207,6 +208,8 @@ Never rewrite. Return JSON {"rows": [[check, "pass"|"fail", one line, quoting th
 /* ---------- Packaging desk ---------- */
 async function pack(c: Ctx) {
   const s = await snapOf(c), sc = scriptText(s);
+  // Stability mode (phase 5): Packaging is the Headline Desk in Finalize mode (finalize.ts), not the 7 fixed styles.
+  if (isStab(c)) return stabPack(c, s, sc);
   const request = {
     episode: c.ep.key, what: "packaging", model: c.env.MODEL_WRITE, maxTokens: 4500, whole: true, thinking: "disabled" as const,
     system: `You are the Packaging desk. ${RESEARCH_SCOPE} ${exclusionRules(s)} Write 8 title options, 3 thumbnail texts and 3 spoken hooks for this short. Titles are alternatives for the SAME approved episode, not new story assignments. Thumbnail and spoken hook complement the headline rather than repeating it verbatim.
@@ -227,10 +230,13 @@ ${TRUTH} ${PLAIN} Return JSON {"titles": [[title, short note e.g. "Your directio
   let r = await askJson<PackageReply>(c.env, request);
   if (!readyTitles(r)) r = await askJson<PackageReply>(c.env, {...request, system: request.system + "\nQUALITY REPAIR: The previous package contained missing slots or a conditional/first-person headline. Return exactly eight ready-to-use titles. No first-person title, hypothetical claim of a completed experiment, or use-only-if disclaimer. Use an impersonal how/why title for XDA and honest playbook alternatives for unsupported founder claims."});
   if (!readyTitles(r)) throw new Error("Packaging needs eight ready-to-use headlines without conditional experience claims. Please retry Packaging.");
-  const out = { script: sc.text, titles: (r.titles ?? []).filter(x => !excludesContent(s,x)).slice(0, 8).map((t) => (Array.isArray(t) ? [String(t[0]), String(t[1] ?? "")] : [String(t), ""])), thumbs: (r.thumbs ?? []).filter(x => !excludesContent(s,x)).slice(0, 3).map(String), hooks: (r.hooks ?? []).filter(x => !excludesContent(s,x)).slice(0, 3).map(String) };
-  if (!isStab(c) || !sc.blocks.length) return out;
-  // Stability mode (phase 4, spec stage 11): the independent QC review runs on the script sent to Final. It only
-  // suggests; a failed review never blocks the packaging (it is saved with the error, and "Review again" reruns it).
+  return { script: sc.text, titles: (r.titles ?? []).filter(x => !excludesContent(s,x)).slice(0, 8).map((t) => (Array.isArray(t) ? [String(t[0]), String(t[1] ?? "")] : [String(t), ""])), thumbs: (r.thumbs ?? []).filter(x => !excludesContent(s,x)).slice(0, 3).map(String), hooks: (r.hooks ?? []).filter(x => !excludesContent(s,x)).slice(0, 3).map(String) };
+}
+/** Packaging in Stability mode: Finalize (phase 5), then the independent QC review (phase 4, spec stage 11). The review
+ *  only suggests; a failed review never blocks the packaging (it is saved with the error, and "Review again" reruns it). */
+async function stabPack(c: Ctx, s: Snap, sc: ReturnType<typeof scriptText>) {
+  const fin = await finalizePack(c, s, sc);
+  const out = { ...fin, titles: fin.titles.filter(x => !excludesContent(s,x)), thumbs: fin.thumbs.filter(x => !excludesContent(s,x)), hooks: fin.hooks.filter(x => !excludesContent(s,x)) };
   try { return { ...out, review: await reviewScript(c, s, sc) }; }
   catch (e) { return { ...out, review: { error: String((e as Error)?.message ?? e).slice(0, 300), at: Date.now() } }; }
 }

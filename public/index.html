@@ -1336,7 +1336,7 @@ function renderNav(){
   const c = document.getElementById("crumbs");
   const base = `<button data-go="channel">${state.ch}</button>`;
   if (state.view === "episode") { const e = EPISODES.find(x => x.key === state.ep), p = PHASES.find(x => x.id === state.phase); c.innerHTML = base + `<span>/</span><button data-go-ep="${e.key}">${esc(e.key)}</button>${p ? `<span>/</span><b>${p.name}</b>` : ""}`; }
-  else c.innerHTML = base + `<span>/</span><b>${{board:"Board", profile:"Channel profile", library:"Research library"}[state.chTab]}</b>`;
+  else c.innerHTML = base + `<span>/</span><b>${{board:"Board", profile:"Channel profile", library:"Research library", headlines:"Headline Desk"}[state.chTab]}</b>`;
 }
 
 /* ---------- Channel home: its episodes, profile and library ---------- */
@@ -1421,9 +1421,9 @@ function renderBoard(){
     <p class="note" style="margin:12px 2px 0">Edit a headline or its context here and it saves to Airtable. ▶ on a new headline makes it an episode and runs the desks to your first turn.</p>`;
 }
 function renderChannelHome(){
-  const tabs = [["board","Board"],["profile","Channel profile"],["library","Research library"]];
-  const body = state.chTab === "profile" ? renderChannel() : state.chTab === "library" ? renderLibrary() : renderBoard();
-  return `<div class="head"><div class="grow"><h1>${state.ch} · ${esc(CHANNEL.name)}</h1><p class="sub">${state.chTab === "profile" || state.chTab === "library" ? "Open an episode to follow its steps. Each step shows what the desks found, and you can change any of it." : "Your control board: every headline in Airtable, where it is, and the run controls. Changes sync back to Airtable."}</p></div><span class="example">Example data</span></div>
+  const tabs = [["board","Board"],["profile","Channel profile"],["library","Research library"],["headlines","Headline Desk"]];
+  const body = state.chTab === "profile" ? renderChannel() : state.chTab === "library" ? renderLibrary() : state.chTab === "headlines" ? renderHeadlineDesk() : renderBoard();
+  return `<div class="head"><div class="grow"><h1>${state.ch} · ${esc(CHANNEL.name)}</h1><p class="sub">${state.chTab === "profile" || state.chTab === "library" ? "Open an episode to follow its steps. Each step shows what the desks found, and you can change any of it." : state.chTab === "headlines" ? "The Headline Intelligence Desk: find, improve and check headlines before any script run. Airtable is read only here." : "Your control board: every headline in Airtable, where it is, and the run controls. Changes sync back to Airtable."}</p></div><span class="example">Example data</span></div>
   <div class="channel-folders" role="group" aria-label="Channel sections">${tabs.map(([id,l]) => `<button data-ch="${id}" aria-pressed="${state.chTab === id}">${l}</button>`).join("")}</div>${body}`;
 }
 
@@ -1844,7 +1844,9 @@ function icpCardSection(e){
   if (!e.stability) return "";
   const C = ICP_CARD[e.key], rows = list("icp"), working = ICP_WORKING[e.key];
   const btn = `<button class="btn sm ${C ? "" : "primary"}" data-icpcard ${working || !BRIEFS[e.key]?.length ? "disabled" : ""}>${working ? "Making the card…" : C ? "Make it again" : "Make the ICP Reality card"}</button>`;
-  const head = `<div class="panel-h"><h2 class="grow">ICP Reality card</h2>${btn}</div>`;
+  // Phase 5: an episode developed on the Headline Desk carries its approved intelligence record; the card reads it.
+  const I = e.intel && e.intel.record, from = I ? `<p class="note" style="margin:0 0 6px">From the Headline Desk: H${esc(e.intel.candidate)} · ${esc(I.logline || "")} ${hlEv(I.evidence_status)}</p>` : "";
+  const head = `<div class="panel-h"><h2 class="grow">ICP Reality card</h2>${btn}</div>${from ? `<div class="panel-b" style="padding-bottom:0">${from}</div>` : ""}`;
   if (!C) return `<section class="panel" style="margin:14px 0">${head}<div class="panel-b note">${BRIEFS[e.key]?.length ? "This episode is in Stability mode. Make the card to narrow your ICP sheet to this one episode: one objective, one existing pattern, one gap, one method." : "The card is made with the Brief."}</div></section>`;
   const item = x => `<div class="bf-item ${selCls("icp", x)}"><div class="bf-l"><span>${esc(x.id)}</span>${icpPill(x._you ? "founder" : x.status)}${you("icp", x.id)}${selBtns("icp", x)}<button class="bf-ed" data-edit="icp|${esc(x.id)}" aria-label="Edit ${esc(x.id)}" title="Edit">${PENCIL}</button></div><p>${esc(x.value)}</p></div>`;
   return `<section class="panel" style="margin:14px 0">${head}<div class="panel-b">
@@ -1974,6 +1976,142 @@ document.addEventListener("change", ev => {
   const e = EPISODES.find(x => x.key === state.ep); if (!e || !icpApi) return;
   const icp = t.value ? Number(t.value) : null;
   icpApi.setMode(e.key, {stability:!!e.stability, icp}).then(() => { e.icp = icp; render(); toast(ICP_CARD[e.key] ? "Sheet saved. Make the card again to use it." : "Sheet saved."); }).catch(x => toast(String(x.message || x)));
+});
+/* ---------- Stability pipeline (phase 5): the Headline Intelligence Desk ----------
+   A channel-level screen (its own tab), independent of any episode run. Five modes run here; Finalize is the Packaging
+   step of a Stability episode. Every candidate carries its intelligence record; the code gate's results show on the card.
+   Airtable is read only here. The one write is "Write to Airtable…", behind a confirm, and it adds a NEW row. */
+const HL_DATA = {}, HL_UI = {}, FINALIZE = {}; let hlApi = null; // live: {load, record, run, update, develop, airtable}
+const HL_MODES = [["improve","Improve","Your headline stays first. Stronger alternatives for the same message."],["discover","Discover","New episode ideas from an ICP sheet's gaps and missing patterns."],["expand","Expand","One broad topic, split into separate episodes, each its own pattern."],["investigate","Investigate","Searches what the audience is asking now (Serper), then proposes titles. Results are leads, not facts."],["season","Season Builder","A sequenced journey for one ICP and subject: one gap per episode."],["finalize","Finalize","Packaging for a finished Stability script: titles that match what it delivers."]];
+const HL_STATUS = {discovered:["","Discovered"], research_required:["warn","Research required"], researched:["info","Researched"], founder_approved:["ok","Founder approved"], script_production:["acc","Script production"]};
+const hlUi = () => HL_UI[state.ch] ||= {mode:"improve", count:5, sheet:"", rec:"", headline:"", topic:"", direction:"", filter:"open", running:false, flags:[], note:""};
+const hlPill = st => { const [c, l] = HL_STATUS[st] || ["", st]; return `<span class="pill ${c}" title="Status">${esc(l)}</span>`; };
+const hlEv = st => `<span class="pill ${st === "proposed" ? "info" : "warn"}" title="Evidence status: set by code, never verified here">${st === "proposed" ? "Proposed" : "Requires validation"}</span>`;
+function hlLoad(){ if (!hlApi || HL_DATA[state.ch] !== undefined) return; HL_DATA[state.ch] = false;
+  const ch = state.ch; hlApi.load().then(d => { HL_DATA[ch] = d; render(); }).catch(x => { HL_DATA[ch] = null; hlUi().note = String(x.message || x); render(); }); }
+function hlCard(c){
+  const r = c.record || {}, g = c.gate || {checks:[], flags:[]}, edited = (c.history || []).some(h => h.what === "Edited by you");
+  const kv = (l, v) => `<span>${esc(l)}</span><p>${v ? esc(v) : `<span class="note">unknown</span>`}</p>`;
+  const ranks = [["relevance","Audience relevance"],["specificity","Solution specificity"],["curiosity","Curiosity"],["usefulness","Practical usefulness"],["evidence","Evidence readiness"],["voice","Brand voice"]];
+  const lv = v => `<span class="pill ${v === "high" ? "ok" : v === "medium" ? "info" : ""}">${esc(v || "low")}</span>`;
+  const fails = g.checks.filter(x => !x.ok), approvable = g.pass && !c.rejected && !c.episode;
+  const acts = c.rejected ? `<button class="btn sm" data-hl="restore|${c.id}">Bring back</button>`
+    : c.episode ? (c.episode === "making" ? `<span class="note">Making the episode…</span>` : `<button class="btn sm primary" data-ep="${esc(c.episode)}">Open ${esc(c.episode)} →</button>`)
+    : [c.status === "founder_approved" ? `<button class="btn sm primary" data-hl="develop|${c.id}" title="Makes a new local episode with Stability mode on, this ICP sheet and this record. It doesn't start the run.">Develop this episode</button>`
+        : `<button class="btn sm primary" data-hl="approve|${c.id}" ${approvable ? "" : "disabled"} title="${approvable ? "Approve this headline and its record" : "It fails the quality gate: edit it first"}">Approve</button>`,
+      `<button class="btn sm" data-hl="edit|${c.id}">Edit</button>`, `<button class="btn sm ghost" data-hl="reject|${c.id}">Reject</button>`,
+      c.status !== "founder_approved" ? `<select data-hlstatus="${c.id}" aria-label="Research status of H${c.id}" style="width:auto;padding:2px 6px;font-size:12px">${["discovered","research_required","researched"].map(s => `<option value="${s}" ${s === c.status ? "selected" : ""}>${HL_STATUS[s][1]}</option>`).join("")}</select>` : ""].join("");
+  const at = ["founder_approved","script_production"].includes(c.status) && !c.rejected ? (c.airtable_rec ? `<span class="note">In Airtable as a new row (${esc(c.airtable_rec)})</span>` : `<button class="btn sm ghost" data-hl="airtable|${c.id}" title="Adds a NEW row to the channel's Airtable table. The original record is never changed.">Write to Airtable…</button>`) : "";
+  return `<div class="rc ${c.rejected ? "dropped" : ""}"><div>
+    <div class="rc-top"><span class="key">H${c.id}</span><span class="pill">${esc((HL_MODES.find(m => m[0] === c.mode) || [,c.mode])[1])}</span>${hlPill(c.status)}${hlEv(r.evidence_status)}<span class="pill ${g.pass ? "ok" : "bad"}">${g.pass ? "Passes the gate" : "Fails the gate"}</span><span class="note">${esc(r.form || "")} · ${g.words ?? r.words} words${r.season ? ` · episode ${r.season.order} of the season` : ""}</span>${edited ? `<span class="pill acc">Edited by you</span>` : ""}${r.separate_episode ? `<span class="pill warn" title="${esc(r.separate_episode)}">A separate episode</span>` : ""}</div>
+    <h3 class="rc-h">${esc(c.headline)}</h3>
+    ${c.source_headline && c.source_headline !== c.headline ? `<p class="note" style="margin:0 0 6px">Original: ${esc(c.source_headline)}${c.source_rec ? ` · Airtable ${esc(c.source_rec)}` : ""} (kept as written)</p>` : ""}
+    ${c.rejected ? `<p class="note" style="margin:0 0 6px"><b>Rejected:</b> ${esc(c.reject_reason)}</p>` : ""}
+    <p class="main" style="margin:0 0 6px">${esc(r.logline || "")}</p>
+    ${fails.length || (g.flags || []).length > fails.length ? `<ul class="note" style="margin:4px 0 6px;color:var(--warn)">${(g.flags || []).map(f => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}
+    <details><summary class="note">The intelligence record</summary><div class="kv">
+      ${kv("ICP", [r.icp, r.niche, r.sub_niche].filter(Boolean).join(" · "))}${kv("Existence", r.existence)}${kv("Stability", r.stability)}${kv("Objective", r.objective)}${kv("Desired stability", r.desired_stability)}
+      ${kv("Existing pattern", r.existing_pattern)}${kv("Valid knowledge", r.valid_knowledge)}${kv("Missing knowledge", r.missing_knowledge)}${kv("Desire", r.desire)}${kv("FOMO", r.fomo)}
+      ${kv("Pattern", r.pattern)}${kv("Message", r.message)}${kv("What", r.what)}${kv("Why", r.why)}${kv("How", r.how)}${kv("Outcome", r.outcome)}
+      <span>Research questions</span><p>${(r.research_questions || []).map(q => `${esc(q.q)} <span class="pill">${esc(q.type)}</span>`).join("<br>") || `<span class="note">none</span>`}</p>
+      <span>Rests on</span><p>${(r.claims || []).map(esc).join("<br>") || `<span class="note">no factual claim</span>`}</p>
+      <span>Leads</span><p>${(r.leads || []).map(l => `${esc(l.id)} <a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.title)}</a> <span class="pill warn" title="A search snippet: a lead, never a fact">snippet</span>`).join("<br>") || `<span class="note">none</span>`}</p>
+      <span>ICP lines</span><p>${(r.sheet_fields || []).map(f => `${esc(f.key)} ${icpPill(f.status)}`).join(" ") || `<span class="note">${r.sheet?.name ? esc(r.sheet.name) : "no sheet"}</span>`}</p>
+      ${kv("Limitations", r.limitations)}${kv("Free resource", r.free_resource)}${kv("Offer", r.offer)}${kv("CTA", r.cta)}${kv("Why it works", r.why_works)}${kv("Why it's distinct", r.why_distinct)}${kv("Why this form", r.form_why)}
+      ${r.season ? kv("Builds on", r.season.builds_on) + kv("Sets up", r.season.next) : ""}
+      <span>Ranking</span><p>${ranks.map(([k, l]) => `${l} ${lv((r.ranking || {})[k]?.[0])} <span class="note">${esc((r.ranking || {})[k]?.[1] || "")}</span>`).join("<br>")}</p>
+      <span>Quality gate</span><p>${g.checks.map(x => `<span class="pill ${x.ok ? "ok" : x.hard ? "bad" : "warn"}" title="${esc(x.note || "")}">${esc(x.label)}</span>`).join(" ")}</p>
+    </div></details>
+    ${(c.history || []).length ? `<details><summary class="note">History · ${c.history.length}</summary><ul class="note" style="margin:4px 0">${c.history.map(h => `<li>${esc(new Date(h.at).toLocaleString())} · ${esc(h.what)}${h.from ? ` · from “${esc(h.from)}”` : ""}${h.to ? ` → ${esc(h.to)}` : ""}</li>`).join("")}</ul></details>` : ""}
+  </div><div class="rc-side" style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">${acts}${at}</div></div>`;
+}
+function renderHeadlineDesk(){
+  const U = hlUi(), D = HL_DATA[state.ch], M = HL_MODES.find(m => m[0] === U.mode) || HL_MODES[0];
+  if (!hlApi) return `<div class="panel"><div class="panel-b note">The Headline Desk needs the live app.</div></div>`;
+  hlLoad();
+  if (!D) return `<div class="panel"><div class="panel-b note">${D === null ? `Couldn't load the Headline Desk. ${esc(U.note)}` : "Loading…"}</div></div>`;
+  const sheets = ICP_LIB[state.ch]?.sheets || [], rows = D.airtable?.rows || [];
+  const need = {improve:["rec"], discover:["sheet"], expand:["rec","topic"], investigate:["sheet","rec","topic"], season:["sheet","topic"]}[U.mode] || [];
+  const seg = `<div class="seg" role="group" aria-label="Mode">${HL_MODES.map(([id, l]) => `<button data-hlmode="${id}" aria-pressed="${U.mode === id}">${l}</button>`).join("")}</div>`;
+  const recPick = need.includes("rec") ? `<label for="hl-rec">Airtable row <small>${rows.length ? `Read only, from the last pull (${esc(D.airtable.synced ? new Date(D.airtable.synced).toLocaleString() : "")}). The record is never changed.` : esc(D.airtable?.note || "No rows.")}</small><select id="hl-rec" data-hlf="rec"><option value="">${rows.length ? "None: paste a headline below" : "Airtable isn't connected"}</option>${rows.map(r => `<option value="${esc(r.rec)}" ${r.rec === U.rec ? "selected" : ""}>${esc(r.title)}${r.key ? ` · ${esc(r.key)}` : ""}</option>`).join("")}</select></label>
+    <label for="hl-head">${U.mode === "improve" ? "Or paste a headline" : "Or paste a headline (optional)"}<input id="hl-head" type="text" data-hlf="headline" value="${esc(U.headline)}" ${U.rec ? "disabled" : ""}></label>` : "";
+  const sheetPick = need.includes("sheet") || U.mode === "improve" || U.mode === "expand" ? `<label for="hl-sheet">ICP sheet <small>${need.includes("sheet") && U.mode !== "investigate" ? "Needed for this mode." : "Optional: without one the desk works from all your sheets."}</small><select id="hl-sheet" data-hlf="sheet"><option value="">${sheets.length ? "None picked" : "No sheets yet (add them in the channel profile)"}</option>${sheets.map(s => `<option value="${s.id}" ${String(s.id) === String(U.sheet) ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select></label>` : "";
+  const topic = need.includes("topic") ? `<label for="hl-topic">${U.mode === "expand" ? "The broad topic" : "The subject"}<input id="hl-topic" type="text" data-hlf="topic" value="${esc(U.topic)}"></label>` : "";
+  const cost = U.mode === "investigate" ? `Haiku plans up to 6 searches (about $0.001 each), then writes the candidates. Never more than $${(D.budget?.investigate ?? 0.06).toFixed(2)} a run.${D.serper ? "" : " <b>Search isn't set up here (no SERPER_API_KEY), so Investigate can't run.</b>"}` : `One Haiku call. Never more than $${(D.budget?.run ?? 0.05).toFixed(2)} a run.`;
+  const runPanel = U.mode === "finalize" ? (() => { const eps = EPISODES.filter(e => e.stability);
+      return `<p class="note" style="margin:0 0 8px">Finalize runs on the Packaging step of a Stability episode, after the script is sent to Final. It keeps your working headline first and unchanged, writes up to 6 options from what the script delivers and keeps the strongest 3. It replaces the 7 fixed title styles for Stability episodes; every other episode packages as before.</p>
+      ${eps.length ? eps.map(e => { const F = FINALIZE[e.key]; return `<div class="check"><span><b>${esc(e.key)}</b> ${esc(e.title)}<br><span class="note">${F ? `Packaged: ${F.options.filter(o => o.kept).length} kept of ${F.options.length}${F.flags.length ? ` · ${F.flags.length} note${F.flags.length > 1 ? "s" : ""}` : ""}` : "Not packaged yet"}</span></span><button class="btn sm" data-hlpack="${esc(e.key)}">Open Packaging →</button></div>`; }).join("") : `<p class="note" style="margin:0">No Stability episodes yet.</p>`}`; })()
+    : `<div class="row2">${recPick ? `<div>${recPick}</div>` : ""}<div>${sheetPick}${topic}</div></div>
+      <label for="hl-dir">Your direction <small>What you want, what to avoid. It outranks the desk's ideas.</small><textarea id="hl-dir" rows="2" data-hlf="direction">${esc(U.direction)}</textarea></label>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="note">Candidates</span><div class="seg" role="group" aria-label="How many">${(D.counts || [5,10,20]).map(n => `<button data-hlcount="${n}" aria-pressed="${U.count === n}">${n}</button>`).join("")}</div><span class="note" style="flex:1">${cost}</span><button class="btn primary" data-hlrun ${U.running ? "disabled" : ""}>${U.running ? "The desk is working…" : `Run ${esc(M[1])}`}</button></div>`;
+  const anchors = (CHANNEL.anchors || []).join("\n");
+  const F = U.filter, all = D.candidates || [];
+  const keep = c => F === "all" || (F === "open" && !c.rejected && !c.episode && c.status !== "founder_approved") || (F === "approved" && !c.rejected && c.status === "founder_approved") || (F === "production" && !!c.episode) || (F === "rejected" && c.rejected);
+  const counts = {open:all.filter(c => !c.rejected && !c.episode && c.status !== "founder_approved").length, approved:all.filter(c => !c.rejected && c.status === "founder_approved").length, production:all.filter(c => c.episode).length, rejected:all.filter(c => c.rejected).length, all:all.length};
+  const fseg = [["open","To decide"],["approved","Approved"],["production","In production"],["rejected","Rejected"],["all","All"]].map(([id, l]) => `<button data-hlfilter="${id}" aria-pressed="${F === id}">${l} <span class="note">${counts[id]}</span></button>`).join("");
+  const shown = all.filter(keep);
+  return `<p class="note" style="margin:0 0 12px">Headlines from your ICP intelligence, your direction and Airtable, each with its full intelligence record. Code checks every one against the quality gate; nothing here is verified until the episode's research checks it. Approve, reject (with a reason the desk learns from) or edit; then develop an approved one into an episode.</p>
+  <div class="panel" style="margin-bottom:12px"><div class="panel-h"><h2 class="grow">Run the desk</h2>${seg}</div><div class="panel-b"><p class="note" style="margin:0 0 10px"><b>${esc(M[1])}.</b> ${esc(M[2])}</p>${runPanel}</div></div>
+  ${U.flags.length ? `<div class="callout" style="margin-bottom:12px"><span><b>About the last run:</b> ${U.flags.map(esc).join(" ")}</span></div>` : ""}
+  <div class="panel" style="margin-bottom:12px"><div class="panel-h"><h2 class="grow">Anchor headlines</h2><span class="note">Your own lines the desk calibrates to (it follows the direction, never copies them)</span></div><div class="panel-b"><textarea id="hl-anchors" rows="3" aria-label="Anchor headlines, one per line" placeholder="One per line, in your words">${esc(anchors)}</textarea><div style="display:flex;justify-content:flex-end;margin-top:6px"><button class="btn sm" data-hlanchors>Save anchors</button></div></div></div>
+  <div class="bd-tools"><div class="seg" role="group" aria-label="Show">${fseg}</div></div>
+  <div class="panel">${shown.map(hlCard).join("") || `<div class="panel-b note">Nothing here yet.</div>`}</div>`;
+}
+/* Finalize on the Packaging tab (Stability mode only): every option with its gate, the kept 3, part titles and caption. */
+function finalizePanel(e){
+  const F = FINALIZE[e.key];
+  const head = `<p class="note" style="margin:0 0 12px">Finalize (Headline Desk): your working headline stays first and unchanged. Up to 6 options were written from what the script delivers; the strongest 3 that pass the gate are kept. Forms are chosen by the lesson, not rotated.</p>`;
+  if (!F) return head;
+  return head + `<div class="panel" style="margin-bottom:12px"><div class="panel-h"><h2 class="grow">Finalize · every option</h2><span class="note">${esc(String(F.model || "").replace(/^anthropic\//, ""))}</span></div><div class="panel-b">
+    ${F.flags.length ? `<div class="callout" style="margin-bottom:8px"><span>${F.flags.map(esc).join(" ")}</span></div>` : ""}
+    ${F.options.map(o => `<div class="check"><span>${esc(o.title)} ${o.kept ? `<span class="pill ok">Kept</span>` : o.gate.pass ? `<span class="pill">Not kept</span>` : `<span class="pill bad">Fails the gate</span>`}</span><span class="end note">${esc(o.form)} · ${o.words} words</span><small>${esc(o.why)}${o.delivers ? ` · Pays off: ${esc(o.delivers)}` : ""}${o.gate.flags.length ? `<br><span style="color:var(--warn)">${o.gate.flags.map(esc).join(" ")}</span>` : ""}</small></div>`).join("")}
+    ${F.parts.length ? `<p class="note" style="margin:10px 0 4px"><b>Part titles</b></p>${F.parts.map((p, i) => `<div class="check"><span>${i + 1} · ${esc(p.title)}</span><span class="end note">${p.words} words</span>${p.flags.length ? `<small>${p.flags.map(esc).join(" ")}</small>` : ""}</div>`).join("")}` : ""}
+    ${F.caption ? `<p class="note" style="margin:10px 0 4px"><b>Caption</b></p><p style="margin:0">${esc(F.caption)}</p>` : ""}
+  </div></div>`;
+}
+document.addEventListener("click", ev => {
+  const t = ev.target.closest("[data-hlmode],[data-hlcount],[data-hlfilter],[data-hlrun],[data-hl],[data-hlanchors],[data-hlpack]"); if (!t || t.disabled) return;
+  const U = hlUi(), read = () => document.querySelectorAll("[data-hlf]").forEach(el => { U[el.dataset.hlf] = el.value; });
+  if (t.dataset.hlmode) { read(); U.mode = t.dataset.hlmode; render(); return; }
+  if (t.dataset.hlcount) { read(); U.count = Number(t.dataset.hlcount); render(); return; }
+  if (t.dataset.hlfilter) { read(); U.filter = t.dataset.hlfilter; render(); return; }
+  if (t.dataset.hlpack) { go("episode", t.dataset.hlpack); state.phase = "approve"; state.tab = "package"; render(); return; }
+  if (!hlApi) { toast("The Headline Desk needs the live app."); return; }
+  const ch = state.ch, reload = d => { const D = HL_DATA[ch]; if (D && d?.candidate) { const i = D.candidates.findIndex(c => c.id === d.candidate.id); if (i >= 0) D.candidates[i] = d.candidate; } render(); };
+  if (t.hasAttribute("data-hlanchors")) { const v = document.getElementById("hl-anchors").value.split("\n").map(x => x.trim()).filter(Boolean);
+    // Never save an empty field onto a channel that never had one (the Phase 4 dmReady rule).
+    if (!v.length && CHANNEL.anchors === undefined) { toast("Nothing to save."); return; }
+    if (!chApi) return; busy(t, true, "Saving…");
+    chApi.save({profile:{anchors:v}}).then(() => { CHANNEL.anchors = v; toast("Anchors saved. The desk and Finalize calibrate to them from the next run."); }).catch(x => toast(String(x.message || x))).finally(() => { busy(t, false, "Save anchors"); render(); }); return; }
+  if (t.hasAttribute("data-hlrun")) { read();
+    const b = {mode:U.mode, count:U.count, sheet:U.sheet || null, rec:U.rec || undefined, headline:U.rec ? "" : U.headline, topic:U.topic, direction:U.direction};
+    U.running = true; U.flags = []; render();
+    hlApi.run(b).then(d => { const D = HL_DATA[ch]; if (D) D.candidates = [...d.candidates, ...D.candidates.filter(c => !d.candidates.some(x => x.id === c.id))]; U.flags = d.flags || []; U.filter = "open";
+        toast(`${d.candidates.length} candidate${d.candidates.length === 1 ? "" : "s"} saved · $${Number(d.usd || 0).toFixed(3)}${d.searches ? ` · ${d.searches} searches` : ""}.`); })
+      .catch(x => toast(String(x.message || x))).finally(() => { U.running = false; render(); }); return; }
+  const [op, idS] = String(t.dataset.hl || "").split("|"), id = Number(idS), c = (HL_DATA[ch]?.candidates || []).find(x => x.id === id); if (!c) return;
+  if (op === "approve" || op === "restore") { hlApi.update(id, op === "approve" ? {approve:true} : {restore:true}).then(candidate => { if (op === "approve") { U.filter = "approved"; toast("Approved. Develop it into an episode when you're ready."); } reload({candidate}); }).catch(x => toast(String(x.message || x))); return; }
+  if (op === "reject") { const why = prompt(`Why reject “${c.headline}”? The desk reads your reason on later runs.`); if (why === null) return;
+    if (!why.trim()) { toast("Say why: the reason teaches later runs."); return; }
+    hlApi.update(id, {reject:why}).then(candidate => { reload({candidate}); toast("Rejected. Later runs learn from your reason."); }).catch(x => toast(String(x.message || x))); return; }
+  if (op === "edit") { const r = c.record || {};
+    openForm(`Edit H${id}`, [["headline","Headline","text",c.headline],["logline","Logline","area",r.logline],["what","What","area",r.what],["why","Why","area",r.why],["how","How","area",r.how]], {submit:(v, s) => { const {headline, ...record} = v;
+      busy(s.querySelector("[type=submit]"), true, "Saving…");
+      hlApi.update(id, {headline, record}).then(candidate => { s.remove(); reload({candidate}); toast(candidate.gate.pass ? "Saved. It passes the gate." : "Saved, but it still fails the gate: see the notes on the card."); })
+        .catch(x => { busy(s.querySelector("[type=submit]"), false, "Save"); toast(String(x.message || x)); }); }}); return; }
+  if (op === "develop") { if (!confirm(`Develop “${c.headline}” into a new episode?\n\nIt's made on this desk only (nothing goes to Airtable), with Stability mode on${c.record?.sheet?.name ? `, the ICP sheet “${c.record.sheet.name}”` : ""} and this intelligence record. The run doesn't start until you press ▶.`)) return;
+    busy(t, true, "Making the episode…");
+    hlApi.develop(id).then(d => { reload(d); toast(`${d.key} made. Press ▶ when you're ready to run the Brief.`); return chApi ? chApi.reload().then(() => go("episode", d.key)) : null; })
+      .catch(x => { busy(t, false, "Develop this episode"); toast(String(x.message || x)); }); return; }
+  if (op === "airtable") { if (!confirm(`Write “${c.headline}” to Airtable?\n\nThis adds a NEW row (Source: Headline Desk) to the ${ch} table, unscheduled, with its logline and What / Why / How. The original record${c.source_rec ? ` ${c.source_rec}` : ""} is never changed. This writes to the live table.`)) return;
+    busy(t, true, "Writing…");
+    hlApi.airtable(id).then(d => { reload(d); toast(d.note); }).catch(x => { busy(t, false, "Write to Airtable…"); toast(String(x.message || x)); }); return; }
+});
+document.addEventListener("change", ev => {
+  const t = ev.target.closest("[data-hlf],[data-hlstatus]"); if (!t) return;
+  if (t.dataset.hlf) { const U = hlUi(); U[t.dataset.hlf] = t.value; if (t.dataset.hlf === "rec") render(); return; }
+  const id = Number(t.dataset.hlstatus), ch = state.ch; if (!hlApi) return;
+  hlApi.update(id, {status:t.value}).then(candidate => { const D = HL_DATA[ch], i = D ? D.candidates.findIndex(c => c.id === id) : -1; if (i >= 0) D.candidates[i] = candidate; render(); toast("Status saved."); }).catch(x => { toast(String(x.message || x)); render(); });
 });
 /* ---------- Stability pipeline (phase 3): the Pattern Builder ----------
    In Stability mode the dossier's OK runs the Angle slot as the Pattern Builder (Opus): the complete teachable solution,
@@ -3737,7 +3875,8 @@ function tabQA(){
 }
 function tabPackage(){
   const col = (title, list) => `<div class="panel"><div class="panel-h"><h2>${title}</h2></div><div class="panel-b">${list}</div></div>`;
-  return `${stabReviewPanel()}<p class="note" style="margin:0 0 12px">Headlines: current direction, benefit, practical opportunity, curiosity gap, reverse belief, XDA-style explainer, founder case and founder playbook. Case and viral claims need evidence in the script. Thumbnail and spoken hook complement the headline.</p><div class="gates">
+  const se = stabEp() && EPISODES.find(x => x.key === state.ep); // Stability mode (phase 5): Packaging is Finalize
+  return `${stabReviewPanel()}${se ? finalizePanel(se) : `<p class="note" style="margin:0 0 12px">Headlines: current direction, benefit, practical opportunity, curiosity gap, reverse belief, XDA-style explainer, founder case and founder playbook. Case and viral claims need evidence in the script. Thumbnail and spoken hook complement the headline.</p>`}<div class="gates">
     ${col("Titles", PACK.titles.map(([t,n],i) => `<div class="check"><span>${esc(t)}</span><span class="end">${i === 0 ? `<span class="pill acc">Current</span>` : ""}${rv("title-" + i)}</span><small>${esc(n)}</small></div>`).join(""))}
     ${col("Thumbnail text", PACK.thumbs.map(t => `<div class="check"><span style="font-weight:700;letter-spacing:.03em">${esc(t)}</span><span></span></div>`).join(""))}
     ${col("Spoken hooks", PACK.hooks.map(t => `<div class="check"><span>${esc(t)}</span><span></span></div>`).join(""))}

@@ -74,6 +74,7 @@
     // Stability mode only (phase 4): the Hook Builder rides on the Story desk's output, the QC review on Packaging's.
     if (out.struct) { if (out.struct.hooks) HOOKS[key] = out.struct.hooks; else delete HOOKS[key]; }
     if (out.pack) { if (out.pack.review) REVIEW[key] = out.pack.review; else delete REVIEW[key]; }
+    if (out.pack) { if (out.pack.finalize) FINALIZE[key] = out.pack.finalize; else delete FINALIZE[key]; } // Stability mode only (phase 5)
     if (out.assets?.items) ASSET_LAB[key] = out.assets.items;
     if (out.inputread) INPUT_READ[key] = out.inputread;
     if (out.briefwrite && typeof out.briefwrite.md === "string") EBRIEF[key] = out.briefwrite;
@@ -622,6 +623,15 @@
     card: (key) => flush(key).then(() => api(`/episodes/${key}/icpcard`, { method: "POST" })).then((d) => d.icp),
     research: (b) => api("/icp/research", { method: "POST", body: b }).then((d) => d.result),
   };
+  /* Stability pipeline (phase 5): the Headline Intelligence Desk. Airtable is read only; "airtable" is the founder's button. */
+  hlApi = {
+    load: () => api("/headlines"),
+    record: (rec) => api(`/headlines/record?rec=${encodeURIComponent(rec)}`),
+    run: (b) => api("/headlines/run", { method: "POST", body: b }),
+    update: (id, b) => api(`/headlines/${id}`, { method: "PUT", body: b }).then((d) => d.candidate),
+    develop: (id) => api(`/headlines/${id}/develop`, { method: "POST" }),
+    airtable: (id) => api(`/headlines/${id}/airtable`, { method: "POST", body: { confirm: true } }),
+  };
   const loadIcp = () => icpApi.list().then(() => render()).catch(() => { ICP_LIB[state.ch] = null; });
   loadIcp();
   wwwApi = { redraft: (key) => flush(key).then(() => api(`/episodes/${key}/www`, { method: "POST" })).then((d) => d.www) };
@@ -638,7 +648,7 @@
   const _switch = switchChannel;
   switchChannel = function (k, quiet) {
     const was = state.ch; _switch(k, quiet); if (state.ch === was) return;
-    AT_NEW.length = 0; render();
+    AT_NEW.length = 0; delete HL_DATA[state.ch]; render();
     boot().then(() => { memApi.load().catch(() => {}); loadIcp(); return loadBoard(false); }).then(() => loadBoard(true));
   };
 

@@ -6,7 +6,8 @@ import { learnEpisode, memoryText, memoryList, memoryForget } from "./memory";
 import { readLeads } from "./leadread";
 import { FOCUS_DESK, type Focus } from "./run";
 import { complete, parseJson } from "./ai";
-import { addDeskColumns, addExtra, airtableReady, editField, getBoard, parseUrl, pull, pushQuiet, startFromRecord, writeApproval } from "./airtable";
+import { addDeskColumns, addExtra, airtableReady, boardRows, editField, getBoard, parseUrl, pull, pushQuiet, readRecord, startFromRecord, writeApproval, writeCandidateRow } from "./airtable";
+import { COUNTS, HEADLINE_BUDGET, MODES, MODE_LABEL, STATUSES, gateRefs, getCandidate, listCandidates, markDeveloped, markWritten, runHeadlineDesk, updateCandidate, type Mode } from "./headlines";
 import { findFor } from "./desks3";
 import { buildAngle, type BuildIn } from "./anglebuild";
 import { listBlocks, listRefs, saveBlock, saveRef } from "./library";
@@ -516,7 +517,8 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
     const ch = await getChannel(env, chKey), { key: _k, name: _n, ...profile } = ch;
     // Edit profile and How the desks think. Only these fields; a null lens goes back to the built-in one.
     // dmReady (Stability mode, phase 4): resources ready to send by comment DM; the comment-keyword CTA is pending until listed.
-    const P = ["northStar", "position", "message", "icp", "notIcp", "voice", "ctas", "formulas", "about", "dmReady"];
+    // anchors (Stability mode, phase 5): the founder's anchor headlines, edited only on the Headline Desk screen.
+    const P = ["northStar", "position", "message", "icp", "notIcp", "voice", "ctas", "formulas", "about", "dmReady", "anchors"];
     if (b.profile) for (const k of P) if (b.profile[k] !== undefined) profile[k] = b.profile[k];
     if (b.lens !== undefined) { if (b.lens) profile.lens = b.lens; else delete profile.lens; }
     if (b.name && String(b.name).trim()) await env.DB.prepare("UPDATE channels SET name = ? WHERE key = ?").bind(String(b.name).trim().slice(0, 80), chKey).run();
@@ -555,6 +557,76 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
   const im = p.match(/^\/api\/icp\/(\d+)$/);
   if (im && m === "GET") { const sh = await getSheet(env, chKey, Number(im[1])); return sh ? json({ sheet: sh }) : json({ error: "No such ICP sheet." }, 404); }
   if (im && m === "DELETE") return (await deleteSheet(env, chKey, Number(im[1]))) ? json({ ok: true }) : json({ error: "No such ICP sheet." }, 404);
+
+  // The Headline Intelligence Desk (Stability pipeline, phase 5): a channel-level screen, never inside an episode run.
+  // Airtable is read only here; the one write is the founder's "Write to Airtable" (confirm: true), a NEW row.
+  if (p === "/api/headlines" && m === "GET") {
+    return json({ candidates: await listCandidates(env, chKey), modes: MODES, labels: MODE_LABEL, statuses: STATUSES, counts: COUNTS, budget: HEADLINE_BUDGET, airtable: await boardRows(env, chKey), serper: !!env.SERPER_API_KEY });
+  }
+  if (p === "/api/headlines/record" && m === "GET") {
+    const rec = url.searchParams.get("rec") ?? "";
+    if (!/^rec[A-Za-z0-9]{14}$/.test(rec)) return json({ error: "Bad record id." }, 400);
+    try { const r = await readRecord(env, chKey, rec); return r ? json({ record: r }) : json({ record: null, note: "Airtable isn't connected here. Paste the headline instead." }); }
+    catch (x) { return json({ error: `Couldn't read the record: ${String((x as Error).message ?? x).slice(0, 200)}` }, 502); }
+  }
+  if (p === "/api/headlines/run" && m === "POST") {
+    const b = await body<{ mode?: string; count?: number; sheet?: number | null; rec?: string; headline?: string; topic?: string; direction?: string }>(req);
+    const mode = String(b.mode) as Mode;
+    if (!MODES.includes(mode)) return json({ error: `Pick a mode: ${MODES.join(", ")}.` }, 400);
+    let source = null;
+    if (b.rec) {
+      if (!/^rec[A-Za-z0-9]{14}$/.test(String(b.rec))) return json({ error: "Bad record id." }, 400);
+      try { source = await readRecord(env, chKey, String(b.rec)); } catch (x) { return json({ error: `Couldn't read the Airtable record: ${String((x as Error).message ?? x).slice(0, 200)}` }, 502); }
+      if (!source) return json({ error: "Airtable isn't connected here. Paste the headline instead." }, 400);
+    }
+    const ch = await getChannel(env, chKey), rows = (await boardRows(env, chKey)).rows.filter((r) => r.rec !== b.rec);
+    try { return json(await runHeadlineDesk(env, ch, channelText(ch), { mode, count: Number(b.count) || 5, sheet: b.sheet == null || b.sheet === ("" as any) ? null : Number(b.sheet), source, headline: String(b.headline ?? ""), topic: String(b.topic ?? ""), direction: String(b.direction ?? "") }, await gateRefs(env, chKey, rows))); }
+    catch (x) { return json({ error: String((x as Error).message ?? x).slice(0, 400) }, 502); }
+  }
+  const hm = p.match(/^\/api\/headlines\/(\d+)(?:\/(develop|airtable))?$/);
+  if (hm) {
+    const id = Number(hm[1]), sub = hm[2], c = await getCandidate(env, chKey, id);
+    if (!c) return json({ error: "No such candidate." }, 404);
+    if (!sub && m === "PUT") {
+      const rows = (await boardRows(env, chKey)).rows.filter((r) => r.rec !== c.source_rec);
+      try { return json({ candidate: await updateCandidate(env, chKey, id, await body(req), await gateRefs(env, chKey, rows)) }); }
+      catch (x) { return json({ error: String((x as Error).message ?? x) }, 400); }
+    }
+    // "Develop this episode": a new LOCAL episode, Stability mode on, the ICP sheet chosen, the record in its context
+    // and meta (the Brief and the ICP Reality card read it). It doesn't start the run and writes nothing to Airtable.
+    if (sub === "develop" && m === "POST") {
+      if (c.rejected) return json({ error: "It's rejected. Bring it back first." }, 409);
+      if (c.episode) return json({ error: `Already developed: ${c.episode}.` }, 409);
+      if (c.status !== "founder_approved") return json({ error: "Approve it first." }, 409);
+      if (!c.gate.pass) return json({ error: "It fails the quality gate. Edit it first." }, 409);
+      // Claim it first, so a double click can't make two episodes.
+      const claim = await env.DB.prepare("UPDATE headline_candidates SET episode = 'making' WHERE id = ? AND channel = ? AND episode IS NULL").bind(id, chKey).run();
+      if (!claim.meta.changes) return json({ error: "It's being developed already." }, 409);
+      try {
+        const r = c.record, sheet = r.sheet?.id && (await getSheet(env, chKey, r.sheet.id)) ? r.sheet.id : null;
+        const context = [`From the Headline Desk: candidate H${id} (${MODE_LABEL[c.mode] ?? c.mode}). Evidence status: ${r.evidence_status}; the research checks it.`,
+          c.source_headline && c.source_headline !== c.headline ? `Original headline (kept as written${c.source_rec ? `, Airtable ${c.source_rec}` : ""}): ${c.source_headline}` : "",
+          r.logline && `Logline: ${r.logline}`, r.what && `What: ${r.what}`, r.why && `Why: ${r.why}`, r.how && `How: ${r.how}`, r.missing_knowledge && `The gap: ${r.missing_knowledge}`, r.direction && `Founder direction: ${r.direction}`].filter(Boolean).join("\n");
+        const key = await createEpisode(env, { channel: chKey, title: c.headline, context, meta: { slot: "Not scheduled", stability: true, icp: sheet, intel: { candidate: id, mode: c.mode, direction: r.direction, at: new Date().toISOString(), record: r } } });
+        await markDeveloped(env, chKey, id, key);
+        return json({ key, candidate: await getCandidate(env, chKey, id) });
+      } catch (x) {
+        await env.DB.prepare("UPDATE headline_candidates SET episode = NULL WHERE id = ? AND episode = 'making'").bind(id).run();
+        return json({ error: String((x as Error).message ?? x).slice(0, 300) }, 500);
+      }
+    }
+    // The founder's explicit write-back, behind a confirm on the page: a NEW Airtable row; the original is never changed.
+    if (sub === "airtable" && m === "POST") {
+      const b = await body<{ confirm?: boolean }>(req);
+      if (b.confirm !== true) return json({ error: "Confirm the write first." }, 400);
+      if (c.rejected || !["founder_approved", "script_production"].includes(c.status)) return json({ error: "Only an approved headline can go to Airtable." }, 409);
+      if (c.airtable_rec) return json({ error: `Already in Airtable (${c.airtable_rec}).` }, 409);
+      const r = c.record, context = [r.logline && `Logline: ${r.logline}`, r.what && `What: ${r.what}`, r.why && `Why: ${r.why}`, r.how && `How: ${r.how}`, `From the Headline Desk, candidate H${id}${c.source_rec ? ` (parent record ${c.source_rec})` : ""}. Evidence status: ${r.evidence_status}.`].filter(Boolean).join("\n");
+      const w = await writeCandidateRow(env, chKey, { headline: c.headline, context: context.slice(0, 4000) }).catch((x) => ({ ok: false, note: `Airtable failed: ${String(x).slice(0, 160)}` } as { ok: boolean; rec?: string; note: string }));
+      if (w.ok && w.rec) await markWritten(env, chKey, id, w.rec);
+      return w.ok ? json({ ...w, candidate: await getCandidate(env, chKey, id) }) : json({ error: w.note }, 400);
+    }
+  }
 
   if (p === "/api/usage" && m === "GET") {
     const { results } = await env.DB.prepare("SELECT day, episode, model, COUNT(*) AS calls, SUM(input_tokens) AS input, SUM(output_tokens) AS output, ROUND(SUM(usd), 4) AS usd FROM ai_usage GROUP BY day, episode, model ORDER BY day DESC LIMIT 200").all();

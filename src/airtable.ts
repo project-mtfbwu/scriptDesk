@@ -331,3 +331,66 @@ export async function pullAll(env: Env) {
   const { results } = await env.DB.prepare("SELECT key FROM channels").all<{ key: string }>();
   for (const r of results) await pull(env, r.key).catch((e) => console.warn("airtable pull", r.key, String(e)));
 }
+
+/* ---------- The Headline Desk (Stability pipeline, phase 5): read only, plus one founder-only write ----------
+   The desk reads the rows from the last pull (R2), never pulls itself (a pull writes episode keys back), and reads one
+   record's fields with a plain GET. It writes to Airtable only from writeCandidateRow, which only the founder's
+   "Write to Airtable" button calls (api.ts, with confirm: true): it adds a NEW row and never touches the original. */
+
+/** The rows of the last pull, read only: new headlines and the ones already linked to an episode. */
+export async function boardRows(env: Env, chKey: string): Promise<{ ready: boolean; note: string; synced: string; rows: { rec: string; n: number; title: string; context: string; key: string }[] }> {
+  const b = await saved(env, chKey);
+  if (!b) return { ready: false, note: env.AIRTABLE_TOKEN ? "No Airtable pull saved yet. Sync the Board first." : "Airtable isn't connected here (no AIRTABLE_TOKEN). Paste a headline instead.", synced: "", rows: [] };
+  const rows = [
+    ...b.fresh.map((f) => ({ rec: f.rec, n: f.n, title: f.title, context: f.context, key: "" })),
+    ...Object.entries(b.links).map(([key, rec]) => ({ rec, n: Number(b.eps[key]?.n) || 1e6, title: String(b.eps[key]?.title ?? ""), context: String(b.eps[key]?.context ?? ""), key })),
+  ].filter((r) => r.title).sort((a, z) => a.n - z.n);
+  return { ready: b.ready, note: b.note || b.error || "", synced: b.synced, rows };
+}
+
+/** Formula §8: the Airtable input contract. Each label lists the column names it may have; the first one found wins. */
+export const RECORD_FIELDS: [label: string, names: string[]][] = [
+  ["Headline / Topic", ["Headline", "Title", "Topic"]],
+  ["Parent Show / Editorial Category", ["Parent Show", "Show", "Editorial Category", "Series"]],
+  ["Audience Group / Niche", ["Audience Group", "Niche", "Audience Group / Niche"]],
+  ["Persona", ["Persona", "Target Persona"]],
+  ["Message", ["Message"]],
+  ["Human Desire", ["Human Desire", "Desire"]],
+  ["Buyer Pain / Trigger", ["Buyer Pain", "Trigger", "Buyer Pain / Trigger", "Pain"]],
+  ["Connection / Proof", ["Connection / Proof", "Connection", "Proof"]],
+  ["Official Sources & Validation", ["Official Sources & Validation", "Official Sources", "Validation"]],
+  ["Platform Tags", ["Platform Tags", "Platform"]],
+  ["Awareness Stage", ["Awareness Stage", "Awareness"]],
+  ["Offer / Commercial Service", ["Offer", "Commercial Service"]],
+  ["CTA", ["CTA"]],
+  ["Research & Editorial Notes / Audience Fit", ["Research & Editorial Notes", "Editorial Notes", "Audience Fit", "Context", "Notes"]],
+];
+export type SourceRecord = { id: string; table: string; channel: string; headline: string; revision: string; fields: Record<string, string> };
+
+/** One record, read only (a GET). A column the table doesn't have is "unknown", never invented. */
+export async function readRecord(env: Env, chKey: string, rec: string): Promise<SourceRecord | null> {
+  const m = await mapOf(env, chKey);
+  if (!m) return null;
+  const r = (await at(env, m.c, `/${encodeURIComponent(rec)}`)) as Rec & { createdTime?: string };
+  const lower = new Map(Object.keys(r.fields ?? {}).map((k) => [k.toLowerCase(), k]));
+  const pick = (names: string[]) => { for (const n of names) { const k = lower.get(n.toLowerCase()); const v = k ? norm(r.fields[k]).trim() : ""; if (v) return v; } return ""; };
+  const fields = Object.fromEntries(RECORD_FIELDS.map(([label, names]) => [label, pick(names).slice(0, 1500) || "unknown"]));
+  const headline = m.map.title ? norm(r.fields[m.map.title]).trim() : fields["Headline / Topic"];
+  // Airtable has no revision number; a "Last modified" column is used when the table has one.
+  const revision = pick(["Last modified", "Last Modified", "Modified", "Revision"]) || (r.createdTime ? `created ${r.createdTime}` : "unknown");
+  return { id: r.id, table: (await saved(env, chKey))?.table ?? m.c.table, channel: chKey, headline: headline === "unknown" ? "" : headline, revision, fields };
+}
+
+/** The founder's explicit write-back: a NEW row (Source = Headline Desk), unscheduled. The original record is never
+ *  changed. Only api.ts's "/headlines/:id/airtable" route calls this, and only with the founder's confirm. */
+export async function writeCandidateRow(env: Env, chKey: string, f: { headline: string; context: string }): Promise<{ ok: boolean; rec?: string; note: string }> {
+  const m = await mapOf(env, chKey);
+  if (!m) return { ok: false, note: "Airtable isn't connected for this channel, so nothing was written." };
+  const fields: Record<string, unknown> = { Source: "Headline Desk" };
+  if (m.map.title) fields[m.map.title] = f.headline;
+  if (m.map.context && f.context) fields[m.map.context] = f.context;
+  const made: { id?: string } = {};
+  const skipped = await patch(env, m.c, null, fields, made);
+  if (!made.id) return { ok: false, note: "Airtable didn't return the new row." };
+  return { ok: true, rec: made.id, note: `Added to Airtable as a new row, unscheduled${skipped.length ? ` (no ${skipped.join(", ")} column)` : ""}. The original record is unchanged.` };
+}

@@ -23,6 +23,7 @@ import { icpCard, stabilityRules, type IcpCard } from "./icp";
 import { CASE_SITES, DOC_SITES, EVIDENCE_ASK, cardValue, evFields, registryText, stabilityContext } from "./stability";
 import { rejectedEvidence, type Register } from "./evidence";
 import { buildPattern } from "./pattern";
+import { intelText } from "./headlines";
 
 /** Same order and ids as the page's DESKS. */
 /** The founder's order: research → dossier (the library of what you kept) → angle → story → assets → script → final. */
@@ -332,7 +333,8 @@ Return JSON {"rows": [[label, value], …] with exactly these labels in this ord
 - Awareness: one of Unaware / Problem aware / Solution aware / Product aware / Most aware, then a colon and why. Add "Topic awareness: high/medium/low".
 - Strategy job: LEAD, SELL or SCALE → what the CTA must do. Keep the founder's job if set.
 ${L.brief.filter(([, h]) => h).map(([k, h]) => `- ${k}: ${h}`).join("\n")}`,
-    user: `${channelText(c.ch)}\n\n${episodeText(c)}`,
+    // Stability mode (phase 5): an episode developed on the Headline Desk carries its intelligence record ("" otherwise).
+    user: `${channelText(c.ch)}\n\n${episodeText(c)}${(i => i ? `\n\n${i}` : "")(intelText(c.ep.meta))}`,
   });
   const w = (r as any).www ?? {};
   const icp = card ? await card : null;
@@ -341,7 +343,7 @@ ${L.brief.filter(([, h]) => h).map(([k, h]) => `- ${k}: ${h}`).join("\n")}`,
 /** The ICP Reality card for a Stability-mode episode. A card that fails never stops the Brief: it says why instead,
  *  and the founder can make it again from the Brief tab. */
 export function stabilityCard(c: Ctx): Promise<IcpCard> {
-  return icpCard(c.env, { episode: c.ep.key, channel: c.ep.channel, chText: channelText(c.ch), epText: episodeText(c), pick: (c.ep.meta as any).icp ?? null })
+  return icpCard(c.env, { episode: c.ep.key, channel: c.ep.channel, chText: channelText(c.ch), epText: [episodeText(c), intelText(c.ep.meta)].filter(Boolean).join("\n\n"), pick: (c.ep.meta as any).icp ?? null })
     .catch((e) => ({ sheetId: null, sheetName: "", rows: [], split: "", none: `The ICP Reality card didn't come back (${String(e?.message ?? e).slice(0, 160)}). Make it again from the Brief tab.`, failed: true, at: Date.now() }));
 }
 
