@@ -97,7 +97,7 @@ export async function recheck(env: Env, table: LibTable, rows: LibRow[], days: n
 }
 
 export const libraryCases = (env: Env, f: Omit<Find, "n"> & { n?: number }) => find(env, "case_library", { n: 3, ...f },
-  (r) => `${r.brand} ${r.name} ${r.changed} ${r.tool} ${r.result} ${r.pattern} ${r.subniche}`).then((rows) => recheck(env, "case_library", rows, f.days, (r) => r.quote || r.brand));
+  (r) => `${r.brand} ${r.name} ${r.changed} ${r.tool} ${r.result} ${r.pattern} ${r.subniche}`).then((rows) => recheck(env, "case_library", rows, f.days, (r) => r.quote)); // no stored quote: stays a lead (QC M3)
 // Metrics belong to the channel's platforms, not to a topic: every one is a candidate (closest and newest first); the
 // KPI desk still keeps only what its own platform's pages name.
 export const libraryMetrics = (env: Env, f: Omit<Find, "n"> & { n?: number }) => find(env, "metric_library", { n: 6, min: 0, ...f },
@@ -113,7 +113,7 @@ export const libraryPatterns = (env: Env, f: Omit<Find, "n"> & { n?: number }) =
 export const libHit = (r: LibRow, title: string, snippet: string) => ({ title: `${title} (from library, checked ${r.checked}${r.fresh ? "" : ", re-check"})`, url: r.url, snippet, date: r.checked });
 
 /* ---------- Writing the libraries (founder-approved data only) ---------- */
-type Approved = { env: Env; ep: { key: string; channel: string; meta: Record<string, any> }; snap: Snap; reg: Register | null; outs: Record<string, any>; sheet: number | null; subniche: string; pattern: string };
+type Approved = { written: Written; env: Env; ep: { key: string; channel: string; meta: Record<string, any> }; snap: Snap; reg: Register | null; outs: Record<string, any>; sheet: number | null; subniche: string; pattern: string };
 
 async function approvedOf(env: Env, key: string, snap?: Snap): Promise<Approved | null> {
   const ep = await getEpisode(env, key);
@@ -125,15 +125,20 @@ async function approvedOf(env: Env, key: string, snap?: Snap): Promise<Approved 
   const sheet = Number((ep.meta as any).icp) || card?.sheetId || null;
   const subniche = str(card?.rows?.find((x) => x.key === "sub_niche")?.value || card?.sheetName || "", 200);
   const pattern = str(card?.rows?.find((x) => x.key === "candidate_pattern")?.value || outs.case?.hunter?.candidate || "", 400);
-  return { env, ep, snap: s, reg: outs.evidence, outs, sheet, subniche, pattern };
+  return { written: {}, env, ep, snap: s, reg: outs.evidence, outs, sheet, subniche, pattern };
 }
 
-const upsert = async (env: Env, table: LibTable, row: Record<string, unknown>) => {
+/** What one harvest pass wrote, per table (the dedupe keys), so the final approval can hide what's no longer kept. */
+type Written = Partial<Record<LibTable, string[]>>;
+const upsert = async (a: Approved, table: LibTable, row: Record<string, unknown>) => {
+  const env = a.env;
   const cols = Object.keys(row);
-  // A re-harvest refreshes the row's content and date, but never brings back a row the founder removed.
+  // A re-harvest refreshes the row's content and date and brings back a row an earlier final approval hid (removed = 2,
+  // QC I3), but never a row the founder removed (removed = 1).
   const set = cols.filter((c) => !["channel", "dedupe"].includes(c)).map((c) => `${c} = excluded.${c}`).join(", ");
-  const r = await env.DB.prepare(`INSERT INTO ${table} (${cols.join(", ")}) VALUES (${cols.map(() => "?").join(", ")}) ON CONFLICT (channel, dedupe) DO UPDATE SET ${set}, updated_at = datetime('now') WHERE ${table}.removed = 0`)
+  const r = await env.DB.prepare(`INSERT INTO ${table} (${cols.join(", ")}) VALUES (${cols.map(() => "?").join(", ")}) ON CONFLICT (channel, dedupe) DO UPDATE SET ${set}, removed = 0, updated_at = datetime('now') WHERE ${table}.removed IN (0, 2)`)
     .bind(...cols.map((c) => row[c] ?? null)).run();
+  (a.written[table] ??= []).push(String(row.dedupe));
   return r.meta.changes ? 1 : 0;
 };
 
@@ -146,30 +151,38 @@ async function harvestResearch(a: Approved): Promise<{ evidence: number; cases: 
   // Verbatim words on the page, where the desk kept them, so a stale row can be re-checked later.
   const mech = [...(a.outs.data?.mechanism?.support ?? []), ...(a.outs.data?.mechanism?.against ?? [])];
   const pain = new Map<string, any>((a.outs.pain?.pain ?? []).map((x: any) => [x.id, x]));
+  const facts = new Map<string, any>((a.outs.fact?.facts ?? []).map((x: any) => [x.id, x]));
   for (const x of a.reg.items) {
     if (x.status !== "active" || (x.ref && !keep(x.kind, x.ref))) continue;
     if (x.type === "illustration" || x.type === "hypothesis" || x.kind === "refs") continue; // a comparison teaches; it isn't evidence
     if (x.kind === "leads" || x.kind === "kpi") continue; // their own libraries, below
-    const excerpt = x.kind === "mechanism" ? str(mech.find((m: any) => urlKey(m.src) === urlKey(x.url) && str(m.claim, 400) === x.finding)?.excerpt, 400)
-      : x.kind === "pain" ? str(pain.get(x.ref)?.words, 400) : "";
-    n.evidence += await upsert(a.env, "evidence_items", { ...base, eid: x.id, kind: x.kind, url: x.url, source: x.source, evidence_type: x.type, claim: x.finding, excerpt, proves: x.supports, doesnt_prove: x.doesnt_support, grp: x.group ?? "", checked: x.lib || x.checked, dedupe: dedupeKey(x.url, x.finding) });
+    // "Research once, deeply" (QC M4): buyer rows are never opened (snippets and inferences), and a fact counts only
+    // once the Fact checker verified it on its page.
+    if (x.kind === "buyer" || (x.kind === "facts" && facts.get(x.ref)?.status !== "Verified")) continue;
+    // An excerpt (page words a later desk can match) only where the page was opened (QC B1): a Mechanism item that
+    // isn't a lead, a pain quote "Found in real posts". Anything else is stored without one, so no desk reads it as a page.
+    const m = x.kind === "mechanism" ? mech.find((m: any) => urlKey(m.src) === urlKey(x.url) && str(m.claim, 400) === x.finding) : null;
+    const excerpt = m && !m.lead && m.opened !== false ? str(m.excerpt, 400)
+      : x.kind === "pain" && pain.get(x.ref)?.status === "Found in real posts" ? str(pain.get(x.ref)?.words, 400) : "";
+    n.evidence += await upsert(a, "evidence_items", { ...base, eid: x.id, kind: x.kind, url: x.url, source: x.source, evidence_type: x.type, claim: x.finding, excerpt, proves: x.supports, doesnt_prove: x.doesnt_support, grp: x.group ?? "", checked: x.lib || x.checked, dedupe: dedupeKey(x.url, x.finding) });
   }
   // Cases: the Case hunter's rows (they carry a class) that the founder kept, with their register id.
   for (const r of a.outs.case?.mentions?.rows ?? []) {
-    if (!r.class || !keep("leads", r.id)) continue;
+    // Only cases whose page was opened, tier 1–3 ("Original"), never a lead or a vendor claim (QC B1, M4).
+    if (!r.class || !keep("leads", r.id) || r.origin !== "Original" || Number(r.tier) > 3) continue;
     const x = a.reg.items.find((i) => i.kind === "leads" && i.ref === r.id && i.status === "active");
     if (!x) continue;
-    n.cases += await upsert(a.env, "case_library", { ...base, pattern: a.pattern, eid: x.id, url: x.url, source: hostOf(x.url), brand: str(r.brand, 200), name: str(r.name, 300), class: r.class, tier: Number(r.tier) || 4, evidence_type: x.type, changed: str(r.changed), tool: str(r.tool, 300), result: str(r.result), other_changes: str(r.other_changes), quote: str(r.quote, 300), country: str(r.country, 80), proves: x.supports, doesnt_prove: x.doesnt_support, checked: x.lib || x.checked, dedupe: dedupeKey(x.url, `${r.brand} ${r.changed}`) });
+    n.cases += await upsert(a, "case_library", { ...base, pattern: a.pattern, eid: x.id, url: x.url, source: hostOf(x.url), brand: str(r.brand, 200), name: str(r.name, 300), class: r.class, tier: Number(r.tier) || 4, evidence_type: x.type, changed: str(r.changed), tool: str(r.tool, 300), result: str(r.result), other_changes: str(r.other_changes), quote: str(r.quote, 300), country: str(r.country, 80), proves: x.supports, doesnt_prove: x.doesnt_support, checked: x.lib || x.checked, dedupe: dedupeKey(x.url, `${r.brand} ${r.changed}`) });
   }
   // The KPI block: read only from the platform's own pages, and always part of a Stability dossier.
   const k = a.outs.official?.kpi;
   const kid = (src: string, name: string) => a.reg!.items.find((i) => i.kind === "kpi" && urlKey(i.url) === urlKey(src) && i.finding.startsWith(`${name}:`) && i.status === "active");
   for (const m of k?.metrics ?? []) {
     const x = kid(m.src, m.name); if (!x) continue;
-    n.metrics += await upsert(a.env, "metric_library", { channel: a.ep.channel, episode: a.ep.key, eid: x.id, platform: str(k.platform, 80), item: "metric", name: str(m.name, 200), place: str(m.where, 300), tells: str(m.tells), step: str(m.step, 40), url: x.url, source: x.source, evidence_type: x.type, proves: x.supports, doesnt_prove: x.doesnt_support, checked: x.lib || x.checked, dedupe: dedupeKey(x.url, m.name) });
+    n.metrics += await upsert(a, "metric_library", { channel: a.ep.channel, episode: a.ep.key, eid: x.id, platform: str(k.platform, 80), item: "metric", name: str(m.name, 200), place: str(m.where, 300), tells: str(m.tells), step: str(m.step, 40), url: x.url, source: x.source, evidence_type: x.type, proves: x.supports, doesnt_prove: x.doesnt_support, checked: x.lib || x.checked, dedupe: dedupeKey(x.url, m.name) });
   }
   const ex = k?.experiment, xe = ex?.src ? kid(ex.src, ex.name) : null;
-  if (ex && xe) n.metrics += await upsert(a.env, "metric_library", { channel: a.ep.channel, episode: a.ep.key, eid: xe.id, platform: str(k.platform, 80), item: "experiment", name: str(ex.name, 200), place: str(ex.eligibility, 300), tells: str(ex.tests), step: "", url: xe.url, source: xe.source, evidence_type: xe.type, proves: xe.supports, doesnt_prove: xe.doesnt_support, checked: xe.lib || xe.checked, dedupe: dedupeKey(xe.url, ex.name) });
+  if (ex && xe) n.metrics += await upsert(a, "metric_library", { channel: a.ep.channel, episode: a.ep.key, eid: xe.id, platform: str(k.platform, 80), item: "experiment", name: str(ex.name, 200), place: str(ex.eligibility, 300), tells: str(ex.tests), step: "", url: xe.url, source: xe.source, evidence_type: xe.type, proves: xe.supports, doesnt_prove: xe.doesnt_support, checked: xe.lib || xe.checked, dedupe: dedupeKey(xe.url, ex.name) });
   return n;
 }
 
@@ -180,7 +193,7 @@ async function harvestPattern(a: Approved): Promise<number> {
   const ids = [...new Set([...md.matchAll(/\bE\d{3,4}\b/g)].map((m) => m[0]))];
   const sources = ids.flatMap((id) => { const x = a.reg?.items.find((i) => i.id === id); return x ? [{ eid: id, url: x.url, type: x.type }] : []; });
   const approved = (a.snap as any).approvedPattern;
-  return upsert(a.env, "pattern_library", { channel: a.ep.channel, episode: a.ep.key, name: str(approved?.name || P.pattern_name, 200), gap: str(P.knowledge_gap, 800), summary: str(P.summary, 1200), md: md.slice(0, 20000), sources: JSON.stringify(sources), url: sources[0]?.url ?? "", evidence_type: "our strategic conclusion", proves: "a method the founder approved for this sub-niche", doesnt_prove: "that it works for another sub-niche or gives a result: a proposed method, not a proven sequence", sheet: a.sheet, subniche: a.subniche, checked: today(), dedupe: `episode:${a.ep.key}` });
+  return upsert(a, "pattern_library", { channel: a.ep.channel, episode: a.ep.key, name: str(approved?.name || P.pattern_name, 200), gap: str(P.knowledge_gap, 800), summary: str(P.summary, 1200), md: md.slice(0, 20000), sources: JSON.stringify(sources), url: sources[0]?.url ?? "", evidence_type: "our strategic conclusion", proves: "a method the founder approved for this sub-niche", doesnt_prove: "that it works for another sub-niche or gives a result: a proposed method, not a proven sequence", sheet: a.sheet, subniche: a.subniche, checked: today(), dedupe: `episode:${a.ep.key}` });
 }
 
 /** What was approved, into the libraries. `what`: "research" (dossier OK), "pattern" (pattern approved), or "all"
@@ -191,7 +204,21 @@ export async function harvest(env: Env, key: string, what: "research" | "pattern
     if (!a) return "";
     const r = what !== "pattern" ? await harvestResearch(a) : { evidence: 0, cases: 0, metrics: 0 };
     const p = what !== "research" ? await harvestPattern(a) : 0;
-    return `library: ${r.evidence} evidence, ${r.cases} cases, ${r.metrics} metrics, ${p} pattern`;
+    const written = a.written;
+    // The final approval is the founder's last word on what was kept (QC I3): this episode's rows that weren't written
+    // in this pass are hidden (removed = 2; a later re-keep brings them back). Only for the parts that ran: the research
+    // tables need the dossier OK and the register, the pattern table a current approval.
+    let hidden = 0;
+    if (what === "all") {
+      const ran: LibTable[] = [...((a.snap as any).dos?.md && a.reg ? ["evidence_items", "case_library", "metric_library"] as LibTable[] : []), ...(approvedPatternMd(a.snap, a.outs.angle?.pattern) ? ["pattern_library"] as LibTable[] : [])];
+      for (const t of ran) {
+        const keys = written[t] ?? [];
+        const res = await env.DB.prepare(`UPDATE ${t} SET removed = 2, updated_at = datetime('now') WHERE channel = ? AND episode = ? AND removed = 0${keys.length ? ` AND dedupe NOT IN (${keys.map(() => "?").join(", ")})` : ""}`)
+          .bind(a.ep.channel, a.ep.key, ...keys).run();
+        hidden += res.meta.changes ?? 0;
+      }
+    }
+    return `library: ${r.evidence} evidence, ${r.cases} cases, ${r.metrics} metrics, ${p} pattern${hidden ? `, ${hidden} no longer kept` : ""}`;
   } catch (e) {
     console.warn("library harvest", key, what, String(e).slice(0, 200));
     return "";

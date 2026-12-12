@@ -453,9 +453,10 @@ async function mechanismDesk(c: Ctx, snap: Snap) {
   if (!s.hits.length) return { ...empty, skipped: s.skipped ?? "Web search found nothing for the mechanism." };
   const reader = readerOf(c), top = s0.hits.slice(0, 4);
   const reads = await Promise.all(top.map((h) => reader.read(h.url, 3000))).finally(() => reader.close());
-  // A library item's page text is what was on the page when it was checked; a stale, unconfirmed one is a snippet only.
-  const libText = (url: string) => { const r = libBy.get(url); return r?.fresh ? `${r.excerpt}\n${r.claim}` : ""; };
-  const hitsRead = s.hits.map((h, i) => `[${i + 1}] ${h.title}\n${h.url}${h.date ? ` (${h.date})` : ""}\n${i < top.length && reads[i].text ? `Page text (opened): ${reads[i].text}` : libText(h.url) ? `Page text (checked ${libBy.get(h.url)!.checked}): ${libText(h.url)}` : `Snippet only: ${h.snippet}`}`).join("\n\n");
+  // A fresh library item's only page words are its stored verbatim excerpt (QC I1): the claim an earlier episode wrote
+  // is shown as context, never matched. A stale, unconfirmed item, or one with no excerpt, is a snippet only.
+  const libText = (url: string) => { const r = libBy.get(url); return r?.fresh ? String(r.excerpt ?? "") : ""; };
+  const hitsRead = s.hits.map((h, i) => `[${i + 1}] ${h.title}\n${h.url}${h.date ? ` (${h.date})` : ""}\n${i < top.length && reads[i].text ? `Page text (opened): ${reads[i].text}` : libText(h.url) ? `Words on the page (from the evidence library, checked ${libBy.get(h.url)!.checked}): ${libText(h.url)}\nWhat an earlier episode noted (not page words): ${libBy.get(h.url)!.claim}` : `Snippet only: ${h.snippet}`}`).join("\n\n");
   const r = await askJson<{ mechanism?: string; support?: any[]; against?: any[]; fails_when?: string[]; our_conclusion?: string }>(c.env, {
     episode: c.ep.key, what: "mechanism desk", model: c.env.MODEL_CHECK, maxTokens: 4000,
     system: `You are the Mechanism desk. Question: WHY could ${what} help this sub-niche reach their desired stability? Use only the search results given.
@@ -756,16 +757,18 @@ async function kpiDesk(c: Ctx) {
   const reader = readerOf(c), fetched = own.filter((h) => !libPages.has(h.url) || s0.hits.some((x) => x.url === h.url)).slice(0, 4), top = [...fetched, ...own.filter((h) => !fetched.includes(h) && libPages.has(h.url))];
   const reads = await Promise.all(fetched.map((h) => reader.read(h.url, 4000))).finally(() => reader.close());
   const opened = new Map(top.flatMap((h, i) => (i < fetched.length ? reads[i].text : "") ? [[h.url, reads[i].text] as const] : libPages.has(h.url) ? [[h.url, libPages.get(h.url)!] as const] : []));
+  // QC I1: on a library page only the stored metric names were confirmed on the page; "what it tells" is context.
   const fromLib = (url: string) => { const i = fetched.findIndex((h) => h.url === url); return i >= 0 && reads[i].text ? undefined : libOk.find((r) => r.url === url); };
+  const verbatim = new Map([...opened].map(([u, t]) => [u, fromLib(u) ? libOk.filter((r) => r.url === u).map((r) => r.name).join("\n") : t] as const));
   if (!opened.size) return { ...base, skipped: "None of the platform pages could be opened, so no metric could be confirmed." };
   const r = await askJson<{ platform?: string; metrics?: any[]; experiment?: any; manual_rule?: string; decision_rule?: string; limits?: string[] }>(c.env, {
     episode: c.ep.key, what: "kpi desk", model: c.env.MODEL_CHECK, maxTokens: 3000,
     system: `You are the KPI desk. The viewer will apply ${what}. Tell them how to check it worked, using only what the platform itself provides, named exactly as the platform names it. Use only the opened pages below.
 Return JSON {"platform": the platform's name, "metrics": [{"name": exact name as the page writes it, "where": menu path or report, "tells": what it tells in plain words, "step": "seen"|"clicked"|"converted"|"kept the margin", "src": exact page URL}], "experiment": {"name", "tests": what it can test, "eligibility", "duration": only if the page states it, else "", "src"} or null if the platform has no test tool on these pages, "manual_rule": how to compare their own before and after when they aren't eligible (the same length of time, the same ad budget, no price change or sale in between), "decision_rule": what result means keep, revert or test again, as a comparison to their own baseline, "limits": [what these numbers can't tell them: seasonality, small sample, other changes]}.
 Never give a "good" number, benchmark or expected lift. If a metric can't be confirmed on these pages, leave it out. ${TRUTH} ${PLAIN}`,
-    user: `${stab}\n\nOpened platform pages:\n${[...opened].map(([url, text], i) => `[${i + 1}] ${url}${fromLib(url) ? ` (from the metric library: what this page said when it was checked, ${fromLib(url)!.checked})` : ""}\n${text}`).join("\n\n")}`,
+    user: `${stab}\n\nOpened platform pages:\n${[...opened].map(([url, text], i) => `[${i + 1}] ${url}${fromLib(url) ? ` (from the metric library, checked ${fromLib(url)!.checked}: each metric name was on the page; what follows each name is an earlier episode's note, not page words)` : ""}\n${text}`).join("\n\n")}`,
   });
-  const onPage = (url: string, words: unknown) => { const t = opened.get(url); return !!t && String(words ?? "").trim().length >= 3 && (" " + squash(t) + " ").includes(" " + squash(String(words)) + " "); };
+  const onPage = (url: string, words: unknown) => { const t = verbatim.get(url); return !!t && String(words ?? "").trim().length >= 3 && (" " + squash(t) + " ").includes(" " + squash(String(words)) + " "); };
   const pageOf = (src: unknown) => { const hit = webHit(top, src); return hit && opened.has(hit.url) ? hit.url : ""; };
   // QC I5: no "good" number, benchmark or expected lift unless the platform's page says it word for word. A sentence
   // with a number or a value word is kept only when it is on its own opened page; the decision rule is relative to
@@ -845,10 +848,13 @@ async function caseHunter(c: Ctx) {
   const s = { ...s0, hits: [...s0.hits, ...[...libBy.values()].map((r) => libHit(r, `${r.name || r.brand} · ${r.class} · tier ${r.tier}`, [r.changed, r.result].filter(Boolean).join(" · ")))] };
   const reader = readerOf(c), top = s0.hits.slice(0, 5);
   const reads = await Promise.all(top.map((h) => reader.read(h.url, 3500))).finally(() => reader.close());
-  // A fresh library case counts as opened (its page was read when it was checked); a stale, unconfirmed one is a lead.
-  const text = new Map([...top.flatMap((h, i) => reads[i].text ? [[h.url, reads[i].text] as const] : []),
-    ...[...libBy.values()].filter((r) => r.fresh).map((r) => [r.url, [r.brand, r.name, r.changed, r.tool, r.result, r.other_changes, r.quote].filter(Boolean).join("\n")] as const)]);
-  const hitsRead = s.hits.map((h, i) => `[${i + 1}] ${h.title}\n${h.url}${h.date ? ` (${h.date})` : ""}\n${text.get(h.url) ? `Page text (${libBy.has(h.url) ? `from the case library, checked ${libBy.get(h.url)!.checked}` : "opened"}): ${text.get(h.url)}` : `Snippet only (not opened): ${h.snippet}`}`).join("\n\n") || hitsText([]);
+  // Only opened ("Original") cases enter the library (QC B1). A fresh one counts as opened (its page was read when it was
+  // checked); its only page words are its stored quote (QC I1), and the rest is shown as notes, never matched. A stale,
+  // unconfirmed one is a lead.
+  const text = new Map(top.flatMap((h, i) => reads[i].text ? [[h.url, reads[i].text] as const] : []));
+  const libFresh1 = (url: string) => { const r = libBy.get(url); return r?.fresh ? r : undefined; };
+  const libNotes = (r: LibRow) => `What an earlier episode noted (not page words): ${[r.brand, r.name, r.changed, r.tool, r.result, r.other_changes].filter(Boolean).join(" · ")}`;
+  const hitsRead = s.hits.map((h, i) => `[${i + 1}] ${h.title}\n${h.url}${h.date ? ` (${h.date})` : ""}\n${text.get(h.url) ? `Page text (opened): ${text.get(h.url)}` : libFresh1(h.url) ? `From the case library, checked ${libFresh1(h.url)!.checked}. Words on the page: ${libFresh1(h.url)!.quote ? `"${libFresh1(h.url)!.quote}"` : "(none stored)"}\n${libNotes(libFresh1(h.url)!)}` : `Snippet only (not opened): ${h.snippet}`}`).join("\n\n") || hitsText([]);
   const r = await askJson<{ cases?: any[]; none_reason?: string }>(c.env, {
     episode: c.ep.key, what: "case hunter", model: c.env.MODEL_CHECK, maxTokens: 6000,
     system: `You are the Case hunter. Find real, named ${who} connected to the candidate pattern: ${what}. Use only the search results given; a page marked "not opened" is a lead only.
@@ -864,7 +870,7 @@ Return JSON {"cases": [{"brand","who","changed","tool","class","result","other_c
   const rows = (r.cases ?? []).flatMap((x, i) => {
     const hit = webHit(s.hits, x?.src), brand = String(x?.brand ?? "").trim();
     if (!hit || !brand || !scope.acceptsFollowUp(x.anchor, x.briefAnchor) || excludesContent(snap, x)) return [];
-    const page = text.get(hit.url) ?? "", opened = !!page, L = libBy.get(hit.url), tier = Math.max(caseTier(c.ep.channel, hit.url, x), L?.tier ?? 1);
+    const L = libBy.get(hit.url), page = text.get(hit.url) ?? (L?.fresh ? String(L.quote ?? "") : ""), opened = text.has(hit.url) || !!L?.fresh, tier = Math.max(caseTier(c.ep.channel, hit.url, x), L?.tier ?? 1);
     // A library case keeps the class the Case hunter's code gave it when its page was read; the model can't raise it.
     const cls = L ? (CASE_CLASSES.indexOf(x.class) >= 0 && CASE_CLASSES.indexOf(x.class) < CASE_CLASSES.indexOf(L.class) ? x.class : L.class) : CASE_CLASSES.includes(x.class) ? x.class : "implementation", result = String(x.result ?? "").trim();
     const quote = String(x.quote ?? "").replace(/^["“]|["”]$/g, "").trim();

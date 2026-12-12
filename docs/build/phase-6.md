@@ -104,7 +104,7 @@ The Headline Desk (channel-level) reads examples, but with no examples index the
 
   Off mode wrote no `pages/` key. Timestamps are normalized.
 - **Phase 5's `boardRows` change vs the off-mode Board.** `boardRows` is called only by the Headline Desk routes, never by `getBoard`, bootstrap or the page's Board. Test: with a saved board holding a fresh row that has a key and one without, `/api/board`, both bootstraps and the episode GET are byte-identical between 6ab33f5 (before Phase 5) and now (4/4).
-- **Page, off mode** (local preview, old ab2d75f page vs new page, same server and data): 44 views were compared on full innerHTML: Board, Profile, Research library and Headline Desk with breadcrumbs, plus 5 tabs on each of 8 episodes. All identical except the Board's "Last pulled HH:MM" (a live sync between the two captures). No console errors. The new tab, its screen and the ICP proposals list were rendered with injected data and checked.
+- **Page, off mode** (local preview, old ab2d75f page vs new page, same server and data): 44 views were compared on full innerHTML: Board, Profile, Research library and Headline Desk with breadcrumbs, plus 5 tabs on each of 8 episodes. All identical except the Board's "Last pulled HH:MM" (with no `AIRTABLE_TOKEN`, `getBoard` → `pull` stamps a board with the current time and makes no network call, so "Last pulled" moves on every load; local dev never touched Airtable). No console errors. The new tab, its screen and the ICP proposals list were rendered with injected data and checked.
 - **On mode: 66/66 checks**, all passing:
   - pure helpers: URL key, dedupe, freshness clamp
   - harvest:
@@ -170,7 +170,7 @@ The Headline Desk (channel-level) reads examples, but with no examples index the
 2. **Word-overlap relevance** can miss a relevant case phrased differently, or include a loosely related one. Every included row still passes the desk's own checks. If it proves weak, switch to an embedding over `REFS` with kind `library`.
 3. **Stability Haiku desks** (Mechanism, KPI, Case hunter) still inherit the 3× data/buyer boost and up to 2 workflow retries (m7 follow-up). Haiku cost is small. Pin `exact` there if the real numbers say so.
 4. **The page cache keeps one capture per URL per day.** A later read with a smaller limit on the same day overwrites a larger one (it's only re-read later). Old captures are never deleted: add an R2 lifecycle rule on `pages/` (e.g. 400 days) at deploy, if wanted.
-5. **Harvest after a re-OK.** A second dossier OK upserts again, and items the founder un-kept later stay in the library until removed on the Reuse library screen.
+5. **Harvest after a re-OK.** Fixed in the fix round (QC I3): the final approval hides this episode's rows that are no longer kept.
 6. **Rejected hooks** are recorded only through "Not this one…" with a reason. Hooks simply not picked aren't treated as rejected.
 7. **The Reuse library tab** appears only after the first Stability episode exists. Before that it is reachable only through state.
 8. **Corrections from the Writer pass** compare `writtenBlocks` with the final blocks. Edits made in Packaging or Final after the review aren't captured separately.
@@ -178,6 +178,11 @@ The Headline Desk (channel-level) reads examples, but with no examples index the
 ## Deviations
 
 None from the scope. `metric_library` relevance uses the channel and not topic words (see Decisions).
+
+Spec field gaps (QC M8), recorded rather than added:
+- `evidence_items` has no `tier` column; the evidence type carries the source class.
+- `case_library` has `country` but no platform tag. The channel implies the platform family.
+- Freshness dates are flagged on library rows only. An official fact read today from an old source isn't flagged (spec "Research-heavy" item 9).
 
 ## Before deploy
 
@@ -187,7 +192,27 @@ None from the scope. `metric_library` relevance uses the channel and not topic w
 3. `0015_headline_candidates.sql`: the Headline Desk (Phase 5).
 4. `0016_libraries.sql`: the libraries and `icp_proposals` (Phase 6). Without it the desks search as before and the Reuse library says "not set up yet". A harvest logs a warning and never fails a step.
 
+**Before the migrations, take a backup:** note the D1 Time Travel bookmark (`npx wrangler d1 time-travel info oas-script-db`), or `npx wrangler d1 export oas-script-db --remote --output=backup.sql`. All four migrations are add-only.
+
 Command (by the founder, not in this build): `npx wrangler d1 migrations apply oas-script-db --remote`.
+
+**Vectorize, before the first example vectors are written:** the metadata indexes on `channel` and `kind` must exist **before** the first Stability approval writes `x:` vectors. Vectors upserted before an index exists aren't filterable, and recall silently falls back to "newest". Check with `npx wrangler vectorize list-metadata-index oas-script-refs`. If they're missing:
+- `npx wrangler vectorize create-metadata-index oas-script-refs --property-name=kind --type=string`
+- the same with `--property-name=channel`
+
+**Background time (stage 13):** the harvest, the examples and the learning loop run in `ctx.waitUntil` after the approve response, next to `learnEpisode`. Workers keep that alive for only about 30 s. They run in that order, so the fast parts go first.
+- After the first approval, check the log line `stage 13 OAS-… · library: … · examples: … · N proposals …`.
+- If the loop was cut off, run it again with `POST /api/episodes/:key/learnloop`. It is de-duplicated, so a re-run is safe.
+- Plan (open, M5): add a "Propose ICP updates" button on approved Stability episodes that calls this route. Until then it's a curl or console call by the founder.
+
+**Off-mode spot check after deploy:** run one step of an old OAS episode and one of an old PGS episode (e.g. Brief or Packaging), and diff the cost (`ai_usage`) and the output against a run from before the deploy. They should match except for model variance. No `pages/` keys should appear for them, and the Reuse library tab shouldn't show on a channel without Stability episodes.
+
+**Local-dev notes for whoever runs the shakedown:**
+- Under `wrangler dev --local`, D1 and R2 are local.
+- The **AI binding is still remote**: real models and embeddings cost money and show in AI Gateway logs.
+- **Vectorize isn't available locally**: examples fall back to the R2 index.
+- With no `AIRTABLE_TOKEN`, the Board's "Last pulled" is a local stamp, not a sync.
+- With no `SERPER_API_KEY`, research desks say "nothing was searched".
 
 **Secrets and settings:**
 - Secrets that already exist and are needed by the Stability desks: `SERPER_API_KEY` (research, Headline Desk Investigate, ICP researcher) and `AIRTABLE_TOKEN` (Board, Headline Desk read and write-back). No new secret.
@@ -241,4 +266,85 @@ Command (by the founder, not in this build): `npx wrangler d1 migrations apply o
     - [ ] Does nothing change before Accept?
   - [ ] Examples: reject a hook with a reason, approve the episode, then the next episode's Hook Builder and Headline Desk prompts show the reason (check AI Gateway logs). `REFS` gets `x:` vectors.
   - [ ] Page cache: `pages/` captures appear for Stability runs only.
+- [ ] **Carried open items to watch:**
+  - [ ] Phase 3 m3: re-OKing the dossier with progress past you1 sends the run back to `angle`. That's a new Opus build (~$0.45) each time, and now a re-harvest too.
+  - [ ] Phase 3 m4: the Stability note is still written to journey memory as `approvedDraft`. Check that off-mode "how the founder teaches" recall doesn't pick it up.
+  - [ ] Phase 4:
+    - M2/M3: part-opener hooks and edited hooks aren't number-checked (the review's check 12 catches them later).
+    - Visuals attach by beat name.
+    - A polish run doesn't recheck coverage.
+    - "Make the hooks again" reruns the whole Story desk.
+  - [ ] Phase 5:
+    - M2: write-back leaves an unlinked row on the Board (a duplicate-episode trap), and `typecast: true` silently adds the "Headline Desk" Source option.
+    - M5: Approve uses the stale gate.
+    - M7: a cut-off run saves nothing but still costs.
+  - [ ] Phase 2:
+    - "Hunt deeper (Opus)" was never built.
+    - Mechanism and KPI items are auto-kept with no Use/Skip, and now also enter `evidence_items` automatically. Watch what the libraries collect.
+  - [ ] Phase 6 open 3: the Haiku desks' 3× boost and workflow retries. In `ai_usage`, check these run tags against their caps:
+    - `mechanism desk`, `kpi desk`, `case hunter`, `case scout: queries` (episode key; no cap beyond the boost × `maxTokens`)
+    - `learning loop` (≤ $0.03)
+    - `icp:…` (Haiku ≤ $0.05 / Opus ≤ $0.60)
+    - `pattern builder` (~$0.45 worst case)
+    - the headline desk runs (their guard)
 - [ ] **Throughout.** Check `ai_usage` per run tag against each guard's cap, and confirm no off-mode episode's cost or output changed.
+
+## Fix round (QC `phase-6-qc.md`)
+
+- **B1: leads never become evidence.**
+  - The harvest stores a case only when its row is `origin: "Original"` (page opened, tier 1–3). Lead-only, Retold and tier-4 vendor cases stay out.
+  - A pain item gets an `excerpt` only when it was "Found in real posts". A snippet-only quote is stored with no excerpt, and the evidence lookup only offers rows with page words.
+  - A Mechanism item's excerpt is stored only for opened, non-lead items.
+  - In the desks, a library row is used as page words only through its stored verbatim field, and only when fresh. Anything else stays a snippet or lead.
+- **I1: verbatim checks use only stored verbatim fields.**
+  - Mechanism matches excerpts against `excerpt` alone. The earlier claim is shown as "What an earlier episode noted (not page words)".
+  - The Case hunter matches quotes against the stored `quote` alone; the brand, change and result are notes. A library case counts as opened only when fresh.
+  - The KPI desk confirms names (and number sentences) against the stored metric names alone; "what it tells" is labelled an earlier note. A name not stored, or a number only in the note, is dropped.
+- **I2: the learning loop counts only opened audience evidence with an explicit group** (`basisOf`).
+  - What counts as opened:
+    - pain "Found in real posts"
+    - Mechanism (only opened items have E-ids) and KPI items
+    - cases "Original"
+    - facts Verified
+    - buyer rows: never
+  - Audience means opened, plus observed behaviour, plus `group` "owner" or "customer". A pain item takes its role, and an OAS customer-like role counts as a customer. Ungrouped items never count.
+  - Language and statuses use only that set. Owner fields need owner evidence, `their_customers` needs customer evidence, and the two never mix. A confirmed gap's status upgrade counts only owner evidence.
+  - Evidence keeps its real kind ("audience" only for counted items) and `snippet: true` when not opened. Accept stores both (the ICP editor's counting rule respects them). The prompt marks unread items.
+- **I3:** `harvest(…, "all")` (the final approval) sets `removed = 2` on this episode's rows that weren't written in that pass. It does this only for the parts that ran: the research tables need the dossier OK and the register, the pattern table a current approval. An upsert brings back `removed = 2` rows on a re-keep. The founder's Remove (`removed = 1`) stays final. Reads still filter `removed = 0`.
+- **I4:** "Before deploy" now has:
+  - the D1 backup
+  - the Vectorize metadata-index order
+  - the `waitUntil` ~30 s check, with the manual route and the button plan
+  - the off-mode spot check after deploy
+  - the local-dev notes
+  - the carried open items, with run tags
+  - the corrected Board "Last pulled" wording
+- **M1:** library patterns drop their `- Example` lines (another episode's cases), along with the Evidence lines and ids.
+- **M3:** a stale case is re-checked only by its stored quote. With none, it stays a lead.
+- **M4:** buyer rows, unverified facts and tier-4 cases stay out of the libraries.
+- **M8:** recorded under Deviations.
+- **Left open:**
+  - M2: the capture date isn't carried to `checked` on cache hits.
+  - M5: the page button for the learning loop.
+  - M6: "re-check" isn't printed in the register.
+  - The shared `urlKey`/`squash` duplication.
+  - Mechanism library rows from another sub-niche of the same channel (only a +2 for the same sheet).
+
+**Tests (scratch harness, not committed):**
+- **Off mode is still byte-identical to ab2d75f, 37/37:** 8 desks × 2 episodes (22 model calls, 40 fetches), every request, R2 write, fetch and `ai_usage` row, the real-form profile save, bootstraps, the Board, episodes, ICP and the Headline Desk. Board, bootstraps and an episode are also identical to 6ab33f5. No page change in this round.
+- **On mode, 48/48.** New cases:
+  - B1: not-opened and vendor cases and a snippet pain quote don't come back as page text.
+  - M4: unverified facts and buyer rows are not harvested.
+  - I3: hide on un-keep, revive on re-keep, the founder's Remove stays.
+  - M3: a stale case without a quote isn't fetched.
+  - I1:
+    - a Mechanism excerpt lifted from the earlier claim is dropped
+    - a Case hunter quote lifted from "changed" is dropped
+    - a KPI name not stored and a number only in the note are dropped
+  - M1: no Example lines or ids in the Pattern Library section.
+  - I2:
+    - a buyer row typed observed, a snippet pain quote and an ungrouped Mechanism review give no language and no status
+    - no group mixing, no Founder field
+    - the gap evidence keeps `snippet: true` and its real kind through Accept
+- **Typecheck:** `npx tsc --noEmit` is clean.
+- **Spend:** $0.00, local only.

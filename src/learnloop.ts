@@ -6,7 +6,8 @@
 //
 // The model only reads and points; code decides, the same way the ICP researcher (phase 2) does:
 // - only evidence the founder kept in this episode can be cited (active register items, Use cards)
-// - a language phrase must be word for word in a kept "observed behaviour" item
+// - a language phrase must be word for word in a kept "observed behaviour" item whose page was opened and whose group
+//   is explicit (QC I2: never a buyer row, a snippet-only pain quote or an ungrouped item)
 // - a status rises only from kept "observed behaviour" items (1–2 distinct pages: observed once; 3+: observed
 //   repeatedly), never to Verified, never down, and never on a founder field; the owner's and their customers'
 //   evidence never mix (OAS)
@@ -37,13 +38,40 @@ export type Proposal = { id?: number; channel: string; sheet: number; episode: s
 
 /** The status kept observed evidence supports: 1–2 distinct pages observed once, 3+ observed repeatedly. */
 export const statusFrom = (items: EvItem[]): IcpStatus | "" => { const n = new Set(items.filter(isObs).map((x) => urlKey(x.url)).filter(Boolean)).size; return n >= 3 ? "observed_repeatedly" : n >= 1 ? "observed_once" : ""; };
-const evOf = (x: EvItem, quote?: string): IcpEvidence & { eid: string } => ({
-  eid: x.id, quote: str(quote || x.finding, 300), url: x.url, date: x.checked, platform: x.source, who: x.group === "customer" ? "their customer" : "", group: x.group === "customer" ? "B" : "A",
-  kind: isObs(x) ? "audience" : /official/.test(x.type) ? "official" : /press/.test(x.type) ? "press" : "research",
-});
+/** The evidence the loop may count (QC I2): kept, its page opened, typed observed behaviour, and with an explicit group.
+ *  `opened` holds the ids whose page was read; `aud` maps the countable audience items to their group. */
+export type Basis = { opened: Set<string>; aud: Map<string, "owner" | "customer"> };
+const evOf = (x: EvItem, b: Basis, quote?: string): IcpEvidence & { eid: string } => {
+  const g = b.aud.get(x.id);
+  return { eid: x.id, quote: str(quote || x.finding, 300), url: x.url, date: x.checked, platform: x.source, who: g === "customer" ? "their customer" : "", group: g === "customer" ? "B" : "A",
+    // Its real kind: "audience" only for opened audience evidence (the ICP editor counts that kind toward Observed).
+    kind: g ? "audience" : /official|platform/.test(x.type) ? "official" : /press/.test(x.type) ? "press" : "research",
+    ...(b.opened.has(x.id) ? {} : { snippet: true }) } as IcpEvidence & { eid: string };
+};
+
+/** Which kept items had their page opened, and which of those are countable audience evidence, by group (QC I2):
+ *  pain quotes "Found in real posts" (the Pain scout's roles are the ICP; on OAS a customer-like role is a customer),
+ *  Mechanism items (only opened ones get an E-id) and KPI items are opened, cases only when "Original", facts only
+ *  when Verified; buyer rows never (snippets and inferences). Audience = opened + observed behaviour + an explicit group
+ *  (pain counts as its role's group); ungrouped items never count. */
+export function basisOf(channel: string, items: EvItem[], o: { pain: any[]; cases: any[]; facts: any[] }): Basis {
+  const pain = new Map(o.pain.map((x) => [x.id, x])), cases = new Map(o.cases.map((x) => [x.id, x])), facts = new Map(o.facts.map((x) => [x.id, x]));
+  const opened = new Set<string>(), aud = new Map<string, "owner" | "customer">();
+  for (const x of items) {
+    const ok = x.kind === "pain" ? pain.get(x.ref)?.status === "Found in real posts" : x.kind === "mechanism" || x.kind === "kpi" ? true
+      : x.kind === "leads" ? cases.get(x.ref)?.origin === "Original" : x.kind === "facts" ? facts.get(x.ref)?.status === "Verified" : false;
+    if (!ok) continue;
+    opened.add(x.id);
+    if (!isObs(x)) continue;
+    const g = x.group === "owner" || x.group === "customer" ? x.group
+      : x.kind === "pain" ? (channel === "OAS" && /customer|buyer|shopper/i.test(String(pain.get(x.ref)?.who ?? "")) ? "customer" : "owner") : "";
+    if (g) aud.set(x.id, g as "owner" | "customer");
+  }
+  return { opened, aud };
+}
 
 /** Turns the model's reply into proposals, by the rules above. Pure, so it can be tested. */
-export function cleanProposals(raw: any, a: { channel: string; sheet: IcpSheet; episode: string; kept: Map<string, EvItem> }): Proposal[] {
+export function cleanProposals(raw: any, a: { channel: string; sheet: IcpSheet; episode: string; kept: Map<string, EvItem>; basis: Basis }): Proposal[] {
   const out: Proposal[] = [], sh = a.sheet, oas = a.channel === "OAS";
   const base = { channel: a.channel, sheet: sh.id, episode: a.episode };
   const ids = (v: unknown) => [...new Set((Array.isArray(v) ? v : []).map((x) => str(x, 8).toUpperCase()))].flatMap((id) => a.kept.get(id) ? [a.kept.get(id)!] : []);
@@ -54,25 +82,26 @@ export function cleanProposals(raw: any, a: { channel: string; sheet: IcpSheet; 
   for (const l of (Array.isArray(raw?.language) ? raw.language : []).slice(0, 15)) {
     const phrase = str(l?.phrase, 200).replace(/^["“]|["”]$/g, ""), x = a.kept.get(str(l?.eid, 8).toUpperCase());
     const n = phrase.split(/\s+/).length;
-    if (!x || !isObs(x) || n < 2 || n > 15 || !contains(x.finding, phrase) || have.has(squash(phrase))) continue;
+    if (!x || !a.basis.aud.has(x.id) || n < 2 || n > 15 || !contains(x.finding, phrase) || have.has(squash(phrase))) continue;
     have.add(squash(phrase));
-    add({ kind: "language", field: "", current: "", proposed: phrase, status_to: "", evidence: [evOf(x, phrase)], why: `Said this way in ${x.id} (${x.source}).` });
+    add({ kind: "language", field: "", current: "", proposed: phrase, status_to: "", evidence: [evOf(x, a.basis, phrase)], why: `Said this way in ${x.id} (${x.source}).` });
   }
   // The gap: confirmed or contradicted only with kept evidence; "open" proposes nothing.
   const g = raw?.gap, gv = String(g?.verdict ?? "").toLowerCase(), gx = ids(g?.evidence);
   if ((gv === "confirmed" || gv === "refuted") && gx.length) {
-    const f = sh.fields.knowledge_gaps, to = gv === "confirmed" ? statusFrom(gx) : "";
+    const f = sh.fields.knowledge_gaps, to = gv === "confirmed" ? statusFrom(gx.filter((x) => a.basis.aud.get(x.id) === "owner")) : "";
     const up = to && f && f.status !== "founder" && RANK[to] > (RANK[f.status] ?? 0) ? to : "";
-    add({ kind: "gap", field: "knowledge_gaps", current: cur("knowledge_gaps"), proposed: gv, status_to: up, evidence: gx.slice(0, 6).map((x) => evOf(x)), why: str(g?.why, 400) || (gv === "confirmed" ? "The kept evidence shows the gap." : "The kept evidence points the other way.") });
+    add({ kind: "gap", field: "knowledge_gaps", current: cur("knowledge_gaps"), proposed: gv, status_to: up, evidence: gx.slice(0, 6).map((x) => evOf(x, a.basis)), why: str(g?.why, 400) || (gv === "confirmed" ? "The kept evidence shows the gap." : "The kept evidence points the other way.") });
   }
   // Field statuses: only an upgrade, only from kept observed evidence of the right group, never a founder field.
   for (const fx of (Array.isArray(raw?.fields) ? raw.fields : []).slice(0, 10)) {
     const k = str(fx?.field, 40), f = sh.fields[k];
     if (!FIELD_KEYS.has(k) || !f || f.status === "founder" || (k === "their_customers" && !oas)) continue;
-    const ev = ids(fx?.evidence).filter((x) => isObs(x) && (k === "their_customers" ? x.group === "customer" : x.group !== "customer"));
+    // Never mixed (QC I2): the owner's fields only from the owner's opened words, their_customers only from customers'.
+    const ev = ids(fx?.evidence).filter((x) => a.basis.aud.get(x.id) === (k === "their_customers" ? "customer" : "owner"));
     const to = statusFrom(ev);
     if (!to || RANK[to] <= (RANK[f.status] ?? 0)) continue;
-    add({ kind: "status", field: k, current: cur(k), proposed: to, status_to: to, evidence: ev.slice(0, 6).map((x) => evOf(x)), why: str(fx?.why, 400) });
+    add({ kind: "status", field: k, current: cur(k), proposed: to, status_to: to, evidence: ev.slice(0, 6).map((x) => evOf(x, a.basis)), why: str(fx?.why, 400) });
   }
   // New questions for future episodes (new gaps, objections the pattern didn't answer): hypotheses, never findings.
   for (const q of (Array.isArray(raw?.questions) ? raw.questions : []).slice(0, 4)) {
@@ -99,7 +128,7 @@ export async function proposeIcpUpdates(env: Env, key: string, snap?: Snap): Pro
   if (!ep || !(ep.meta as any)?.stability) return { ok: false, note: "Not a Stability episode.", proposals: 0 };
   if ((ep.meta as any).stage !== "approved") return { ok: false, note: "Only approved episodes are learned from.", proposals: 0 };
   const get = <T,>(d: string) => getOutput<T>(env, key, d);
-  const [brief, reg, fact, angle] = await Promise.all([get<{ icp?: IcpCard }>("brief"), get<Register>("evidence"), get<any>("fact"), get<any>("angle")]);
+  const [brief, reg, fact, angle, painOut, caseOut] = await Promise.all([get<{ icp?: IcpCard }>("brief"), get<Register>("evidence"), get<any>("fact"), get<any>("angle"), get<any>("pain"), get<any>("case")]);
   const sheetId = Number((ep.meta as any).icp) || brief?.icp?.sheetId || 0;
   const sheet = sheetId ? await getSheet(env, ep.channel, sheetId) : null;
   if (!sheet) return { ok: false, note: "This episode has no ICP sheet in the library, so there's nothing to update.", proposals: 0 };
@@ -107,8 +136,9 @@ export async function proposeIcpUpdates(env: Env, key: string, snap?: Snap): Pro
   const keep = keptBy(s, fact?.facts);
   const kept = new Map((reg?.items ?? []).filter((x) => x.status === "active" && (!x.ref || keep(x.kind, x.ref)) && x.type !== "illustration").map((x) => [x.id, x] as const));
   if (!kept.size) return { ok: true, note: "No kept evidence to learn from.", proposals: 0 };
+  const basis = basisOf(ep.channel, [...kept.values()], { pain: painOut?.pain ?? [], cases: caseOut?.mentions?.rows ?? [], facts: fact?.facts ?? [] });
   const card = keptCard(brief?.icp, s);
-  const evText = [...kept.values()].map((x) => `- [${x.id}] ${x.type}${x.group ? ` · ${x.group === "customer" ? "their customers" : "the owner"}` : ""} · ${x.source}: ${x.finding}`).join("\n");
+  const evText = [...kept.values()].map((x) => `- [${x.id}] ${x.type}${basis.aud.has(x.id) ? ` · ${basis.aud.get(x.id) === "customer" ? "their customers" : "the owner"}` : ""}${basis.opened.has(x.id) ? "" : " · snippet or inference (not read on its page)"} · ${x.source}: ${x.finding}`).join("\n");
   const sys = PROMPT(ep.channel);
   const userOf = (n: number) => [`Episode ${key}: ${ep.title}`,
     `The ICP sheet "${sheet.name}" (status in brackets):\n${ICP_FIELDS.filter(([k]) => sheet.fields[k]?.value).map(([k]) => `- ${k} [${sheet.fields[k].status}]: ${sheet.fields[k].value}`).join("\n")}\n- language already on the sheet: ${sheet.language.join(" · ") || "(none)"}`,
@@ -121,7 +151,7 @@ export async function proposeIcpUpdates(env: Env, key: string, snap?: Snap): Pro
   const r = await complete(env, { episode: key, what: "learning loop", model: env.MODEL_CHECK, maxTokens: MAX_OUT, exact: true, system: sys, user });
   const raw = r.cut ? null : parseJson<any>(r.text);
   if (!raw) return { ok: false, note: `The learning loop's answer ${r.cut ? "was cut off" : "wasn't valid JSON"}. Nothing was proposed.`, proposals: 0 };
-  const props = cleanProposals(raw, { channel: ep.channel, sheet, episode: key, kept });
+  const props = cleanProposals(raw, { channel: ep.channel, sheet, episode: key, kept, basis });
   let saved = 0;
   for (const p of props) {
     const res = await env.DB.prepare("INSERT OR IGNORE INTO icp_proposals (channel, sheet, episode, kind, field, current, proposed, status_to, evidence, why, dedupe) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")

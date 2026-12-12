@@ -215,7 +215,7 @@ export async function buildPattern(c: Ctx): Promise<Pattern> {
   const card0 = b?.icp, sub = card0?.rows?.find((x) => x.key === "sub_niche")?.value || card0?.sheetName || "";
   const gap = card0?.rows?.find((x) => x.key === "knowledge_gap")?.value || "";
   const libPats = await libraryPatterns(c.env, { channel: c.ep.channel, episode: c.ep.key, sheet: Number((c.ep.meta as any)?.icp) || card0?.sheetId || null, days: freshDays(c.ch), about: [gap, sub, c.ep.title, card0?.rows?.find((x) => x.key === "candidate_pattern")?.value].filter(Boolean).join(" ") });
-  const library = libPats.map((p) => `### ${p.name} (approved on ${p.episode}, ${p.checked}${p.subniche ? `, for ${p.subniche}` : ""})\nGap: ${p.gap}\n${String(p.md).split("\n").filter((l) => !/^- Evidence:/.test(l) && !/^## The approved pattern/.test(l)).map((l) => l.replace(/^#{1,6}\s*/, "- ")).join("\n").replace(/\s*[[(]?\bE\d{3,4}\b[\])]?/g, "")}`).join("\n\n");
+  const library = libPats.map((p) => `### ${p.name} (approved on ${p.episode}, ${p.checked}${p.subniche ? `, for ${p.subniche}` : ""})\nGap: ${p.gap}\n${String(p.md).split("\n").filter((l) => !/^- (Evidence|Example)\b/.test(l) && !/^## The approved pattern/.test(l)) /* QC M1: another episode's examples are its cases, not evidence here */.map((l) => l.replace(/^#{1,6}\s*/, "- ")).join("\n").replace(/\s*[[(]?\bE\d{3,4}\b[\])]?/g, "")}`).join("\n\n");
   const parts: [string, string, number][] = [
     ["Channel", channelText(c.ch), 2500],
     ["Episode", episodeText(c), 3000],
