@@ -1326,7 +1326,7 @@ const ICONS = {
   channel:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.5 3.6-5.5 7-5.5s6.2 2 7 5.5"/></svg>'
 };
 const epState = e => DESKS[e.progress] ? deskStatus(e, e.progress) : "done";
-const epLabel = e => { const d = DESKS[e.progress]; return !d ? "Approved" : d.id === "youwww" ? "Your turn: set the direction" : d.id === "youdraft" ? "Your turn: OK the first draft" : d.id === "youbrief" ? "Your turn: check the brief" : d.id === "your2" ? "Your turn: pick from Research 2" : research1Review(e) ? "Your turn: pick hypotheses" : d.id === "youinput" ? "Your turn: Anjay input" : d.id === "you1" ? "Your turn: pick the angle" : d.id === "you3" ? "Your turn: decide the story" : d.id === "youblocks" ? "Your turn: set the blocks" : d.id === "youdossier" ? "Your turn: OK the dossier" : d.id === "youedit" ? "Your turn: edit, then send to Assets lab" : d.id === "youassets" ? "Your turn: pick the assets" : d.id === "you2" ? "Final: export and approve" : PHASES.find(p => p.desks.includes(d.id)).name + " · " + d.name + (["stopped","paused"].includes(RUN[e.key]?.status) ? " · " + RUN[e.key].status : " working"); };
+const epLabel = e => { const d = DESKS[e.progress]; return !d ? "Approved" : d.id === "youwww" ? "Your turn: set the direction" : d.id === "youdraft" ? "Your turn: OK the first draft" : d.id === "youbrief" ? "Your turn: check the brief" : d.id === "your2" ? "Your turn: pick from Research 2" : research1Review(e) ? "Your turn: pick hypotheses" : d.id === "youinput" ? "Your turn: Anjay input" : d.id === "you1" ? (e.stability ? "Your turn: approve the pattern" : "Your turn: pick the angle") : d.id === "you3" ? "Your turn: decide the story" : d.id === "youblocks" ? "Your turn: set the blocks" : d.id === "youdossier" ? "Your turn: OK the dossier" : d.id === "youedit" ? "Your turn: edit, then send to Assets lab" : d.id === "youassets" ? "Your turn: pick the assets" : d.id === "you2" ? "Final: export and approve" : PHASES.find(p => p.desks.includes(d.id)).name + " · " + d.name + (["stopped","paused"].includes(RUN[e.key]?.status) ? " · " + RUN[e.key].status : " working"); };
 function renderNav(){
   const chOpen = true;
   document.getElementById("nav").innerHTML =
@@ -1513,10 +1513,10 @@ const hms = ms => { const t = Math.max(0, Math.floor(ms / 1000)); return [Math.f
 function vcrDeck(e){
   const r = runOf(e), cur = DESKS[e.progress], fin = e.progress >= DESKS.length, busy = ["running","pausing"].includes(r.status);
   const p = PHASES.find(x => x.id === state.phase) || PHASES.find(x => x.desks.includes(cur?.id)) || PHASES[0];
-  const L = busy && e._live && e._live.at > (r.started || 0) - 5000 ? e._live : null, dk = (busy && (L?.desk || r.desk)) || cur?.id, dName = DESKS[deskIdx(dk)]?.name || "—";
+  const L = busy && e._live && e._live.at > (r.started || 0) - 5000 ? e._live : null, dk = (busy && (L?.desk || r.desk)) || cur?.id, dName = stabName(e, dk, DESKS[deskIdx(dk)]?.name || "—");
   const isTurn = youTurn(e) || cur?.model === "you";
   const mode = e._fail ? ["fail","Error"] : r.status === "pausing" ? ["pause","Pausing"] : busy ? ["rec","Running"] : r.status === "paused" ? ["pause","Paused"] : r.status === "stopped" ? ["stop","Stopped"] : fin ? ["done","Complete"] : isTurn ? ["you","Your turn"] : ["stop","Ready"];
-  const line2 = e._fail ? `${dName} stopped` : busy ? dName : fin ? "Episode approved" : cur ? cur.name.replace(/^your turn:\s*/i, "") : "";
+  const line2 = e._fail ? `${dName} stopped` : busy ? dName : fin ? "Episode approved" : cur ? stabName(e, cur.id, cur.name).replace(/^your turn:\s*/i, "") : "";
   const line3 = e._fail ? failWhy(e._fail).title : busy ? (L ? L.t : "Starting…") : r.status === "paused" ? "Press Play to resume" : !isTurn && cur && !fin ? "Press Play to run the desks" : "";
   const evAt = x => Date.parse(String(x.at).replace(" ", "T") + "Z");
   const done = busy ? (e._events || []).filter(x => x.what === "done" && evAt(x) >= (r.started || 0) - 2000).slice(0, 4) : [];
@@ -1558,7 +1558,7 @@ function stageHeader(e){ const p = PHASES.find(x => x.id === state.phase); if (!
     ${turn ? turn.replace('class="action"', 'class="sh-turn"') : ""}</div>`; }
 function stageBar(e){ const p = PHASES.find(x => x.id === state.phase); if (!p) return ""; const pct = phasePct(e, p), r = runOf(e), cur = DESKS[e.progress];
   const here = cur && p.desks.includes(cur.id), running = here && ["running","pausing"].includes(r.status), server = p.desks.some(id => DESKS[deskIdx(id)].model !== "you"), open = STAGE_NOTE[e.key + p.id] !== undefined;
-  const word = pct === 100 ? "Done" : here ? (cur.model === "you" ? `Your turn: ${cur.name}` : running ? `${cur.name} working` : `${cur.name} ${r.status === "paused" ? "paused" : r.status === "stopped" ? "stopped" : "next"}`) : "Not started";
+  const cn = stabName(e, cur?.id, cur?.name), word = pct === 100 ? "Done" : here ? (cur.model === "you" ? `Your turn: ${cn}` : running ? `${cn} working` : `${cn} ${r.status === "paused" ? "paused" : r.status === "stopped" ? "stopped" : "next"}`) : "Not started";
   return `<div class="stagebar"><div class="sb-top"><b>${esc(p.name)} · ${pct}%</b><span class="note">${esc(word)}</span><span class="grow"></span>
       ${running ? `<button class="btn sm bad" data-run="stop|${e.key}" title="Stop the desk that's working now. Earlier desks are kept.">Stop</button>` : ""}
       ${server ? `<button class="btn sm" data-stageredo="${p.id}" title="Run every desk in ${esc(p.name)} again, from its first desk. Your picks stay.">Redo ${esc(p.name)}</button><button class="btn sm" data-stagenote="${p.id}" aria-expanded="${open}" title="Redo ${esc(p.name)} and give every desk your note">Redo with my note</button>` : ""}</div>
@@ -1591,6 +1591,9 @@ function actionBanner(e){
     return `<div class="action"><div><b>Your turn: pick the hypotheses to check</b><span>Use, edit, or add a hypothesis. Research 1 searches only the ones you approve.</span></div>${button}</div>`;
   }
   if (d.id === "youinput") return `<div class="action"><div><b>Your turn: Anjay input</b><span>Review Research 1, then add your own research or direction. The Input planner carries your Use selections into Research 2.</span></div>${state.phase === "research" ? `<button class="btn primary" data-researchdone>Carry forward · Anjay input →</button>` : state.phase === "input" ? "" : `<button class="btn primary" data-phase="research">Review Research 1</button>`}</div>`;
+  // Stability mode: the angle slot is the Pattern Builder, approved at "you1".
+  if (e.stability && d.id === "angle") return `<div class="action run"><div><b>Pattern Builder is working</b><span>Opus builds the complete solution from your research and your own method: steps, real case, self-test, worksheet, DIY and help.</span></div>${state.phase === "story" ? "" : `<button class="btn" data-phase="story">Open the pattern</button>`}</div>`;
+  if (e.stability && d.id === "you1") return `<div class="action"><div><b>Your turn: approve the pattern</b><span>Use, Skip or edit each step and part. The hooks and the Writer build only on what you approve.</span></div>${state.phase === "story" ? "" : `<button class="btn primary" data-phase="story">Open the pattern</button>`}</div>`;
   if (d.id === "you1" || d.id === "angle") return `<div class="action"><div><b>The angle step is gone</b><span>The story is now one CB template, previewed from your dossier.</span></div><button class="btn primary" data-dosok>Preview the CBs →</button></div>`;
   if (d.id === "you1") return `<div class="action"><div><b>Your turn: pick the angle</b><span>The Angle desk scored ${(ANGLE_SETS[e.key] || ANGLES).length} angles from your dossier. The Story desk waits for your pick.</span></div>${state.phase === "angle" ? "" : `<button class="btn primary" data-phase="angle">Pick the angle</button>`}</div>`;
   if (d.id === "youblocks") return `<div class="action"><div><b>Your turn: set the blocks, then Make script</b><span>${(ES.bplan || []).length} blocks, one per beat of your story order. Add, remove or move blocks and edit each logline.</span></div>${state.phase === "blocks" ? "" : `<button class="btn primary" data-phase="blocks">Open Blocks</button>`}</div>`;
@@ -1645,6 +1648,7 @@ function nextBar(e){
   if (state.tab === "angles") return ES.picked
     ? bar(`You picked Angle ${esc(ES.picked)}`, "Next, the Structure desk gives you story orders and openings for it.", at("you1") ? `<button class="btn primary" data-pick="${esc(ES.picked)}">Continue to Story →</button>` : go("story", "Next: Story"))
     : bar("Pick one angle", "Click Use this angle on the one you want. The Story step waits for your pick.", "");
+  if (state.tab === "structure" && e.stability && patEarly(e)) return ""; // the pattern panel holds the one button here
   if (state.tab === "structure") { const todo = storyTodo().length;
     return e.progress > deskIdx("you3") && !todo ? bar("Next: Assets", "Changed the story? Find the visuals again; your earlier picks stay.", `<span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-makescript>Find the visuals again</button>${go("assets", "Next: Assets")}</span>`)
       : bar(todo ? `${todo} still to decide` : "Story decided", "The Assets lab finds screenshots, images, data and links for each beat, so you see the visuals before the script is written.", `<button class="btn primary" data-makescript ${todo ? "disabled" : ""}>Find the visuals →</button>`); }
@@ -1752,7 +1756,7 @@ function renderEpisode(){
   const st = phaseStatus(e, p);
   let body;
   const blocksOK = state.tab === "blocks" || state.tab === "input" || (state.tab === "dossier" && (DOSSIER[e.key] || ES.dos || e.progress >= deskIdx("youdossier")));
-  const hasData = blocksOK || (state.tab === "assetslab" && e.progress >= deskIdx("youassets")) || e.full || (state.tab === "script" && ES.layout.length) || (ES.made && ["gaps","qa","assetslab","final","package"].includes(state.tab)) || state.tab === "brief" || (ANGLE_SETS[e.key] && state.tab === "angles") || (STRUCT_OPTS[e.key] && state.tab === "structure") || (RESEARCH[e.key] && ["premise","research","research2"].includes(state.tab));
+  const hasData = blocksOK || (state.tab === "assetslab" && e.progress >= deskIdx("youassets")) || e.full || (state.tab === "script" && ES.layout.length) || (ES.made && ["gaps","qa","assetslab","final","package"].includes(state.tab)) || state.tab === "brief" || (ANGLE_SETS[e.key] && state.tab === "angles") || ((STRUCT_OPTS[e.key] || e.stability && (PATTERN[e.key] || patEarly(e))) && state.tab === "structure") || (RESEARCH[e.key] && ["premise","research","research2"].includes(state.tab));
   if (st === "wait" && !blocksOK && !((e.full || ES.made) && ES.layout.length && (["review","script"].includes(state.tab) || (state.tab === "assetslab" && askItems().length)))) body = `<div class="panel" data-idle><div class="panel-b note">This step hasn't run yet. It starts after ${esc(DESKS[e.progress]?.name || "the previous step")}${DESKS[e.progress]?.model === "you" ? " (your turn)" : ""}.</div></div>`;
   else if (!hasData && st === "run") body = `<div class="panel" data-idle><div class="panel-b note">${esc(DESKS[e.progress].name)} is working on this now. Its output appears here when it finishes.</div></div>`;
   else if (!hasData) body = `<div class="panel"><div class="panel-b note">This desk has finished. In the prototype, full desk output is shown on <button class="linkish" data-ep="OAS-101">OAS-101</button>.</div></div>`;
@@ -1827,8 +1831,10 @@ function stabilityBar(e){
   if (SAMPLE_EP(e)) return "";
   const lib = ICP_LIB[state.ch], sheets = lib?.sheets || [];
   const pick = e.stability ? `<label style="display:inline-flex;align-items:center;gap:6px;font-weight:400">ICP sheet <select data-stabicp style="width:auto;padding:2px 6px;font-size:12px"><option value="">Let the ICP Reality desk pick</option>${sheets.map(s => `<option value="${s.id}" ${String(e.icp) === String(s.id) ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select></label>${!sheets.length ? `<span class="note">No sheets yet: add one in the channel profile's ICP Library.</span>` : ""}` : "";
-  return `<div class="bd-ident"><b>Stability mode</b><button class="switch" role="switch" aria-checked="${!!e.stability}" aria-label="Stability mode" data-stab></button><span class="note">${e.stability ? "On: the Brief also makes the ICP Reality card." : "Off: this episode runs as before."}</span>${pick}</div>`;
+  return `<div class="bd-ident"><b>Stability mode</b><button class="switch" role="switch" aria-checked="${!!e.stability}" aria-label="Stability mode" data-stab></button><span class="note">${e.stability ? "On: the Brief also makes the ICP Reality card, research labels its evidence, and the Pattern Builder builds the solution after the dossier." : "Off: this episode runs as before."}</span>${pick}</div>`;
 }
+// Stability mode (phase 3): the angle slot is the Pattern Builder, and "you1" is where you approve the pattern.
+const stabName = (e, id, name) => e?.stability ? ({angle:"Pattern Builder", you1:"You approve the pattern"})[id] || name : name;
 const SAMPLE_EP = e => !!(window.SAMPLE_KEYS && window.SAMPLE_KEYS.has(e.key));
 /* The ICP Reality card inside the Brief tab: one card per field, Use / Skip / edit, approved with the brief. */
 function icpCardSection(e){
@@ -1965,6 +1971,82 @@ document.addEventListener("change", ev => {
   const e = EPISODES.find(x => x.key === state.ep); if (!e || !icpApi) return;
   const icp = t.value ? Number(t.value) : null;
   icpApi.setMode(e.key, {stability:!!e.stability, icp}).then(() => { e.icp = icp; render(); toast(ICP_CARD[e.key] ? "Sheet saved. Make the card again to use it." : "Sheet saved."); }).catch(x => toast(String(x.message || x)));
+});
+/* ---------- Stability pipeline (phase 3): the Pattern Builder ----------
+   In Stability mode the dossier's OK runs the Angle slot as the Pattern Builder (Opus): the complete teachable solution,
+   built on your own method, before any hook or dialogue. Each part is a card you Use / Skip / edit (History as always),
+   approved at "you1". The approval is saved in the History snapshot (approvedPattern) for the hooks and the Writer.
+   Off mode never shows any of this: the angle step stays skipped and these kinds have no cards. */
+const PATTERN = {}; // live: the Angle desk's output .pattern (Stability mode only)
+const PAT_KINDS = ["pattern","pstep"];
+const patTag = P => "v" + Number(P.at || 0).toString(36).slice(-4); // "Step 1 · vbdxn": a rebuilt pattern gets new card ids, so old picks never carry over
+const patOn = e => !!(e && e.stability && PATTERN[e.key]);
+const patEarly = e => e.stability && e.progress <= deskIdx("you1") && e.progress >= deskIdx("angle");
+function patternItems(){
+  const e = EPISODES.find(x => x.key === state.ep), P = patOn(e) && PATTERN[e.key]; if (!P) return [];
+  const t = patTag(P), lines = a => (a || []).join("\n");
+  const fm = P.founder_method || {};
+  return [
+    fm.given && {id:`Your method · ${t}`, label:"Your method", value:[fm.summary, fm.how_built_on && `How the pattern builds on it: ${fm.how_built_on}`, ...(fm.concerns || []).map(c => `Concern: ${c.concern} ${c.evidence.map(id => `[${id}]`).join("")}`)].filter(Boolean).join("\n")},
+    {id:`Knowledge gap · ${t}`, label:"Knowledge gap", value:P.knowledge_gap},
+    {id:`The pattern · ${t}`, label:"The pattern", value:`${P.pattern_name}: ${P.summary}`},
+    {id:`Why it works · ${t}`, label:"Why it works", value:P.mechanism?.text || "", evidence:P.mechanism?.evidence || []},
+    {id:`Real case · ${t}`, label:"Real case", value:(P.cases || []).length ? P.cases.map(c => `[${c.id}] ${c.name} · ${c.class}: ${c.shows}`).join("\n") : `None yet: ${P.cases_none || ""}`},
+    {id:`Self-test · ${t}`, label:"Self-test", value:`${P.validation?.self_test || ""}\nDecision rule: ${P.validation?.decision_rule || ""}`.trim()},
+    {id:`Limits · ${t}`, label:"Limits", value:lines(P.limitations)},
+    {id:`Worksheet · ${t}`, label:"Worksheet", value:`${P.worksheet?.title || ""}${(P.worksheet?.columns || []).length ? `\nColumns: ${P.worksheet.columns.join(" · ")}` : ""}`.trim()},
+    {id:`Pro checklist · ${t}`, label:"Pro checklist", value:lines(P.pro_checklist)},
+    {id:`DIY route · ${t}`, label:"DIY route", value:P.commercial?.diy || ""},
+    {id:`Free resource · ${t}`, label:"Free resource", value:P.commercial?.resource?.title ? `${P.commercial.resource.title} (${P.commercial.resource.readiness === "exists" ? "exists" : "to make: not ready yet"})` : ""},
+    {id:`Course or service · ${t}`, label:"Course or service", value:P.commercial?.course_or_service || ""},
+    {id:`Higher stability · ${t}`, label:"Higher stability", value:P.higher_stability},
+    {id:`Open questions · ${t}`, label:"Open questions", value:lines(P.open_questions)},
+  ].filter(x => x && String(x.value || "").trim());
+}
+function patternSteps(){
+  const e = EPISODES.find(x => x.key === state.ep), P = patOn(e) && PATTERN[e.key]; if (!P) return [];
+  const t = patTag(P);
+  return (P.steps || []).map((s, i) => ({id:`Step ${i + 1} · ${t}`, label:`Step ${i + 1}`, what:s.what, why:s.why, how:s.how, example:s.example?.text || "", exampleSource:s.example?.source || "illustration", evidence:s.evidence || [], measure:s.measure, fails_when:s.fails_when, from:s.from}));
+}
+const PAT_FROM = {founder:["acc","Your step"], research:["info","From research"], ours:["warn","Our conclusion"]};
+const evIds = a => (a || []).map(id => inlineText(`[${id}]`)).join("") || `<span class="note">none</span>`;
+function patternSection(e){
+  const P = PATTERN[e.key], working = ["running","pausing"].includes(runOf(e).status) && DESKS[e.progress]?.id === "angle";
+  const rebuild = `<button class="btn sm" data-refresh="angle" ${working || REFRESHING[e.key + "angle"] ? "disabled" : ""} title="Opus builds it again from your latest research, input and brief (one call, never more than $0.50). Your picks on the old version stay in History.">${P ? "Build it again" : "Build the pattern"}</button>`;
+  const head = `<div class="panel-h"><h2 class="grow">The pattern <span class="note" style="font-weight:400">· what this episode teaches · Pattern Builder</span></h2>${rebuild}</div>`;
+  if (!P) return `<section class="panel" style="margin-bottom:14px">${head}<div class="panel-b note">${working ? "The Pattern Builder is building the complete solution from your research and your method." : "No pattern yet. In Stability mode it's built after the dossier, before the story: OK the dossier, or click Build the pattern."}</div></section>`;
+  const items = live("pattern"), steps = live("pstep"), all = [...items.map(x => ["pattern", x]), ...steps.map(x => ["pstep", x])];
+  const cnt = v => all.filter(([k, x]) => selOf(k, x.id) === v).length, open = all.filter(([k, x]) => !selOf(k, x.id)).length;
+  const A = ES.approvedPattern, approved = A && A.at === P.at, stale = A && A.at !== P.at;
+  const ctl = (k, x) => `${selBtns(k, x)}<button class="bf-ed" data-edit="${k}|${esc(x.id)}" aria-label="Edit ${esc(x.label)}" title="Edit">${PENCIL}</button>`;
+  const card = x => `<div class="bf-item ${selCls("pattern", x)}"><div class="bf-l"><span>${esc(x.label)}</span>${x._you ? `<span class="tag-you">Edited by you</span>` : ""}${ctl("pattern", x)}</div><p style="white-space:pre-line">${inlineText(x.value)}</p>${x.evidence?.length ? `<p class="note" style="margin:2px 0 0">Evidence ${evIds(x.evidence)}</p>` : ""}</div>`;
+  const row = x => { const [c, l] = PAT_FROM[x.from] || PAT_FROM.ours;
+    return `<tr class="${selCls("pstep", x)}"><td><b>${esc(x.label)}</b><br><span class="pill ${c}">${l}</span>${x._you ? `<br><span class="tag-you">Edited by you</span>` : ""}</td><td><b>${inlineText(x.what)}</b><br><span class="note">Why:</span> ${inlineText(x.why)}</td><td>${inlineText(x.how)}</td>
+      <td>${x.exampleSource === "illustration" ? `<span class="pill" title="A teaching example, never evidence">Illustration</span> ` : `<span class="pill ok">Real</span> `}${inlineText(x.example)}${x.exampleSource !== "illustration" ? evIds([x.exampleSource]) : ""}</td><td>${evIds(x.evidence)}</td><td>${inlineText(x.measure || "—")}</td><td>${inlineText(x.fails_when || "—")}</td><td style="white-space:nowrap">${ctl("pstep", x)}</td></tr>`; };
+  const body = `<div class="panel-b">
+    <p class="note" style="margin:0 0 8px"><b>${esc(P.pattern_name)}</b> · a proposed method, not a proven sequence · ${esc(String(P.model || "").replace(/^anthropic\//, ""))} · up to $${Number(P.estimate || 0).toFixed(2)}${all.length ? ` · ${cnt("use")} Use · ${cnt("skip")} Skip · ${open} not decided` : ""}</p>
+    ${stale ? `<div class="callout" style="margin-bottom:10px"><b>Built again since you approved it.</b> <span>Decide the new version and approve it again; the hooks and the Writer read only an approved pattern.</span></div>` : approved ? `<div class="callout ok" style="margin-bottom:10px"><b>Approved</b> <span>The hooks and the Writer read the parts you kept, in your words.</span></div>` : ""}
+    ${(P.flags || []).length ? `<details class="callout" style="display:block;margin-bottom:10px"><summary><b>${P.flags.length} thing${P.flags.length === 1 ? "" : "s"} the honesty check removed or relabelled</b></summary><ul class="note" style="margin:6px 0 0">${P.flags.map(f => `<li>${esc(f)}</li>`).join("")}</ul></details>` : ""}
+    <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Step</th><th>What · why</th><th>How</th><th>Example</th><th>Evidence</th><th>Measure</th><th>Fails when</th><th></th></tr></thead><tbody>${steps.map(row).join("")}</tbody></table></div>
+    <div style="margin-top:12px">${items.map(card).join("")}</div>
+    <div class="cl-f">${open ? skipBtns(PAT_KINDS, open) + `<button class="btn" data-selall="${PAT_KINDS.join(",")}|use">Use all</button>` : ""}${e.progress === deskIdx("you1") || stale || (!approved && e.progress > deskIdx("you1")) ? `<button class="btn primary" data-patternok ${open || working ? "disabled" : ""} title="${open ? "Decide every part first (Use, Skip or edit)." : ""}">${e.progress === deskIdx("you1") ? "Approve the pattern · Preview the CBs →" : "Approve this pattern"}</button>` : ""}</div>
+    <p class="note" style="margin:8px 0 0">Mark each step and part Use or Skip, or edit it (an edit counts as Use). Evidence ids open their source. An example is Real only when it cites an evidence id you kept; everything else is an illustration.</p></div>`;
+  return approved && !patEarly(e) ? `<details class="panel" style="margin-bottom:14px"><summary class="panel-h" style="cursor:pointer"><h2 class="grow">The pattern <span class="note" style="font-weight:400">· ${esc(P.pattern_name)} · approved</span></h2></summary>${body}</details>` : `<section class="panel" style="margin-bottom:14px">${head}${body}</section>`;
+}
+/* Approve at "you1": the kept parts, in the founder's words, go into the History snapshot for the hooks and the Writer. */
+function approvePattern(e){
+  const P = PATTERN[e.key]; if (!P) return;
+  const pick = (k, x) => selOf(k, x.id) === "use" && !x._drop;
+  const strip = ({_drop, _you, id, ...x}) => x;
+  const items = [...live("pstep").filter(x => pick("pstep", x)).map(x => ({kind:"pstep", ...strip(x)})), ...live("pattern").filter(x => pick("pattern", x)).map(x => ({kind:"pattern", ...strip(x)}))];
+  if (!items.some(x => x.kind === "pstep")) { toast("Keep at least one step: the pattern is what the episode teaches."); return; }
+  commit(`Approved the pattern · ${P.pattern_name}`, "You", s => { s.approvedPattern = {at:P.at, name:P.pattern_name, status:"proposed", items}; });
+  if (e.progress === deskIdx("you1")) { e.progress = deskIdx("struct"); e.stage = "angle"; e.gate = "run"; state.phase = "story"; state.tab = "structure"; render(); advance(e, deskIdx("you3")); toast("Pattern approved. The Story desk is previewing each CB from your dossier."); }
+  else { render(); toast("Pattern approved."); }
+}
+document.addEventListener("click", ev => {
+  const t = ev.target.closest("[data-patternok]"); if (!t || t.disabled) return;
+  const e = EPISODES.find(x => x.key === state.ep); if (e && e.stability) approvePattern(e);
 });
 /* What · Why · How: the episode's direction. The Brief desk drafts it; you approve or rewrite it, then the Premise check runs. */
 const WWW = {}, WWW_WORKING = {}; let WWW_EDIT = null, wwwApi = null; // live: {redraft(key)}
@@ -2953,6 +3035,8 @@ const writerPicksSig = () => JSON.stringify([ES.picked || "", (ES.structure || {
 function okDossier(e){
   const md = dosMD(e); commit("OK'd the dossier", "You", s => { s.dos = {at:dosAt(e), md}; });
   const go = (id, ph, tab, upto) => { e.progress = deskIdx(id); e.gate = "run"; state.phase = ph; state.tab = tab; render(); if (upto) advance(e, deskIdx(upto)); };
+  // Stability mode: the angle slot runs the Pattern Builder; you approve the pattern at "you1" before the story.
+  if (e.stability && (e.progress === deskIdx("youdossier") || !ES.approvedPattern)) { e.stage = "angle"; go("angle", "story", "structure", "you1"); toast("The Pattern Builder is building the solution from your dossier and your method."); return; }
   // No angle step: the story is one CB template, previewed from the dossier.
   if (e.progress === deskIdx("youdossier") || !(ES.structure || {}).frame || !isCB(ES.structure.frame)) { e.stage = "angle"; go("struct", "story", "structure", "you3"); toast("The Story desk is previewing each CB from your dossier."); }
   else if (!(ASSET_LAB[e.key] || []).length) { e.stage = "qa"; go("assets", "assets", "assetslab", "youassets"); toast("Your angle and story are kept. The Assets lab is finding visuals for each beat."); }
@@ -3258,6 +3342,7 @@ Return JSON only: {"blocks": [{"id": 123, "md": "the trimmed block in Markdown"}
 /* First draft (the lesson desk): shown until the founder opens it as a script version. */
 function teachBar(){ const T = TEACH[state.ep]; if (!T || !(T.blocks || []).length || ES.teachAt === T.at) return "";
   const src = (T.sources || []).slice(0, 6).map(w => `<a href="${esc(w.url)}" target="_blank" rel="noopener">${esc(w.id)} · ${esc(String(w.title || "").slice(0, 60))}</a>`).join(" · ");
+  if (T.stability) return `<div class="callout" style="margin-bottom:14px;align-items:center"><span style="flex:1"><b>Stability mode: what they already know</b> · a short note from your brief, not a lesson. Research reads it as context; the Pattern Builder builds the lesson after research.</span><button class="btn sm primary" data-useteach>Open it as v${ES.made ? ES.version + 1 : 1}</button></div>`;
   return `<div class="callout" style="margin-bottom:14px;align-items:center"><span style="flex:1"><b>First draft ready</b> · ${T.blocks.length} blocks: the lesson, from the model's own knowledge plus ${(T.sources || []).length} web results. Research proves it and makes it real; the Writer's update pass then tells it in your CB.${src ? `<br><small class="note">${src}</small>` : ""}</span><button class="btn sm primary" data-useteach>Open it as v${ES.made ? ES.version + 1 : 1}</button></div>`; }
 function useTeach(){ const T = TEACH[state.ep]; if (!T) return;
   // The approved Brief already assigns the closing. Story can add explicitly chosen CTA rungs later.
@@ -3792,6 +3877,9 @@ function checklist(e){
     <p class="note" style="margin:${storyMissing().length ? "0" : "10px"} 16px 14px">${todo.length ? "Nothing is written until everything above is decided." : "Your Story picks are ready. Carry them forward to Assets."}</p></div>`;
 }
 function tabStructure(e){
+  // Stability mode: the pattern comes first; until it's approved at "you1" it is the whole Story tab.
+  if (e.stability && patEarly(e)) return patternSection(e);
+  const pat = e.stability ? patternSection(e) : "";
   const O = STRUCT_OPTS[e.key] || {}, pick = ES.structure || {}, rungs = pick.rungs || [], ta = TOPIC_AWARE[e.key];
   const CB = framesFor().filter(o => isCB(o.id)), old = pick.frame && !isCB(pick.frame) ? FRAMES.find(f => f.id === pick.frame) : null;
   const beatLine = t => esc(t).replace(/\[your story:([^\]]*)\]/gi, '<mark class="slot">[your story:$1]</mark>');
@@ -3805,7 +3893,7 @@ function tabStructure(e){
       ${pv ? `<ol class="pv cb-beats">${B.map(([bn], i) => { const fl = (STRUCT_FLOW[e.key] || {})[o.id]?.[i]; return `<li><b>${esc(bn)}</b><span class="${/\[needs source\]/i.test(pv[i] || "") ? "limits" : ""}">${beatLine(pv[i] || "")}</span>${fl ? `<span class="note" style="display:block;font-size:11px" title="Awareness stage · F front brain (spike) or B back brain (lands) · how it hands off">${esc(fl)}</span>` : ""}</li>`; }).join("")}</ol>` : '<button class="btn sm" data-refresh="struct">Write story options</button>'}
       <div style="display:flex;gap:6px;align-items:center;margin-top:auto">${picked ? '<span class="pill acc">Your pick</span>' : `<button class="btn sm primary" data-struct="frame|${o.id}">Use this CB</button>`}</div></div>`;
   };
-  return `${dosMissingBar(e)}${staleBar(STRUCT_AT[e.key], "the Story desk previewed these", "struct", "Preview again")}
+  return `${pat}${dosMissingBar(e)}${staleBar(STRUCT_AT[e.key], "the Story desk previewed these", "struct", "Preview again")}
     <h2 class="s-h" id="s-frame">1 · Pick a CB${ta ? ` <span class="note" style="font-weight:400">· topic awareness: <b>${ta[0]}</b></span>` : ""}</h2>
     ${STRUCT_BELIEF[e.key] ? `<p class="note" style="margin:-4px 0 8px"><b>The belief this episode breaks:</b> ${esc(STRUCT_BELIEF[e.key])}</p>` : ""}<p class="note" style="margin:-4px 0 10px">Compare each story’s logline and beats below. Each option uses your approved dossier. <mark class="slot">[your story: …]</mark> marks a moment only you can give.</p>
     ${old ? `<p class="note">This episode was planned with <b>${esc(old.name)}</b>. Pick a CB to use the new way.</p>` : ""}
@@ -4112,6 +4200,9 @@ const KINDS = {
     fields:[["value","Value","area"]], noAdd:true},
   icp:{desk:"ICP Reality desk", noun:"ICP Reality field", base:() => EPISODES.find(x => x.key === state.ep)?.stability ? ((ICP_CARD[state.ep] || {}).rows || []).map(x => ({...x})) : [],
     fields:[["value","Value","area"]], noAdd:true},
+  // Stability mode only (phase 3): the Pattern Builder's parts and steps. Off mode: no cards, so nothing changes.
+  pattern:{desk:"Pattern Builder", noun:"pattern part", base:patternItems, fields:[["value","Value","area"]], noAdd:true},
+  pstep:{desk:"Pattern Builder", noun:"pattern step", base:patternSteps, fields:[["what","What to do","area"],["why","Why it matters","area"],["how","How to do it","area"],["example","Example (keep it an illustration unless it cites a kept evidence id)","area"],["measure","What to measure","area"],["fails_when","Fails when","area"]], noAdd:true},
   premise:{desk:"Premise checker", noun:"assumption", prefix:"P", base:() => (R("premise") || PREMISE).map(([text,verdict,why],i) => ({id:"P" + (i + 1), text, verdict, why})),
     fields:[["text","Assumption","area"],["verdict","Verdict",SEL(["ok","Supported"],["evidence","Needs evidence"],["reject","Reject"])],["why","Why","area"]],
     blank:{verdict:"evidence"}},
@@ -4235,7 +4326,7 @@ function nextId(kind){
 }
 const markStale = s => { if (s.layout && s.layout.length) s.stale = true; };
 /* Cards with Use / Skip: saving an edit or an addition marks the card Use, so the next stage's worker reads it in your words. */
-const USE_KINDS = ["brief","premise","problem","buyer","pain","facts","cases","refs","leads","counter","icp"];
+const USE_KINDS = ["brief","premise","problem","buyer","pain","facts","cases","refs","leads","counter","icp","pattern","pstep"];
 function openEditor(kind, id, mode){
   const existing = id ? list(kind).find(x => x.id === id) : null;
   const K = kind === "problem" && state.phase === "research" && R1_REVIEW[state.ep] && !/^E\d+$/.test(id) ? {
@@ -4251,10 +4342,10 @@ function openEditor(kind, id, mode){
   };
   const sc = document.createElement("div"); sc.className = "scrim"; sc.id = "scrim";
   sc.innerHTML = `<form class="modal" id="eform" aria-labelledby="et">
-    <div class="modal-h"><h2 id="et" style="flex:1">${isNew ? "Add " + K.noun : "Edit " + (kind === "brief" || kind === "icp" ? id : K.noun + " " + id)}</h2><span class="pill">${esc(K.desk)}</span></div>
+    <div class="modal-h"><h2 id="et" style="flex:1">${isNew ? "Add " + K.noun : "Edit " + (kind === "brief" || kind === "icp" ? id : PAT_KINDS.includes(kind) ? item.label : K.noun + " " + id)}</h2><span class="pill">${esc(K.desk)}</span></div>
     <div class="modal-b">${K.fields.map(field).join("")}
       <p class="note" style="margin:0">${item.channel ? "This comes from the channel profile. Change it only to narrow who this one episode talks to. " : ""}${kind === "facts" || kind === "cases" ? "The Fact checker opens the source again before the Writer can cite this. " : ""}${USE_KINDS.includes(kind) ? "Saving marks this card <b>Use</b>: the next stage's worker reads it in your words. " : ""}Saving adds a step to History, so you can undo it.</p></div>
-    <div class="modal-f">${isNew || kind === "brief" || kind === "icp" ? "" : `<button type="button" class="btn bad" id="edrop" style="margin-right:auto">Remove</button>`}<button type="button" class="btn" id="cancel">Cancel</button><button type="submit" class="btn primary">${USE_KINDS.includes(kind) ? (isNew ? "Add and Use" : "Save and Use") : isNew ? "Add" : "Save"}</button></div></form>`;
+    <div class="modal-f">${isNew || kind === "brief" || kind === "icp" || PAT_KINDS.includes(kind) ? "" : `<button type="button" class="btn bad" id="edrop" style="margin-right:auto">Remove</button>`}<button type="button" class="btn" id="cancel">Cancel</button><button type="submit" class="btn primary">${USE_KINDS.includes(kind) ? (isNew ? "Add and Use" : "Save and Use") : isNew ? "Add" : "Save"}</button></div></form>`;
   document.body.append(sc);
   sc.querySelector("[data-f]").focus();
   sc.addEventListener("click", ev => {

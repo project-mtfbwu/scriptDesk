@@ -48,7 +48,7 @@ const DEVICES: [string, string, string][] = [
 
 type AngleRow = { id: string; name: string; line: string; note?: string };
 export type DraftApproval = { blocks: { id: number; beat: string; name: string; md: string }[]; sources: { id: string; title: string; url: string; snippet?: string }[]; earlier?: { beat: string; md: string }[] };
-export type Snap = { scriptScopeBrief?:string; scriptHandoffVersion?:number; _at?: number; approvedBrief?: BriefApproval; approvedDraft?: DraftApproval; research1Approval?: { reviewId: string; cards: {id: string; text: string; who?: string; evidence?: string; topic?: string; benefit?: string; desire?: string}[] }; storyHandoff?: StoryHandoff; knowledge?: { experience?: string; check?: string; exclude?: string }; picked?: string; add?: Record<string, any[]>; edit?: Record<string, Record<string, string>>; build?: Record<string, { use?: string; desk?: { name: string; line: string }; parts?: { part: string; name?: string; gap?: boolean; backs?: string[]; found?: string }[] }>; structure?: { frame?: string; device?: string; rungs?: string[] }; layout?: number[]; blocks?: Record<string, string[]>; defs?: Record<string, { name?: string }>; sel?: Record<string, string>; drop?: Record<string, boolean>; input?: string; version?: number };
+export type Snap = { scriptScopeBrief?:string; scriptHandoffVersion?:number; _at?: number; approvedBrief?: BriefApproval; approvedDraft?: DraftApproval; research1Approval?: { reviewId: string; cards: {id: string; text: string; who?: string; evidence?: string; topic?: string; benefit?: string; desire?: string}[] }; storyHandoff?: StoryHandoff; knowledge?: { experience?: string; check?: string; exclude?: string }; picked?: string; add?: Record<string, any[]>; edit?: Record<string, Record<string, string>>; build?: Record<string, { use?: string; desk?: { name: string; line: string }; parts?: { part: string; name?: string; gap?: boolean; backs?: string[]; found?: string }[] }>; structure?: { frame?: string; device?: string; rungs?: string[] }; layout?: number[]; blocks?: Record<string, string[]>; defs?: Record<string, { name?: string }>; sel?: Record<string, string>; drop?: Record<string, boolean>; input?: string; version?: number; approvedPattern?: import("./pattern").ApprovedPattern };
 
 /** Your latest History step for this episode (what the page shows right now). */
 export async function snapOf(c: Ctx): Promise<Snap> {
@@ -263,7 +263,7 @@ const STAB_DOSSIER = `## Why it could work: the Mechanism desk's reading of the 
 ## How they check it worked: the KPI desk's metrics, where to find them, the platform's own test tool and the decision rule against their own baseline, exactly as named, with evidence ids. Never a benchmark or a "good" number.
 `;
 /** Stability mode: the evidence ids of what the founder kept, the Mechanism and KPI desks' output, and the register section. */
-async function stabDossier(c: Ctx, s: Snap, dat: any, facts?: any[]) {
+export async function stabDossier(c: Ctx, s: Snap, dat: any, facts?: any[]) {
   const [reg, off] = await Promise.all([c.get<Register>("evidence"), c.get<any>("official")]);
   const sel = s.sel ?? {}, add = (s.add ?? {}) as Record<string, any[]>;
   const kept = (kind: string, ref: string) => sel[`${kind}:${ref}`] === "use" || (add[kind] ?? []).some((x: any) => x?.id === ref);

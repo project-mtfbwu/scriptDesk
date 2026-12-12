@@ -5,7 +5,9 @@
 import { askJson } from "./ai";
 import { briefToDraft, DRAFT_NORTH_STAR, missingDraftTopics } from "./draft-handoff";
 import { storyConnectionText } from "./story-connection";
-import { PLAIN, TRUTH, RESEARCH_SCOPE, exclusionRules, excludesContent, approvedResearchBrief, type Ctx, type DeskId } from "./desks";
+import { PLAIN, TRUTH, RESEARCH_SCOPE, exclusionRules, excludesContent, approvedResearchBrief, isStab, type Ctx, type DeskId } from "./desks";
+import { keptCard } from "./stability";
+import type { IcpCard } from "./icp";
 import { serperWeb, type WebResult } from "./serper";
 import { SPINE, snapOf } from "./desks2";
 import { lensFor } from "./lens";
@@ -15,6 +17,8 @@ import { Reader } from "./reader";
 export const DRAFT_BEATS = ["What · The hook: their pain and desire", ...SPINE];
 
 async function teach(c: Ctx) {
+  // Stability mode (phase 3): no lesson before research. The lesson is built after research by the Pattern Builder.
+  if (isStab(c)) return knownNote(c);
   const s = await snapOf(c), L = lensFor(c.ch), authority = (await approvedResearchBrief(c,s)).brief;
   const exclusions = exclusionRules(s);
   if (!authority.trim()) throw new Error("Approve a brief before writing the first draft.");
@@ -66,6 +70,24 @@ Return JSON only: {"blocks": [{"beat": the beat name exactly as written above, "
   const missing = missingDraftTopics(blocks.map(b => b.md).join("\n"),handoff.requiredTopics);
   if (missing.length) throw new Error(`The First Draft left out approved topics: ${missing.join(", ")}. Redo First Draft from the approved Brief.`);
   return { at: Date.now(), handoff, topic, beats: DRAFT_BEATS, blocks, sources: hits.map((h, i) => ({ id: `W${i + 1}`, title: h.title, url: h.url, snippet:h.snippet })), queries, ...(skipped ? { skipped } : {}) };
+}
+
+/* ---------- Stability mode: "What they already know", not a first draft ----------
+   The old first draft is a whole lesson written before research, from the model's own knowledge: in Stability mode
+   that would decide the teaching before the evidence exists (spec: "teach" becomes the Pattern Builder and moves to
+   after research). So the step stays (DESK_IDS, progress, the "youdraft" stop and Research 1's handoff all keep
+   working) but it writes one short block, by code and with no model call: what the audience already knows and does,
+   taken from the approved brief's "What they already know and do" (phase 1), else from the card lines the founder
+   kept. The founder edits it and OKs it as before; research reads it as context, never as the lesson. */
+export const KNOWN_BEAT = "What they already know";
+async function knownNote(c: Ctx) {
+  const s = await snapOf(c), brief = (await approvedResearchBrief(c, s)).brief;
+  if (!brief.trim()) throw new Error("Approve a brief before writing the first draft.");
+  const m = brief.match(/^##\s*What they already know and do[^\n]*\n([\s\S]*?)(?=^##\s|(?![\s\S]))/m);
+  const card = keptCard((await c.get<{ icp?: IcpCard }>("brief"))?.icp, s).filter((x) => ["existing_pattern", "valid_part", "current_existence"].includes(x.key));
+  const md = m?.[1].trim() || card.map((x) => `- **${x.label}** [${x.status}]: ${x.value}`).join("\n")
+    || "The brief doesn't say yet what they already know and do. Write it here in your words: what they do today, and what works about it.";
+  return { at: Date.now(), stability: "note", topic: "", beats: [KNOWN_BEAT], blocks: [{ beat: KNOWN_BEAT, name: KNOWN_BEAT, md }], sources: [], queries: [] };
 }
 
 export const RUNNERS_T: Partial<Record<DeskId, (c: Ctx) => Promise<Record<string, any>>>> = { teach };

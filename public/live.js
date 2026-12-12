@@ -62,6 +62,7 @@
     if (out.culture?.refs || out.parallel?.parallels) R.refs = [...(out.culture?.refs || (R.refs || []).filter((x) => x.mode !== "Parallel")), ...(out.parallel?.parallels || (R.refs || []).filter((x) => /^R1\d\d$/.test(x.id)))];
     if (out.fact?.facts) R.facts = out.fact.facts;
     if (out.counter?.counter) R.counter = out.counter.counter;
+    if (out.angle) { if (out.angle.pattern) PATTERN[key] = out.angle.pattern; else delete PATTERN[key]; } // Stability mode only (phase 3)
     if (out.angle?.angles) { ANGLE_SETS[key] = out.angle.angles; if (typeof out.angle.input === "string") ANGLE_INPUT[key] = out.angle.input.trim(); ANGLE_FLAGS[key] = out.angle.inputFlags || []; }
     if (fresh) CTA_EP[key] ||= {};
     if (out.struct?.cta) CTA_EP[key] = out.struct.cta;

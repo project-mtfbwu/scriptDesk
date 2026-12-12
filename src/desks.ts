@@ -22,6 +22,7 @@ import { wwwText, WWW_RULES } from "./www";
 import { icpCard, stabilityRules, type IcpCard } from "./icp";
 import { CASE_SITES, DOC_SITES, EVIDENCE_ASK, cardValue, evFields, registryText, stabilityContext } from "./stability";
 import { rejectedEvidence, type Register } from "./evidence";
+import { buildPattern } from "./pattern";
 
 /** Same order and ids as the page's DESKS. */
 /** The founder's order: research → dossier (the library of what you kept) → angle → story → assets → script → final. */
@@ -121,6 +122,8 @@ export async function draftText(c: Ctx, snap?: Snap): Promise<string> {
   const s = snap ?? await snapOf(c);
   const txt = (await draftBlocks(c)).map(b => ({ ...b, md: omitExcluded(s,b.md).split("\n").filter(line => !line.trim().startsWith("//")).join("\n") })).filter(b => b.md.trim())
     .map(b => `## ${b.beat}\n${b.md}`).join("\n\n");
+  // Stability mode: the step before research is only a "what they already know" note (teach.ts), never the lesson.
+  if (txt && isStab(c)) return `What the audience already knows and does (the founder's approved note: context for research, not the lesson; the brief's questions decide what to find, and the Pattern Builder builds the lesson after research):\n${txt}`;
   return txt ? `The First draft, as the founder approved it (it decides what the episode says; your job is to find what proves it, makes it real and catches attention, never to change its direction):\n${txt}` : "";
 }
 /** The brief as the founder left it: the Brief desk's rows with the founder's edits, plus the assumptions they kept from the Premise check. */
@@ -1044,6 +1047,9 @@ For Verified, Softened, or Dropped, return an exact passage from the page as "ex
 
 /* ---------- 7. Angle desk ---------- */
 async function angle(c: Ctx) {
+  // Stability mode (phase 3): this slot runs the Pattern Builder instead (spec stage 7), approved at "you1". The page
+  // skips the angle step for every other episode, and off mode never reaches this line, so its angles are unchanged.
+  if (isStab(c)) return { angles: [], pattern: await buildPattern(c), histAt: (await snapOf(c))._at };
   const [p, d, b, r, f] = await Promise.all([c.get<{rows?: [string,string,string][]}>("premise"), c.get<any>("data"), c.get<any>("buyer"), c.get<any>("culture"), c.get<any>("fact")]);
   const facts = (f?.facts ?? []).map((x: any) => `${x.id} [${x.status}] ${x.finding}`).join("\n");
   const s = await snapOf(c), founder = await founderText(c), input = String(s.input ?? "").trim();
