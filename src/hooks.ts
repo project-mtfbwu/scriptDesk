@@ -94,8 +94,9 @@ export function cleanHooks(raw: any, a: { allowed: Set<string>; cases: Set<strin
     const checks = Object.fromEntries(CHECKS.map((k) => { const v = x?.checks?.[k], ok = String(Array.isArray(v) ? v[0] : v?.verdict ?? v ?? "").toUpperCase() === "PASS"; return [k, [ok ? "PASS" : "FAIL", s(Array.isArray(v) ? v[1] : v?.why ?? "", 200)] as Verdict]; })) as Hook["checks"];
     let pickable = !!(founder ? narrator && fline : line);
     // Code checks (they override the model's own verdict).
-    const opening = founder ? narrator.split(/(?<=[.!?])\s+/)[0] : text;
-    const hit = names(founder ? opening : text, terms);
+    // The sub-niche goes in the first sentence: the narrator's interest line, or a single hook's opening.
+    const opening = (founder ? narrator : line).split(/(?<=[.!?])\s+/)[0];
+    const hit = names(opening, terms);
     if (terms.length) checks.subniche = hit ? ["PASS", `names "${hit}" (code check)`] : ["FAIL", `${founder ? "The interest line" : "The hook"} doesn't name the sub-niche (${a.subniche}) (code check).`];
     const frag = fragment(founder ? narrator : line);
     if (frag) { checks.coherence = ["FAIL", `"${frag}" is a fragment: the hook must be one complete thought (code check).`]; }

@@ -2135,6 +2135,8 @@ function stabKept(){
   const rejected = rejectedCitations(ES);
   return evItems().filter(x => x.status === "active" && (!x.ref || ((selOf(x.kind, x.ref) === "use" || ((ES.add || {})[x.kind] || []).some(a => a.id === x.ref)) && !rejected.has(x.ref) && !rejected.has(x.id))));
 }
+/* The kept real cases: Use leads with an active register item (the same rule as the Hook Builder's). */
+const stabCaseIds = () => stabKept().filter(x => x.kind === "leads").map(x => x.id);
 /* The free resource for the comment-keyword CTA: the approved pattern's, else your Story pick. Ready only when the
    channel profile lists it under "Ready to send by comment DM" (the server's review uses the same rule). */
 function stabResource(){
@@ -2149,7 +2151,8 @@ function stabResource(){
 const patternText = A => `## The approved pattern: ${A.name} (a proposed method, not a proven sequence)\n` + (A.items || []).map(x => x.kind === "pstep"
   ? `### ${x.label}: ${x.what}\n- Why: ${x.why}\n- How: ${x.how}\n- Example (${x.exampleSource === "illustration" ? "illustration" : x.exampleSource}): ${x.example}\n- Evidence: ${(x.evidence || []).join(", ") || "none"}\n- Measure: ${x.measure}\n- Fails when: ${x.fails_when}`
   : `### ${x.label}\n${x.value}`).join("\n\n");
-const stabSig = e => JSON.stringify([(ES.approvedPattern || {}).at, (ES.approvedPattern || {}).sig || "", (ES.chosenHook || {}).text || "", (HOOKS[e.key] || {}).at || 0]);
+// Only the pattern and the picked hook: making the hooks again (a new set) doesn't make a new draft over your edits.
+const stabSig = e => JSON.stringify([(ES.approvedPattern || {}).at, (ES.approvedPattern || {}).sig || "", (ES.chosenHook || {}).text || ""]);
 /* Bridges keep to their limit by whole sentences; a bridge with no sentence short enough is left out. */
 function capBridge(text, cap){ const out = []; let n = 0;
   for (const x of String(text || "").split(/(?<=[.!?])\s+/).map(y => y.trim()).filter(Boolean)) { const w = countWords([x]); if (n + w > cap) break; out.push(x); n += w; }
@@ -2174,7 +2177,14 @@ async function writeStability(e, useDeepSeek){
     // (6 edits, +10%), the hook locked, and bridges within their limit. A new pattern or hook writes a new draft.
     const D = ES.stabDraft;
     if (D && D.sig === stabSig(e) && ES.made && (D.blocks || []).length) await updateApprovedDraft(e, {blocks:D.blocks, sources:ES.webSrc || []}, useDeepSeek, handoff);
-    else await stabilityDraft(e, useDeepSeek, handoff);
+    else {
+      // A new draft replaces the script: ask first when you edited it (History keeps your version).
+      const W = ES.writtenBlocks || {}, edited = ES.made && ES.layout.some(n => W[n] != null && (ES.blocks[n] || []).join("\n") !== W[n]);
+      if (edited && !confirm("Your pattern or hook changed. Write a new draft? Your edits stay in History.")) return;
+      // No real case kept: tell the founder before writing; the Writer writes no case beat (the founder's rule).
+      if (!stabCaseIds().length && !confirm("No real case kept yet. Hunt deeper on the Research tab, or OK to write without a case beat.")) return;
+      await stabilityDraft(e, useDeepSeek, handoff);
+    }
   } catch (error) { WRITE_ERR[e.key] = error.message; toast(error.message); }
   finally { delete WRITING[e.key]; render(); }
 }
@@ -2184,7 +2194,7 @@ async function stabilityDraft(e, useDeepSeek, handoff){
   const H = HOOKS[e.key] || {}, map = H.map || [], plan = H.plan || {split:false, parts:[]}, hook = s.chosenHook, cap = bridgeCapOf(s);
   const kept = stabKept(), res = stabResource(), kw = String((CTA_EP[e.key] || {}).kw || "").trim();
   const selected = ["facts","problem","cases","refs","pain","buyer","counter","leads"].flatMap(kind => list(kind).filter(x => !x._drop && !x.ask && selOf(kind, x.id) === "use" && !rejected.has(x.id) && !containsExcluded(x, excluded)).map(x => x.id));
-  const ok = new Set([...kept.map(x => x.id), ...selected]);
+  const ok = new Set([...kept.map(x => x.id), ...selected]), kept0 = kept, caseIds = new Set(kept.filter(x => x.kind === "leads").map(x => x.id));
   const dossier = dosMD(e).split(/\n\s*\n/).filter(p => !citationIds(p).some(id => rejected.has(id)) && !containsExcluded(p, excluded)).join("\n\n");
   const parts = plan.split ? plan.parts.map(p => ({part:p.n, sections:p.sections.map(i => (map[i] || {}).section), seconds:p.seconds})) : null;
   const input = {
@@ -2199,7 +2209,7 @@ The app places the founder's chosen hook first, word for word: never write it or
 Cover these, in the order that tells the story best (a coverage checklist, not one block each), and tag each block's "beat" with one key: ${STAB_COVER.map(([k, l]) => `"${k}" (${l})`).join(", ")}.
 - recognize: enter their existing situation and agree with the valid part of what they already do, before you expand it.
 - gap: why the gap matters now, in their world, as an opportunity; let the "how?" question be felt before it is answered.
-- case: the real, named case: what they did, what happened, its evidence id, and what it can't prove, said aloud (implementation, reported or tested). With no real case in the pattern, say plainly that no named case was found yet; never a stand-in.
+- case: the real, named case: what they did, what happened, its evidence id, and what it can't prove, said aloud (implementation, reported or tested). With no kept case id, write no case block; the app tells the founder. Never a stand-in.
 - method: every approved step, in order, with its why and its example (an illustration said as one).
 - selftest: "will it work for me?": the self-test with the platform's own metric names and the decision rule against their own baseline. No thresholds, no benchmarks.
 - breaks: where it breaks, and what to fix first.
@@ -2237,6 +2247,11 @@ ${JSON.stringify(input)}`;
       const br = stabCites(clean(String(b?.bridge || "")), ok).trim(), kept = capBridge(br, cap);
       if (br && kept !== br) flags.push(`A bridge in "${String(b?.name || beat)}" ran over ${cap} words; ${kept ? "it was cut to whole sentences" : "it was left out"}.`);
       if (kept) md += `\n\n${kept}`;
+      if (key === "case") { // the case beat must cite a kept case, and carry what that source can't prove (off-mic)
+        const cid = citationIds(md).find(x => caseIds.has(x)), reg = cid && kept0.find(x => x.id === cid);
+        if (!cid) flags.push(`The case block "${String(b?.name || "Case")}" cites no kept case id: replace it with a real case or cut it.`);
+        else md += `\n// Can't prove: ${String(reg.doesnt_support || "not stated in the register: check the source").trim()}`;
+      }
       blocks.push({id:id++, beat:(STAB_COVER.find(([k]) => k === beat) || [, String(b?.beat || "Beat")])[1], name:String(b?.name || "Beat").slice(0, 40), md});
     }
   });
@@ -2280,7 +2295,7 @@ function stabDraftNotes(e){
     ${F.length ? `<ul class="note" style="margin:6px 0 0">${F.map(f => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}</div>`;
 }
 /* The Stability polish rules, added to the Writer's update pass (spec stage 10) in Stability mode only. */
-const stabPolishRules = s => ` Stability mode: the opening is the founder's chosen hook, and each part's own hook: never patch them; return "hooks": []. Never rewrite a founder-approved line. You may add a missing context bridge (the why that makes the next idea understandable), up to ${bridgeCapOf(s)} words per beat. Never add a claim without its source id; cite only ids already in the script or in "selected". Keep the comment-keyword CTA as it is.`;
+const stabPolishRules = s => ` Stability mode: ignore the alternative-openings request above. Kept evidence you may cite, and use to resolve a [confirm: …] mark: ${JSON.stringify(stabKept().map(x => ({id:x.id, finding:x.finding, supports:x.supports})))}. The opening is the founder's chosen hook, and each part's own hook: never patch them; return "hooks": []. Never rewrite a founder-approved line. You may add a missing context bridge (the why that makes the next idea understandable), up to ${bridgeCapOf(s)} words per beat. Never add a claim without its source id; cite only ids already in the script, in "selected", or in the kept evidence above. Keep the comment-keyword CTA as it is.`;
 
 /* ---------- The QC review (spec stage 11): runs with Packaging; suggests only ---------- */
 function stabReviewPanel(){
@@ -3418,7 +3433,7 @@ async function updateApprovedDraft(e, approved, useDeepSeek = false, handoff = a
   const current = draftSnapshot(s).blocks, last = s.writtenBlocks;
   const originals = new Map(approved.blocks.map(b => [b.id,b]));
   const locked = new Set(last ? current.filter(b => last[b.id] !== b.md).map(b => b.id) : []);
-  if (e.stability) { for (const b of current) if (s.defs?.[b.id]?.hookLock) locked.add(b.id); for (const x of stabKept()) allowed.add(x.id); } // Stability polish: hooks locked; kept E-ids citable
+  if (e.stability) { for (const b of current) if (s.defs?.[b.id]?.hookLock) locked.add(b.id); for (const x of stabKept()) { allowed.add(x.id); proofIds.add(x.id); } } // Stability polish: hooks locked; kept E-ids citable and clear [confirm:] marks
   const base = last ? current.map(b => !locked.has(b.id) ? originals.get(b.id) || b : b) : approved.blocks;
   const beats = (handoff.story?.beats || []).map(beat => ({...beat,line:staleDossier ? "" : clean(beat.line)}));
   const blocks = base.map(b => ({...b,md:clean(b.md.replace(/^[ \t]*\/\/ visual: [-\w]+ · [^\n]*$/gim,""))})).filter(b => b.md);
@@ -3508,6 +3523,7 @@ async function writeFromDossier(e, useDeepSeek = false){
   }
 }
 async function draftBlock(n, brief, o = {}){
+  if (stabEp() && def(n).hookLock) { toast("This is your chosen hook: it stays word for word."); return; }
   const i = ES.layout.indexOf(n), prev = ES.layout[i - 1], next = ES.layout[i + 1];
   const txt = k => k == null ? "(none)" : `${def(k).name}:\n${spoken(ES.blocks[k] || [])}`;
   const FF = FOUND_FOR[state.ep] || {}, gapF = f => /^facts:GAP/.test(FF["facts:" + f.id] || "") ? 0 : 1; // facts found for a gap first
@@ -4796,7 +4812,8 @@ function openForm(title, fields, o){
 }
 const busy = (b, on, label) => { if (b) { b.disabled = on; if (label) b.textContent = label; } };
 function editProfile(){ const c = CHANNEL;
-  openForm(`Edit the ${state.ch} profile`, [["name","Channel name","text",c.name],["northStar","North Star","text",c.northStar],["position","Position","area",c.position],["message","Channel message","area",c.message],["icp","Who we talk to (one per line)","list",c.icp],["notIcp","Not for (one per line)","list",c.notIcp],["voice","Voice","area",c.voice],["ctas","CTAs, one per line: LEAD: the action","list",c.ctas],["dmReady","Ready to send by comment DM (Stability mode): one free resource per line, only once it exists and comment-to-DM delivery is set up","list",c.dmReady || []]], {submit:(v, s) => {
+  openForm(`Edit the ${state.ch} profile`, [["name","Channel name","text",c.name],["northStar","North Star","text",c.northStar],["position","Position","area",c.position],["message","Channel message","area",c.message],["icp","Who we talk to (one per line)","list",c.icp],["notIcp","Not for (one per line)","list",c.notIcp],["voice","Voice","area",c.voice],["ctas","CTAs, one per line: LEAD: the action","list",c.ctas], ...(c.dmReady !== undefined || EPISODES.some(e => e.stability) ? [["dmReady","Ready to send by comment DM (Stability mode): one free resource per line, only once it exists and comment-to-DM delivery is set up","list",c.dmReady || []]] : [])], {submit:(v, s) => {
+    if (v.dmReady && !v.dmReady.length && c.dmReady === undefined) delete v.dmReady; // phase 4: never save an empty list on a channel that never set one
     const {name, ...profile} = {...v, ctas:v.ctas.map(l => { const m = l.match(/^(LEAD|SELL|SCALE)\s*[:·-]\s*(.+)$/i); return m ? [m[1].toUpperCase(), m[2].trim()] : ["LEAD", l]; })};
     const done = () => { Object.assign(CHANNEL, profile, name ? {name} : {}); s.remove(); render(); };
     if (!chApi) { done(); toast("Saved in the prototype only."); return; }

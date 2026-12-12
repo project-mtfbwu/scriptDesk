@@ -6,7 +6,7 @@
 // new desk id. The page shows it on the Final tab; "Review again" reruns the Packaging desk.
 //
 // The gate: spec stage 11's nine checks and the 24P_02 §16 quality questions, merged into the 20 below (the founder's
-// hook rules first). Six of them are checked by code, not by the model, because code can be sure: the hook word for
+// hook rules first). Five of them are checked by code, not by the model, because code can be sure: the hook word for
 // word, kept evidence ids, unsourced numbers, open placeholders, the CTA's readiness, and the length plan.
 // Cost: ONE Haiku call (spec: stage 11 on Haiku), no JSON retry. Opus isn't used, so no Opus cost guard is needed.
 
@@ -30,12 +30,12 @@ export const GATE: [n: number, check: string, by: "editor" | "code"][] = [
   [7, "Enough context for the next idea: each bridge explains the why, not filler", "editor"],
   [8, "Nested curiosity: the HOW is felt as a question before the method answers it", "editor"],
   [9, "Gap → mechanism → method: each link is explained, not just asserted", "editor"],
-  [10, "A real, named case: what they did, what happened, and what it can't prove (implementation vs result)", "editor"],
+  [10, "A real, named case: what they did, what happened, and what it can't prove (implementation vs result), and whether it fits this ICP's market (a foreign case says so)", "editor"],
   [11, "Every claim carries a kept evidence id, and the source proves what it is used for", "code"],
   [12, "No number, result or promise without a source id; no invented benchmark", "code"],
   [13, "The method is complete: they can do it without buying anything", "editor"],
   [14, "Self-test with the platform's own metric names and a rule against their own baseline", "editor"],
-  [15, "Where it breaks: limits, failure signs and what to fix first", "editor"],
+  [15, "Where it breaks: limits, failure signs and what to fix first; and every visual named in the script is one we have the rights to show", "editor"],
   [16, "Two paths: DIY, or help, with a checklist to judge any provider", "editor"],
   [17, "CTA: comment keyword + a named resource (never \"a secret\"); pending until it's ready", "code"],
   [18, "The audience is the protagonist; no credentials or years on screen", "editor"],

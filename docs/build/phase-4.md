@@ -93,3 +93,36 @@ $0. Every model call in testing was faked; the local AI binding refuses calls wi
 - The QC review uses Haiku, not Opus (cost: $0 guard not needed; the spec allows any independent model). The Opus cost guard and `[no retry]` marker therefore don't apply.
 - The "brief's 20-item quality gate" was assembled from the sources (see Decisions), since no list of 20 exists word for word.
 - The hook is picked on the Story tab rather than on a separate stage-8 screen, to reuse the existing card pattern and the you3 checklist.
+
+## Fix round (QC verdict FIX, `docs/build/phase-4-qc.md`)
+
+### Fixed
+- **I1, remaking the hooks no longer wipes the founder's edits.** `stabSig` is now only the pattern's `at` and `sig` plus the chosen hook's text, so a new hook set alone keeps later runs as polish runs. When a full redraft would replace a script the founder edited (any block differing from `writtenBlocks`), `writeStability` asks first: "Your pattern or hook changed. Write a new draft? Your edits stay in History." Cancel changes nothing.
+- **I2, no kept case means the founder is told before writing.** `writeStability` asks "No real case kept yet. Hunt deeper on the Research tab, or OK to write without a case beat." before a new draft when no kept case exists. A kept case is a `leads` Use card with an active register item (`stabCaseIds`). The Writer prompt now says "With no kept case id, write no case block; the app tells the founder." In code, a `case` block that cites no kept case E-id is flagged in the draft notes. A case block that cites one gets an off-mic `// Can't prove: <the register's doesn't-support text>` line.
+- **I3, kept E-ids count as proof in Stability polish runs.** Kept E-ids are added to `proofIds`, so a patch citing one can clear a `[confirm:]` mark. The polish rules also list the kept evidence (id, finding, supports) and tell the model to ignore the shared alternative-openings request (QC M5).
+- **I4, an empty `dmReady` is never saved on a channel that never set one.** The field is shown only when the channel already has `dmReady` or a Stability episode exists. On submit, an empty list is dropped when the channel never set one. Off mode, the profile form and its request body are therefore unchanged, so the stored profile and the chdraft prompt are too.
+- **Also fixed:**
+  - `draftBlock` refuses the locked hook (QC M1).
+  - The gate's check 10 now asks whether the case fits this ICP's market, and check 15 whether every visual named is one we have rights to show (QC M8).
+  - The single-hook sub-niche check reads the first sentence only (QC M6).
+  - The review comment now says five code checks (QC M7).
+
+### Re-verification
+- `npx tsc --noEmit`: clean. The page's inline scripts parse.
+- **Off mode, page.** ddbe589 and the current page were served side by side on local state copies. Every tab of all 9 local episodes and the channel page hashed identically. **The real form-to-request path** was tested: the profile form was opened and submitted as it stands, with the save stubbed to capture the request body. The form HTML and the request body were identical, with no `dmReady`.
+- **Off mode, server.** I rebuilt the scratch harness against ddbe589. It covered `struct`, `pack`, the sample route (ask, writer update, a "Stability script draft" prompt on an off episode), and the channel save. The save was fed the **captured form body** and followed by "Draft from my description" on the same channel. All were **IDENTICAL**, including the stored profile and the chdraft prompt.
+- **Stability, page.** These were run in memory, with the commit, sampler and confirm stubbed, so nothing was saved.
+  - The Form shows the field. Submitted empty it sends no `dmReady`; submitted with a value it sends it.
+  - `stabSig` stays the same across a new hook set.
+  - A redraft over an edit asks first and makes no model call on Cancel. With no kept case, it asks before writing.
+  - A case block with no kept case id is flagged. One with E050 gets `// Can't prove: …`.
+  - A polish patch that replaces `[confirm: needs a kept source id]` with `[E050]` is accepted, and the polish prompt lists E050.
+- **Stability, server:** the gate text carries the market-fit and visual-rights checks; the single hook "Big win. On Amazon…" now fails sub-niche (the first sentence names none).
+- Real model spend: $0. The temporary worktree, state copies and launch entry were removed.
+
+### Still open (QC minor items, not fixed)
+- **M2:** part openers' hooks are locked but not run through the number, fragment or sub-niche checks (the review's check 12 catches unsourced numbers later). The model's part count is followed even when it differs from the plan.
+- **M3:** an edited hook becomes pickable even with an unsourced number. The founder owns his words; the review catches it after writing.
+- **M4:** the bridge limit is enforced per block, not per beat across blocks, and the "ran over" flag can misfire on whitespace. Note: in Stability the per-patch growth cap in polish runs is the bridge limit for every patch (40 by default, stricter than off mode's 70).
+- **M9:** "Make the hooks again" reruns the whole Story desk (the CB previews too), and "Review again" reruns Packaging (new titles). Both are Haiku.
+- Duplicated rules that could drift: the CTA-ready matcher (page and `review.ts`) and the number regex (`STAB_NUM` and `BENCH`/`RESULT`).
