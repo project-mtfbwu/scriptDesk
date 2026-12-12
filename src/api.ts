@@ -24,6 +24,7 @@ import { ICP_FIELDS, ICP_STATUS, cleanConflicts, cleanFields, deleteSheet, draft
 import { ICP_BUDGET, researchSheet } from "./icpresearch";
 import { afterApproval, decideProposal, listProposals, proposeIcpUpdates } from "./learnloop";
 import { freshDays, freshMonths, listLibrary, removeLibraryItem } from "./libraries";
+import { cleanSpine } from "./spine";
 import { rejectedEvidence, type Register } from "./evidence";
 import { istDay, json } from "./util";
 
@@ -528,6 +529,9 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
     const P = ["northStar", "position", "message", "icp", "notIcp", "voice", "ctas", "formulas", "about", "dmReady", "anchors"];
     if (b.profile) for (const k of P) if (b.profile[k] !== undefined) profile[k] = b.profile[k];
     if (b.profile?.freshMonths !== undefined) profile.freshMonths = freshMonths({ freshMonths: b.profile.freshMonths });
+    // spine (Stability mode, phase 4b): "oas" | "pgs". Only a valid value is ever saved; a channel that never set it keeps
+    // the code default (PGS → pgs), so no empty field is written onto an existing channel.
+    if (b.profile?.spine !== undefined) { const v = cleanSpine(b.profile.spine); if (v) profile.spine = v; }
     if (b.lens !== undefined) { if (b.lens) profile.lens = b.lens; else delete profile.lens; }
     if (b.name && String(b.name).trim()) await env.DB.prepare("UPDATE channels SET name = ? WHERE key = ?").bind(String(b.name).trim().slice(0, 80), chKey).run();
     if (typeof b.autoOpus === "boolean") profile.autoOpus = b.autoOpus;

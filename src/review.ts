@@ -19,6 +19,8 @@ import { approvedPatternMd, RESULT } from "./pattern";
 import { memoryText } from "./memory";
 import { examplesText, recallExamples } from "./examples";
 import { SPLIT_OVER, WPS } from "./hooks";
+import { GOV_CAVEAT, GOV_COVER, GOV_DATA, ILLUS_LABEL, PGS_SPINE, spineOf, type Spine } from "./spine";
+import { pgsPromise } from "./headlines";
 
 /** The quality gate (20 checks). "code" checks are decided by code; the editor still reads them. */
 export const GATE: [n: number, check: string, by: "editor" | "code"][] = [
@@ -43,6 +45,24 @@ export const GATE: [n: number, check: string, by: "editor" | "code"][] = [
   [19, "Voice: ACOS unchanged, the founder's calibration and lines kept, plain American English, no agency phrasing", "editor"],
   [20, "Optimism and length: they leave with a way forward; fully developed, and split into ~90s parts when over 3 minutes", "code"],
 ];
+/** Phase 4b: the gate on the PGS spine. Same 20 numbers, so the page and history read it the same way; the case,
+ *  "where it breaks" and "two paths" checks become the PGS spine's own beats (no PGS episode fails for leaving them out).
+ *  Checks 10, 15 and 16 gain code halves: the inclusive "we", who official data covers, and no promise. */
+const PGS_ROWS: Record<number, [check: string, by: "editor" | "code"]> = {
+  1: ["Hook first: a question about their aspiration, in their world, then the founder's curious-friend line (an affirmation and an invitation, worded fresh); one complete thought (a question counts); no fragments", "editor"],
+  3: ["The hook is in their world (the sub-niche or who they are), and the script pays off the question it asked", "editor"],
+  6: ["Recognition and agreement: what we usually do, why it's understandable, then \"one more interesting way…\", the reverse question", "editor"],
+  8: ["Nested curiosity: the reverse question is felt before the worked example answers it", "editor"],
+  9: ["Discovery: a concrete worked example with steps they can do now, ending on the pattern they discover", "editor"],
+  10: ["Inclusive voice: \"we / most of us\", a curious friend beside them, never a lecture. No case, breaks or paths beat is required; a kept real case sits inside Discovery or Validation and says what it can't prove", "code"],
+  14: ["Validation: the pattern is checked against the courses and official data, comparing what each option could help them achieve, not rankings", "editor"],
+  15: ["Limits are hedged with might / could; official data says who the figures cover (for example LEO); every visual named is one we have the rights to show", "code"],
+  16: ["Solution: it puts everything together, then the possibility within their reach; no promise of admission, visas, scholarships or jobs", "code"],
+  17: ["CTA: \"Comment KEYWORD to get the [named resource]\" plus a warm close (never \"a secret\"); pending until it's ready", "code"],
+  19: ["Voice: ACOS unchanged, PGS's knowledgeable friend (Friends + HIMYM), conversational discovery, the founder's lines kept, plain American English", "editor"],
+};
+/** The gate for a channel's spine. OAS gets GATE unchanged. */
+export const gateFor = (spine: Spine): typeof GATE => spine === "pgs" ? GATE.map(([n, check, by]) => PGS_ROWS[n] ? [n, ...PGS_ROWS[n]] : [n, check, by]) : GATE;
 export type ReviewRow = { n: number; check: string; by: "editor" | "code"; verdict: "PASS" | "REVISE"; line: string; fix: string };
 export type Review = { at: number; model: string; examples: boolean; rows: ReviewRow[]; error?: string };
 
@@ -61,7 +81,7 @@ export function ctaReadyFor(ch: any, resource: string): boolean {
 }
 
 /** The six code checks. Pure, so the harness can test them. */
-export function codeChecks(a: { blocks: { name: string; md: string }[]; hook: string; allowed: Set<string>; rejected: Set<string>; ctaReady: boolean }): Map<number, Omit<ReviewRow, "n" | "check" | "by">> {
+export function codeChecks(a: { blocks: { name: string; md: string }[]; hook: string; allowed: Set<string>; rejected: Set<string>; ctaReady: boolean; spine?: Spine }): Map<number, Omit<ReviewRow, "n" | "check" | "by">> {
   const out = new Map<number, Omit<ReviewRow, "n" | "check" | "by">>();
   const all = a.blocks.map((b) => b.md).join("\n\n"), talk = spoken(all);
   // 2: the chosen hook, word for word, at the very start.
@@ -76,8 +96,9 @@ export function codeChecks(a: { blocks: { name: string; md: string }[]; hook: st
   const naked = talk.split(/(?<=[.!?])\s+|\n/).filter((x) => (BENCH.test(x) || RESULT.test(x)) && !/\[[A-Z]{1,2}\d+\]/.test(x));
   out.set(12, naked.length ? { verdict: "REVISE", line: naked[0].trim().slice(0, 200), fix: `${naked.length} line${naked.length > 1 ? "s carry" : " carries"} a number or result with no source id. Cite a kept id or cut the number.` } : { verdict: "PASS", line: "", fix: "" });
   // 17: the comment-keyword CTA, a named resource, and its readiness.
-  const cta = a.blocks.find((b) => /\bcomment\b/i.test(spoken(b.md)) && /\bsend you\b/i.test(spoken(b.md)));
-  out.set(17, !cta ? { verdict: "REVISE", line: "", fix: "Add the comment-keyword CTA: \"Comment KEYWORD and we'll send you the [named resource].\"" }
+  const pgs = a.spine === "pgs";
+  const cta = a.blocks.find((b) => /\bcomment\b/i.test(spoken(b.md)) && (pgs ? /\b(?:to get|send you)\b/i : /\bsend you\b/i).test(spoken(b.md)));
+  out.set(17, !cta ? { verdict: "REVISE", line: "", fix: pgs ? "Add the comment-keyword CTA: \"Comment KEYWORD to get the [named resource].\" plus a warm close." : "Add the comment-keyword CTA: \"Comment KEYWORD and we'll send you the [named resource].\"" }
     : /\bsecret\b/i.test(cta.md) ? { verdict: "REVISE", line: spoken(cta.md).trim(), fix: "Name the actual resource; never \"a secret\"." }
     : !a.ctaReady ? { verdict: "REVISE", line: spoken(cta.md).trim().split("\n")[0], fix: "Pending: the resource or comment-to-DM delivery isn't marked ready in the channel profile. Hold this CTA until both exist." }
     : { verdict: "PASS", line: spoken(cta.md).trim().split("\n")[0], fix: "" });
@@ -88,16 +109,31 @@ export function codeChecks(a: { blocks: { name: string; md: string }[]; hook: st
   // Open placeholders block approval anyway; say so here too (folded into 12).
   const open = all.match(/\[(?:confirm|needs source|needs research|your story)[^\]]*\]/i);
   if (open && out.get(12)!.verdict === "PASS") out.set(12, { verdict: "REVISE", line: open[0], fix: "Resolve the open placeholder before approval." });
+  // Example numbers (phase 4b): shown on screen labelled illustrative, and never without their exclusions note.
+  const illus = a.blocks.find((b) => b.md.includes(ILLUS_LABEL) && !/Leaves out:/i.test(b.md));
+  if (illus && out.get(12)!.verdict === "PASS") out.set(12, { verdict: "REVISE", line: illus.md.split("\n")[0], fix: "These example numbers need their exclusions note (what they leave out) before they go on screen." });
+  if (pgs) {
+    const said = talk.split(/(?<=[.!?])\s+|\n/), ctaTalk = cta ? spoken(cta.md) : "";
+    // 10: the inclusive "we / most of us" (the recognition beat says what WE usually do).
+    const we = /\bmost of us\b|\bwe\b/i.test(talk.replace(ctaTalk, ""));
+    out.set(10, we ? { verdict: "PASS", line: "", fix: "" } : { verdict: "REVISE", line: "", fix: "Say the recognition in the inclusive \"we / most of us\": what we usually do, and why that's understandable." });
+    // 15: official graduate outcomes data says who the figures cover.
+    const gov = said.find((x) => GOV_DATA.test(x)), covered = gov && a.blocks.some((b) => GOV_DATA.test(spoken(b.md)) && GOV_COVER.test(spoken(b.md)));
+    out.set(15, gov && !covered ? { verdict: "REVISE", line: gov.trim().slice(0, 200), fix: GOV_CAVEAT } : { verdict: "PASS", line: "", fix: "" });
+    // 16: no promise of admission, visas, scholarships or jobs.
+    const pro = said.map((x) => [x, pgsPromise(x)] as const).find(([, p]) => p);
+    out.set(16, pro ? { verdict: "REVISE", line: pro[0].trim().slice(0, 200), fix: `"${pro[1]}" is a promise PGS never makes. Hedge it with might / could, or cut it.` } : { verdict: "PASS", line: "", fix: "" });
+  }
   return out;
 }
 
-const PROMPT = (channel: string) => `You are an independent editor (Stability mode QC). You did not write this script. Compare it with the founder's approved episodes and the founder's corrections when given.
+const PROMPT = (channel: string, spine: Spine = "oas") => `You are an independent editor (Stability mode QC). You did not write this script. Compare it with the founder's approved episodes and the founder's corrections when given.
 ${stabilityRules(channel)}
 ${TRUTH} ${PLAIN}
 Lines starting with // are production notes, not spoken. Tags like [E004] or [F2] are off-mic source ids.
 Report every check below, PASS or REVISE. For REVISE give the exact line from the script (copied) and the fix, as one concrete suggestion in the founder's direction. Never rewrite the script. Suggest only. Be strict: a vague PASS helps nobody.
-Checks:
-${GATE.map(([n, t]) => `${n}. ${t}`).join("\n")}
+${spine === "pgs" ? `${PGS_SPINE}\n${GOV_CAVEAT}\nExample numbers marked "${ILLUS_LABEL}" are on-screen illustrations: never a claim, and they must carry their exclusions note.\n` : ""}Checks:
+${gateFor(spine).map(([n, t]) => `${n}. ${t}`).join("\n")}
 Return JSON only: {"rows": [{"n": number, "verdict": "PASS"|"REVISE", "line": "the exact line, or \\"\\"", "fix": "one suggestion, or \\"\\""}]} with all 20.`;
 
 /** Runs the review on the script sent to Final. Called by the Packaging desk in Stability mode. */
@@ -109,7 +145,8 @@ export async function reviewScript(c: Ctx, sn: Snap, sc: { text: string; blocks:
   const rejected = new Set<string>((reg?.items ?? []).filter((x: any) => x.ref && skipped.has(x.ref)).map((x: any) => x.id));
   const hook = String(sn.chosenHook?.text ?? "");
   const ctaReady = ctaReadyFor(c.ch, String(sn.stabDraft?.resource ?? ""));
-  const code = codeChecks({ blocks: sc.blocks, hook, allowed, rejected, ctaReady });
+  const spine = spineOf(c.ch, c.ep.channel);
+  const code = codeChecks(spine === "pgs" ? { blocks: sc.blocks, hook, allowed, rejected, ctaReady, spine } : { blocks: sc.blocks, hook, allowed, rejected, ctaReady });
   const subniche = cardValue(b?.icp, sn, "sub_niche") || b?.icp?.sheetName || "";
   const memory = await memoryText(c.env, c.ep.channel, `${c.ep.title}\n${sc.text.slice(0, 1500)}`, { selfKey: c.ep.key, scripts: 2 }).catch(() => "");
   // Phase 6: the founder's before/after corrections on earlier Stability episodes (journey memory examples).
@@ -123,11 +160,11 @@ export async function reviewScript(c: Ctx, sn: Snap, sc: { text: string; blocks:
     ...(fixes ? [fixes.slice(0, 4000)] : []),
     `The script:\n${sc.text.slice(0, 30000)}`,
   ].join("\n\n");
-  const r = await complete(c.env, { episode: c.ep.key, what: "stability review", model: c.env.MODEL_CHECK, maxTokens: 4000, exact: true, system: PROMPT(c.ep.channel), user });
+  const r = await complete(c.env, { episode: c.ep.key, what: "stability review", model: c.env.MODEL_CHECK, maxTokens: 4000, exact: true, system: PROMPT(c.ep.channel, spine), user });
   const raw = r.cut ? null : parseJson<{ rows?: any[] }>(r.text);
   if (!raw) throw new Error(`The review's answer ${r.cut ? "was cut off" : "wasn't valid JSON"}. Click Review again.`);
   const byN = new Map((Array.isArray(raw.rows) ? raw.rows : []).map((x: any) => [Number(x?.n), x]));
-  const rows: ReviewRow[] = GATE.map(([n, check, by]) => {
+  const rows: ReviewRow[] = gateFor(spine).map(([n, check, by]) => {
     const m: any = byN.get(n) ?? {}, k = code.get(n);
     const ed = { verdict: (String(m.verdict ?? "").toUpperCase() === "PASS" ? "PASS" : "REVISE") as ReviewRow["verdict"], line: String(m.line ?? "").slice(0, 300), fix: String(m.fix ?? "").slice(0, 400) };
     // A code check wins when it fails; when it passes, the editor's REVISE still shows (it may see what code can't).

@@ -26,6 +26,7 @@ import { BASELINE_RULE, PLAIN, TRUTH, approvedResearchBrief, channelText, dossie
 import { snapOf, stabDossier, type Snap } from "./desks2";
 import type { Register } from "./evidence";
 import { freshDays, libraryPatterns } from "./libraries";
+import { ILLUS_LABEL } from "./spine";
 
 const OPUS = "anthropic/claude-opus-5.5";
 /** The per-build cap (spec: about $0.15–0.40 an episode on Opus). The estimate is the worst case, not the usual cost. */
@@ -46,11 +47,16 @@ export type Pattern = {
   limitations: string[]; worksheet: { title: string; columns: string[] }; pro_checklist: string[];
   commercial: { diy: string; resource: { title: string; readiness: "exists" | "to make" }; course_or_service: string };
   higher_stability: string; open_questions: string[];
+  /** Phase 4b: example numbers (a comparison table or calculator), kept as on-screen illustrations, never evidence.
+   *  Present only when the builder made one, so a pattern without any is unchanged. */
+  illustrations?: Illustration[];
   /** What code removed or relabelled, for the founder to see. */
   flags: string[];
 };
+/** Example numbers: shown on screen labelled "Illustrative, not real outcomes", with what they leave out. */
+export type Illustration = { title: string; md: string; exclusions: string };
 /** What the page saves in the History snapshot when the founder approves at "you1" (phase 4's Writer reads this). */
-export type ApprovedPattern = { at: number; name: string; status: "proposed"; sig?: string; items: { kind: "pattern" | "pstep"; label: string; [field: string]: unknown }[] };
+export type ApprovedPattern = { at: number; name: string; status: "proposed"; sig?: string; items: { kind: "pattern" | "pstep" | "illus"; label: string; [field: string]: unknown }[] };
 
 const s = (v: unknown, max = 1200) => String(v ?? "").replace(/\s+\n/g, "\n").trim().slice(0, max);
 const arr = (v: unknown, max = 12) => (Array.isArray(v) ? v : []).map((x) => s(x, 400)).filter(Boolean).slice(0, max);
@@ -141,6 +147,15 @@ export function cleanPattern(raw: any, a: { allowed: Set<string>; caseRows: Map<
     if (!ev.length) { if (x?.concern) flags.push(`A concern about your method had no kept evidence, so it was left out: "${s(x.concern, 80)}"`); return []; }
     return [{ concern: text(x?.concern, "Concern", 400), evidence: ev }];
   });
+  // Example numbers (phase 4b): kept with their numbers (they are illustrations, so no evidence ids), never stripped
+  // like a claim. Each must carry its exclusions note; one without it is kept but flagged, and the page won't approve
+  // it until the founder adds the note.
+  const illustrations: Illustration[] = (Array.isArray(raw?.illustrations) ? raw.illustrations : []).slice(0, 2).map((x: any, i: number) => {
+    const md = String(x?.md ?? "").replace(/\s*[\[(]?\bE\d{3,4}\b[\])]?/gi, "").replace(/\r/g, "").split("\n").map((l) => l.trimEnd()).filter((l) => l.trim()).slice(0, 14).join("\n").slice(0, 1500);
+    const ex = s(x?.exclusions, 400);
+    if (md && !ex) flags.push(`Example numbers ${i + 1}: no exclusions note (what the numbers leave out). Add one before you approve it.`);
+    return { title: s(x?.title, 120) || `Example numbers ${i + 1}`, md, exclusions: ex };
+  }).filter((x: Illustration) => x.md);
   const howBuilt = a.founderGiven ? text(raw?.founder_method?.how_built_on, "Your method", 800) : "";
   if (a.founderGiven && !steps.some((x) => x.from === "founder")) flags.push(`No step builds on your method: no step is marked as yours${howBuilt ? "" : " and the builder didn't say how it keeps your method"}. Check the steps against "Your method" before you approve.`);
   return {
@@ -155,6 +170,7 @@ export function cleanPattern(raw: any, a: { allowed: Set<string>; caseRows: Map<
     pro_checklist: arr(raw?.pro_checklist, 10).map((x) => text(x, "Pro checklist", 300)).filter(Boolean),
     commercial: { diy: text(raw?.commercial?.diy, "DIY", 800), resource: { title: resTitle, readiness: named && (res?.readiness === "exists") ? "exists" : "to make" }, course_or_service: offer },
     higher_stability: text(raw?.higher_stability, "Higher stability", 600), open_questions: arr(raw?.open_questions, 8).map((x) => text(x, "Open questions", 400)).filter(Boolean),
+    ...(illustrations.length ? { illustrations } : {}),
     flags: [...new Set(flags)].slice(0, 30),
   };
 }
@@ -174,8 +190,9 @@ Stage 4, the complete solution: an actionable framework, 3–8 steps. For every 
 Examples: a real example must cite the kept evidence id it comes from ("source": "E004"). Anything else is "source": "illustration" and must read as an illustration (a made-up shop or product, no named brand, no numbers that look like results).
 Stage 5, validate: the most relevant real case from the Case hunter ids you were given, and what it shows (the code adds its class: implementation, reported result or tested result). If none fits, return no cases. Give the viewer a way to test it themselves, using the KPI desk's metric names and test tool. The decision rule compares to their own baseline. Never invent benchmarks, statistics or guaranteed outcomes.
 Stage 6, commercial application: the complete DIY route · a checklist for judging professional help (useful even if they hire someone else) · one downloadable resource (worksheet or tracker; "readiness": "exists" only if the founder or the channel profile names it, else "to make") · the relevant course or service, ONLY if the channel profile's CTAs name it (else ""). The audience's achievement is the objective; our product is optional.
+Example numbers: when a simple worked comparison or calculator would help the viewer see the pattern (for example the cost, salary and savings of two options side by side), put it in "illustrations", never in a step: round, clearly made-up numbers, as a small Markdown table or a few calculator lines, each with "exclusions" (what the simplified numbers leave out, for example loan interest, lost income, time out of work, currency changes). They are shown on screen labelled "Illustrative, not real outcomes", never said as fact, never in a hook or headline. Return [] when none would help.
 Cite evidence only with the E-ids listed under "Evidence you may cite". Do not write dialogue, hooks or headlines. Be concise: short plain sentences.
-Return JSON only: {"founder_method": {"summary": the founder's method in their words, or "" if none, "how_built_on": how the pattern keeps and extends it, "concerns": [{"concern", "evidence": ["E…"]}]}, "knowledge_gap", "pattern_name": 2–6 words, "summary": 2–3 sentences, "mechanism": {"text", "evidence": ["E…"]}, "steps": [{"what", "why", "how", "example": {"text", "source": "E…" or "illustration"}, "evidence": ["E…"], "measure", "fails_when", "from": "founder"|"research"|"ours"}], "cases": [{"id": "E…", "shows": what it shows for this pattern and what it doesn't}], "validation": {"self_test", "decision_rule"}, "limitations": [".."], "worksheet": {"title", "columns": [".."]}, "pro_checklist": [".."], "commercial": {"diy", "resource": {"title", "readiness": "exists"|"to make"}, "course_or_service"}, "higher_stability", "open_questions": [".."]}`;
+Return JSON only: {"founder_method": {"summary": the founder's method in their words, or "" if none, "how_built_on": how the pattern keeps and extends it, "concerns": [{"concern", "evidence": ["E…"]}]}, "knowledge_gap", "pattern_name": 2–6 words, "summary": 2–3 sentences, "mechanism": {"text", "evidence": ["E…"]}, "steps": [{"what", "why", "how", "example": {"text", "source": "E…" or "illustration"}, "evidence": ["E…"], "measure", "fails_when", "from": "founder"|"research"|"ours"}], "cases": [{"id": "E…", "shows": what it shows for this pattern and what it doesn't}], "validation": {"self_test", "decision_rule"}, "limitations": [".."], "worksheet": {"title", "columns": [".."]}, "pro_checklist": [".."], "commercial": {"diy", "resource": {"title", "readiness": "exists"|"to make"}, "course_or_service"}, "higher_stability", "open_questions": [".."], "illustrations": [{"title", "md", "exclusions"}]}`;
 
 /** The episode context counts as a method only when it reads like one (a list, steps, "I do / I use…"), not just because
  *  it exists: the context is often a one-line topic note. */
@@ -248,6 +265,8 @@ export async function buildPattern(c: Ctx): Promise<Pattern> {
   catch (e) { const m = String((e as Error)?.message ?? e); throw new Error(m.startsWith(NO_RETRY) ? m : `${NO_RETRY} ${m}`); }
 }
 
+/** Example numbers as a later desk reads them: always labelled, always with what they leave out. */
+export const illusMd = (x: Record<string, unknown>) => `### Example numbers: ${String(x.title ?? "")} (${ILLUS_LABEL}: shown on screen only, never said as fact, never in a hook or headline)\n${String(x.md ?? "")}\nLeaves out: ${String(x.exclusions ?? "") || "[confirm: what these numbers leave out]"}`;
 /** The approved pattern as Markdown for a later desk (phase 4: hooks, Writer), or "" when it isn't approved or the
  *  pattern was rebuilt after the approval. Read-only: it never changes the pattern. */
 export function approvedPatternMd(snap: Snap, pattern: Pattern | null | undefined): string {
@@ -255,6 +274,7 @@ export function approvedPatternMd(snap: Snap, pattern: Pattern | null | undefine
   if (!a?.items?.length || !pattern || a.at !== pattern.at) return "";
   const line = (x: ApprovedPattern["items"][number]) => x.kind === "pstep"
     ? `### ${x.label}: ${x.what}\n- Why: ${x.why}\n- How: ${x.how}\n- Example (${x.exampleSource === "illustration" ? "illustration" : x.exampleSource}): ${x.example}\n- Evidence: ${((x.evidence as string[]) ?? []).join(", ") || "none"}\n- Measure: ${x.measure}\n- Fails when: ${x.fails_when}`
+    : x.kind === "illus" ? illusMd(x)
     : `### ${x.label}\n${x.value}`;
   return `## The approved pattern: ${a.name} (a proposed method, not a proven sequence)\n${a.items.map(line).join("\n\n")}`;
 }

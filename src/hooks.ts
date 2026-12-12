@@ -18,13 +18,15 @@
 // Cost: ONE Haiku call (spec: stage 8 on Haiku), no JSON retry.
 
 import { complete, parseJson } from "./ai";
-import { stabilityRules, type IcpCard } from "./icp";
+import { getSheet, stabilityRules, type IcpCard } from "./icp";
 import { cardValue, keptCard } from "./stability";
 import { BASELINE_RULE, PLAIN, TRUTH, channelText, episodeText, type Ctx } from "./desks";
 import { stabDossier, type Snap } from "./desks2";
 import { RESULT } from "./pattern";
 import { recallJourney } from "./journey-memory";
 import { examplesText, recallExamples } from "./examples";
+import { PGS_SPINE, spineOf, type Spine } from "./spine";
+import { pgsPromise } from "./headlines";
 
 /** Spoken words a second (the page's SAY_WPS): the length plan's clock. */
 export const WPS = 3;
@@ -36,6 +38,9 @@ const MAX_OUT = 4000;
 
 export const MECHANISMS = ["interest", "identity", "existing behaviour", "opportunity", "curiosity", "case discovery", "demonstration", "aspiration", "FOMO", "investigation"] as const;
 export const ROUTES: [id: string, label: string][] = [["pattern", "their existing pattern"], ["shift", "the market shift (FOMO)"], ["case", "the real case's surprising detail"], ["mechanism", "the counter-intuitive mechanism"], ["day", "a moment from their day"]];
+/** Phase 4b: the PGS spine's routes. Hook 1 is the question about their aspiration plus the curious-friend founder line;
+ *  there is no case route (PGS has no required case beat). */
+export const PGS_ROUTES: [id: string, label: string][] = [["question", "the question about their aspiration"], ["pattern", "what most of us do"], ["reverse", "the reverse question"], ["discovery", "the worked example's discovery"], ["day", "a moment from their day"]];
 export const CHECKS = ["context", "stakes", "curiosity", "connection", "coherence", "payoff", "subniche"] as const;
 export type Verdict = ["PASS" | "FAIL", string];
 export type Hook = {
@@ -75,8 +80,10 @@ export function lengthPlan(map: MapRow[], hookWords: number): LengthPlan {
 }
 
 /** The honesty and rule pass. Pure, so the harness can test it. `allowed` = kept evidence ids; `cases` = kept case ids. */
-export function cleanHooks(raw: any, a: { allowed: Set<string>; cases: Set<string>; subniche: string; model: string }): Hooks {
-  const flags: string[] = [], terms = subnicheTerms(a.subniche);
+export function cleanHooks(raw: any, a: { allowed: Set<string>; cases: Set<string>; subniche: string; model: string; spine?: Spine; world?: string }): Hooks {
+  // PGS (phase 4b): the hook is in the student's world, so naming the ICP or niche counts as well as the sub-niche.
+  const pgs = a.spine === "pgs", routes = pgs ? PGS_ROUTES : ROUTES;
+  const flags: string[] = [], terms = pgs ? [...new Set([...subnicheTerms(a.subniche), ...subnicheTerms(a.world ?? "")])] : subnicheTerms(a.subniche);
   const ids = (v: unknown, where: string) => [...new Set((Array.isArray(v) ? v : [v]).map((x) => String(x ?? "").trim().toUpperCase()).filter((x) => /^E\d{3,4}$/.test(x)))].filter((id) => {
     if (a.allowed.has(id)) return true;
     flags.push(`${where}: ${id} isn't a kept item in the evidence register, so it was removed.`);
@@ -90,7 +97,7 @@ export function cleanHooks(raw: any, a: { allowed: Set<string>; cases: Set<strin
     const narrator = founder ? words(x?.narrator) : "", fline = founder ? words(x?.founder, 200) : "", line = founder ? "" : words(x?.line ?? x?.narrator);
     const text = founder ? `${narrator}\n${fline}` : line;
     const evidence = ids(x?.evidence, where);
-    const route = ROUTES.find(([id]) => id === x?.route)?.[0] ?? ROUTES[i]?.[0] ?? "pattern";
+    const route = routes.find(([id]) => id === x?.route)?.[0] ?? routes[i]?.[0] ?? "pattern";
     const mech = (MECHANISMS as readonly string[]).find((m) => m.toLowerCase() === String(x?.mechanism ?? "").toLowerCase()) ?? (founder ? "interest" : "curiosity");
     const checks = Object.fromEntries(CHECKS.map((k) => { const v = x?.checks?.[k], ok = String(Array.isArray(v) ? v[0] : v?.verdict ?? v ?? "").toUpperCase() === "PASS"; return [k, [ok ? "PASS" : "FAIL", s(Array.isArray(v) ? v[1] : v?.why ?? "", 200)] as Verdict]; })) as Hook["checks"];
     let pickable = !!(founder ? narrator && fline : line);
@@ -98,17 +105,22 @@ export function cleanHooks(raw: any, a: { allowed: Set<string>; cases: Set<strin
     // The sub-niche goes in the first sentence: the narrator's interest line, or a single hook's opening.
     const opening = (founder ? narrator : line).split(/(?<=[.!?])\s+/)[0];
     const hit = names(opening, terms);
-    if (terms.length) checks.subniche = hit ? ["PASS", `names "${hit}" (code check)`] : ["FAIL", `${founder ? "The interest line" : "The hook"} doesn't name the sub-niche (${a.subniche}) (code check).`];
+    if (terms.length) checks.subniche = hit ? ["PASS", `names "${hit}" (code check)`] : ["FAIL", pgs ? `${founder ? "The narrator's question" : "The hook"} isn't in their world: it names neither the sub-niche (${a.subniche}) nor the ICP (code check).` : `${founder ? "The interest line" : "The hook"} doesn't name the sub-niche (${a.subniche}) (code check).`];
     const frag = fragment(founder ? narrator : line);
     if (frag) { checks.coherence = ["FAIL", `"${frag}" is a fragment: the hook must be one complete thought (code check).`]; }
     const claim = [narrator, line].join(" ");
     if ((BENCH.test(claim) || RESULT.test(claim)) && !evidence.length) { checks.stakes = ["FAIL", "A number, result or promise with no kept evidence id (code check)."]; pickable = false; flags.push(`${where}: a number or result with no kept source, so it can't be picked.`); }
     if (route === "case" && !evidence.some((id) => a.cases.has(id))) { checks.stakes = ["FAIL", "The case route needs a real, named case you kept; there is none to cite (code check)."]; pickable = false; flags.push(`${where}: the case route has no kept case, so it can't be picked. Never a stand-in.`); }
+    // PGS: never a promise of admission, visas, scholarships or jobs (the Headline Desk's rule, said aloud).
+    const promise = pgs ? pgsPromise([narrator, fline, line].join("\n")) : undefined;
+    if (promise) { checks.stakes = ["FAIL", `"${promise}" promises admission, a visa, a scholarship or a job; hedge it with might / could or cut it (code check).`]; pickable = false; flags.push(`${where}: "${promise}" is a promise PGS never makes, so it can't be picked.`); }
+    // PGS: the hook is a question about their aspiration (a question counts as one complete thought).
+    if (pgs && route === "question" && !/\?/.test(founder ? narrator : line)) flags.push(`${where}: the PGS hook is a question about their aspiration; this one isn't a question.`);
     if (founder && (!narrator || !fline)) flags.push(`${where}: the founder-led format needs both the narrator and the founder line.`);
     return { id: `H${i + 1}`, route, mechanism: mech, format: founder ? "founder" : "single", narrator, founder: fline, line, text, evidence, checks, pickable };
   }).filter((h: Hook) => h.text.trim());
   if (!hooks.length) throw new Error("The Hook Builder returned no hooks.");
-  if (!hooks.some((h) => h.format === "founder")) flags.push("No hook came back in the founder-led interest format (Narrator → Founder). Make the hooks again, or write one yourself with Edit.");
+  if (!hooks.some((h) => h.format === "founder")) flags.push(pgs ? "No hook came back as the PGS question with the founder's curious-friend line (Narrator → Founder). Make the hooks again, or write one yourself with Edit." : "No hook came back in the founder-led interest format (Narrator → Founder). Make the hooks again, or write one yourself with Edit.");
   const map: MapRow[] = (Array.isArray(raw?.map) ? raw.map : []).slice(0, 12).map((m: any) => ({ section: words(m?.section, 80), answers: words(m?.answers, 200), opens: words(m?.opens, 200), words: Math.max(0, Math.min(600, Math.round(Number(m?.words) || 0))), restart: words(m?.restart, 200) })).filter((m: MapRow) => m.section);
   const h0 = hooks.find((h) => h.format === "founder") ?? hooks[0];
   return { at: Date.now(), model: a.model, subniche: a.subniche, hooks, map, plan: lengthPlan(map, (h0.text.match(/\S+/g) ?? []).length), flags: [...new Set(flags)].slice(0, 20) };
@@ -132,6 +144,28 @@ Calibrate against the founder's approved examples when given (follow the directi
 Then the nested curiosity map: the episode's sections in story order (recognize and agree → the gap → the real case → the method → the self-test → where it breaks → the two paths → the next level and CTA, merged or split as this pattern needs). For each: "section" (a short name), "answers" (the viewer's question it answers), "opens" (the question it raises, which the next section answers), "words" (an honest estimate of the spoken words it needs to explain the why with context; never compact), "restart" (one short, complete hook line that could open a part starting at this section, for a split into parts). No artificial suspense.
 Return JSON only: {"hooks": [{"route", "mechanism", "format": "founder"|"single", "narrator", "founder", "line", "evidence": ["E…"], "checks": {"context": ["PASS"|"FAIL", "why"], "stakes": [..], "curiosity": [..], "connection": [..], "coherence": [..], "payoff": [..], "subniche": [..]}}], "map": [{"section", "answers", "opens", "words", "restart"}]}. A "founder" hook fills narrator and founder; a "single" hook fills line.`;
 
+/** Phase 4b: the Hook Builder on the PGS spine. Same contract and checks as PROMPT; the routes, the founder-led shape
+ *  and the section map follow the founder's PGS spine. */
+const PGS_PROMPT = (channel: string) => `24P: Hook Builder (Stability mode, PGS spine).
+${stabilityRules(channel)}
+${TRUTH} ${PLAIN}
+
+${PGS_SPINE}
+
+Write 5 hooks for this episode, each a different route into the SAME approved gap and pattern. Routes, one each, in this order: "question" (the question about their aspiration, in their world), "pattern" (what most of us usually do), "reverse" (the reverse question: start from where they want to end up and work backward), "discovery" (the surprising thing the worked example uncovers), "day" (a moment from their day). Use the student's own language.
+For each hook pick the mechanism that fits this pattern from: ${MECHANISMS.join(" · ")}. Pick by fit, never by rotation.
+The founder's hook rules:
+- The hook comes first. No hook means the reel fails.
+- Each hook is ONE complete, natural thought of 1–2 spoken sentences (about 5 seconds) carrying context (they know in 2 seconds it is about them and their future), stakes (something to gain, an opportunity they may not have explored, never fear), curiosity (the answer stays open and they want it) and connection (it sounds like a friend in their world, not an ad). A question about their aspiration counts as one complete thought. Never chopped fragments, never fear, never a doubt about the student.
+- Hook 1 is the PGS founder-led format: "narrator" = the question about their aspiration, in their world (it names who they are or what they're planning); then "founder" = a curious friend's affirmation plus an invitation, worded fresh for this episode (never the spine's example words).
+- Name their world (the sub-niche, or who they are and what they're planning) in every hook's first sentence.
+- Never promise admission, visas, scholarships, jobs or salaries. Outcomes are "might" or "could".
+- Evidence ids from the kept register only, in "evidence" (ids stay off-mic: never inside the spoken words). Any number, money or result needs its kept evidence id; never an invented number. Example numbers from the pattern are illustrations: never in a hook.
+Check each hook PASS/FAIL on context · stakes · curiosity · connection · coherence (one complete thought; a question counts) · payoff (the approved pattern pays it off) · subniche (in their world), with one short reason each. Be strict: FAIL is useful.
+Calibrate against the founder's approved examples when given (follow the direction, never copy a line).
+Then the nested curiosity map: the episode's sections in the spine's order (recognition and agreement → the reverse question → discovery, the worked example → the pattern they discover → validation → the solution and the possibility → CTA, merged or split as this pattern needs). For each: "section" (a short name), "answers" (the viewer's question it answers), "opens" (the question it raises, which the next section answers), "words" (an honest estimate of the spoken words it needs to explain the why with context; never compact), "restart" (one short, complete hook line that could open a part starting at this section, for a split into parts). No artificial suspense.
+Return JSON only: {"hooks": [{"route", "mechanism", "format": "founder"|"single", "narrator", "founder", "line", "evidence": ["E…"], "checks": {"context": ["PASS"|"FAIL", "why"], "stakes": [..], "curiosity": [..], "connection": [..], "coherence": [..], "payoff": [..], "subniche": [..]}}], "map": [{"section", "answers", "opens", "words", "restart"}]}. A "founder" hook fills narrator and founder; a "single" hook fills line.`;
+
 /** Builds the hooks, map and plan. Called by the Story desk in Stability mode, with the approved pattern's Markdown. */
 export async function buildHooks(c: Ctx, sn: Snap, patternMd: string): Promise<Hooks> {
   const [b, dat, fa, cs, off] = await Promise.all([c.get<{ icp?: IcpCard }>("brief"), c.get<any>("data"), c.get<any>("fact"), c.get<any>("case"), c.get<any>("official")]);
@@ -143,6 +177,10 @@ export async function buildHooks(c: Ctx, sn: Snap, patternMd: string): Promise<H
   const card = keptCard(b?.icp, sn);
   const subniche = [cardValue(b?.icp, sn, "sub_niche"), b?.icp?.sheetName].map((x) => String(x ?? "").trim()).find(Boolean) || cardValue(b?.icp, sn, "niche") || "";
   const examples = await recallJourney(c.env, c.ep.channel, `${c.ep.title}\n${patternMd.slice(0, 1500)}`, c.ep.key);
+  // Phase 4b: the channel's spine. PGS hooks are in the student's world: the ICP and niche count as well as the sub-niche.
+  const spine = spineOf(c.ch, c.ep.channel);
+  const sheet = spine === "pgs" && b?.icp?.sheetId ? await getSheet(c.env, c.ep.channel, Number(b.icp.sheetId)).catch(() => null) : null;
+  const world = spine === "pgs" ? [sheet?.fields?.icp?.value, sheet?.fields?.niche?.value, cardValue(b?.icp, sn, "current_existence")].filter(Boolean).join(" ") : "";
   // Phase 6: the founder's approved and rejected hooks (with why) and their hook corrections, from journey memory.
   const verdicts = examplesText(await recallExamples(c.env, c.ep.channel, `${c.ep.title}\n${subniche}\n${patternMd.slice(0, 1000)}`, { types: ["hook", "correction"], selfKey: c.ep.key, n: 8 }));
   const user = [
@@ -156,8 +194,8 @@ export async function buildHooks(c: Ctx, sn: Snap, patternMd: string): Promise<H
     examples ? `The founder's approved examples (journey memory; calibrate the direction, never copy):\n${examples.slice(0, 5000)}` : "",
     verdicts ? verdicts.slice(0, 5000) : examples ? "" : "The founder's approved and rejected hooks: none recorded yet.",
   ].filter(Boolean).join("\n\n");
-  const r = await complete(c.env, { episode: c.ep.key, what: "hook builder", model: c.env.MODEL_CHECK, maxTokens: MAX_OUT, exact: true, system: PROMPT(c.ep.channel), user });
+  const r = await complete(c.env, { episode: c.ep.key, what: "hook builder", model: c.env.MODEL_CHECK, maxTokens: MAX_OUT, exact: true, system: spine === "pgs" ? PGS_PROMPT(c.ep.channel) : PROMPT(c.ep.channel), user });
   const raw = r.cut ? null : parseJson<any>(r.text);
   if (!raw) throw new Error(`The Hook Builder's answer ${r.cut ? "was cut off" : "wasn't valid JSON"}. Click Preview again to make the hooks again.`);
-  return cleanHooks(raw, { allowed, cases, subniche, model: r.model });
+  return cleanHooks(raw, spine === "pgs" ? { allowed, cases, subniche, model: r.model, spine, world } : { allowed, cases, subniche, model: r.model });
 }

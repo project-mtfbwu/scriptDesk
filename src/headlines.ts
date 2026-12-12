@@ -96,6 +96,19 @@ const PGS_OUTCOME = String.raw`(?:admi(?:ssions?|tted|ts?)|accepted|acceptances?
 const PGS_PROMISE = new RegExp(String.raw`\b(?:get|gets|getting|got|guarantee[ds]?|secure[sd]?|securing|land(?:s|ed)?|win(?:s|ning)?|won|receive[sd]?|grab(?:s|bed)?)\b[^.?!]{0,30}?\b${PGS_OUTCOME}`, "i");
 const PGS_STAMP = /\b(?:visas?|admissions?|offers?(?: letters?)?|scholarships?|jobs?|PR)\b[^.?!]{0,20}\b(?:approved|guaranteed|sorted|confirmed|granted|assured)\b|\b(?:for free|fully[- ]funded|free (?:tuition|education|degree|study))\b/i;
 const HEDGED = /\b(?:might|could|may)\s+(?:[\p{L}'’]+\s+){0,2}$/iu; // the text right before the promise verb
+/* Phase 4b: the same PGS rule for spoken lines (hooks, the QC review), one sentence at a time. "into" is left out of
+   the outcomes here: in speech "let's get into it" is not an admission promise. */
+const PGS_SAID = new RegExp(PGS_PROMISE.source.replace(String.raw`|into\b`, ""), "i");
+/** The phrase in a spoken line that promises admission, visas, scholarships or jobs without a might / could hedge
+ *  (or any guarantee), else undefined. */
+export function pgsPromise(t: string): string | undefined {
+  for (const x of String(t ?? "").split(/(?<=[.!?])\s+|\n/)) {
+    const m = PGS_SAID.exec(x);
+    const hit = /\bguarantee[ds]?\b/i.exec(x)?.[0] ?? (m && !HEDGED.test(x.slice(0, m.index)) ? m[0] : undefined) ?? PGS_STAMP.exec(x)?.[0];
+    if (hit) return hit;
+  }
+  return undefined;
+}
 const COMPETITOR = /\b(?:competitors?|competition|rivals?|other (?:brands|sellers|shops))\b/i;
 /* Hard: a competitor plus a taking or losing verb. "Better/more than your competition" is a positive advantage the
    founder uses ("This is how you position your brand better than your competition."): a soft flag only. */
