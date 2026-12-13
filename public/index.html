@@ -2218,7 +2218,7 @@ const ILLUS_LABEL = "Illustrative, not real outcomes";
 function illusItems(){
   const e = EPISODES.find(x => x.key === state.ep), P = patOn(e) && PATTERN[e.key]; if (!P) return [];
   const t = patTag(P);
-  return (P.illustrations || []).map((x, i) => ({id:`Example numbers ${i + 1} · ${t}`, label:`Example numbers ${i + 1}`, title:x.title, md:x.md, exclusions:x.exclusions}));
+  return (P.illustrations || []).map((x, i) => ({id:`Example numbers ${i + 1} · ${t}`, label:`Example numbers ${i + 1}`, title:x.title, md:x.md, exclusions:x.exclusions, ...((x.warn || []).length ? {warn:x.warn} : {})}));
 }
 const patKinds = () => patOn(EPISODES.find(x => x.key === state.ep)) && live("illus").length ? [...PAT_KINDS, "illus"] : PAT_KINDS; // no example numbers: exactly the Phase 3 kinds, so earlier approvals stay fresh
 const PAT_FROM = {founder:["acc","Your step"], research:["info","From research"], ours:["warn","Our conclusion"]};
@@ -2253,7 +2253,7 @@ function patternSection(e){
    is always there, so you can mark your own numbers as an illustration instead of having them stripped as a claim. */
 function illusSection(illus, ctl){
   const card = x => `<div class="bf-item ${selCls("illus", x)}"><div class="bf-l"><span>${esc(x.label || "Example numbers")} · ${esc(x.title || "")}</span><span class="pill warn">${ILLUS_LABEL}</span>${x._you ? `<span class="tag-you">${x._added ? "Added" : "Edited"} by you</span>` : ""}${ctl("illus", x)}</div>
-    <pre style="white-space:pre-wrap;margin:4px 0;font:inherit">${esc(x.md || "")}</pre><p class="${String(x.exclusions || "").trim() ? "note" : "limits"}" style="margin:2px 0 0"><b>Leaves out:</b> ${esc(String(x.exclusions || "").trim() || "not said yet: add it before you approve (required)")}</p></div>`;
+    <pre style="white-space:pre-wrap;margin:4px 0;font:inherit">${esc(x.md || "")}</pre>${(x.warn || []).length && !x._you ? `<ul class="limits" style="margin:2px 0;padding-left:18px">${x.warn.map(w => `<li>${esc(w)}</li>`).join("")}</ul><p class="note" style="margin:0">May read as a real figure: "Use all" leaves it for you to decide.</p>` : ""}<p class="${String(x.exclusions || "").trim() ? "note" : "limits"}" style="margin:2px 0 0"><b>Leaves out:</b> ${esc(String(x.exclusions || "").trim() || "not said yet: add it before you approve (required)")}</p></div>`;
   return `<div style="margin-top:12px"><div style="display:flex;align-items:center;gap:8px"><b class="grow">Example numbers</b><span class="note">On screen only, labelled "${ILLUS_LABEL}"; never said as fact, never in a hook or headline.</span><button class="btn sm" data-edit="illus|">+ Add example numbers</button></div>${illus.map(card).join("")}</div>`;
 }
 /* Approve at "you1": the kept parts, in the founder's words, go into the History snapshot for the hooks and the Writer. */
@@ -2323,7 +2323,7 @@ function hookSection(e){
 function pickHook(id){
   const x = live("hook").find(h => h.id === id); if (!x) return;
   const text = hookText(x); if (!text) { toast("This hook is empty. Edit it first."); return; }
-  commit(`Picked the hook · ${x.label}`, "You", s => { s.chosenHook = {id:x.id, label:x.label, text, narrator:x.narrator && x.founder ? x.narrator.trim() : "", founder:x.narrator && x.founder ? x.founder.trim() : "", format:x.narrator && x.founder ? "founder" : "single", at:(HOOKS[state.ep] || {}).at || 0}; markStale(s); });
+  commit(`Picked the hook · ${x.label}`, "You", s => { s.chosenHook = {id:x.id, label:x.label, text, narrator:x.narrator && x.founder ? x.narrator.trim() : "", founder:x.narrator && x.founder ? x.founder.trim() : "", format:x.narrator && x.founder ? "founder" : "single", at:(HOOKS[state.ep] || {}).at || 0, ...((HOOKS[state.ep] || {}).spine ? {spine:HOOKS[state.ep].spine} : {})}; markStale(s); });
 }
 document.addEventListener("click", ev => { const t = ev.target.closest("[data-hookpick]"); if (!t || t.disabled) return; if (stabEp()) pickHook(t.dataset.hookpick); });
 document.addEventListener("click", ev => {
@@ -2350,7 +2350,9 @@ const STAB_COVER_PGS = [["recognize","Recognition and agreement"],["discovery","
 const spineDefault = ch => ch === "PGS" ? "pgs" : "oas";
 const stabSpine = () => { const v = String((CHANNELS[state.ch] || CHANNEL).spine || "").trim().toLowerCase(); return v === "pgs" || v === "oas" ? v : spineDefault(state.ch); };
 const stabCover = () => stabSpine() === "pgs" ? STAB_COVER_PGS : STAB_COVER;
-const GOV_DATA = /\bLEO\b|longitudinal education outcomes|graduate outcomes|discover uni\b|\bHESA\b|graduate (?:employment|earnings) data/i, GOV_COVER = /\b(?:cover(?:s|ing)?|only (?:include|count|graduates)|includes? only|counts? only|based on|graduates (?:who|in sustained)|mainly undergraduate)\b/i; // the server's spine.ts rule
+const GOV_DATA = /\bLEO\b|longitudinal education outcomes|graduate outcomes|discover uni\b|\bHESA\b|(?:graduate|government|official)\b[^.?!]{0,40}\b(?:employment|earnings|salary|salaries|outcomes)\b[^.?!]{0,20}\bdata\b|\bUK government data\b/i, GOV_COVER = /\b(?:only|mainly)\b[^.?!]{0,40}\b(?:graduates?|undergraduates?|UK employment|domestic)\b|\bcover(?:s|ing)? only\b|\bgraduates (?:who|in sustained)\b|\bmainly undergraduate\b/i; // the server's spine.ts rules (QC I1), kept identical
+/* The first sentence citing graduate outcomes data without saying who it covers, in that sentence or the next (spine.ts govUncovered). */
+const govUncovered = text => { const xs = String(text || "").split(/(?<=[.!?])\s+|\n+/).map(x => x.trim()).filter(Boolean); return xs.find((x, i) => GOV_DATA.test(x) && !GOV_COVER.test(x) && !GOV_COVER.test(xs[i + 1] || "")); };
 const STAB_NUM = /\d+(?:\.\d+)?\s*(?:%|percent|x\b|×)|[₹$€£]\s?\d|\d[\d,.]*\s*(?:lakhs?|crores?|k|million|mn|cr)\b|\b(?:doubl|tripl)(?:e[sd]?|ing)\b|\d+\s*(?:times|-?fold)\b|\bguarantee|\bproven\b|\bbenchmark|industry average|\d[\d,.]*\s*(?:orders|sales|units|customers|buyers|leads)\b/i;
 /* Why the Stability Writer can't run yet, or "" when it can. */
 function stabWriterReady(e){
@@ -2358,6 +2360,8 @@ function stabWriterReady(e){
   if (!A || !P || A.at !== P.at) return "Approve the pattern on the Story tab first.";
   if (A.sig && A.sig !== patSig()) return "The pattern changed since you approved it: approve it again on the Story tab.";
   if (!(ES.chosenHook || {}).text) return "Pick a hook on the Story tab first.";
+  // Phase 4b: a hook picked before the PGS spine is a statement hook: make the hooks again and pick a PGS question hook.
+  if (stabSpine() === "pgs" && ES.chosenHook.spine !== "pgs") return "Your hook was made before the PGS spine: click Make the hooks again on the Story tab and pick a PGS question hook.";
   return "";
 }
 const bridgeInput = () => `<label class="note" style="display:inline-flex;align-items:center;gap:6px;white-space:nowrap">Context bridges up to <input type="number" data-bridgecap min="0" max="120" step="5" value="${bridgeCapOf(ES)}" style="width:62px;padding:2px 6px"> words a beat</label>`;
@@ -2423,7 +2427,8 @@ async function writeStability(e, useDeepSeek){
     else {
       // A new draft replaces the script: ask first when you edited it (History keeps your version).
       const W = ES.writtenBlocks || {}, edited = ES.made && ES.layout.some(n => W[n] != null && (ES.blocks[n] || []).join("\n") !== W[n]);
-      if (edited && !confirm("Your pattern or hook changed. Write a new draft? Your edits stay in History.")) return;
+      const spineChanged = D && (D.spine || "oas") !== stabSpine();
+      if (edited && !confirm(spineChanged ? "The PGS spine changed how this script is built. Write a new draft? Your edits stay in History." : "Your pattern or hook changed. Write a new draft? Your edits stay in History.")) return;
       // No real case kept: tell the founder before writing; the Writer writes no case beat (the founder's rule).
       // PGS (phase 4b) has no case beat: a kept case may sit inside Discovery or Validation, so there's nothing to ask.
       if (stabSpine() !== "pgs" && !stabCaseIds().length && !confirm("No real case kept yet. Hunt deeper on the Research tab, or OK to write without a case beat.")) return;
@@ -2502,6 +2507,10 @@ ${JSON.stringify(input)}`;
   if (!P || !P.some(p => Array.isArray(p?.blocks) && p.blocks.length)) throw new Error("The Stability Writer didn't return a script. Nothing changed; click Write again.");
   if (state.ep !== e.key || cur !== start) return;
   const flags = [], blocks = [], cover = new Set();
+  // QC I3: a "//" line the Writer wrote is never checked, so one carrying a number, result or the illustrative label
+  // is taken out: only your approved example numbers go on screen (illusBlock is the only writer of the label).
+  let screenDropped = 0;
+  const noScreenClaims = t => String(t || "").split("\n").filter(l => !(l.trim().startsWith("//") && (STAB_NUM.test(l) || l.includes(ILLUS_LABEL))) || !++screenDropped).join("\n");
   let id = Math.max(700, ...Object.keys(s.defs || {}).map(Number).filter(Number.isFinite)) + 1;
   // The chosen hook, word for word, then each part's own short hook. Both are locked: polish never touches them.
   const hookMd = hook.narrator && hook.founder ? `**Narrator:** ${hook.narrator}\n\n**Founder:** ${hook.founder}` : hook.text;
@@ -2512,10 +2521,10 @@ ${JSON.stringify(input)}`;
       blocks.push({id:id++, beat:`Part ${i + 1} opener`, name:`Part ${i + 1} · ${String(p.title || "").slice(0, 40)}`.replace(/ · $/, ""), md:h || `[confirm: Part ${i + 1}'s own short hook]`, lock:!!h}); }
     for (const b of (Array.isArray(p.blocks) ? p.blocks : [])) {
       const beat = String(b?.beat || "").toLowerCase(), key = COVER.find(([k]) => k === beat)?.[0];
-      let md = stabCites(clean(String(b?.md || "")), ok);
+      let md = stabCites(noScreenClaims(clean(String(b?.md || ""))), ok);
       if (!md.trim()) continue;
       if (key) cover.add(key);
-      const br = stabCites(clean(String(b?.bridge || "")), ok).trim(), kept = capBridge(br, cap);
+      const br = stabCites(noScreenClaims(clean(String(b?.bridge || ""))), ok).trim(), kept = capBridge(br, cap);
       if (br && kept !== br) flags.push(`A bridge in "${String(b?.name || beat)}" ran over ${cap} words; ${kept ? "it was cut to whole sentences" : "it was left out"}.`);
       if (kept) md += `\n\n${kept}`;
       if (key === "case" || pgs) { // the case beat must cite a kept case, and carry what that source can't prove (off-mic)
@@ -2523,11 +2532,13 @@ ${JSON.stringify(input)}`;
         if (!cid) { if (!pgs) flags.push(`The case block "${String(b?.name || "Case")}" cites no kept case id: replace it with a real case or cut it.`); } // PGS: a kept case is optional, inside Discovery or Validation
         else md += `\n// Can't prove: ${String(reg.doesnt_support || "not stated in the register: check the source").trim()}`;
       }
-      // PGS: official graduate outcomes data says who the figures cover (the founder's LEO note).
-      if (pgs && GOV_DATA.test(md) && !GOV_COVER.test(md)) flags.push(`"${String(b?.name || beat)}" cites graduate outcomes data: say who the figures cover (LEO's international earnings cover only graduates in sustained UK employment).`);
       blocks.push({id:id++, beat:(COVER.find(([k]) => k === beat) || [, String(b?.beat || "Beat")])[1], key, name:String(b?.name || "Beat").slice(0, 40), md});
     }
   });
+  // PGS: official graduate outcomes data says who the figures cover, in the same sentence or the next (QC I1).
+  const gov = pgs && govUncovered(blocks.map(b => spoken([b.md])).join("\n"));
+  if (gov) flags.push(`"${gov.slice(0, 90)}" cites graduate outcomes data: say who the figures cover (LEO's international earnings cover only graduates in sustained UK employment).`);
+  if (screenDropped) flags.push(`The Writer put numbers in ${screenDropped} on-screen note${screenDropped > 1 ? "s" : ""}; ${screenDropped > 1 ? "they were" : "it was"} taken out. Only your approved example numbers go on screen.`);
   const missing = COVER.filter(([k]) => !cover.has(k)).map(([, l]) => l);
   if (missing.length) flags.push(`Not covered by any block: ${missing.join(", ")}.`);
   if (pgs) { // the inclusive "we / most of us" in the recognition beat
@@ -2568,7 +2579,7 @@ ${JSON.stringify(input)}`;
     const body = blocks.filter(b => b.md.trim());
     Object.assign(next, {blocks:script, defs, version, writtenBlocks:Object.fromEntries(body.map(b => [b.id, b.md])), updated:true, made:true, stale:false, hookVariants:[],
       writtenDos:dosMD(e), writtenFromPicks:writerPicksSig(), writtenStoryFrame:handoff.story?.frame ?? null,
-      stabDraft:{at:Date.now(), sig:stabSig(e), parts:P.length, bridgeCap:cap, resource:res.raw, ctaReady:res.ready, flags, blocks:body.map(b => ({id:b.id, beat:b.beat, name:b.name, md:b.md}))}});
+      stabDraft:{at:Date.now(), sig:stabSig(e), ...(pgs ? {spine:"pgs"} : {}), parts:P.length, bridgeCap:cap, resource:res.raw, ctaReady:res.ready, flags, blocks:body.map(b => ({id:b.id, beat:b.beat, name:b.name, md:b.md}))}});
   });
   state.phase = "script"; state.tab = "script"; state.scriptMode = "edit"; render();
   toast(`The Stability draft is ready: ${P.length} part${P.length > 1 ? "s" : ""}${flags.length ? `, ${flags.length} note${flags.length > 1 ? "s" : ""} to read` : ""}. Edit anything before Final.`);
@@ -2577,7 +2588,7 @@ ${JSON.stringify(input)}`;
 function stabDraftNotes(e){
   if (!e || !e.stability || !ES.stabDraft || !ES.made) return "";
   const D = ES.stabDraft, F = D.flags || [], stale = D.sig !== stabSig(e);
-  return `<div class="callout${F.length || stale ? "" : " ok"}" style="display:block;margin-bottom:12px"><b>Stability draft</b> · opens on your hook word for word · ${D.parts} part${D.parts > 1 ? "s" : ""} · bridges up to ${D.bridgeCap} words a beat · CTA ${D.ctaReady ? "ready" : "pending"}${stale ? ` · <b>your pattern or hook changed since: Write again makes a new draft</b>` : " · Update script runs a polish (6 edits, +10%, your hook locked)"} ${bridgeInput()}
+  return `<div class="callout${F.length || stale ? "" : " ok"}" style="display:block;margin-bottom:12px"><b>Stability draft</b> · opens on your hook word for word · ${D.parts} part${D.parts > 1 ? "s" : ""} · bridges up to ${D.bridgeCap} words a beat · CTA ${D.ctaReady ? "ready" : "pending"}${stale ? (D.spine || "oas") !== stabSpine() ? ` · <b>the PGS spine changed how this script is built: make the hooks again for a PGS question hook, then Write again for a new draft (your edits stay in History)</b>` : ` · <b>your pattern or hook changed since: Write again makes a new draft</b>` : " · Update script runs a polish (6 edits, +10%, your hook locked)"} ${bridgeInput()}
     ${F.length ? `<ul class="note" style="margin:6px 0 0">${F.map(f => `<li>${esc(f)}</li>`).join("")}</ul>` : ""}</div>`;
 }
 /* The Stability polish rules, added to the Writer's update pass (spec stage 10) in Stability mode only. */
@@ -4762,7 +4773,7 @@ const KINDS = {
   // Stability mode only (phase 4): the Hook Builder's 5 hooks. You pick one with "Use this hook"; Edit keeps your words.
   hook:{desk:"Hook Builder", noun:"hook", base:hookItems, fields:[["narrator","Narrator (founder-led format): interest → opportunity → curiosity. Names the sub-niche.","area"],["founder","Founder (founder-led format): an affirmation for their reality → an invitation","area"],["line","Or one line (single voice; leave the two above empty)","area"]], noAdd:true},
   // Stability mode only (phase 4b): example numbers, shown on screen labelled illustrative. You can add your own.
-  illus:{desk:"Pattern Builder", noun:"example numbers", prefix:"Y", addLabel:"Add example numbers", base:illusItems, fields:[["title","What it shows (for example: two universities, cost against salary)","text"],["md","The example numbers (a small table, | a | b |, or calculator lines). Made-up round numbers, never real outcomes.","area"],["exclusions","What these numbers leave out (required: for example loan interest, lost income, currency changes)","area"]]},
+  illus:{desk:"Pattern Builder", noun:"example numbers", prefix:"Y", addLabel:"Add example numbers", base:illusItems, fields:[["title","What it shows (for example: two universities, cost against salary)","text"],["md","The example numbers (a small table, | a | b |, or calculator lines): made-up round numbers and placeholder names (University A / B) to show the method. A real figure belongs in a step with its evidence id.","area"],["exclusions","What these numbers leave out (required: for example loan interest, lost income, currency changes)","area"]]},
   pstep:{desk:"Pattern Builder", noun:"pattern step", base:patternSteps, fields:[["what","What to do","area"],["why","Why it matters","area"],["how","How to do it","area"],["example","Example (keep it an illustration unless it cites a kept evidence id)","area"],["measure","What to measure","area"],["fails_when","Fails when","area"]], noAdd:true},
   premise:{desk:"Premise checker", noun:"assumption", prefix:"P", base:() => (R("premise") || PREMISE).map(([text,verdict,why],i) => ({id:"P" + (i + 1), text, verdict, why})),
     fields:[["text","Assumption","area"],["verdict","Verdict",SEL(["ok","Supported"],["evidence","Needs evidence"],["reject","Reject"])],["why","Why","area"]],
@@ -5584,7 +5595,7 @@ document.addEventListener("click", ev => {
     const [ks, how] = t.dataset.selall.split("|"), kinds = ks.split(",");
     let n = 0;
     commit(how === "picked" ? "Done: kept my picks, skipped the rest" : how === "rec" ? "Accepted the desks' recommendations" : `${how === "use" ? "Use" : "Skip"} all · ${kinds.map(k => KINDS[k].noun + "s").join(", ")}`, "You", s => { s.sel ||= {};
-      kinds.forEach(k => live(k).forEach(x => { if ((how === "rec" || how === "picked") && s.sel[ek(k, x.id)]) return; s.sel[ek(k, x.id)] = how === "picked" ? "skip" : how === "rec" ? (recOf(k, x)[0] === "use" ? "use" : "skip") : how; n++; })); markStale(s); });
+      kinds.forEach(k => live(k).forEach(x => { if ((how === "rec" || how === "picked") && s.sel[ek(k, x.id)]) return; if (how === "use" && k === "illus" && (x.warn || []).length && !x._you) return; /* QC I2: example numbers that may read as real are yours to decide */ s.sel[ek(k, x.id)] = how === "picked" ? "skip" : how === "rec" ? (recOf(k, x)[0] === "use" ? "use" : "skip") : how; n++; })); markStale(s); });
     toast(how === "picked" ? `Kept your picks. ${n} undecided item${n === 1 ? "" : "s"} skipped; change any with Use.` : `${n} items decided. Change any of them with Use or Skip.`);
   }
   else if (t.hasAttribute("data-storyrec")) {

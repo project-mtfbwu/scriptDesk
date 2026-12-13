@@ -25,7 +25,7 @@ import { stabDossier, type Snap } from "./desks2";
 import { RESULT } from "./pattern";
 import { recallJourney } from "./journey-memory";
 import { examplesText, recallExamples } from "./examples";
-import { PGS_SPINE, spineOf, type Spine } from "./spine";
+import { PGS_FOUNDER_EXAMPLE, PGS_SPINE, spineOf, wordOverlap, type Spine } from "./spine";
 import { pgsPromise } from "./headlines";
 
 /** Spoken words a second (the page's SAY_WPS): the length plan's clock. */
@@ -51,7 +51,7 @@ export type Hook = {
 };
 export type MapRow = { section: string; answers: string; opens: string; words: number; restart: string };
 export type LengthPlan = { words: number; seconds: number; split: boolean; parts: { n: number; sections: number[]; words: number; seconds: number; hook: string }[] };
-export type Hooks = { at: number; model: string; subniche: string; hooks: Hook[]; map: MapRow[]; plan: LengthPlan; flags: string[] };
+export type Hooks = { at: number; model: string; spine?: "pgs"; subniche: string; hooks: Hook[]; map: MapRow[]; plan: LengthPlan; flags: string[] };
 
 const s = (v: unknown, max = 600) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, max);
 const BENCH = /\d+(?:\.\d+)?\s*(?:%|percent|x\b|×)|\bbenchmark|industry average|typical (?:rate|lift|conversion)/i;
@@ -80,7 +80,7 @@ export function lengthPlan(map: MapRow[], hookWords: number): LengthPlan {
 }
 
 /** The honesty and rule pass. Pure, so the harness can test it. `allowed` = kept evidence ids; `cases` = kept case ids. */
-export function cleanHooks(raw: any, a: { allowed: Set<string>; cases: Set<string>; subniche: string; model: string; spine?: Spine; world?: string }): Hooks {
+export function cleanHooks(raw: any, a: { allowed: Set<string>; cases: Set<string>; subniche: string; model: string; spine?: Spine; world?: string; priorFounder?: string[] }): Hooks {
   // PGS (phase 4b): the hook is in the student's world, so naming the ICP or niche counts as well as the sub-niche.
   const pgs = a.spine === "pgs", routes = pgs ? PGS_ROUTES : ROUTES;
   const flags: string[] = [], terms = pgs ? [...new Set([...subnicheTerms(a.subniche), ...subnicheTerms(a.world ?? "")])] : subnicheTerms(a.subniche);
@@ -116,6 +116,12 @@ export function cleanHooks(raw: any, a: { allowed: Set<string>; cases: Set<strin
     if (promise) { checks.stakes = ["FAIL", `"${promise}" promises admission, a visa, a scholarship or a job; hedge it with might / could or cut it (code check).`]; pickable = false; flags.push(`${where}: "${promise}" is a promise PGS never makes, so it can't be picked.`); }
     // PGS: the hook is a question about their aspiration (a question counts as one complete thought).
     if (pgs && route === "question" && !/\?/.test(founder ? narrator : line)) flags.push(`${where}: the PGS hook is a question about their aspiration; this one isn't a question.`);
+    // PGS (QC I4): the founder's line is worded fresh every episode. A copy of the spine's example or of an earlier
+    // approved founder line (80%+ of the same words) is flagged, never blocked: the founder may keep it on purpose.
+    if (pgs && fline) {
+      const src = [["the spine's example", PGS_FOUNDER_EXAMPLE] as const, ...(a.priorFounder ?? []).map((t) => ["an earlier approved founder line", t] as const)].find(([, t]) => wordOverlap(fline, t) >= 0.8);
+      if (src) flags.push(`${where}'s founder line copies ${src[0]} ("${src[1]}"): word it fresh for this episode.`);
+    }
     if (founder && (!narrator || !fline)) flags.push(`${where}: the founder-led format needs both the narrator and the founder line.`);
     return { id: `H${i + 1}`, route, mechanism: mech, format: founder ? "founder" : "single", narrator, founder: fline, line, text, evidence, checks, pickable };
   }).filter((h: Hook) => h.text.trim());
@@ -123,7 +129,7 @@ export function cleanHooks(raw: any, a: { allowed: Set<string>; cases: Set<strin
   if (!hooks.some((h) => h.format === "founder")) flags.push(pgs ? "No hook came back as the PGS question with the founder's curious-friend line (Narrator → Founder). Make the hooks again, or write one yourself with Edit." : "No hook came back in the founder-led interest format (Narrator → Founder). Make the hooks again, or write one yourself with Edit.");
   const map: MapRow[] = (Array.isArray(raw?.map) ? raw.map : []).slice(0, 12).map((m: any) => ({ section: words(m?.section, 80), answers: words(m?.answers, 200), opens: words(m?.opens, 200), words: Math.max(0, Math.min(600, Math.round(Number(m?.words) || 0))), restart: words(m?.restart, 200) })).filter((m: MapRow) => m.section);
   const h0 = hooks.find((h) => h.format === "founder") ?? hooks[0];
-  return { at: Date.now(), model: a.model, subniche: a.subniche, hooks, map, plan: lengthPlan(map, (h0.text.match(/\S+/g) ?? []).length), flags: [...new Set(flags)].slice(0, 20) };
+  return { at: Date.now(), model: a.model, ...(pgs ? { spine: "pgs" as const } : {}), subniche: a.subniche, hooks, map, plan: lengthPlan(map, (h0.text.match(/\S+/g) ?? []).length), flags: [...new Set(flags)].slice(0, 20) };
 }
 
 const PROMPT = (channel: string) => `24P: Hook Builder (Stability mode).
@@ -182,7 +188,10 @@ export async function buildHooks(c: Ctx, sn: Snap, patternMd: string): Promise<H
   const sheet = spine === "pgs" && b?.icp?.sheetId ? await getSheet(c.env, c.ep.channel, Number(b.icp.sheetId)).catch(() => null) : null;
   const world = spine === "pgs" ? [sheet?.fields?.icp?.value, sheet?.fields?.niche?.value, cardValue(b?.icp, sn, "current_existence")].filter(Boolean).join(" ") : "";
   // Phase 6: the founder's approved and rejected hooks (with why) and their hook corrections, from journey memory.
-  const verdicts = examplesText(await recallExamples(c.env, c.ep.channel, `${c.ep.title}\n${subniche}\n${patternMd.slice(0, 1000)}`, { types: ["hook", "correction"], selfKey: c.ep.key, n: 8 }));
+  const recalled = await recallExamples(c.env, c.ep.channel, `${c.ep.title}\n${subniche}\n${patternMd.slice(0, 1000)}`, { types: ["hook", "correction"], selfKey: c.ep.key, n: 8 });
+  const verdicts = examplesText(recalled);
+  // QC I4: earlier approved founder lines (the second line of a founder-led hook), so a copy can be flagged.
+  const priorFounder = recalled.filter((x) => x.type === "hook" && x.verdict === "approved").map((x) => String(x.text ?? "").split("\n")[1] ?? "").map((t) => t.trim()).filter(Boolean);
   const user = [
     channelText(c.ch), episodeText(c),
     `The sub-niche: ${subniche || "(not set on the card: name the audience the brief names)"}`,
@@ -197,5 +206,5 @@ export async function buildHooks(c: Ctx, sn: Snap, patternMd: string): Promise<H
   const r = await complete(c.env, { episode: c.ep.key, what: "hook builder", model: c.env.MODEL_CHECK, maxTokens: MAX_OUT, exact: true, system: spine === "pgs" ? PGS_PROMPT(c.ep.channel) : PROMPT(c.ep.channel), user });
   const raw = r.cut ? null : parseJson<any>(r.text);
   if (!raw) throw new Error(`The Hook Builder's answer ${r.cut ? "was cut off" : "wasn't valid JSON"}. Click Preview again to make the hooks again.`);
-  return cleanHooks(raw, spine === "pgs" ? { allowed, cases, subniche, model: r.model, spine, world } : { allowed, cases, subniche, model: r.model });
+  return cleanHooks(raw, spine === "pgs" ? { allowed, cases, subniche, model: r.model, spine, world, priorFounder } : { allowed, cases, subniche, model: r.model });
 }

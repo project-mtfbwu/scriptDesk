@@ -19,7 +19,7 @@ import { approvedPatternMd, RESULT } from "./pattern";
 import { memoryText } from "./memory";
 import { examplesText, recallExamples } from "./examples";
 import { SPLIT_OVER, WPS } from "./hooks";
-import { GOV_CAVEAT, GOV_COVER, GOV_DATA, ILLUS_LABEL, PGS_SPINE, spineOf, type Spine } from "./spine";
+import { GOV_CAVEAT, govUncovered, ILLUS_LABEL, PGS_SPINE, spineOf, type Spine } from "./spine";
 import { pgsPromise } from "./headlines";
 
 /** The quality gate (20 checks). "code" checks are decided by code; the editor still reads them. */
@@ -112,14 +112,19 @@ export function codeChecks(a: { blocks: { name: string; md: string }[]; hook: st
   // Example numbers (phase 4b): shown on screen labelled illustrative, and never without their exclusions note.
   const illus = a.blocks.find((b) => b.md.includes(ILLUS_LABEL) && !/Leaves out:/i.test(b.md));
   if (illus && out.get(12)!.verdict === "PASS") out.set(12, { verdict: "REVISE", line: illus.md.split("\n")[0], fix: "These example numbers need their exclusions note (what they leave out) before they go on screen." });
+  // QC I3: only the app's example-numbers block may put numbers or the illustrative label on screen. Any other block's
+  // "// visual:" line with a number, result or the label is an unchecked on-screen claim.
+  const fake = a.blocks.filter((b) => !/^Example numbers\b/.test(b.name)).flatMap((b) => b.md.split("\n")).find((l) => /^\s*\/\/\s*visual:/i.test(l) && (l.includes(ILLUS_LABEL) || BENCH.test(l) || RESULT.test(l)));
+  if (fake && out.get(12)!.verdict === "PASS") out.set(12, { verdict: "REVISE", line: fake.trim().slice(0, 200), fix: "An on-screen note carries numbers or the illustrative label. Only your approved example numbers go on screen; cite a kept id in a spoken line, or cut it." });
   if (pgs) {
     const said = talk.split(/(?<=[.!?])\s+|\n/), ctaTalk = cta ? spoken(cta.md) : "";
     // 10: the inclusive "we / most of us" (the recognition beat says what WE usually do).
     const we = /\bmost of us\b|\bwe\b/i.test(talk.replace(ctaTalk, ""));
     out.set(10, we ? { verdict: "PASS", line: "", fix: "" } : { verdict: "REVISE", line: "", fix: "Say the recognition in the inclusive \"we / most of us\": what we usually do, and why that's understandable." });
     // 15: official graduate outcomes data says who the figures cover.
-    const gov = said.find((x) => GOV_DATA.test(x)), covered = gov && a.blocks.some((b) => GOV_DATA.test(spoken(b.md)) && GOV_COVER.test(spoken(b.md)));
-    out.set(15, gov && !covered ? { verdict: "REVISE", line: gov.trim().slice(0, 200), fix: GOV_CAVEAT } : { verdict: "PASS", line: "", fix: "" });
+    // QC I1: coverage about graduates, in the same sentence as the data or the next one.
+    const gov = govUncovered(talk);
+    out.set(15, gov ? { verdict: "REVISE", line: gov.trim().slice(0, 200), fix: GOV_CAVEAT } : { verdict: "PASS", line: "", fix: "" });
     // 16: no promise of admission, visas, scholarships or jobs.
     const pro = said.map((x) => [x, pgsPromise(x)] as const).find(([, p]) => p);
     out.set(16, pro ? { verdict: "REVISE", line: pro[0].trim().slice(0, 200), fix: `"${pro[1]}" is a promise PGS never makes. Hedge it with might / could, or cut it.` } : { verdict: "PASS", line: "", fix: "" });

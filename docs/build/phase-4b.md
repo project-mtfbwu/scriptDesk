@@ -169,3 +169,42 @@ $0. Every model call was faked.
 - **Duplicated rules:** `GOV_DATA` / `GOV_COVER` and the spine default are duplicated in the page and `spine.ts`, like the earlier CTA matcher. They can drift.
 - **Inclusive-voice check is coarse:** review check 10's code half only looks for some "we / most of us" in the spoken text. The editor judges the rest.
 - **Spine switch on an existing draft:** switching a channel's spine changes the `stabSig` of its existing Stability drafts. PGS drafts written before this phase are offered a new draft, which asks first if you edited them.
+
+## Fix round (after docs/build/phase-4b-qc.md, verdict FIX)
+
+- **I1, the LEO caveat.** `GOV_DATA` and `GOV_COVER` in `src/spine.ts` now use the QC's patterns. The page keeps an identical copy. "Official graduate employment and earnings data from the UK government" now triggers the caveat. Coverage must be about graduates ("only … graduates", "covers only"), so "the cost to cover" no longer counts. The new `govUncovered(text)` checks the same sentence or the next one. Both review check 15 and the Writer's flag use it; the Writer flag is now sentence-level across the draft, not per block.
+- **I2, example numbers.**
+  - The Pattern Builder prompt now says to use placeholder names only (University A / B, Option A / B, Shop A), never a real name, and never a figure from the evidence.
+  - In `cleanPattern`, evidence ids are no longer stripped silently. The new `illusWarnings` raises a flag for four cases:
+    - an E-id
+    - a real-looking name ("University of …", "… College/Institute/School", or two or more capitalised words that aren't common table labels)
+    - a kept register `source` name
+    - a figure equal to a number in a kept register finding
+  - Warnings are stored as `illustrations[i].warn`, only when non-empty, and also go to `flags`.
+  - `buildPattern` passes the kept register in.
+  - On the page, the card lists its warnings, and "Use all" never selects a warned card. The founder can still pick it on its own.
+- **I3, the Writer's `//` lines.** `stabilityDraft` removes any model-written `//` line that carries a number or result (`STAB_NUM`) or the illustrative label, before citations are checked. It adds the flag "The Writer put numbers in N on-screen note(s)…". This applies to both channels and only in Stability, since it sits inside `stabilityDraft`. Only the app's own example-numbers block (`illusBlock`) can carry the label. Review check 12 gives REVISE for a `// visual:` line with a number, result or the label in any block other than "Example numbers …".
+- **I4, the founder line.** In `cleanHooks`, for PGS, a founder line that shares 80% or more of its words (`wordOverlap`) with the spine example or with an earlier approved founder line is flagged with "H1's founder line copies …: word it fresh". It is never blocked. `buildHooks` takes the earlier founder lines from the approved hooks in recalled examples.
+- **Quick items (M3).**
+  - PGS hook sets now carry `spine:"pgs"`, and so does the chosen hook.
+  - A PGS draft stores `stabDraft.spine`.
+  - A spine change shows "The PGS spine changed how this script is built…" in the redraft confirm and in the stale notes.
+  - On PGS, the Writer won't run with a hook picked before the spine. Instead it says "Make the hooks again on the Story tab and pick a PGS question hook".
+  - OAS output is untouched: no `spine` key is written for OAS.
+
+**Tests (scratch harness, re-run against 00c0af9):**
+- 66/66 pass: the 49 from before plus 17 new ones.
+  - I1: the founder's sentence is caught; "cost to cover" isn't coverage; coverage in the next sentence counts and two sentences later doesn't; review 15 REVISE.
+  - I2: placeholders and table labels stay clean; an E-id, a real university, a kept source and a kept figure are each flagged; `cleanPattern` carries `warn` and `flags`.
+  - I3: a Writer `// visual:` line with numbers gives 12 REVISE, and the app's example-numbers block passes.
+  - I4: a copy of the example and a copy of an earlier line are flagged and still pickable; a fresh line isn't flagged.
+  - PGS hooks carry the spine and OAS hooks don't.
+- OAS Hook Builder, QC review, Finalize, codeChecks, cleanHooks, cleanPattern and the worker routes: still identical old vs new.
+- Page: compared against a 00c0af9 worktree on :8788. All 111 episode and phase views and both channel views are identical. The OAS profile form differs only by the spine field, as before.
+- The OAS Stability draft: prompt, layout and stabDraft hashes are unchanged (1fxomc8 / 5k06ry / 1vtsprf).
+- In the PGS draft, the founder's LEO sentence is flagged, a fake `// visual:` line is removed and flagged, and an old-spine hook blocks Write.
+- Typecheck is clean and the inline script parses. $0, local only.
+
+**Change to OAS Stability (a QC fix):** an OAS Stability draft now also loses a model-written `//` line with numbers, because the QC asked for I3 on both channels. When the model writes no such line, the output is byte-identical.
+
+**Still open:** M1, M2 and M4–M8 from the QC report stay open as listed there.

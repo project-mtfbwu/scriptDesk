@@ -54,7 +54,26 @@ export type Pattern = {
   flags: string[];
 };
 /** Example numbers: shown on screen labelled "Illustrative, not real outcomes", with what they leave out. */
-export type Illustration = { title: string; md: string; exclusions: string };
+export type Illustration = { title: string; md: string; exclusions: string; /** QC I2: why it may read as a real figure (the page won't "Use all" it). */ warn?: string[] };
+/** Placeholder names an illustration may use ("University A", "Option B"). */
+const PLACEHOLDER = /\b(?:Universit(?:y|ies)|Option|College|Shop|Brand|Company|Course|Program(?:me)?|Country|Person|Student|Job|Role|Offer|Product|Store|Seller|City)\s+[A-Z]\b/g;
+/** A real-looking name: "University of …", "… College / Institute / School / University", or two or more capitalized words. */
+const REAL_NAME = /\bUniversity of [A-Z][\p{L}]+|\b[A-Z][\p{L}&'’-]+(?:\s+[A-Z][\p{L}&'’-]+)*\s+(?:University|College|Institute|School)\b|\b[A-Z][\p{L}'’-]+(?:\s+(?:of\s+)?[A-Z][\p{L}'’-]+)+\b/u;
+const LABEL_WORDS = new Set("total study cost costs annual monthly yearly potential salary salaries savings taxes tax living expenses year years simplified recovery course courses fees fee income net gross price prices sales orders before after version image images of and the per month months rent loan interest example numbers parameter what you your".split(" "));
+/** QC I2: why an illustration may read as a real figure, for the founder to decide. Pure. */
+export function illusWarnings(md: string, register: { source?: string; finding?: string }[]): string[] {
+  const out: string[] = [], body = md.replace(PLACEHOLDER, " ");
+  if (/\bE\d{3,4}\b/i.test(md)) out.push("It cited a source, so it reads as a real figure. Make the numbers clearly made up, or move the figure to a step with its evidence id.");
+  // Capitalized table labels ("Total Study Cost") aren't names: a match made only of common label words is skipped.
+  const name = [...body.matchAll(new RegExp(REAL_NAME.source, "gu"))].map((m) => m[0]).find((n) => !n.split(/\s+/).every((w) => LABEL_WORDS.has(w.toLowerCase())));
+  if (name) out.push(`It names "${name}". Use placeholder names only (University A / B, Option A / B).`);
+  const src = register.map((x) => String(x.source ?? "").trim()).find((x) => x.length >= 3 && new RegExp(`(?<![\\p{L}\\p{N}])${x.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}])`, "iu").test(body));
+  if (src && !name) out.push(`It names a source from your evidence ("${src}"). Use placeholder names only.`);
+  const nums = (t: string) => new Set((t.match(/\d[\d,.]*\d|\d{2,}/g) ?? []).map((n) => n.replace(/[,.]$/, "")));
+  const mine = nums(md.replace(/\bE\d{3,4}\b/gi, "")), hit = [...nums(register.map((x) => x.finding ?? "").join(" "))].find((n) => mine.has(n));
+  if (hit) out.push(`"${hit}" matches a figure in your kept evidence, so it may read as real. Use made-up round numbers.`);
+  return out;
+}
 /** What the page saves in the History snapshot when the founder approves at "you1" (phase 4's Writer reads this). */
 export type ApprovedPattern = { at: number; name: string; status: "proposed"; sig?: string; items: { kind: "pattern" | "pstep" | "illus"; label: string; [field: string]: unknown }[] };
 
@@ -84,7 +103,7 @@ export function offerLines(ch: any): OfferLine[] {
 }
 
 /** The honesty pass. Pure, so the harness can test it: `allowed` = kept evidence ids, `caseRows` = E-id → case row. */
-export function cleanPattern(raw: any, a: { allowed: Set<string>; caseRows: Map<string, { class: string; name: string }>; hunterNone: string; kpiRule: string; offers: OfferLine[]; founderText: string; founderGiven: boolean; model: string; estimate: number }): Pattern {
+export function cleanPattern(raw: any, a: { register?: { source?: string; finding?: string }[]; allowed: Set<string>; caseRows: Map<string, { class: string; name: string }>; hunterNone: string; kpiRule: string; offers: OfferLine[]; founderText: string; founderGiven: boolean; model: string; estimate: number }): Pattern {
   const flags: string[] = [];
   const ids = (v: unknown, where: string) => [...new Set((Array.isArray(v) ? v : [v]).map((x) => String(x ?? "").trim().toUpperCase()).filter(Boolean))].filter((id) => {
     if (a.allowed.has(id)) return true;
@@ -154,7 +173,10 @@ export function cleanPattern(raw: any, a: { allowed: Set<string>; caseRows: Map<
     const md = String(x?.md ?? "").replace(/\s*[\[(]?\bE\d{3,4}\b[\])]?/gi, "").replace(/\r/g, "").split("\n").map((l) => l.trimEnd()).filter((l) => l.trim()).slice(0, 14).join("\n").slice(0, 1500);
     const ex = s(x?.exclusions, 400);
     if (md && !ex) flags.push(`Example numbers ${i + 1}: no exclusions note (what the numbers leave out). Add one before you approve it.`);
-    return { title: s(x?.title, 120) || `Example numbers ${i + 1}`, md, exclusions: ex };
+    // QC I2: a source id, a real name or a kept figure means it may read as real. Flagged, never silently cleaned.
+    const warn = illusWarnings(`${s(x?.title, 120)}\n${String(x?.md ?? "")}`, a.register ?? []);
+    warn.forEach((w) => flags.push(`Example numbers ${i + 1}: ${w}`));
+    return { title: s(x?.title, 120) || `Example numbers ${i + 1}`, md, exclusions: ex, ...(warn.length ? { warn } : {}) };
   }).filter((x: Illustration) => x.md);
   const howBuilt = a.founderGiven ? text(raw?.founder_method?.how_built_on, "Your method", 800) : "";
   if (a.founderGiven && !steps.some((x) => x.from === "founder")) flags.push(`No step builds on your method: no step is marked as yours${howBuilt ? "" : " and the builder didn't say how it keeps your method"}. Check the steps against "Your method" before you approve.`);
@@ -190,7 +212,7 @@ Stage 4, the complete solution: an actionable framework, 3–8 steps. For every 
 Examples: a real example must cite the kept evidence id it comes from ("source": "E004"). Anything else is "source": "illustration" and must read as an illustration (a made-up shop or product, no named brand, no numbers that look like results).
 Stage 5, validate: the most relevant real case from the Case hunter ids you were given, and what it shows (the code adds its class: implementation, reported result or tested result). If none fits, return no cases. Give the viewer a way to test it themselves, using the KPI desk's metric names and test tool. The decision rule compares to their own baseline. Never invent benchmarks, statistics or guaranteed outcomes.
 Stage 6, commercial application: the complete DIY route · a checklist for judging professional help (useful even if they hire someone else) · one downloadable resource (worksheet or tracker; "readiness": "exists" only if the founder or the channel profile names it, else "to make") · the relevant course or service, ONLY if the channel profile's CTAs name it (else ""). The audience's achievement is the objective; our product is optional.
-Example numbers: when a simple worked comparison or calculator would help the viewer see the pattern (for example the cost, salary and savings of two options side by side), put it in "illustrations", never in a step: round, clearly made-up numbers, as a small Markdown table or a few calculator lines, each with "exclusions" (what the simplified numbers leave out, for example loan interest, lost income, time out of work, currency changes). They are shown on screen labelled "Illustrative, not real outcomes", never said as fact, never in a hook or headline. Return [] when none would help.
+Example numbers: when a simple worked comparison or calculator would help the viewer see the pattern (for example the cost, salary and savings of two options side by side), put it in "illustrations", never in a step: round, clearly made-up numbers with placeholder names only (University A / B, Option A / B, Shop A), never a real university, company, brand or person, and never a figure taken from the evidence, as a small Markdown table or a few calculator lines, each with "exclusions" (what the simplified numbers leave out, for example loan interest, lost income, time out of work, currency changes). They are shown on screen labelled "Illustrative, not real outcomes", never said as fact, never in a hook or headline. Return [] when none would help.
 Cite evidence only with the E-ids listed under "Evidence you may cite". Do not write dialogue, hooks or headlines. Be concise: short plain sentences.
 Return JSON only: {"founder_method": {"summary": the founder's method in their words, or "" if none, "how_built_on": how the pattern keeps and extends it, "concerns": [{"concern", "evidence": ["E…"]}]}, "knowledge_gap", "pattern_name": 2–6 words, "summary": 2–3 sentences, "mechanism": {"text", "evidence": ["E…"]}, "steps": [{"what", "why", "how", "example": {"text", "source": "E…" or "illustration"}, "evidence": ["E…"], "measure", "fails_when", "from": "founder"|"research"|"ours"}], "cases": [{"id": "E…", "shows": what it shows for this pattern and what it doesn't}], "validation": {"self_test", "decision_rule"}, "limitations": [".."], "worksheet": {"title", "columns": [".."]}, "pro_checklist": [".."], "commercial": {"diy", "resource": {"title", "readiness": "exists"|"to make"}, "course_or_service"}, "higher_stability", "open_questions": [".."], "illustrations": [{"title", "md", "exclusions"}]}`;
 
@@ -261,7 +283,8 @@ export async function buildPattern(c: Ctx): Promise<Pattern> {
   // One call, no JSON retry, so the estimate holds. A cut-off answer is never patched into a half pattern.
   const raw = r.cut ? null : parseJson<any>(r.text);
   if (!raw) throw new Error(`${NO_RETRY} The Pattern Builder's answer ${r.cut ? "was cut off" : "wasn't valid JSON"}, so nothing was saved. Build it again.`);
-  try { return cleanPattern(raw, { allowed, caseRows, hunterNone: cs?.hunter?.none ?? "", kpiRule: off?.kpi?.decision_rule || BASELINE_RULE, offers, founderText: method, founderGiven: !!method, model: r.model, estimate: est }); }
+  const register = (reg?.items ?? []).filter((x) => allowed.has(x.id)).map((x) => ({ source: x.source, finding: x.finding }));
+  try { return cleanPattern(raw, { register, allowed, caseRows, hunterNone: cs?.hunter?.none ?? "", kpiRule: off?.kpi?.decision_rule || BASELINE_RULE, offers, founderText: method, founderGiven: !!method, model: r.model, estimate: est }); }
   catch (e) { const m = String((e as Error)?.message ?? e); throw new Error(m.startsWith(NO_RETRY) ? m : `${NO_RETRY} ${m}`); }
 }
 
