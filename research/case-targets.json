@@ -1,0 +1,32 @@
+{
+  "OAS-109": {
+    "question": "Find a named furniture retailer that tested moving delivery information alone above price on mobile and reported order completion. Look in India then globally. If absent, seek named home goods tests of changing delivery promises when a variant is selected.",
+    "problem": "Which delivery detail changes the customer's decision?",
+    "check": "Choose two finishes with different lead times. Compare the product page, cart and checkout for the same postcode.",
+    "branches": [
+      ["Promise changes or is wrong","Correct the estimate when the variant changes. Remove conflicting badges.","Needs accurate inventory and lead times. Measure promise accuracy and cancellations."],
+      ["Promise is accurate but hard to find","Keep the wording identical and test placing it next to the price.","Needs enough mobile orders. Track completion and cancellations."],
+      ["Cost depends on access","Offer a manual floor and access quote before checkout.","Staff time and response delay. Track quote completion and abandonment."]
+    ]
+  },
+  "OAS-801": {
+    "question": "Find a named Amazon India brand testing one secondary size image with measured sales. If unavailable, search Amazon's own published Manage Your Experiments case studies for named sellers testing a single product photo. Distinguish image changes from title changes.",
+    "problem": "Is a new product shoot worth paying for?",
+    "check": "Ask a shopper to identify what is included and its size from the current listing. Check ASIN experiment eligibility.",
+    "branches": [
+      ["Contents are unclear","Show the actual product and included parts within applicable image rules.","Use existing photos first. Check correct identification before paying for new work."],
+      ["Scale is unclear and listing is eligible","Change only the supporting size image.","Requires experiment traffic. Compare units per visitor and returns."],
+      ["Traffic is insufficient","Run a comprehension check on two mock listings.","Low production effort. A correct answer cannot establish a sales lift."]
+    ]
+  },
+  "PGS-101": {
+    "question": "Find a named Indian Oxford MSc Advanced Computer Science applicant who used official course and scholarship pages to decide whether to apply. If no exact account, find a first-person Indian Oxford graduate describing an actual choice between two funding offers. Distinguish past experience from current eligibility.",
+    "problem": "Which funding routes belong in the shortlist?",
+    "check": "Record study history, current award terms and whether support is confirmed in writing.",
+    "branches": [
+      ["Only a funding email","Check whether the message is general information, a shortlist or an award.","Do not count unconfirmed funding. Compare the unfunded cost."],
+      ["Two written offers","Compare uncovered expenses, timing and obligations side by side.","Check restrictions before accepting. Do not assume awards can be combined."],
+      ["Previous master's","Exclude Felix for another master’s and check other award rules independently.","Verify the exact intake and degree. Keep a feasible fallback."]
+    ]
+  }
+}

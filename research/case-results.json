@@ -1,0 +1,394 @@
+[
+  {
+    "episode": "OAS-109",
+    "ms": 23189,
+    "rounds": [
+      {
+        "question": "Find a named furniture retailer that tested moving delivery information alone above price on mobile and reported order completion. Look in India then globally. If absent, seek named home goods tests of changing delivery promises when a variant is selected.",
+        "queries": [
+          "India furniture retailer case study A/B test mobile delivery information above price order completion",
+          null
+        ],
+        "timeUTC": "2026-12-14T04:57:50.551Z",
+        "model": "openai/gpt-6-luna",
+        "usd": 0.01149477
+      },
+      {
+        "question": "Find a named furniture retailer that tested moving delivery information alone above price on mobile and reported order completion. Look in India then globally. If absent, seek named home goods tests of changing delivery promises when a variant is selected. Find the original result and comparison for these unverified figures: 9%, 18.1% For Best Heating, what were the A/B test’s sample size, mobile-only transaction result and statistical significance?",
+        "queries": [
+          "Best Heating A/B test mobile transactions 9% 18.1% sample size statistical significance",
+          "\"Best Heating\" \"mobile\" \"transactions\" A/B test"
+        ],
+        "timeUTC": "2026-12-14T04:58:02.417Z",
+        "model": "openai/gpt-6-luna",
+        "usd": 0.01148882
+      }
+    ],
+    "sources": [
+      {
+        "id": "E1",
+        "url": "https://www.fabric-analytics.com/case-study/best-heating-cro",
+        "status": "passages_located",
+        "reason": null,
+        "hash": "719eeb8999d6767f8fd7a4d59219e122097b59e79abffed08f2b09857326b3e0"
+      },
+      {
+        "id": "E2",
+        "url": "https://convertica.org/ecommerce-case-study-12-7-increase-in-revenue/",
+        "status": "passages_located",
+        "reason": null,
+        "hash": "da1d6e737ab9034147ca34a85bcc9dfbbe91be0030ae69501bbe3dd28e09cca9"
+      },
+      {
+        "id": "E3",
+        "url": "https://www.loopreturns.com/case-studies/case-study-maude/",
+        "status": "passages_located",
+        "reason": null,
+        "hash": "04ac6b509176b37e7e2808f2f4c30e477aeffae6c1701121fdbccc3f7facbeb7"
+      }
+    ],
+    "checks": [
+      {
+        "id": "E1",
+        "url": "https://www.fabric-analytics.com/case-study/best-heating-cro",
+        "status": "same_capture",
+        "signals": {
+          "sample": [
+            {
+              "offset": 4950,
+              "value": "14,217 sessions"
+            },
+            {
+              "offset": 4991,
+              "value": "14,135 sessions"
+            }
+          ],
+          "duration": [
+            {
+              "offset": 1189,
+              "value": "3 days"
+            },
+            {
+              "offset": 2047,
+              "value": "20 days"
+            },
+            {
+              "offset": 4921,
+              "value": "8 days"
+            },
+            {
+              "offset": 5363,
+              "value": "8-day"
+            }
+          ],
+          "projection": [
+            {
+              "offset": 5382,
+              "value": "Modelled"
+            }
+          ],
+          "observed": [
+            {
+              "offset": 955,
+              "value": "transactions"
+            },
+            {
+              "offset": 5256,
+              "value": "transactions"
+            }
+          ],
+          "limitations": []
+        },
+        "flags": [
+          "Sample counts found. Review the source before calling the sample undisclosed.",
+          "Separate projections from observed results.",
+          "Numbers outside the original excerpt need separate review."
+        ]
+      },
+      {
+        "id": "E2",
+        "url": "https://convertica.org/ecommerce-case-study-12-7-increase-in-revenue/",
+        "status": "same_capture",
+        "signals": {
+          "sample": [],
+          "duration": [],
+          "projection": [],
+          "observed": [
+            {
+              "offset": 242,
+              "value": "revenue per visitor"
+            },
+            {
+              "offset": 532,
+              "value": "order completion"
+            },
+            {
+              "offset": 564,
+              "value": "revenue per visitor"
+            },
+            {
+              "offset": 1202,
+              "value": "order completion"
+            },
+            {
+              "offset": 1226,
+              "value": "Revenue per visitor"
+            },
+            {
+              "offset": 3900,
+              "value": "order completion"
+            },
+            {
+              "offset": 3921,
+              "value": "revenue per visitor"
+            },
+            {
+              "offset": 4205,
+              "value": "order completion"
+            }
+          ],
+          "limitations": [
+            {
+              "offset": 1102,
+              "value": "not published"
+            },
+            {
+              "offset": 1287,
+              "value": "not significant"
+            },
+            {
+              "offset": 1366,
+              "value": "not published"
+            },
+            {
+              "offset": 4158,
+              "value": "not published"
+            },
+            {
+              "offset": 4742,
+              "value": "did not reach"
+            },
+            {
+              "offset": 8959,
+              "value": "did not reach"
+            },
+            {
+              "offset": 9615,
+              "value": "no significant"
+            },
+            {
+              "offset": 9673,
+              "value": "not published"
+            }
+          ]
+        },
+        "flags": [
+          "Numbers outside the original excerpt need separate review."
+        ]
+      },
+      {
+        "id": "E3",
+        "url": "https://www.loopreturns.com/case-studies/case-study-maude/",
+        "status": "same_capture",
+        "signals": {
+          "sample": [],
+          "duration": [],
+          "projection": [],
+          "observed": [],
+          "limitations": []
+        },
+        "flags": [
+          "Numbers outside the original excerpt need separate review."
+        ]
+      }
+    ],
+    "classification": {
+      "Factory to Home": "related_only",
+      "Best Heating": "related_only"
+    }
+  },
+  {
+    "episode": "OAS-801",
+    "ms": 37993,
+    "rounds": [
+      {
+        "question": "Find a named Amazon India brand testing one secondary size image with measured sales. If unavailable, search Amazon's own published Manage Your Experiments case studies for named sellers testing a single product photo. Distinguish image changes from title changes.",
+        "queries": [
+          "site:amazon.in \"Manage Your Experiments\" case study image sales seller photo",
+          null
+        ],
+        "timeUTC": "2026-12-14T04:58:13.569Z",
+        "model": "openai/gpt-6-luna",
+        "usd": 0.011717045
+      },
+      {
+        "question": "Find a named Amazon India brand testing one secondary size image with measured sales. If unavailable, search Amazon's own published Manage Your Experiments case studies for named sellers testing a single product photo. Distinguish image changes from title changes. Seek an independent test or a contrary finding. Check what else changed. Can Amazon publish the Onkata experiment’s tested image slot, concurrent title-test status, comparison period, sample size, and result uncertainty?",
+        "queries": [
+          "Onkata Amazon India experiment secondary image sales Manage Your Experiments",
+          null
+        ],
+        "timeUTC": "2026-12-14T04:58:30.031Z",
+        "model": "openai/gpt-6-luna",
+        "usd": 0.012148869999999999
+      }
+    ],
+    "sources": [
+      {
+        "id": "E1",
+        "url": "https://m.media-amazon.com/images/G/01/sell/pdf/AMZ_CaseStudy_Onkata_04a.pdf?initialSessionID=142-0898797-1699700&ld=SDUSSOADirect",
+        "status": "inaccessible",
+        "reason": "unreadable HTTP 200",
+        "hash": null
+      },
+      {
+        "id": "E2",
+        "url": "https://sell.amazon.com/tools/manage-your-experiments/",
+        "status": "passages_located",
+        "reason": null,
+        "hash": "d923c203018dfc62f7bb32032fd7d25cc00053ef2b0adbfae7d2ad2cb911bf19"
+      },
+      {
+        "id": "E3",
+        "url": "https://advertising.amazon.com/library/case-studies/fytertech-and-onkata",
+        "status": "passages_located",
+        "reason": null,
+        "hash": "74cfc95e8240ec5698deba1f21fa28aecd067ff492f5d38a47df5b41711aa455"
+      },
+      {
+        "id": "E4",
+        "url": "https://www.youtube.com/watch?v=QIdFmO-rVpU",
+        "status": "passages_located",
+        "reason": null,
+        "hash": "8dda6f1276dddafca2c9f3b7dba521f4a66d1a7f12cc2b70403633c46cb778f8"
+      }
+    ],
+    "checks": [
+      {
+        "id": "E2",
+        "url": "https://sell.amazon.com/tools/manage-your-experiments/",
+        "status": "same_capture",
+        "signals": {
+          "sample": [],
+          "duration": [
+            {
+              "offset": 6247,
+              "value": "10 weeks"
+            }
+          ],
+          "projection": [
+            {
+              "offset": 1516,
+              "value": "projected"
+            }
+          ],
+          "observed": [],
+          "limitations": []
+        },
+        "flags": [
+          "Separate projections from observed results."
+        ]
+      },
+      {
+        "id": "E3",
+        "url": "https://advertising.amazon.com/library/case-studies/fytertech-and-onkata",
+        "status": "same_capture",
+        "signals": {
+          "sample": [],
+          "duration": [],
+          "projection": [],
+          "observed": [],
+          "limitations": []
+        },
+        "flags": []
+      },
+      {
+        "id": "E4",
+        "url": "https://www.youtube.com/watch?v=QIdFmO-rVpU",
+        "status": "same_capture",
+        "signals": {
+          "sample": [],
+          "duration": [],
+          "projection": [],
+          "observed": [],
+          "limitations": []
+        },
+        "flags": []
+      }
+    ],
+    "classification": {
+      "Onkata Hardware": "assisted_only"
+    }
+  },
+  {
+    "episode": "PGS-101",
+    "ms": 28613,
+    "rounds": [
+      {
+        "question": "Find a named Indian Oxford MSc Advanced Computer Science applicant who used official course and scholarship pages to decide whether to apply. If no exact account, find a first-person Indian Oxford graduate describing an actual choice between two funding offers. Distinguish past experience from current eligibility.",
+        "queries": [
+          "site:ox.ac.uk \"MSc Advanced Computer Science\" India scholarship applicant \"I\"",
+          "Indian Oxford graduate \"scholarship\" \"offer\" \"funding\" \"I chose\" Oxford alumni India two"
+        ],
+        "timeUTC": "2026-12-14T04:58:51.563Z",
+        "model": "openai/gpt-6-luna",
+        "usd": 0.011827895
+      },
+      {
+        "question": "Find a named Indian Oxford MSc Advanced Computer Science applicant who used official course and scholarship pages to decide whether to apply. If no exact account, find a first-person Indian Oxford graduate describing an actual choice between two funding offers. Distinguish past experience from current eligibility. Find an accessible original with a direct passage. Could an Indian Oxford MSc Advanced Computer Science alumnus publicly describe which official course and scholarship pages informed their apply-or-not decision, or document choosing between two funding offers?",
+        "queries": [
+          "site:ox.ac.uk \"MSc Advanced Computer Science\" India scholarship \"I chose\"",
+          "Indian Oxford graduate \"two offers\" scholarship funding chose Oxford first person"
+        ],
+        "timeUTC": "2026-12-14T04:59:09.024Z",
+        "model": "openai/gpt-6-luna",
+        "usd": 0.011413945
+      }
+    ],
+    "sources": [
+      {
+        "id": "E1",
+        "url": "https://www.bsg.ox.ac.uk/spotlight/ayushi-khare",
+        "status": "inaccessible",
+        "reason": "unreadable HTTP 403",
+        "hash": null
+      },
+      {
+        "id": "E2",
+        "url": "https://www.ox.ac.uk/admissions/graduate/courses/msc-advanced-computer-science",
+        "status": "inaccessible",
+        "reason": "unreadable HTTP 403",
+        "hash": null
+      },
+      {
+        "id": "E3",
+        "url": "https://www.cs.ox.ac.uk/news/2238-full.html",
+        "status": "passages_located",
+        "reason": null,
+        "hash": "8a789a22566501785ca256b2d852483fd51050f2ddbdcc7f52a81b1010b02064"
+      }
+    ],
+    "checks": [
+      {
+        "id": "E3",
+        "url": "https://www.cs.ox.ac.uk/news/2238-full.html",
+        "status": "same_capture",
+        "signals": {
+          "sample": [],
+          "duration": [],
+          "projection": [],
+          "observed": [],
+          "limitations": []
+        },
+        "flags": [
+          "Numbers outside the original excerpt need separate review."
+        ]
+      }
+    ],
+    "classification": {
+      "Biswanath Ghosh Dastidar": "assisted_only",
+      "Nina Bengtsson": "assisted_only",
+      "Ayushi Khare": "lead_only",
+      "Ipshita Chatterjee": "wrong_intervention"
+    }
+  }
+]

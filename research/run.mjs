@@ -1,3 +1,4 @@
+import targets from './case-targets.json' with {type:'json'}
 import {audiencePlan} from './audience.mjs'
 import {followup} from './followup.mjs'
 import {dossier} from './dossier.mjs'
@@ -8,7 +9,8 @@ import {native} from './providers.mjs'
 import pilots from './pilots.json' with {type:'json'}
 
 const [mode,file]=process.argv.slice(2)
-const guided=mode==='--audience'||process.env.AUDIENCE_GUIDED==='1'
+const hunting=process.env.CASE_HUNT==='1'
+const guided=hunting||mode==='--audience'||process.env.AUDIENCE_GUIDED==='1'
 if(guided&&(file||process.env.REVIEW_FILE)) throw Error('Select a built-in pilot without a review override')
 const scenario={funding:process.env.NEEDS_FUNDING,priorMasters:process.env.PRIOR_MASTERS,desire:process.env.ACTIVE_DESIRE}
 const providers={'--paid-claude':['anthropic','claude-haiku-5.5'],'--paid-openai':['openai','gpt-6-luna']}
@@ -23,6 +25,8 @@ const questions=[
 if(file && paid && !briefs[0].publicQuestion) throw Error('Provide publicQuestion separately')
 const selected=briefs.filter(b=>!process.env.ONLY_EPISODE||b.episode===process.env.ONLY_EPISODE)
 if(!selected.length) throw Error('Unknown episode')
+if(hunting&&(!paid||selected.some(b=>b.channel==='PGS'&&scenario.funding==='no')))
+  throw Error('Choose a paid case route matching the funding need')
 const plans=new Map(selected.map(b=>[b,guided?audiencePlan(context(b),scenario):null]))
 if(!guided) selected.forEach(context)
 if(paid&&guided&&selected.some(b=>!plans.get(b).publicQuestion)) throw Error('needs_desire')
@@ -54,9 +58,10 @@ try {
       writeFileSync('runs/'+id+'-attempt-'+reserved+'.json',JSON.stringify({mode,start:Date.now()}),{flag:'wx'})
       return native(proxy.env.AI,...providers[mode],input)
     }
-    const result=paid?await investigate(b,audience?.publicQuestion??retry?.question??(file?b.publicQuestion:questions[i]),search):await replay(b)
+    const question=hunting?targets[b.episode].question:audience?.publicQuestion??retry?.question??(file?b.publicQuestion:questions[i])
+    const result=paid?await investigate(b,question,search):await replay(b)
     const path='runs/'+id+'-'+i+'.json'
-    const report={id,mode,audience,parentReview:retry?.parent,at:new Date().toISOString(),ms:Date.now()-start,...result}
+    const report={id,mode,audience,hunting,parentReview:retry?.parent,at:new Date().toISOString(),ms:Date.now()-start,...result}
     writeFileSync(path,JSON.stringify(report,null,2),{flag:'wx',mode:0o600})
     writeFileSync(path+'.txt',dossier(report),{flag:'wx',mode:0o600})
     console.log(path,b.episode,report.ms,result.stop,result.ledger.map(e=>e.status),
