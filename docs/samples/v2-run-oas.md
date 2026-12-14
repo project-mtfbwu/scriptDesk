@@ -1,6 +1,6 @@
-# P10 run sample: OAS-802 "How to Sell More Without Spending More" (PARTIAL: stopped at the Pattern Builder)
+# P10 run sample: OAS-802 "How to Sell More Without Spending More" (PARTIAL: stopped at the Hook Builder)
 
-Status: the run reached the Pattern Builder (desk angle, gate you1) and could not pass it. It failed four times with `[no retry] The Pattern Builder's answer was cut off` (Opus hit the fixed 6,000-token output cap every time). So there is **no pattern, no hook options, no script and no review-gate results** in this sample. Everything below is real output from the run up to that point. Details of the bug: docs/build/v2-run-P10.md.
+Status (superseded by the 'Where the run stopped now' section below): the run reached the Pattern Builder (desk angle, gate you1) and could not pass it. It failed four times with `[no retry] The Pattern Builder's answer was cut off` (Opus hit the fixed 6,000-token output cap every time). So there is **no pattern, no hook options, no script and no review-gate results** in this sample. Everything below is real output from the run up to that point. Details of the bug: docs/build/v2-run-P10.md.
 
 Setup: channel OAS, Stability on, `research:"v2"`, ICP sheet 5 "Established Indian D2C founder" (drafted through POST /api/icp/draft, saved with PUT /api/icp), job LEAD (the page offers LEAD/SELL/SCALE only). Gates were driven in the page itself (Browser pane) by calling its own handlers.
 
@@ -100,11 +100,117 @@ Searches used:
 
 Round 2 records carry found_while = Q1/Q2 (the label, not the question text). Audience-wording (`language`): empty (no Serper key; native search returned no `language` claims). Total research v2 cost $0.1193 for 9 searches.
 
-## Pattern
-Not built (see status). Idea underneath, method, who should reconsider, KPI formulas and parked routes: none.
-
 ## Review-gate results
 None (no script).
+
+## Pattern (built by Opus after MAX_OUT 12000 and PATTERN_CAP 0.90; approved in the page)
+
+**Two Numbers Before Budget**: Before adding ad budget, write down two numbers from your own last 12 months: repeat rate and blended CAC. They tell you whether growth from existing buyers and traffic is a real lever for your category, or a small one. Then add one timed follow-up, test it against your own baseline, and track brand recall on a slower, separate clock.
+
+**Idea underneath** (named): Every repeat order spreads a customer you already paid for over more sales; Measure your own baseline before you change budget
+
+**Knowledge gap:** Founders already know ads, listings and repeat buyers all bring revenue. What may be missing (hypothesis, founder view P2/P4) is one simple view that puts repeat rate next to blended CAC. That view shows how much of next quarter's growth can come from people they already paid to win, and when that lever is weak for their category.
+
+**Mechanism:** Our strategic conclusion: every customer you already won was paid for once. Each extra order from them adds revenue without a new acquisition cost, so the cost per sale across the business falls. That only works if your category gives people a reason to buy again. What the evidence says, kept apart by type. Press report: social media CPMs in India rose year on year for all advertisers (E001). This is not D2C-specific. Agency claim, sample not stated: Meta CAC for Indian D2C brands rose in one year (E002). Brand's own account: founders say more ad spend no longer brings proportional growth (E004) and that repeat buying is becoming as important as new customers (E006). These are opinions, not measured shifts. Press summary of a study, method not stated: brands with higher repeat rates reported higher profit margins (E019). That is a link, not proof that raising repeat rate causes the margin. Vendor benchmark covering 12 consumable Shopify brands only: half of eventual repeat customers came back within 21 days (E010). Other sites repeat the same source (E011), so it is one source, not two. Contradicting evidence: furniture may not repeat for years while skincare may repeat in about 45 [evidence E001, E002, E004, E006, E019, E010, E011, E014, E015, E017] (text is cut mid-sentence in the saved output)
+
+**Founder method used:** Pull the last 12 months of orders. Count customers who bought twice or more. Divide total ad spend by all new customers for the same period. Write down those two numbers, repeat rate and blended CAC, before touching any campaign. Compare a consumable with a high repeat rate and a one-time purchase with a low one: the same follow-up flow adds little in the second, and thin traffic makes the numbers too small to read. Brand recall is real but slow. It builds over several quarters, so track it on a longer window than ads and don't cut it on the first 30 days.
+
+How built on: We keep the founder's two numbers, their order (measure first, then act) and their honesty about limits. Research adds three checks: split blended CAC by channel (E007), check ad-reported revenue against the bank (E005), and time follow-ups to when your own buyers come back (E010, E014). We add (ours) one timed follow-up flow, one conversion check, a before/after test on the owner's own baseline, and a separate quarterly brand-recall line.
+
+### Method (steps)
+
+1. **Count your repeat buyers from the last 12 months.** (from: founder; evidence: none)
+   - Why: This tells you how much of your base already comes back without a new ad. It is your starting line.
+   - How: In Shopify admin, open Customers and filter by number of orders (more than 1). Set the date range to the last 12 months. Note two counts: all customers who ordered, and customers with 2 or more orders. Repeat rate = the second count ÷ the first. Marketplace orders usually don't give you customer identity, so do this for your own site and note that marketplaces are left out.
+   - Measure: Repeat rate (own site, last 12 months), written down with the date range.
+   - Fails when: Customers who first bought in the last few weeks haven't had time to return, which pulls the number down. If most sales are on marketplaces, the number covers only part of the business.
+2. **Work out blended CAC for the same 12 months, then split it by channel.** (from: founder; evidence: E007, E005)
+   - Why: Blended CAC shows what each new customer costs across the whole business. The channel split shows which channel is pulling it up (E007).
+   - How: Export 12 months of spend from Meta Ads Manager, Google Ads and each marketplace ad console. Add them up. Divide by all new customers in the same period. Then do the same per channel, using that channel's spend and the new customers it brought. Check the revenue those ads claim against bank deposits each month (E005).
+   - Measure: Blended CAC, CAC by channel, and the gap between platform-reported revenue and bank-settled revenue.
+   - Fails when: Channel attribution is messy, so the per-channel split is rough. Treat it as direction, not precision.
+3. **Write both numbers down before you touch any campaign.** (from: founder; evidence: none)
+   - Why: Without a written before-number, every later change is a guess. This is your baseline for every test that follows.
+   - How: Put repeat rate, blended CAC and the date range in one row of a sheet. Add today's date. Don't change ad budgets this week.
+   - Measure: One saved baseline row.
+   - Fails when: The team changes campaigns at the same time as the test, so you can't tell which change did what.
+4. **Check if repeat buying fits your category: consumable or one-time.** (from: founder; evidence: E014, E015, E010)
+   - Why: The same follow-up flow can work well for a product people run out of and add little for one bought every few years (E014, E015).
+   - How: Take customers with 2+ orders. For each, note the days between first and second order. Find the middle value (median). A short gap means a consumable-style rhythm. A long gap or very few repeaters means a one-time category. In that case, lean less on repeat and more on referrals, add-ons or conversion.
+   - Measure: Median days from first to second order, and how many repeaters that is based on.
+   - Fails when: Very few repeaters (thin data) make the median unreliable. The 21-day benchmark (E010) covers only 12 consumable brands and is not a target.
+5. **Add one follow-up timed to your own repeat window.** (from: ours; evidence: E013, E012, E010)
+   - Why: If buyers tend to return around a certain day, a reminder just before it gives them an easy reason to reorder. One vendor case reported higher cart recovery after moving to WhatsApp (E013). It was unnamed, with no holdout.
+   - How: In your email or WhatsApp tool (Shopify Email, or a WhatsApp Business API tool connected to Shopify), build one post-purchase message sent a few days before your median repeat day. Add an abandoned-cart reminder if you don't have one. Message only customers who opted in. WhatsApp's opt-in rules are to verify in Meta's own policy pages.
+   - Measure: Repeat rate and returning-customer revenue share over the test window, plus cart recovery rate if you added that flow.
+   - Fails when: One-time categories, customers without opt-in, or sending too often. Vendor recovery figures come from vendors' own clients (E012), so judge only by your own results.
+6. **Check one step where paid visitors drop off on your site.** (from: ours; evidence: none)
+   - Why: You already paid for that traffic. A smoother step can turn more of those visits into orders without more spend (our conclusion; no tested case in kept evidence).
+   - How: In Shopify Analytics, open the sessions and conversion reports. Find the biggest drop between product page, cart and checkout. Fix one thing there: shipping cost shown early, a clear delivery date, or the payment options your buyers use. Change one thing at a time.
+   - Measure: Conversion rate (orders ÷ sessions) for the same traffic source, before vs after.
+   - Fails when: Thin traffic: too few sessions to tell a real change from noise. Run it longer or skip it.
+7. **Test against your own before-numbers over the same length of time.** (from: ours; evidence: none)
+   - Why: The only fair comparison is your own business, same season and same length of window.
+   - How: Pick a window, for example 8 weeks. Compare repeat rate, blended CAC and returning-customer revenue share with the 8 weeks before, or the same weeks last year. Keep ad budget steady during the test. If you can, leave a small share of customers without the new message as a holdout.
+   - Measure: Repeat rate, blended CAC, returning-customer revenue share: after vs your own before.
+   - Fails when: A festive season or a sale lands inside one window and not the other, or ad budget changes mid-test.
+8. **Track brand recall on a slower clock than ads.** (from: founder; evidence: none)
+   - Why: Brand recall is real but slow. It builds over several quarters, and last-click reports can hide it.
+   - How: Once a quarter, note: direct traffic and branded search (Shopify Analytics and Google Search Console, searches for your brand name), the share of revenue from returning customers, and new customers who say they found you by name, using a post-purchase 'How did you hear about us?' question. Review it every quarter. Don't cut brand work on the first 30 days.
+   - Measure: Quarter-over-quarter branded search, direct traffic and returning-customer revenue share.
+   - Fails when: It is judged on the same 30-day window as ads, or other changes at the same time blur the signal.
+
+### Who should reconsider
+
+- Brands in low-repeat categories such as furniture or electronics. Buyers may not return for years, so repeat flows add little; lean on conversion, referrals or add-ons instead. (evidence: E014, E015)
+- Low order-value brands where CAC already exceeds what a customer brings.  (evidence: E017, E018)
+- Stores with thin traffic or few customers. The counts are too small to tell a real change from noise. (evidence: our conclusion)
+- Sellers whose revenue is mostly on marketplaces. Marketplaces usually don't share customer identity, so repeat rate and follow-ups are hard to run. (evidence: our conclusion)
+
+### KPI formulas
+
+- Blended CAC = total ad spend across all channels ÷ all new customers in the same period
+- CAC by channel = spend on one channel ÷ new customers attributed to that channel
+- Returning-customer revenue share = revenue from returning customers ÷ total revenue
+- Conversion rate = orders ÷ sessions
+
+### Alternative routes parked as future episodes
+
+- Bigger first orders from the buyers you already win: Raise order value with bundles and add-ons for first-time buyers. Why separate: It works on the first purchase, not repeat behaviour, and needs its own pricing and margin method.
+- Let your happiest customers bring in the next ones: Build a referral programme so happy customers bring new ones. Why separate: It is a new-customer channel with its own reward design and tracking.
+- Turn more marketplace browsers into buyers this quarter: Improve marketplace listings and reviews to convert more marketplace traffic. Why separate: Marketplace rules, data and levers differ from the own-site work taught here.
+- Make buyers search for your brand by name: Run a deliberate brand-recall campaign with video and creators. Why separate: It is a slow, multi-quarter brand build with its own creative and measurement plan.
+- Take your online brand onto real store shelves: Add offline retail or showroom distribution alongside online. Why separate: Distribution economics and partners are a separate go-to-market decision.
+
+### Validation and limits
+- Self-test: Write down repeat rate and blended CAC for the last 12 months (also split blended CAC by channel). Add one timed follow-up, keep ad budget steady, and after a fixed window recompute repeat rate, blended CAC and returning-customer revenue share for the same length of time.
+- Decision rule: Keep the new version only if it beats your own before-numbers over the same length of time; if it doesn't, go back or test again.
+- Limit: No verified case in this research shows an Indian D2C brand moving repeat buyers or brand recall before ad budget, with a measured result.
+- Limit: Repeat rates for named Indian D2C brands are estimates, not disclosures (E008, E009), so there is no outside benchmark to aim for.
+- Limit: The 21-day repeat figure covers 12 consumable brands and is echoed, not confirmed, by other sites (E010, E011).
+- Limit: Low-repeat categories (furniture, electronics) may gain little from repeat flows (E014, E015).
+- Limit: WhatsApp recovery figures are vendor data without a control group (E012, E013).
+- Limit: Ad-cost rise figures are all-advertiser (E001) or agency claims with unstated samples (E002).
+- Limit: The margin link to repeat rate (E019) is a correlation from a press summary, method not stated.
+- Limit: Marketplace sales usually don't show customer identity, so repeat rate covers the own site only.
+
+### Commercial
+- DIY: Run steps 1–8 with Shopify admin and Analytics, your ad-platform exports, one email or WhatsApp tool, Google Search Console and the tracker sheet. No purchase needed.
+- Free resource: Two Numbers Before Budget: Baseline and Test Tracker (to make)
+- Course/service rung: none (the GTM assessment call was left out because it is not a line in the channel profile CTAs)
+
+### Builder flags
+- Step 7: removed "No outside benchmark fits you." (a number, result, benchmark or promise with no kept source).
+- Offer: "Book a GTM assessment call (optional, for founders who want help reading their n" isn't a line in the channel profile, so it was left out. Add the offer to the profile's CTAs to use it.
+- Concern: removed "Compare the number with your own past, not with someone else's benchmark." (a number, result, benchmark or promise with no kept source).
+- Example numbers 1: It names "Blended CAC". Use placeholder names only (University A / B, Option A / B).
+- Example numbers 1: "1,000" matches a figure in your kept evidence, so it may read as real. Use made-up round numbers.
+- Who should reconsider: removed "Hitting a cost benchmark can still lose money per customer; check contribution o" (a number, result, benchmark or promise with no kept source).
+- Formula "Repeat rate": removed because it carried a number or a target. Formulas are written without benchmarks.
+- Pro checklist: removed "Do they avoid guaranteeing sales or quoting vendor benchmarks as targets?" (a number, result, benchmark or promise with no kept source).
+
+## Where the run stopped now
+Hook Builder (desk struct) fails: "The Hook Builder's answer was cut off" on every try (4 calls so far, Haiku, output 4000 then 8000 tokens). No hooks, so no writer, review or final. See docs/build/v2-run-P10.md.
 
 ## Approved brief (kept by the founder gate)
 
@@ -181,15 +287,17 @@ How repeat buyers and brand recognition can add sales on their own, so revenue n
 - A broad touch for any online seller (second audience, for a future episode).
 
 
-## Cost per stage (ai_usage, episode OAS-802, USD)
+## Cost per stage, updated
 
-| Stage (`what`) | Calls | USD |
+| Stage | Calls | USD |
 |---|---|---|
-| pattern builder | 4 | 0.7042 |
+| pattern builder | 5 | 0.9629 |
 | research v2 round 1 | 1 | 0.0619 |
 | research v2 round 2 | 1 | 0.0506 |
 | newsroom | 2 | 0.0198 |
+| hook builder | 4 | 0.0172 |
 | research 1 hypotheses | 4 | 0.0165 |
+| structure | 4 | 0.0157 |
 | research v2 extract 1 | 1 | 0.0034 |
 | research v2 extract 2 | 1 | 0.0028 |
 | counterargument scout | 1 | 0.0028 |
@@ -201,6 +309,7 @@ How repeat buyers and brand recognition can add sales on their own, so revenue n
 | pain scout | 1 | 0.0016 |
 | draft → research 1 handoff | 1 | 0.0016 |
 | ICP Reality card | 1 | 0.0016 |
+| input reader | 1 | 0.0013 |
 | reference scout | 1 | 0.0012 |
 | premise | 1 | 0.0011 |
 | brief | 1 | 0.0011 |
@@ -208,6 +317,5 @@ How repeat buyers and brand recognition can add sales on their own, so revenue n
 | what why how | 1 | 0.0006 |
 | research v2 follow-up | 1 | 0.0005 |
 | premise: assumptions | 1 | 0.0005 |
-| **Total (incl. 4 failed Pattern Builder calls = $0.7042)** | | **0.8839** |
 
-Plus ICP sheet draft $0.0031 (episode `icp:OAS`). Without the four failed pattern calls the run to the pattern cost about $0.18; a successful pattern would add about $0.18 at this size.
+Total OAS-802: **$1.1768** (pattern builder 5 calls $0.9630: four cut-off at 6000 tokens $0.7042 plus one success $0.2588 at 10,326 output tokens; hook builder 4 failed calls $0.0173).
