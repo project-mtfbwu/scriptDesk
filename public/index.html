@@ -2226,6 +2226,14 @@ function patternSteps(){
 /* Example numbers (phase 4b, both channels, Stability only): the Pattern Builder's, plus any you add. Kept with their
    numbers, shown on screen labelled "Illustrative, not real outcomes", never said as fact, never in a hook or headline. */
 const ILLUS_LABEL = "Illustrative, not real outcomes";
+/* V2 storytelling pass (founder QC of the first real run: "robotic"). Evidence rules stay strict; this changes the telling. */
+const STORY_RULES = `Storytelling: a founder talking to a founder over chai, not a checklist.
+- One everyday analogy from their world (a shop counter, a kitchen, a cricket match, a festive rush) that carries the mechanism. Say it once where the gap opens, then call back to it later. It's an analogy, never evidence.
+- One worked scenario that makes the opportunity tangible (see "Worked scenario" / "Example numbers" below).
+- Before the method, ask the viewer's own question aloud ("So how do you actually find out?"), then answer it.
+- Lead each step with the why and the picture; keep click-by-click detail to one short line (the worksheet carries the rest).
+- Vary the rhythm: short lines, a pause line, a reveal. Use the viewer's words ("your store", "your buyers").
+- At most one made-up example brand. No first-person confessions about missing sources: state a gap plainly.`;
 function illusItems(){
   const e = EPISODES.find(x => x.key === state.ep), P = patOn(e) && PATTERN[e.key]; if (!P) return [];
   const t = patTag(P);
@@ -2432,7 +2440,7 @@ function capBridge(text, cap){ const out = []; let n = 0;
    left gets [confirm: …], which approval refuses until you resolve it. */
 function stabCites(text, ok){
   const t = String(text || "").replace(/\s*\[([A-Z]{1,2}\d+)\]/g, (m, id) => ok.has(id) ? m : "");
-  return t.split("\n").map(line => line.trim().startsWith("//") ? line : line.split(/(?<=[.!?])\s+/).map(x => STAB_NUM.test(x) && !/\[[A-Z]{1,2}\d+\]/.test(x) && !/\[confirm:/i.test(x) ? `${x} [confirm: needs a kept source id]` : x).join(" ")).join("\n");
+  return t.split("\n").map(line => line.trim().startsWith("//") ? line : line.split(/(?<=[.!?])\s+/).map(x => STAB_NUM.test(x) && !/\[[A-Z]{1,2}\d+\]/.test(x) && !/\[illustration\]/i.test(x) && !/\[confirm:/i.test(x) ? `${x} [confirm: needs a kept source id]` : x).join(" ")).join("\n");
 }
 async function writeStability(e, useDeepSeek){
   const why = stabWriterReady(e); if (why) { toast(why); return; }
@@ -2467,6 +2475,7 @@ async function writeStability(e, useDeepSeek){
 function stabPgsPrompt({cap, parts, illusNote, input}){
   return `Stability script draft\n${writerVoice("a Stability short-video script")}
 You write the first draft for the audience on the approved card, on the founder's PGS spine. The student is the protagonist; we are the knowledgeable, curious friend beside them (conversational discovery, never a lecture). Tell the approved pattern as a natural spoken story. The strategy is already decided: never invent strategy, steps, cases or evidence.
+${STORY_RULES}
 The app places the founder's chosen hook first, word for word: the narrator's question about their aspiration, then the founder's curious-friend line. Never write it or repeat it. Start right after it; everything pays off its question.
 The beats, in this order (merge or split blocks as the story needs), and tag each block's "beat" with one key: ${STAB_COVER_PGS.map(([k, l]) => `"${k}" (${l})`).join(", ")}.
 - recognize: recognition and agreement, in the inclusive "we / most of us": what we usually do, why that's understandable (what we want), then that there's one more interesting way of approaching this, and the reverse question. Word it fresh for this episode; never copy the founder's example lines.
@@ -2496,7 +2505,7 @@ async function stabilityDraft(e, useDeepSeek, handoff){
   const parts = plan.split ? plan.parts.map(p => ({part:p.n, sections:p.sections.map(i => (map[i] || {}).section), seconds:p.seconds})) : null;
   // Phase 4b: the channel's spine, and the approved example numbers (placed on screen by the app, never spoken).
   const pgs = stabSpine() === "pgs", COVER = stabCover(), illus = ((s.approvedPattern || {}).items || []).filter(x => x.kind === "illus" && String(x.md || "").trim());
-  const illusNote = illus.length ? `\nExample numbers: the approved pattern's example numbers are shown on screen by the app, labelled "${ILLUS_LABEL}", with what they leave out. You may point to them ("here's a simple example on screen"), but never say their numbers, and never state them as fact.` : "";
+  const illusNote = illus.length ? `\nExample numbers: the approved pattern's example numbers are shown on screen by the app, labelled "${ILLUS_LABEL}", with what they leave out. Walk through them aloud once as the worked scenario ("Say you…"), saying it's an illustration, not a forecast; tag each sentence that says one of their numbers [illustration] (off-mic). Never put them in the hook, never state them as fact.` : `\nWorked scenario: there are no approved example numbers, so keep the scenario in words (no rupee or percent figures).`;
   const input = {
     chosenHook:hook.text, curiosityMap:map.map(m => ({section:m.section, answers:m.answers, opens:m.opens})), lengthPlan:parts || "one part",
     approvedPattern:patternText(s.approvedPattern), evidence:kept.map(x => ({id:x.id, type:x.type, source:x.source, finding:x.finding, supports:x.supports, doesNotSupport:x.doesnt_support})),
@@ -2505,6 +2514,7 @@ async function stabilityDraft(e, useDeepSeek, handoff){
   };
   const prompt = pgs ? stabPgsPrompt({cap, parts, illusNote, input}) : `Stability script draft\n${writerVoice("a Stability short-video script")}
 You write the first draft for the audience on the approved card. Tell the approved pattern as a natural spoken story. The strategy is already decided: never invent strategy, steps, cases or evidence.
+${STORY_RULES}
 The app places the founder's chosen hook first, word for word: never write it or repeat it. Start right after it; everything pays it off.
 Cover these, in the order that tells the story best (a coverage checklist, not one block each), and tag each block's "beat" with one key: ${STAB_COVER.map(([k, l]) => `"${k}" (${l})`).join(", ")}.
 - recognize: enter their existing situation and agree with the valid part of what they already do, before you expand it.

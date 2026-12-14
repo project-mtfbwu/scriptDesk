@@ -93,7 +93,7 @@ export function codeChecks(a: { blocks: { name: string; md: string }[]; hook: st
   const bad = [...new Set([...all.matchAll(/\bE\d{3,4}\b/g)].map((m) => m[0]).filter((id) => !a.allowed.has(id) || a.rejected.has(id)))];
   out.set(11, bad.length ? { verdict: "REVISE", line: bad.join(", "), fix: "Remove these ids or the lines that lean on them: they aren't kept evidence." } : { verdict: "PASS", line: "", fix: "" });
   // 12: a number, money, result or benchmark sentence needs a source tag.
-  const naked = talk.split(/(?<=[.!?])\s+|\n/).filter((x) => (BENCH.test(x) || RESULT.test(x)) && !/\[[A-Z]{1,2}\d+\]/.test(x));
+  const naked = talk.split(/(?<=[.!?])\s+|\n/).filter((x) => (BENCH.test(x) || RESULT.test(x)) && !/\[[A-Z]{1,2}\d+\]/.test(x) && !/\[illustration\]/i.test(x)); // V2: a tagged worked scenario is an illustration, not a claim
   out.set(12, naked.length ? { verdict: "REVISE", line: naked[0].trim().slice(0, 200), fix: `${naked.length} line${naked.length > 1 ? "s carry" : " carries"} a number or result with no source id. Cite a kept id or cut the number.` } : { verdict: "PASS", line: "", fix: "" });
   // 17: the comment-keyword CTA, a named resource, and its readiness.
   const pgs = a.spine === "pgs";
