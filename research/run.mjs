@@ -9,7 +9,8 @@ import {native} from './providers.mjs'
 import pilots from './pilots.json' with {type:'json'}
 
 const [mode,file]=process.argv.slice(2)
-const hunting=process.env.CASE_HUNT==='1'
+const adaptive=process.env.INVESTIGATE==='1'
+const hunting=adaptive||process.env.CASE_HUNT==='1'
 const guided=hunting||mode==='--audience'||process.env.AUDIENCE_GUIDED==='1'
 if(guided&&(file||process.env.REVIEW_FILE)) throw Error('Select a built-in pilot without a review override')
 const scenario={funding:process.env.NEEDS_FUNDING,priorMasters:process.env.PRIOR_MASTERS,desire:process.env.ACTIVE_DESIRE}
@@ -53,13 +54,13 @@ try {
     }
     const start=Date.now()
     const search=async(input,signal)=>{
-      if(signal.aborted||reserved>=6) throw Error('budget_exhausted')
+      if(signal.aborted||reserved>=(adaptive?9:6)) throw Error('budget_exhausted')
       reserved++
       writeFileSync('runs/'+id+'-attempt-'+reserved+'.json',JSON.stringify({mode,start:Date.now()}),{flag:'wx'})
       return native(proxy.env.AI,...providers[mode],input)
     }
     const question=hunting?targets[b.episode].question:audience?.publicQuestion??retry?.question??(file?b.publicQuestion:questions[i])
-    const result=paid?await investigate(b,question,search):await replay(b)
+    const result=paid?await investigate(b,question,search,undefined,AbortSignal.timeout(adaptive?180000:120000),adaptive):await replay(b)
     const path='runs/'+id+'-'+i+'.json'
     const report={id,mode,audience,hunting,parentReview:retry?.parent,at:new Date().toISOString(),ms:Date.now()-start,...result}
     writeFileSync(path,JSON.stringify(report,null,2),{flag:'wx',mode:0o600})

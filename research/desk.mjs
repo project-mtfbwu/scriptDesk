@@ -1,3 +1,4 @@
+import {plan} from './investigation.mjs'
 import profiles from './channels.json' with {type:'json'}
 import sheets from './sheets.json' with {type:'json'}
 import {hash, canonical, normalize} from './reader.mjs'
@@ -48,15 +49,18 @@ actual implementation from measured effect. Identify the population and comparis
 Do not invent cases, speech or numbers. No private data, contact details or personal identifiers.`
 
 // Private card stays local. The caller supplies an explicitly public, standalone question.
-export async function investigate(brief, publicQuestion, search, read, signal=AbortSignal.timeout(120000)) {
+export async function investigate(brief, publicQuestion, search, read, signal=AbortSignal.timeout(120000), adaptive=false) {
   const card=context(brief), log=[], ledger=[], seen=new Set(), questions=new Set()
   let question=publicQuestion, parent=null, stop='round_limit'
-  for(let round=1;round<=2;round++) {
+  for(let round=1;round<=(adaptive?3:2);round++) {
     if(signal.aborted){stop='cancelled_or_timeout';break}
+    const strategy=adaptive?plan(brief.episode,ledger,log):null
+    if(strategy?.stop){stop=strategy.stop;break}
+    if(strategy)question=strategy.question
     const key=normalize(question).toLowerCase()
     if (!key||questions.has(key)){stop='no_new_question';break}
     questions.add(key)
-    const entry={round,question,parent,rejections:[]}
+    const entry={round,question,parent,rejections:[],...(strategy?{plan:strategy}:{})}
     log.push(entry)
     try {
       const {answer,...trace}=await search(instructions+'\nPublic question: '+question,signal)
@@ -81,6 +85,12 @@ export async function investigate(brief, publicQuestion, search, read, signal=Ab
       const evidence=ledger.filter(e=>e.round===round&&e.status==='passages_located').map(e=>e.id)
       entry.provisional={counter:x.counter,test:x.test,why:x.why,evidence}
       parent={round,evidence,gap:evidence.length?'check limitations':'find an accessible original'}
+      if(adaptive){
+        const next=plan(brief.episode,ledger,log)
+        parent.gap=next.gaps.join(', ')
+        if(next.stop){stop=next.stop;break}
+        continue
+      }
       if(typeof x.next!=='string'||x.next.length>320||/https?:|@|[\r\n]/i.test(x.next)){
         stop='no_safe_followup';break
       }
@@ -95,7 +105,7 @@ export async function investigate(brief, publicQuestion, search, read, signal=Ab
       question=[publicQuestion,route,x.next].join(' ')
     } catch(e){entry.error=e.name;stop='provider_or_format_error';break}
   }
-  return {card,log,ledger,stop,status:'needs_review',approved:false,caseStatus:'case_missing'}
+  return {card,log,ledger,stop,...(adaptive?{investigation:plan(brief.episode,ledger,log)}:{}),status:'needs_review',approved:false,caseStatus:'case_missing'}
 }
 
 // A reviewer supplies scores for intervention, audience, outcome and evidence independently.

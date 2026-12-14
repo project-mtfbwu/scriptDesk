@@ -30,6 +30,13 @@ export function dossier(run) {
       e.limit??'')
     if(e.unsupportedNumbers?.length) output.push('Figures outside excerpt — '+e.unsupportedNumbers.join(', '))
   }
+  if(run.investigation){
+    const p=run.investigation
+    output.push('', 'INVESTIGATION · '+run.stop,p.objective,
+      'Search cues missing from the closest passage — '+(p.gaps.join(', ')||'None. Confirm the actual scope manually.'),
+      'Proposed local check — '+p.decision,
+      ...run.log.map(q=>'Round '+q.round+' · '+q.plan.tactic+' · '+q.rejections.join(', ')))
+  }
   if(audience) output.push('', 'PROVISIONAL DECISION',audience.next,
     audience.hypotheses?.action,audience.hypotheses?.metric,audience.alternative,
     'No offer selected. Confirm intent and constraints first.')

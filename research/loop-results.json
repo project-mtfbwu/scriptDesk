@@ -1,0 +1,347 @@
+[
+  {
+    "episode": "OAS-109",
+    "revision": "01b134d157bffcf68d14b8289aa4ad79ea1f6494f37b7b178ea7bb4b9405bf27",
+    "at": "2026-12-14T11:28:04.324Z",
+    "ms": 46001,
+    "objective": "Find a named furniture retailer that tested moving delivery information alone above price on mobile and reported order completion.",
+    "gaps": [
+      "furniture retailer",
+      "delivery placement above price",
+      "mobile",
+      "order completion"
+    ],
+    "decision": "Hold the sofa and postcode fixed. Compare the shopper’s totals for two floors with actual quotes. Resolve unknown costs before testing placement. Track completed orders and cancellations.",
+    "stop": "round_limit",
+    "calls": [
+      {
+        "meter": [
+          "2026-12-14T11:27:18.528Z",
+          "openai/gpt-6-luna",
+          13058,
+          1355,
+          0.01160182
+        ],
+        "tactic": "primary",
+        "missing": [
+          "furniture retailer",
+          "delivery placement above price",
+          "delivery information",
+          "mobile",
+          "order completion"
+        ],
+        "question": "Find a named furniture retailer that tested moving delivery information alone above price on mobile and reported order completion. Seek a primary account with a named subject. Missing in the best single excerpt: furniture retailer, delivery placement above price, delivery information, mobile, order completion.  Report contrary or adjacent evidence only as background. Prefer an empty list over unrelated evidence. Quote enough words to support each claim.",
+        "rejections": [],
+        "queries": [
+          "furniture retailer \"delivery\" \"above the price\" mobile conversion case study order completion",
+          "site:salience.co.uk \"Love Sofas\" \"Delivery and stock information\""
+        ],
+        "proposal": "Use a no-cost mobile prototype with delivery details above versus below price. Measure whether participants find delivery terms; guardrail: accurate recall of the product price."
+      },
+      {
+        "meter": [
+          "2026-12-14T11:27:35.454Z",
+          "openai/gpt-6-luna",
+          12979,
+          1599,
+          0.011716520000000001
+        ],
+        "tactic": "switch sources",
+        "missing": [
+          "furniture retailer",
+          "delivery placement above price",
+          "delivery information",
+          "mobile",
+          "order completion"
+        ],
+        "question": "Find a named furniture retailer that tested moving delivery information alone above price on mobile and reported order completion. Look for mobile furniture checkout experiments in retailer UX reports using shipping fee visibility or landed cost. Exclude lead-time changes. Missing in the best single excerpt: furniture retailer, delivery placement above price, delivery information, mobile, order completion. Use different sources. Avoid salience.co.uk. Report contrary or adjacent evidence only as background. Prefer an empty list over unrelated evidence. Quote enough words to support each claim.",
+        "rejections": [
+          "not consulted"
+        ],
+        "queries": [
+          "furniture retailer mobile checkout experiment delivery information above price order completion UX report"
+        ],
+        "proposal": "In a no-purchase mobile prototype test, randomize delivery details above versus below price; measure correct delivery-cost recall and checkout-task completion. Guardrail: no decline in price recall or increase in mistaken total-cost estimates."
+      },
+      {
+        "meter": [
+          "2026-12-14T11:27:50.181Z",
+          "openai/gpt-6-luna",
+          13192,
+          1285,
+          0.01158092
+        ],
+        "tactic": "challenge",
+        "missing": [
+          "furniture retailer",
+          "delivery placement above price",
+          "mobile",
+          "order completion"
+        ],
+        "question": "Find a named furniture retailer that tested moving delivery information alone above price on mobile and reported order completion. Check for null mobile results and simultaneous page changes. Distinguish inability to calculate upstairs charges from inability to locate a correct charge. Missing in the best single excerpt: furniture retailer, delivery placement above price, mobile, order completion. Use different sources. Avoid salience.co.uk, baymard.com. Report contrary or adjacent evidence only as background. Prefer an empty list over unrelated evidence. Quote enough words to support each claim.",
+        "rejections": [],
+        "queries": [
+          "furniture retailer A/B test delivery information above price mobile order completion",
+          "furniture \"upstairs\" delivery charge ecommerce test conversion case study"
+        ],
+        "proposal": "Show mobile users otherwise identical product-page prototypes, changing only whether delivery information appears above price. Metric: time to correctly identify the applicable upstairs charge. Guardrail: incorrect-charge rate must not rise. No purchase required."
+      }
+    ],
+    "sources": [
+      {
+        "id": "E1",
+        "round": 1,
+        "url": "https://salience.co.uk/project/growing-conversion-rate-fourfold-with-mobile-first-product-pages",
+        "status": "inaccessible"
+      },
+      {
+        "id": "E2",
+        "round": 2,
+        "url": "https://baymard.com/research-articles/furniture-and-home-decor-ux-research",
+        "status": "passages_located",
+        "hash": "4bd836a0b7d62bff68884273bd9ccc762355b35c58e660671c270bee4c8f685e",
+        "claim": "Baymard reports furniture-site usability participants wanted delivery and pickup information early in shopping.",
+        "limit": "Qualitative background only: it does not test placement or report order-completion effects.",
+        "missingNumbers": [],
+        "recheck": "stable",
+        "offset": 23688,
+        "quote": "seeking out delivery and pickup options earlier than they might for general ecommerce products",
+        "before": "rchase decision until they could factor in delivery costs and logistical challenges, ",
+        "after": ". However, many test sites failed to present delivery and pickup "
+      },
+      {
+        "id": "E3",
+        "round": 3,
+        "url": "https://convertica.org/ecommerce-case-study-12-7-increase-in-revenue/",
+        "status": "passages_located",
+        "hash": "da1d6e737ab9034147ca34a85bcc9dfbbe91be0030ae69501bbe3dd28e09cca9",
+        "claim": "A furniture-and-homewares retailer’s FAQ test reported no significant mobile result.",
+        "limit": "The FAQs opened in pop-ups below the product description; this does not test delivery information moved above price. Sample size and test duration are unreported.",
+        "missingNumbers": [],
+        "recheck": "stable",
+        "offset": 1264,
+        "quote": "96% on desktop; mobile not significant",
+        "before": "obile combined Rate of order completion +18.1% Revenue per visitor +12.7% Confidence ",
+        "after": " Source: the original Convertica case study. The test length is n"
+      }
+    ],
+    "approved": false
+  },
+  {
+    "episode": "OAS-801",
+    "revision": "f5965a4717793e532d97a54b5c110ffe9598e9728cb13552bd4e3bcfdb436894",
+    "at": "2026-12-14T11:28:40.736Z",
+    "ms": 36410,
+    "objective": "Find a named Amazon India brand testing one secondary size image with measured sales.",
+    "gaps": [
+      "Amazon India",
+      "secondary image",
+      "dimensions",
+      "sales outcome"
+    ],
+    "decision": "Ask a shopper to check fit on a specific shelf. If unclear, compare one size graphic with the original on an eligible listing. Check units per visitor and returns. Otherwise measure comprehension only.",
+    "stop": "round_limit",
+    "calls": [
+      {
+        "meter": [
+          "2026-12-14T11:28:04.372Z",
+          "openai/gpt-6-luna",
+          13069,
+          577,
+          0.01121367
+        ],
+        "tactic": "primary",
+        "missing": [
+          "Amazon India",
+          "secondary image",
+          "dimensions",
+          "sales outcome"
+        ],
+        "question": "Find a named Amazon India brand testing one secondary size image with measured sales. Seek a primary account with a named subject. Missing in the best single excerpt: Amazon India, secondary image, dimensions, sales outcome.  Report contrary or adjacent evidence only as background. Prefer an empty list over unrelated evidence. Quote enough words to support each claim.",
+        "rejections": [],
+        "queries": [
+          "Amazon India brand \"secondary image\" sales size image case study",
+          null
+        ],
+        "proposal": "Randomly show the existing image or size image to comparable visitors; compare units sold per session. Keep price and promotions unchanged, and monitor returns as a guardrail."
+      },
+      {
+        "meter": [
+          "2026-12-14T11:28:12.563Z",
+          "openai/gpt-6-luna",
+          13141,
+          1161,
+          0.011513220000000001
+        ],
+        "tactic": "switch sources",
+        "missing": [
+          "Amazon India",
+          "secondary image",
+          "dimensions",
+          "sales outcome"
+        ],
+        "question": "Find a named Amazon India brand testing one secondary size image with measured sales. Search marketplace seller experiments using dimension graphics, scale infographics or gallery slots. Exclude main image and title experiments. Missing in the best single excerpt: Amazon India, secondary image, dimensions, sales outcome.  Report contrary or adjacent evidence only as background. Prefer an empty list over unrelated evidence. Quote enough words to support each claim.",
+        "rejections": [],
+        "queries": [
+          "Amazon India brand \"dimension\" \"sales\" secondary image case study",
+          "\"Amazon.in\" \"A/B test\" \"secondary images\" sales case study brand"
+        ],
+        "proposal": "Using existing assets, test the current secondary image against a dimensions version in that slot only; compare orders per visitor and guard against a rise in returns. Leave the main image and title unchanged."
+      },
+      {
+        "meter": [
+          "2026-12-14T11:28:24.461Z",
+          "openai/gpt-6-luna",
+          13246,
+          1647,
+          0.011766995
+        ],
+        "tactic": "challenge",
+        "missing": [
+          "Amazon India",
+          "secondary image",
+          "dimensions",
+          "sales outcome"
+        ],
+        "question": "Find a named Amazon India brand testing one secondary size image with measured sales. Seek null results, simultaneous listing changes or eligibility restrictions on Amazon.in. Distinguish product fit from what is included. Missing in the best single excerpt: Amazon India, secondary image, dimensions, sales outcome. Use different sources. Avoid assets-global.website-files.com. Report contrary or adjacent evidence only as background. Prefer an empty list over unrelated evidence. Quote enough words to support each claim.",
+        "rejections": [],
+        "queries": [
+          "Amazon India brand \"size image\" \"sales\" case study secondary image",
+          "site:ecombuddha.ai \"Taparia\" image dimensions Amazon case study"
+        ],
+        "proposal": "If an eligible no-cost randomized listing test is available, change only the secondary size image. Measure units ordered per session against the control; guardrail: return rate and size/contents-related complaints must not worsen."
+      }
+    ],
+    "sources": [
+      {
+        "id": "E1",
+        "round": 2,
+        "url": "https://assets-global.website-files.com/63da6c771536e8f265c5d852/6501bd87e1403562f1e62d98_Unlock%20the%20secrets%20to%20digital%20success%20with%20Wegrow.pdf",
+        "status": "inaccessible"
+      },
+      {
+        "id": "E2",
+        "round": 3,
+        "url": "https://tenovia-solutions.myshopify.com/blogs/case-studies/how-optimizing-product-tiles-and-descriptions-led-to-a-12-month-to-month-increase-in-ctr-and-cr-24",
+        "status": "passages_located",
+        "hash": "b12dc4b6ec54a69cb36db5fb1e93115d363f6012ef32de4f94a2f185a11944a1",
+        "claim": "Adjacent evidence: 24 Mantra Organic’s case study reports a 12% month-over-month conversion increase after multiple listing changes, including product images.",
+        "limit": "Not an isolated secondary-size-image test: it combines changes to keywords, titles, descriptions and images, covers Amazon and Flipkart, and gives no image dimensions or sales outcome attributable to one image.",
+        "missingNumbers": [
+          "24",
+          "12%"
+        ],
+        "recheck": "stable",
+        "offset": 1442,
+        "quote": "Used high-resolution images to showcase product details, enhancing listing appeal and brand recall.",
+        "before": "e, and brand promise to boost visibility, trust and assist customer decision-making. ",
+        "after": " Prioritized top 10 best-performing categories for immediate impa"
+      }
+    ],
+    "approved": false
+  },
+  {
+    "episode": "PGS-101",
+    "revision": "dbf75ff590b8a48bfebd62220e56acb81b1c12ac890704bbdf8423d35449ca81",
+    "at": "2026-12-14T11:29:08.204Z",
+    "ms": 27467,
+    "objective": "Find a named Indian Oxford MSc Advanced Computer Science applicant who used official course and scholarship pages to decide whether to apply.",
+    "gaps": [
+      "Indian applicant",
+      "Oxford",
+      "Advanced Computer Science",
+      "official scholarship guidance",
+      "decision to apply"
+    ],
+    "decision": "Check the current course and scholarship pages separately. Record deadlines, eligibility, separate forms and confirmed funds before the first payment. Keep a fallback if funding remains uncertain.",
+    "stop": "round_limit",
+    "calls": [
+      {
+        "meter": [
+          "2026-12-14T11:28:40.770Z",
+          "openai/gpt-6-luna",
+          13471,
+          668,
+          0.01129972
+        ],
+        "tactic": "primary",
+        "missing": [
+          "Indian applicant",
+          "Oxford",
+          "Advanced Computer Science",
+          "official scholarship guidance",
+          "decision to apply"
+        ],
+        "question": "Find a named Indian Oxford MSc Advanced Computer Science applicant who used official course and scholarship pages to decide whether to apply. Seek a primary account with a named subject. Missing in the best single excerpt: Indian applicant, Oxford, Advanced Computer Science, official scholarship guidance, decision to apply.  Report contrary or adjacent evidence only as background. Prefer an empty list over unrelated evidence. Quote enough words to support each claim.",
+        "rejections": [],
+        "queries": [
+          "Indian \"MSc Advanced Computer Science\" Oxford scholarship applicant blog",
+          "\"MSc in Advanced Computer Science\" Oxford \"I decided to apply\" Indian"
+        ],
+        "proposal": "No-purchase check: compare any candidate’s public first-person account against official Oxford course and scholarship pages; count the five requested elements explicitly supported in one excerpt. Guardrail: do not infer application motivation from later admission, attendance, or scholarship receipt."
+      },
+      {
+        "meter": [
+          "2026-12-14T11:28:49.400Z",
+          "openai/gpt-6-luna",
+          13085,
+          712,
+          0.011283395
+        ],
+        "tactic": "switch sources",
+        "missing": [
+          "Indian applicant",
+          "Oxford",
+          "Advanced Computer Science",
+          "official scholarship guidance",
+          "decision to apply"
+        ],
+        "question": "Find a named Indian Oxford MSc Advanced Computer Science applicant who used official course and scholarship pages to decide whether to apply. Search public first-person student diaries and department interviews about funding research before applying. Exclude award announcements. Missing in the best single excerpt: Indian applicant, Oxford, Advanced Computer Science, official scholarship guidance, decision to apply.  Report contrary or adjacent evidence only as background. Prefer an empty list over unrelated evidence. Quote enough words to support each claim.",
+        "rejections": [],
+        "queries": [
+          "site:ox.ac.uk \"MSc Advanced Computer Science\" India scholarship applicant diary"
+        ],
+        "proposal": "No-purchase test: ask prospective applicants to review the official course and scholarship pages, then record whether they would apply; measure the share whose decision changes, and guard against treating stated intent as actual application behavior."
+      },
+      {
+        "meter": [
+          "2026-12-14T11:28:57.589Z",
+          "openai/gpt-6-luna",
+          13382,
+          766,
+          0.011340245
+        ],
+        "tactic": "challenge",
+        "missing": [
+          "Indian applicant",
+          "Oxford",
+          "Advanced Computer Science",
+          "official scholarship guidance",
+          "decision to apply"
+        ],
+        "question": "Find a named Indian Oxford MSc Advanced Computer Science applicant who used official course and scholarship pages to decide whether to apply. Seek contradictory evidence such as automatic consideration, separate deadlines or eligibility restrictions on official Oxford pages. Keep these rules distinct from applicant stories. Missing in the best single excerpt: Indian applicant, Oxford, Advanced Computer Science, official scholarship guidance, decision to apply.  Report contrary or adjacent evidence only as background. Prefer an empty list over unrelated evidence. Quote enough words to support each claim.",
+        "rejections": [],
+        "queries": [
+          "site:ox.ac.uk \"MSc in Advanced Computer Science\" India scholarship applicant",
+          "site:ox.ac.uk/admissions/graduate/courses/msc-advanced-computer-science MSc Advanced Computer Science deadline Oxford 2027"
+        ],
+        "proposal": "Without buying advice, list each relevant award, eligibility rule, application route, and deadline from official pages; metric: all entries verified. Guardrail: do not treat consideration as funding received."
+      }
+    ],
+    "sources": [
+      {
+        "id": "E1",
+        "round": 3,
+        "url": "https://www.ox.ac.uk/admissions/graduate/fees-and-funding/funding/scholarships",
+        "status": "inaccessible"
+      },
+      {
+        "id": "E2",
+        "round": 3,
+        "url": "https://www.ox.ac.uk/admissions/graduate/application-guide/starting-your-application/when-to-apply",
+        "status": "inaccessible"
+      }
+    ],
+    "approved": false
+  }
+]
