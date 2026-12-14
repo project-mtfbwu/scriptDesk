@@ -20,7 +20,7 @@ import { draftChannel } from "./chdraft";
 import { lensFor } from "./lens";
 import { DESK_IDS, RESEARCH_SCOPE, SERVER, STAGE1, approvedResearchBrief, channelText, exclusionRules, excludesContent, stabilityCard, type Ctx, type DeskId } from "./desks";
 import { channelExists, costOf, createEpisode, getChannel, getEpisode, getOutput, saveOutput, setRun } from "./store";
-import { cleanOffers, planOf } from "./channelplan";
+import { cleanOffers, planOf, planText } from "./channelplan";
 import { ICP_FIELDS, ICP_STATUS, cleanConflicts, cleanFields, deleteSheet, draftSheet, getSheet, listSheets, saveSheet, stabilityRules } from "./icp";
 import { ICP_BUDGET, researchSheet } from "./icpresearch";
 import { afterApproval, decideProposal, listProposals, proposeIcpUpdates } from "./learnloop";
@@ -44,6 +44,8 @@ async function outputsOf(env: Env, key?: string): Promise<Record<string, Record<
   return out;
 }
 
+/** The channel text plus its V2 plan (logline, pillars, offers), for the ICP drafter and researcher. */
+const chPlanText = (ch: Record<string, any>) => `${channelText(ch)}\n${planText(ch)}`;
 function row(e: Record<string, any>) {
   const meta = JSON.parse(e.meta || "{}");
   if (meta.production) {
@@ -575,7 +577,7 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
   if (p === "/api/icp/draft" && m === "POST") {
     const b = await body<{ name?: string; about?: string }>(req), name = String(b.name ?? "").trim().slice(0, 120), about = String(b.about ?? "").trim().slice(0, 6000);
     if (!name || !about) return json({ error: "Name the sub-niche and describe it first." }, 400);
-    try { return json({ draft: await draftSheet(env, chKey, channelText(await getChannel(env, chKey)), { name, about }) }); }
+    try { return json({ draft: await draftSheet(env, chKey, chPlanText(await getChannel(env, chKey)), { name, about }) }); }
     catch (x) { return json({ error: `The draft didn't come back: ${String((x as Error).message ?? x).slice(0, 200)}` }, 502); }
   }
   // The ICP sheet researcher (spec stage 2): researches the sheet as it is in the editor and returns it merged. Saves nothing.
@@ -585,7 +587,7 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
     if (!name) return json({ error: "Name the sub-niche first." }, 400);
     if (!env.SERPER_API_KEY) return json({ error: "SERPER_API_KEY isn't set, so nothing was searched. The sheet is unchanged." }, 400);
     const sheet = { id: Number(b.id) || undefined, name, fields: cleanFields(b.fields), language: (Array.isArray(b.language) ? b.language : []).map((x) => String(x).trim()).filter(Boolean).slice(0, 40), conflicts: cleanConflicts(b.conflicts) };
-    try { return json({ result: await researchSheet(env, chKey, channelText(await getChannel(env, chKey)), sheet, { deep: b.deep === true }), budget: ICP_BUDGET }); }
+    try { return json({ result: await researchSheet(env, chKey, chPlanText(await getChannel(env, chKey)), sheet, { deep: b.deep === true }), budget: ICP_BUDGET }); }
     catch (x) { return json({ error: String((x as Error).message ?? x).slice(0, 400) }, 502); }
   }
   if (p === "/api/icp" && m === "PUT") {

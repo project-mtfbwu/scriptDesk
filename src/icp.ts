@@ -145,7 +145,7 @@ export async function deleteSheet(env: Env, channel: string, id: number): Promis
 export async function draftSheet(env: Env, channel: string, chText: string, f: { name: string; about: string }) {
   const keys = ICP_FIELDS.map(([k]) => k).filter((k) => channel === "OAS" || k !== "their_customers");
   const r = await askJson<{ sheet?: Record<string, any>; research_questions?: string[] }>(env, {
-    episode: `icp:${channel}`, what: "ICP sheet draft", model: env.MODEL_CHECK, maxTokens: 5000,
+    episode: `icp:${channel}`, what: "ICP sheet draft", model: env.MODEL_CHECK, maxTokens: 6500,
     system: `${stabilityRules(channel)}
 
 You are the ICP sheet drafter for ${channel}. The founder described one sub-niche of their audience. Draft its ICP sheet using the founder's Stability & Existence formula. Write what the founder said as "founder". Everything you infer is "hypothesis", phrased so research can check it.
@@ -159,6 +159,7 @@ THINKING: existing_knowledge (what they already know that is valid) · existing_
 MISSING: knowledge_gaps (2–4 candidates) · missing_patterns (2–4 candidates, each a usable method) · execution_barriers
 OUTCOME: achievement (success in their own terms) · recognition (whose approval matters, if anyone) · higher_stability (what becomes possible next)
 DISTRIBUTION: distribution (where they look for patterns today: platform → mechanism → community → trusted source, for example dealer WhatsApp groups, YouTube, Reddit, agents, seniors abroad) · audience_language (words and questions they likely use; hypothesis until research finds them)
+DEEP ICP (V2): pain_logline (one line: what they want and can't yet do, built from a desire, never "they struggle") · pillar (exactly one of the channel's desire pillars listed in the channel text; if none is listed, leave it out) · desire_intensity (casual | active | urgent, and the sign that says so) · exposure (how much of this topic they already see: ads, content, peers, sales calls) · budget (money and time they can spend, only what the founder said or a hypothesis marked as such) · buying_motivation (what makes them pay: gain, protect, status, fear of missing out as opportunity) · decision_journey (5–8 thoughts they go through before buying, one per line, in their own order, for example: they notice a change · they want to benefit · they learn what they know · they explore options · they try something · they feel unsure · they look for expertise · they decide). Write a journey step as founder only if the founder described it; otherwise it is a hypothesis. Never invent a quote or a figure here.
 ${channel === "OAS" ? "THEIR CUSTOMERS (kept separate): their_customers: who buys from them and how those buyers decide\n" : ""}Keep each value to one or two plain lines. Don't diagnose them or tell them how they feel. Don't make them a beginner unless the founder said so. Never invent numbers, names or quotes; if the founder gave none, leave numbers out.
 Return JSON {"sheet": {field: {"value": "...", "status": "founder"|"hypothesis"}}, "research_questions": ["what to check, max 8"]} using exactly these field keys: ${keys.join(", ")}.`,
     user: `${chText}\n\nSub-niche: ${f.name}\n\nThe founder's description:\n${f.about}`,
