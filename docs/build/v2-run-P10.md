@@ -50,3 +50,9 @@ Date 2026-12-14. Branch `v2-intelligence`. Local server (`wrangler.v2run.jsonc`)
 - Evidence fits the claim: mixed. Verification is genuinely word-for-word, but 12 of 19 verified items are `vendor or agency claim`; only 3 are independent research, and the strongest independent ones were inaccessible.
 - Usable method, offer follows research, other routes parked: not reached.
 - 600-episode cost: research v2 about $0.12, everything before the pattern about $0.18. A pattern at the current schema cannot be priced because it never completes; the failed attempts alone cost $0.70, which is the real risk at scale (no-retry design, but each manual rebuild repeats the loss).
+
+## Update after MAX_OUT 6000 to 12000 (coordinator change)
+- Cause confirmed by the coordinator: Opus thinking shared the 6000-token budget.
+- I restored all 19 research records in local D1 (the pre-pruning copy), so the register again has all 19 verified items.
+- Rebuild now fails earlier, with no model call and $0: `[no retry] Budget guard: the Pattern Builder could cost up to $0.79, over the $0.50 cap. Nothing ran.` (`src/pattern.ts:34` `PATTERN_CAP = 0.5`, check at `:322-323`; input trimming bottoms out at scale 0.3 and still estimates $0.79 at 12000 output tokens on Opus). `PATTERN_CAP` is a const, not env-overridable, so the run cannot continue without a code change. Needed: raise `PATTERN_CAP` to about 0.90 (or make it an env var like `RESEARCH_CAP_USD`) together with `MAX_OUT`. The two constants must move together; the P4 note "inside the unchanged $0.50 cap" is no longer true at 12000.
+- Total spend still $0.8839.
