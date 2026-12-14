@@ -165,7 +165,7 @@ export async function reviewScript(c: Ctx, sn: Snap, sc: { text: string; blocks:
     ...(fixes ? [fixes.slice(0, 4000)] : []),
     `The script:\n${sc.text.slice(0, 30000)}`,
   ].join("\n\n");
-  const r = await complete(c.env, { episode: c.ep.key, what: "stability review", model: c.env.MODEL_CHECK, maxTokens: 4000, exact: true, system: PROMPT(c.ep.channel, spine), user });
+  const r = await complete(c.env, { episode: c.ep.key, what: "stability review", model: c.env.MODEL_CHECK, maxTokens: 10000, exact: true, system: PROMPT(c.ep.channel, spine), user });
   const raw = r.cut ? null : parseJson<{ rows?: any[] }>(r.text);
   if (!raw) throw new Error(`The review's answer ${r.cut ? "was cut off" : "wasn't valid JSON"}. Click Review again.`);
   const byN = new Map((Array.isArray(raw.rows) ? raw.rows : []).map((x: any) => [Number(x?.n), x]));

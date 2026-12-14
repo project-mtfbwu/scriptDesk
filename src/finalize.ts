@@ -20,7 +20,7 @@ import { stabDossier, type Snap } from "./desks2";
 import { approvedPatternMd } from "./pattern";
 import { CHANNEL_RULES, COUNT_RE, claimDigits, contentWords, gateHeadline, gateRefs, wordCount, type Gate, type GateRefs } from "./headlines";
 
-const MAX_OUT = 3000;
+const MAX_OUT = 10000; // V2 P10: 3000 cut off every time (thinking shares the budget); Haiku, under a cent.
 export type FinalOption = { title: string; form: string; why: string; delivers: string; words: number; gate: Gate; kept: boolean };
 export type Finalize = { at: number; model: string; options: FinalOption[]; parts: { title: string; words: number; flags: string[] }[]; caption: string; flags: string[] };
 

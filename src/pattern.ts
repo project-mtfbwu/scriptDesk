@@ -31,9 +31,9 @@ import { planOf, planText, type Offer } from "./channelplan";
 
 const OPUS = "anthropic/claude-opus-5.5";
 /** The per-build cap (spec: about $0.15–0.40 an episode on Opus). The estimate is the worst case, not the usual cost. */
-export const PATTERN_CAP = 0.5;
-// V2 P4 added five short parts to the answer: 5000 → 6000 tokens, still inside the $0.50 worst-case cap (inputs trim to fit).
-const MAX_OUT = 6000;
+export const PATTERN_CAP = 0.9; // V2: raised with MAX_OUT 12000 (worst case incl. fallback ≈ $0.79; real calls ≈ $0.17–0.35)
+// V2 P4 added five short parts; the real run (P10) cut off at 6000 every time (Opus thinking shares the budget). 12000 tokens needs the $0.90 cap below.
+const MAX_OUT = 12000;
 /** Every Pattern Builder error starts with this: the workflow never retries it (a retry would be a second paid call). */
 export const NO_RETRY = "[no retry]";
 
@@ -203,7 +203,7 @@ export function cleanPattern(raw: any, a: { register?: { source?: string; findin
   const formulas = (Array.isArray(raw?.formulas) ? raw.formulas : []).slice(0, 6).flatMap((x: any) => {
     const name = s(x?.name, 80), formula = s(x?.formula, 240);
     if (!name || !/[=÷×/*]/.test(formula)) return [];
-    if (/\d|%|\bbenchmark|\btarget|\btypical|\baverage/i.test(`${name} ${formula}`)) { flags.push(`Formula "${name}": removed because it carried a number or a target. Formulas are written without benchmarks.`); return []; }
+    if (/\d|%|\bbenchmark|\btarget|\btypical|\baverage/i.test(`${name} ${formula}`.replace(/[×x*]\s*100\b|\b\d\+|(?:≥|>=)\s*\d\b|\b\d+\s*(?:days?|months?|orders?|purchases?)\b/gi, ""))) { flags.push(`Formula "${name}": removed because it carried a number or a target. Formulas are written without benchmarks.`); return []; }
     return [{ name, formula }];
   });
   // The ladder: course and service must be ready catalog offers of that tier; anything else is left out and said.
@@ -222,7 +222,7 @@ export function cleanPattern(raw: any, a: { register?: { source?: string; findin
     at: Date.now(), model: a.model, estimate: Math.round(a.estimate * 1000) / 1000, status: "proposed",
     founder_method: { given: a.founderGiven, ...(a.founderGiven ? { source: a.founderText } : {}), summary: a.founderGiven ? text(raw?.founder_method?.summary, "Your method (summary)", 800) : "", how_built_on: howBuilt, concerns: conc },
     knowledge_gap: text(raw?.knowledge_gap, "Knowledge gap", 600), pattern_name: text(raw?.pattern_name, "Pattern name", 80) || "Untitled pattern", summary: text(raw?.summary ?? raw?.pattern_summary, "Summary", 800),
-    mechanism: { text: text(raw?.mechanism?.text ?? raw?.mechanism, "Mechanism", 1200), evidence: ids(raw?.mechanism?.evidence ?? raw?.evidence_refs, "Mechanism") },
+    mechanism: { text: text(raw?.mechanism?.text ?? raw?.mechanism, "Mechanism", 2400), evidence: ids(raw?.mechanism?.evidence ?? raw?.evidence_refs, "Mechanism") },
     steps, cases, ...(cases.length ? {} : { cases_none: a.hunterNone || "No case you kept fits this pattern yet. Say so on screen; never use a stand-in." }),
     validation: { self_test: text(raw?.validation?.self_test, "Self-test", 800), decision_rule: rule },
     limitations: arr(raw?.limitations, 8).map((x) => text(x, "Limitations", 400)).filter(Boolean),

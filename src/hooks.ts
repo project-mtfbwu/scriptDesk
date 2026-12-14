@@ -34,7 +34,7 @@ export const WPS = 3;
 export const SPLIT_OVER = 180;
 /** Each part aims for about this many seconds. */
 export const PART_SEC = 90;
-const MAX_OUT = 4000;
+const MAX_OUT = 12000; // V2 P10: 4000 cut off every time (Haiku thinking shares the budget); still under a cent.
 
 export const MECHANISMS = ["interest", "identity", "existing behaviour", "opportunity", "curiosity", "case discovery", "demonstration", "aspiration", "FOMO", "investigation"] as const;
 export const ROUTES: [id: string, label: string][] = [["pattern", "their existing pattern"], ["shift", "the market shift (FOMO)"], ["case", "the real case's surprising detail"], ["mechanism", "the counter-intuitive mechanism"], ["day", "a moment from their day"]];
