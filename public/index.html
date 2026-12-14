@@ -2229,7 +2229,7 @@ function patternSteps(){
 const ILLUS_LABEL = "Illustrative, not real outcomes";
 /* V2 storytelling pass (founder QC of the first real run: "robotic"). Evidence rules stay strict; this changes the telling. */
 const STORY_RULES = `Storytelling: a founder talking to a founder over chai, not a checklist.
-- One everyday analogy from their world (a shop counter, a kitchen, a cricket match, a festive rush) that carries the mechanism. Say it once where the gap opens, then call back to it later. It's an analogy, never evidence.
+- One everyday analogy from this audience's own world (for a founder: their shop floor, a festive rush; for a student or professional: a job switch, a family decision, a trip abroad; pick your own, never copy these) that carries the mechanism. Say it once where the gap opens, then call back to it later. It's an analogy, never evidence.
 - One worked scenario that makes the opportunity tangible (see "Worked scenario" / "Example numbers" below).
 - Before the method, ask the viewer's own question aloud ("So how do you actually find out?"), then answer it.
 - Lead each step with the why and the picture; keep click-by-click detail to one short line (the worksheet carries the rest).
@@ -2441,7 +2441,7 @@ function capBridge(text, cap){ const out = []; let n = 0;
    left gets [confirm: …], which approval refuses until you resolve it. */
 function stabCites(text, ok){
   const t = String(text || "").replace(/\s*\[([A-Z]{1,2}\d+)\]/g, (m, id) => ok.has(id) ? m : "");
-  return t.split("\n").map(line => line.trim().startsWith("//") ? line : line.split(/(?<=[.!?])\s+/).map(x => STAB_NUM.test(x) && !/\[[A-Z]{1,2}\d+\]/.test(x) && !/\[illustration\]/i.test(x) && !/\[confirm:/i.test(x) ? `${x} [confirm: needs a kept source id]` : x).join(" ")).join("\n");
+  return t.split("\n").map(line => line.trim().startsWith("//") || /\[illustration\]/i.test(line) ? line : line.split(/(?<=[.!?])\s+/).map(x => STAB_NUM.test(x) && !/\[[A-Z]{1,2}\d+\]/.test(x) && !/\[illustration\]/i.test(x) && !/\[confirm:/i.test(x) ? `${x} [confirm: needs a kept source id]` : x).join(" ")).join("\n");
 }
 async function writeStability(e, useDeepSeek){
   const why = stabWriterReady(e); if (why) { toast(why); return; }
@@ -2487,7 +2487,7 @@ There is no case beat, no "where it breaks" beat and no "two paths" beat. Limits
 Official data: where you cite graduate outcomes data such as LEO, say who the figures cover (LEO's international earnings cover only graduates in sustained UK employment; Discover Uni is mainly undergraduate).
 The app places the comment-keyword CTA ("Comment KEYWORD to get the …"): never write it. Do write "close": one warm closing line said right after it, in the founder's voice, inviting them to find their own way forward (worded fresh for this episode).
 Nested curiosity: each answer raises the next question (the curiosity map). Give each idea the context and the why it needs. Do not compact.
-Context bridges: when the next idea needs a why to be understood, put it in the block's "bridge" field, never in "md": at most ${cap} words, a reason, an example or an everyday analogy from their world, never a generic transition.
+Context bridges: when the next idea needs a why to be understood, put it in the block's "bridge" field, never in "md": at most ${cap} words, a reason, an example or an everyday analogy from their world, never a generic transition. Most blocks need no bridge: leave it "" unless it adds a new reason. Never restate or summarise the block you just wrote.
 ${parts ? `Length plan: over 3 minutes, so ${parts.length} parts of about 90 seconds, as listed in lengthPlan. Return them in order; each part resolves its own question and connects naturally to the next, with no forced cliffhanger. The app opens each part after the first on its own short hook.` : "Length plan: one part."}
 Evidence: cite only the evidence ids given, right after the claim, like [E004] (off-mic). Never a number, result or promise without its id. Mark anything unverified [confirm: …].
 The founder's own lines (founderLines) outrank yours: keep them word for word where they fit. Never rewrite an approved line.${illusNote}
@@ -2506,7 +2506,7 @@ async function stabilityDraft(e, useDeepSeek, handoff){
   const parts = plan.split ? plan.parts.map(p => ({part:p.n, sections:p.sections.map(i => (map[i] || {}).section), seconds:p.seconds})) : null;
   // Phase 4b: the channel's spine, and the approved example numbers (placed on screen by the app, never spoken).
   const pgs = stabSpine() === "pgs", COVER = stabCover(), illus = ((s.approvedPattern || {}).items || []).filter(x => x.kind === "illus" && String(x.md || "").trim());
-  const illusNote = illus.length ? `\nExample numbers: the approved pattern's example numbers are shown on screen by the app, labelled "${ILLUS_LABEL}", with what they leave out. Walk through them aloud once as the worked scenario ("Say you…"), saying it's an illustration, not a forecast; tag each sentence that says one of their numbers [illustration] (off-mic). Never put them in the hook, never state them as fact.` : `\nWorked scenario: there are no approved example numbers, so keep the scenario in words (no rupee or percent figures).`;
+  const illusNote = illus.length ? `\nExample numbers: the approved pattern's example numbers are shown on screen by the app, labelled "${ILLUS_LABEL}", with what they leave out. Walk through them aloud once as the worked scenario ("Say you…"), saying it's an illustration, not a forecast; tag only the first sentence of the scenario [illustration] (off-mic), and say "for example" or "say" so it's heard as one; the review treats the whole scenario paragraph as the illustration. Never put them in the hook, never state them as fact.` : `\nWorked scenario: there are no approved example numbers, so keep the scenario in words (no rupee or percent figures).`;
   const input = {
     chosenHook:hook.text, curiosityMap:map.map(m => ({section:m.section, answers:m.answers, opens:m.opens})), lengthPlan:parts || "one part",
     approvedPattern:patternText(s.approvedPattern), evidence:kept.map(x => ({id:x.id, type:x.type, source:x.source, finding:x.finding, supports:x.supports, doesNotSupport:x.doesnt_support})),
@@ -2528,7 +2528,7 @@ Cover these, in the order that tells the story best (a coverage checklist, not o
 - next: the higher stability, the next level.
 The app places the comment-keyword CTA: never write a CTA.
 Nested curiosity: each answer raises the next question (the curiosity map). Give each idea the context and the why it needs. Do not compact.
-Context bridges: when the next idea needs a why to be understood, put it in the block's "bridge" field, never in "md": at most ${cap} words, a reason, an example or an everyday analogy from their world, never a generic transition.
+Context bridges: when the next idea needs a why to be understood, put it in the block's "bridge" field, never in "md": at most ${cap} words, a reason, an example or an everyday analogy from their world, never a generic transition. Most blocks need no bridge: leave it "" unless it adds a new reason. Never restate or summarise the block you just wrote.
 ${parts ? `Length plan: over 3 minutes, so ${parts.length} parts of about 90 seconds, as listed in lengthPlan. Return them in order; each part resolves its own question and connects naturally to the next, with no forced cliffhanger. The app opens each part after the first on its own short hook.` : "Length plan: one part."}
 Evidence: cite only the evidence ids given, right after the claim, like [E004] (off-mic). Never a number, result or promise without its id. Mark anything unverified [confirm: …].
 The founder's own lines (founderLines) outrank yours: keep them word for word where they fit. Never rewrite an approved line.${illusNote}
