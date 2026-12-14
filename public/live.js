@@ -46,6 +46,13 @@
     const R = (RESEARCH[key] ||= {});
     if (out.brief?.rows) BRIEFS[key] = out.brief.rows;
     if (out.brief?.www) WWW[key] = out.brief.www;
+    if (out.brief?.icp) ICP_CARD[key] = out.brief.icp; // Stability mode only: the ICP Reality card
+    // Stability mode only (phase 2): the evidence register, the Mechanism desk, the KPI desk and the Case hunter.
+    if (out.evidence?.items) EV_REG[key] = out.evidence;
+    if (out.data) { if (out.data.mechanism) MECH[key] = out.data.mechanism; else delete MECH[key]; }
+    if (out.research) RESV2[key] = out.research; else delete RESV2[key];
+    if (out.official) { if (out.official.kpi) KPI[key] = out.official.kpi; else delete KPI[key]; }
+    if (out.case) { if (out.case.hunter) HUNTER[key] = out.case.hunter; else delete HUNTER[key]; }
     if (out.premise?.rows) R.premise = out.premise.rows;
     if (out.data?.problem || out.buyer?.editorial) R.problem = [...(out.data?.problem || (R.problem || []).filter(x => !/^E\d+$/.test(x.id))), ...(out.buyer?.editorial || (R.problem || []).filter(x => /^E\d+$/.test(x.id)))];
     if (out.buyer?.rows) R.buyer = out.buyer.rows;
@@ -56,6 +63,7 @@
     if (out.culture?.refs || out.parallel?.parallels) R.refs = [...(out.culture?.refs || (R.refs || []).filter((x) => x.mode !== "Parallel")), ...(out.parallel?.parallels || (R.refs || []).filter((x) => /^R1\d\d$/.test(x.id)))];
     if (out.fact?.facts) R.facts = out.fact.facts;
     if (out.counter?.counter) R.counter = out.counter.counter;
+    if (out.angle) { if (out.angle.pattern) PATTERN[key] = out.angle.pattern; else delete PATTERN[key]; } // Stability mode only (phase 3)
     if (out.angle?.angles) { ANGLE_SETS[key] = out.angle.angles; if (typeof out.angle.input === "string") ANGLE_INPUT[key] = out.angle.input.trim(); ANGLE_FLAGS[key] = out.angle.inputFlags || []; }
     if (fresh) CTA_EP[key] ||= {};
     if (out.struct?.cta) CTA_EP[key] = out.struct.cta;
@@ -64,6 +72,10 @@
     if (out.gapsOpus?.gaps) OPUS_GAPS[key] = out.gapsOpus.gaps;
     if (out.qa?.rows) QAX[key] = out.qa;
     if (out.pack?.titles) PACKS[key] = out.pack;
+    // Stability mode only (phase 4): the Hook Builder rides on the Story desk's output, the QC review on Packaging's.
+    if (out.struct) { if (out.struct.hooks) HOOKS[key] = out.struct.hooks; else delete HOOKS[key]; }
+    if (out.pack) { if (out.pack.review) REVIEW[key] = out.pack.review; else delete REVIEW[key]; }
+    if (out.pack) { if (out.pack.finalize) FINALIZE[key] = out.pack.finalize; else delete FINALIZE[key]; } // Stability mode only (phase 5)
     if (out.assets?.items) ASSET_LAB[key] = out.assets.items;
     if (out.inputread) INPUT_READ[key] = out.inputread;
     if (out.briefwrite && typeof out.briefwrite.md === "string") EBRIEF[key] = out.briefwrite;
@@ -602,6 +614,36 @@
 
   /* Founder memory: the channel panel, Forget, and what the Writer reads for an episode. */
   // Save your latest card edits first: the server drafts from the saved history.
+  /* Stability pipeline: the channel's ICP Library, Stability mode per episode, and the ICP Reality card. */
+  icpApi = {
+    list: () => api("/icp").then((d) => { ICP_LIB[state.ch] = d; return d; }),
+    draft: (b) => api("/icp/draft", { method: "POST", body: b }).then((d) => d.draft),
+    save: (b) => api("/icp", { method: "PUT", body: b }).then((d) => d.sheet),
+    del: (id) => api(`/icp/${id}`, { method: "DELETE" }),
+    setMode: (key, b) => api(`/episodes/${key}/stability`, { method: "PUT", body: b }),
+    card: (key) => flush(key).then(() => api(`/episodes/${key}/icpcard`, { method: "POST" })).then((d) => d.icp),
+    research: (b) => api("/icp/research", { method: "POST", body: b }).then((d) => d.result),
+    decide: (id, accept) => api(`/icp/proposals/${id}`, { method: "POST", body: { accept } }),
+    park: (key, index) => api(`/episodes/${key}/parkroute`, { method: "POST", body: { index } }), // V2 P4: park an alternative route as a Discovered headline
+  };
+  /* Stability pipeline (phase 6): the channel's reuse libraries. */
+  libApi = {
+    load: () => api("/libraries"),
+    remove: (table, id) => api(`/libraries/${table}/${id}`, { method: "DELETE" }),
+    setFresh: (months) => api("/channel", { method: "PUT", body: { profile: { freshMonths: months } } }),
+  };
+  /* Stability pipeline (phase 5): the Headline Intelligence Desk. Airtable is read only; "airtable" is the founder's button. */
+  usageApi = (key) => api("/episodes/" + key + "/usage"); // V2 P9: the Final tab's cost per stage
+  hlApi = {
+    load: () => api("/headlines"),
+    record: (rec) => api(`/headlines/record?rec=${encodeURIComponent(rec)}`),
+    run: (b) => api("/headlines/run", { method: "POST", body: b }),
+    update: (id, b) => api(`/headlines/${id}`, { method: "PUT", body: b }).then((d) => d.candidate),
+    develop: (id) => api(`/headlines/${id}/develop`, { method: "POST" }),
+    airtable: (id) => api(`/headlines/${id}/airtable`, { method: "POST", body: { confirm: true } }),
+  };
+  const loadIcp = () => icpApi.list().then(() => render()).catch(() => { ICP_LIB[state.ch] = null; });
+  loadIcp();
   wwwApi = { redraft: (key) => flush(key).then(() => api(`/episodes/${key}/www`, { method: "POST" })).then((d) => d.www) };
   restartApi = (key) => api(`/episodes/${key}/restart`, { method: "POST" });
   attentionApi = (key) => flush(key).then(() => api(`/episodes/${key}/attention`, { method: "POST" })).then((d) => d.attention);
@@ -616,8 +658,8 @@
   const _switch = switchChannel;
   switchChannel = function (k, quiet) {
     const was = state.ch; _switch(k, quiet); if (state.ch === was) return;
-    AT_NEW.length = 0; render();
-    boot().then(() => { memApi.load().catch(() => {}); return loadBoard(false); }).then(() => loadBoard(true));
+    AT_NEW.length = 0; delete HL_DATA[state.ch]; delete LIB_DATA[state.ch]; render();
+    boot().then(() => { memApi.load().catch(() => {}); loadIcp(); return loadBoard(false); }).then(() => loadBoard(true));
   };
 
   boot().then(() => loadBoard(false)).then(() => loadBoard(true));

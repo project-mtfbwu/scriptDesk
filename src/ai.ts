@@ -10,7 +10,7 @@ export const DEEPSEEK = "@cf/deepseek-ai/deepseek-v4.1-flash-1017";
 const LUNA = "openai/gpt-6-luna";
 
 /** USD per million tokens (input, output). */
-const PRICES: Record<string, [number, number]> = {
+export const PRICES: Record<string, [number, number]> = {
   "anthropic/claude-haiku-5.5": [0.1, 0.5],
   "anthropic/claude-sonnet-5.5": [2, 10],
   "anthropic/claude-opus-5.5": [4, 20],
@@ -21,8 +21,11 @@ const PRICES: Record<string, [number, number]> = {
 /** Long JSON answers ran out of tokens at DeepSeek's default effort in the newsroom lab, so it runs at low. */
 const EFFORT: Record<string, string> = { [DEEPSEEK]: "low" };
 
-function requestFor(model: string, system: string, user: string, maxTokens: number, thinking?: "disabled"): Record<string, unknown> {
-  if (model.startsWith("anthropic/")) return { max_tokens: maxTokens, ...(thinking && model === "anthropic/claude-haiku-5.5" ? { thinking: { type: thinking } } : {}), system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }], messages: [{ role: "user", content: user }] };
+/** Anthropic's web search fee, USD per search (usage.server_tool_use.web_search_requests). Not part of the token prices. */
+export const WEB_SEARCH_USD = 0.01;
+
+function requestFor(model: string, system: string, user: string, maxTokens: number, thinking?: "disabled", tools?: unknown[]): Record<string, unknown> {
+  if (model.startsWith("anthropic/")) return { max_tokens: maxTokens, ...(tools?.length ? { tools } : {}), ...(thinking && model === "anthropic/claude-haiku-5.5" ? { thinking: { type: thinking } } : {}), system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }], messages: [{ role: "user", content: user }] };
   const messages = [{ role: "system", content: system }, { role: "user", content: user }];
   if (!model.startsWith("@cf/")) return { max_completion_tokens: maxTokens, messages, ...(model === LUNA ? { reasoning_effort: "low" } : {}) };
   return { max_tokens: maxTokens, messages, ...(EFFORT[model] ? { reasoning_effort: EFFORT[model] } : {}) };
@@ -37,21 +40,25 @@ function textOf(r: any): string {
   return "";
 }
 
-function costOf(model: string, usage: any): { input: number; output: number; usd: number } {
+function costOf(model: string, usage: any): { input: number; output: number; usd: number; searches: number } {
   const plain = Number(usage?.input_tokens ?? usage?.prompt_tokens ?? 0);
   const cached = Number(usage?.prompt_tokens_details?.cached_tokens ?? 0);
   const read = Number(usage?.cache_read_input_tokens ?? cached), write = Number(usage?.cache_creation_input_tokens ?? 0);
   const output = Number(usage?.output_tokens ?? usage?.completion_tokens ?? 0);
   const [pi, po] = PRICES[model] ?? [0, 0];
-  return { input: plain + read + write - cached, output, usd: ((plain - cached + (model === DEEPSEEK ? 0.02 : 0.1) * read + 1.25 * write) * pi + output * po) / 1e6 };
+  const searches = Number(usage?.server_tool_use?.web_search_requests ?? 0) || 0;
+  return { input: plain + read + write - cached, output, searches, usd: ((plain - cached + (model === DEEPSEEK ? 0.02 : 0.1) * read + 1.25 * write) * pi + output * po) / 1e6 + searches * WEB_SEARCH_USD };
 }
 
-export type Ask = { episode: string; what: string; system: string; user: string; model?: string; maxTokens?: number; whole?: boolean; thinking?: "disabled"; fallback?: string; accepts?: (text: string, cut: boolean) => boolean };
+export type Ask = { episode: string; what: string; system: string; user: string; model?: string; maxTokens?: number; whole?: boolean; thinking?: "disabled"; fallback?: string; accepts?: (text: string, cut: boolean) => boolean; exact?: boolean;
+  /** Provider server tools (Research v2: Claude's web_search). A call with tools makes one attempt and never falls back to another model, so a search is never paid twice. */
+  tools?: unknown[] };
 
 /** "Rerun with 2× / 3× limit": the run sets a multiplier per episode while its desk works (run.ts). */
 export const BOOST = new Map<string, number>();
 const MAX_OUT = 32000;
-const roomFor = (a: Ask) => Math.min(Math.round((a.maxTokens ?? 4000) * (BOOST.get(a.episode) ?? 1)), MAX_OUT);
+// `exact`: a call under a cost cap (the Pattern Builder) ignores the boost, so its worst-case estimate holds.
+const roomFor = (a: Ask) => Math.min(Math.round((a.maxTokens ?? 4000) * (a.exact ? 1 : BOOST.get(a.episode) ?? 1)), MAX_OUT);
 
 /** True when the model stopped because it hit the length limit. */
 function wasCut(r: any): boolean {
@@ -64,9 +71,9 @@ function wasCut(r: any): boolean {
 export const STANCE = `The founder's storytelling stance (every channel, every desk): this is an optimistic, engaging channel. We sell the viewer (the student, the owner, whoever the channel's ICP is), sell the brand, create value and open opportunities. Every story connects with the viewer's desires, hopes and real opportunities and gives real solutions, to show a better future that is real. Pain, issues and fears are real and are named with facts, but they are the obstacle on the way to the desire, never the story and never the hook's point. Pros and cons stay honest for this viewer and topic; a clear framework is what gets them to that future in a strong, stable way. Entertain, ignite desire, be optimistic, make them laugh, be strict when it matters, and back everything with real-world facts, news and pain points. Never vague or generic, never fear-led, never negative or depressing. (For checking and research desks: the stance never bends a fact or a verdict; it decides what you look for and how a finding is framed.)`;
 
 /** Asks the desk's model; if it fails, Haiku (MODEL_CHECK) once, so one provider's outage can't stop a run. */
-export async function complete(env: Env, a0: Ask): Promise<{ text: string; model: string; cut: boolean; room: number }> {
+export async function complete(env: Env, a0: Ask): Promise<{ text: string; model: string; cut: boolean; room: number; blocks?: any[]; searches?: number; usd?: number }> {
   const a: Ask = { ...a0, system: `${STANCE}\n\n${a0.system}` };
-  const chain = [...new Set([a.model ?? env.MODEL_CHECK, a.fallback ?? env.MODEL_CHECK])];
+  const chain = [...new Set([a.model ?? env.MODEL_CHECK, a.tools?.length ? a.model ?? env.MODEL_CHECK : a.fallback ?? env.MODEL_CHECK])];
   let last: unknown;
   for (const [i, model] of chain.entries()) {
     if (i) await new Promise((r) => setTimeout(r, 2000));
@@ -76,18 +83,18 @@ export async function complete(env: Env, a0: Ask): Promise<{ text: string; model
       let r: any;
       for (let attempt = 0; attempt < 2; attempt++) {
         const room = Math.min(roomFor(a) * (attempt + 1), MAX_OUT);
-        r = await (env.AI as unknown as AnyAI).run(model, requestFor(model, a.system, a.user, room, a.thinking), third ? { gateway: { id: env.AI_GATEWAY_ID } } : undefined);
+        r = await (env.AI as unknown as AnyAI).run(model, requestFor(model, a.system, a.user, room, a.thinking, a.tools), third ? { gateway: { id: env.AI_GATEWAY_ID } } : undefined);
         const cost = costOf(model, r?.usage);
         await env.DB.prepare("INSERT INTO ai_usage (day, episode, model, what, input_tokens, output_tokens, usd) VALUES (?, ?, ?, ?, ?, ?, ?)")
           .bind(istDay(), a.episode, model, a.what.slice(0, 80), cost.input, cost.output, cost.usd).run().catch(() => {});
-        if (textOf(r).trim() || !wasCut(r)) break;
+        if (textOf(r).trim() || !wasCut(r) || a.tools?.length) break;
         // Retry only the model call when reasoning consumed the entire allowance.
         // Do not repeat the preceding searches and page reads.
       }
       const text = textOf(r).trim();
       if (text) {
         const cut = wasCut(r);
-        if (!a.accepts || a.accepts(text, cut)) return { text, model, cut, room: roomFor(a) };
+        if (!a.accepts || a.accepts(text, cut)) return { text, model, cut, room: roomFor(a), ...(a.tools?.length ? { blocks: Array.isArray(r?.content) ? r.content : [], searches: costOf(model, r?.usage).searches, usd: costOf(model, r?.usage).usd } : {}) };
         last = new Error(`Incomplete or invalid answer from ${model}`);
         continue;
       }

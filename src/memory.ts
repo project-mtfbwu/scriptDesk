@@ -9,6 +9,7 @@ import { askJson } from "./ai";
 import { getEpisode, getOutput } from "./store";
 import { researchLines, excludesContent } from "./desks";
 import { saveJourney, recallJourney, forgetJourney } from "./journey-memory";
+import { forgetExamples } from "./examples";
 
 const EMBED = "@cf/baai/bge-base-en-v1.5";
 const idxKey = (ch: string) => `memory/${ch}/index.json`;
@@ -178,7 +179,7 @@ export async function memoryText(env: Env, ch: string, about: string, opts: { sc
 export async function memoryList(env: Env, ch: string) { const idx = await readIndex(env, ch); return { episodes: idx.episodes, off: idx.off ?? {} }; }
 export async function memoryForget(env: Env, ch: string, b: { episode?: string; pattern?: string; briefAdd?: string }) {
   const idx = await readIndex(env, ch);
-  if (b.episode) { await forgetJourney(env,ch,b.episode); idx.episodes = idx.episodes.filter((e) => e.key !== b.episode); await env.FILES.delete(epKey(ch, b.episode)); try { await env.REFS.deleteByIds([`mem:${ch}:${b.episode}`]); } catch {} }
+  if (b.episode) { await forgetJourney(env,ch,b.episode); await forgetExamples(env,ch,b.episode); idx.episodes = idx.episodes.filter((e) => e.key !== b.episode); await env.FILES.delete(epKey(ch, b.episode)); try { await env.REFS.deleteByIds([`mem:${ch}:${b.episode}`]); } catch {} }
   idx.off ||= {};
   if (b.pattern) idx.off.patterns = [...new Set([...(idx.off.patterns ?? []), b.pattern])];
   if (b.briefAdd) idx.off.briefAdds = [...new Set([...(idx.off.briefAdds ?? []), b.briefAdd])];

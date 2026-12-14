@@ -16,6 +16,8 @@ const STEP = { retries: { limit: 2, delay: "20 seconds", backoff: "exponential" 
 const FEEDS_FACTS: DeskId[] = ["buyer", "official", "case", "culture", "parallel"];
 const RESEARCH_2: DeskId[] = ["pain", "official", "case", "culture", "parallel", "counter", "fact"];
 type Ask = { desk: DeskId; note: string; focus?: Focus };
+/** Errors a desk marks as never to be retried by the workflow (each retry would be another capped paid call). */
+const NO_RETRY = /\[no retry\]/;
 
 export class EpisodeWorkflow extends WorkflowEntrypoint<Env, RunParams> {
   async run(ev: WorkflowEvent<RunParams>, step: WorkflowStep) {
@@ -50,11 +52,21 @@ export class EpisodeWorkflow extends WorkflowEntrypoint<Env, RunParams> {
       return;
     }
     for (const d of (FEEDS_FACTS.includes(only) ? [only, "fact"] : [only]) as DeskId[]) {
-      await step.do(`${d} again${tag}`, STEP, async () => {
+      const res = await step.do(`${d} again${tag}`, STEP, async () => {
         await event(env, key, d, "started", d === only ? (note ? `Asked again: ${note}` : "Asked again") : `Checking what the ${only} desk found`);
-        const sum = await runDesk(env, key, d, d === only ? note : "", opus, d === "fact" && (only === "data" || only === "buyer"));
-        await event(env, key, d, "done", sum);
+        try {
+          const sum = await runDesk(env, key, d, d === only ? note : "", opus, d === "fact" && (only === "data" || only === "buyer"));
+          await event(env, key, d, "done", sum);
+        } catch (error) {
+          // A capped paid desk (the Pattern Builder, Stability mode) marks its errors "[no retry]": a step retry would be a
+          // second paid call. Every other error is rethrown and retried exactly as before.
+          if (NO_RETRY.test(String(error))) { await event(env, key, d, "failed", String(error)); return { noRetry: String(error) }; }
+          throw error;
+        }
+        return null;
       });
+      // Fails the same way a retried-out step does, only without the paid retries.
+      if (res?.noRetry) throw new Error(res.noRetry);
     }
   }
 
@@ -105,7 +117,7 @@ export class EpisodeWorkflow extends WorkflowEntrypoint<Env, RunParams> {
             return { summary: await runDesk(env, key, desk, String(((ep?.meta as any) ?? {}).runNote ?? ""), false, false, RESEARCH_2.includes(desk)) };
           } catch (error) {
             // Retrying the identical token cap repeats paid work without fixing capacity.
-            if (/length limit|cut off|max_tokens/i.test(String(error))) return { capacityError: String(error) };
+            if (/length limit|cut off|max_tokens/i.test(String(error)) || NO_RETRY.test(String(error))) return { capacityError: String(error) };
             throw error;
           }
         });

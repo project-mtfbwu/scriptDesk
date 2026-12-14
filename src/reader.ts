@@ -16,7 +16,40 @@ const clean = (html: string) =>
 
 export const fullUrl = (url: string) => (/^https?:\/\//.test(url) ? url : `https://${url.replace(/^\/+/, "")}`);
 
-export type Read = { text: string; via: "fetch" | "browser" | "none"; note?: string };
+export type Read = { text: string; via: "fetch" | "browser" | "none"; note?: string; cached?: string };
+
+/* ---------- The shared page cache (Stability pipeline, phase 6; spec "R2 page cache by URL and date") ----------
+   A page opened by a Stability desk is kept in R2 at pages/<sha256 of the URL>/<YYYY-MM-DD>.json, one capture per day,
+   so a re-run, a re-check or another episode reads the same page for free, and the capture shows what the page said
+   on the day its evidence was taken. It is reused only within the freshness window (the Library setting, 6 months by
+   default). Only a Reader made with `cache` uses it, and only Stability desks pass that, so every other episode reads
+   pages exactly as before. Tests write it to the local R2 only. */
+type Capture = { url: string; at: string; limit: number; text: string; via: "fetch" | "browser" };
+const DAY = 24 * 60 * 60 * 1000;
+async function sha(text: string) {
+  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(hash), (n) => n.toString(16).padStart(2, "0")).join("");
+}
+export const pagePrefix = async (url: string) => `pages/${await sha(fullUrl(url.trim()))}/`;
+/** The newest capture of this page within `days`, holding at least `limit` characters (or the whole page). */
+export async function cachedPage(env: Env, url: string, limit: number, days: number): Promise<Read | null> {
+  const prefix = await pagePrefix(url);
+  const listed = await env.FILES.list({ prefix }).catch(() => null);
+  const keys = (listed?.objects ?? []).map((o) => o.key).sort().reverse();
+  for (const key of keys) {
+    const day = key.slice(prefix.length, prefix.length + 10);
+    if (Date.now() - Date.parse(`${day}T00:00:00Z`) > days * DAY) break; // older captures are older still
+    const c = await (await env.FILES.get(key).catch(() => null))?.json<Capture>().catch(() => null);
+    if (c?.text && (c.limit >= limit || c.text.length < c.limit)) return { text: c.text, via: c.via, cached: day };
+  }
+  return null;
+}
+async function keepPage(env: Env, url: string, limit: number, r: Read) {
+  if (!r.text || r.via === "none") return;
+  const at = new Date().toISOString();
+  const c: Capture = { url, at, limit, text: r.text, via: r.via };
+  await env.FILES.put(`${await pagePrefix(url)}${at.slice(0, 10)}.json`, JSON.stringify(c), { httpMetadata: { contentType: "application/json" } }).catch(() => {});
+}
 
 export class Reader {
   private browser: any = null;
@@ -24,7 +57,8 @@ export class Reader {
   opened = 0;
   private reads = new Map<string, Promise<Read>>();
   private browserAttempts = 0;
-  constructor(private env: Env, private episode = "", private budget: {deadline?:number; browserAttempts?:number} = {}) {}
+  // cache: the shared page cache (Stability desks only), reused for `days`.
+  constructor(private env: Env, private episode = "", private budget: {deadline?:number; browserAttempts?:number; cache?:{days:number}} = {}) {}
 
   private remaining(max: number) {
     return Math.max(1,Math.min(max,(this.budget.deadline ?? Infinity) - Date.now()));
@@ -45,6 +79,16 @@ export class Reader {
   }
 
   private async readCached(u: string, limit: number): Promise<Read> {
+    const shared = this.budget.cache;
+    if (!shared || !this.env.FILES) return this.readEpisode(u, limit);
+    const hit = await cachedPage(this.env, u, limit, shared.days);
+    if (hit) return hit;
+    const result = await this.readEpisode(u, limit);
+    if (!result.cached) await keepPage(this.env, u, limit, result);
+    return result;
+  }
+
+  private async readEpisode(u: string, limit: number): Promise<Read> {
     if (!this.episode || !this.env.FILES) return this.readPage(u, limit);
     const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify([u, limit])));
     const id = Array.from(new Uint8Array(hash), n => n.toString(16).padStart(2, "0")).join("");

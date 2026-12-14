@@ -6,19 +6,28 @@ import { learnEpisode, memoryText, memoryList, memoryForget } from "./memory";
 import { readLeads } from "./leadread";
 import { FOCUS_DESK, type Focus } from "./run";
 import { complete, parseJson } from "./ai";
-import { addDeskColumns, addExtra, airtableReady, editField, getBoard, parseUrl, pull, pushQuiet, startFromRecord, writeApproval } from "./airtable";
+import { addDeskColumns, addExtra, airtableReady, boardRows, editField, getBoard, parseUrl, pull, pushQuiet, readRecord, startFromRecord, writeApproval, writeCandidateRow } from "./airtable";
+import { COUNTS, HEADLINE_BUDGET, MODES, MODE_LABEL, STATUSES, gateRefs, getCandidate, listCandidates, markDeveloped, markWritten, parkRoute, runHeadlineDesk, updateCandidate, type Mode } from "./headlines";
+import type { Pattern } from "./pattern";
 import { findFor } from "./desks3";
 import { buildAngle, type BuildIn } from "./anglebuild";
 import { listBlocks, listRefs, saveBlock, saveRef } from "./library";
 import { scriptText, snapOf, type Snap } from "./desks2";
 import { runInputRead } from "./inputread";
-import { runBriefWrite } from "./briefwrite";
+import { CardGateError, runBriefWrite } from "./briefwrite";
 import { runWww } from "./www";
 import { runAttention } from "./attention";
 import { draftChannel } from "./chdraft";
 import { lensFor } from "./lens";
-import { DESK_IDS, RESEARCH_SCOPE, SERVER, STAGE1, approvedResearchBrief, exclusionRules, excludesContent, type Ctx, type DeskId } from "./desks";
-import { channelExists, costOf, createEpisode, getChannel, getEpisode, getOutput, setRun } from "./store";
+import { DESK_IDS, RESEARCH_SCOPE, SERVER, STAGE1, approvedResearchBrief, channelText, exclusionRules, excludesContent, stabilityCard, type Ctx, type DeskId } from "./desks";
+import { channelExists, costOf, createEpisode, getChannel, getEpisode, getOutput, saveOutput, setRun } from "./store";
+import { cleanOffers, planOf, planText } from "./channelplan";
+import { ICP_FIELDS, ICP_STATUS, cleanConflicts, cleanFields, deleteSheet, draftSheet, getSheet, listSheets, saveSheet, stabilityRules } from "./icp";
+import { ICP_BUDGET, researchSheet } from "./icpresearch";
+import { afterApproval, decideProposal, listProposals, proposeIcpUpdates } from "./learnloop";
+import { freshDays, freshMonths, listLibrary, removeLibraryItem } from "./libraries";
+import { cleanSpine } from "./spine";
+import { rejectedEvidence, type Register } from "./evidence";
 import { istDay, json } from "./util";
 
 const histKey = (k: string) => `episodes/${k}/history.json`;
@@ -36,6 +45,8 @@ async function outputsOf(env: Env, key?: string): Promise<Record<string, Record<
   return out;
 }
 
+/** The channel text plus its V2 plan (logline, pillars, offers), for the ICP drafter and researcher. */
+const chPlanText = (ch: Record<string, any>) => `${channelText(ch)}\n${planText(ch)}`;
 function row(e: Record<string, any>) {
   const meta = JSON.parse(e.meta || "{}");
   if (meta.production) {
@@ -98,7 +109,7 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
       if (o) hist[e.key] = { ...await o.json<Record<string,unknown>>(), revision:o.etag };
     }));
     const chan = await getChannel(env, chKey), { results: chans } = await env.DB.prepare("SELECT key, name FROM channels ORDER BY rowid").all<{ key: string; name: string }>();
-    return json({ me, channel: chan, lens: { ...lensFor(chan), _saved: !!chan.lens }, channels: chans, episodes: results.map(row), outputs, hist, stage1: STAGE1, server: SERVER, serper: !!env.SERPER_API_KEY, airtable: airtableReady(env), blocks: await listBlocks(env, chKey) });
+    return json({ me, channel: { ...chan, ...planOf(chan) }, lens: { ...lensFor(chan), _saved: !!chan.lens }, channels: chans, episodes: results.map(row), outputs, hist, stage1: STAGE1, server: SERVER, serper: !!env.SERPER_API_KEY, airtable: airtableReady(env), blocks: await listBlocks(env, chKey) });
   }
 
   if (p === "/api/blocks" && m === "POST") {
@@ -118,7 +129,7 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
     return json({ key, airtable });
   }
 
-  const em = p.match(/^\/api\/episodes\/([A-Z]{2,5}-\d+)(?:\/(history|run|status|rescout|anglebuild|assetfiles|assetfile|sample|find|final|approve|inputread|briefwrite|leadread|research|memory|learn|www|restart|attention))?$/);
+  const em = p.match(/^\/api\/episodes\/([A-Z]{2,5}-\d+)(?:\/(history|run|status|rescout|anglebuild|assetfiles|assetfile|sample|find|final|approve|inputread|briefwrite|leadread|research|memory|learn|learnloop|www|restart|attention|stability|icpcard|parkroute|usage))?$/);
   if (em) {
     const [, key, sub] = em;
     const e = await getEpisode(env, key);
@@ -131,6 +142,12 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
       const { results } = await env.DB.prepare("SELECT desk, what, note, at FROM run_events WHERE episode = ? ORDER BY id DESC LIMIT 20").bind(key).all();
       const done = await env.DB.prepare("SELECT desk, updated_at FROM desk_outputs WHERE episode = ?").bind(key).all<{ desk: string; updated_at: string }>();
       return json({ progress: e.progress, run_status: status, run_note: e.run_note, live: (e.meta as any).live ?? null, events: results, cost: await costOf(env, key), outputs: Object.fromEntries(done.results.map((r) => [r.desk, r.updated_at])) });
+    }
+
+    // V2 P9: what each step of this episode cost, read from ai_usage (grouped by the step's own label). Read-only, no model calls.
+    if (sub === "usage" && m === "GET") {
+      const { results } = await env.DB.prepare("SELECT what, model, COUNT(*) AS calls, SUM(input_tokens) AS input, SUM(output_tokens) AS output, ROUND(SUM(usd), 4) AS usd FROM ai_usage WHERE episode = ? GROUP BY what, model ORDER BY MIN(id)").bind(key).all();
+      return json({ episode: key, total: await costOf(env, key), rows: results });
     }
 
     if (sub === "history" && m === "GET") { const o = await env.FILES.get(histKey(key)); return json(o ? { ...await o.json<Record<string,unknown>>(), revision:o.etag } : null); }
@@ -222,10 +239,46 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
       return json({ ok: true, backup, id: await start(env, key) });
     }
     if (sub === "www" && m === "POST") return json({ www: await runWww(env, key) });
+    // Stability mode (off by default) and the episode's ICP sheet. Only these two meta keys change.
+    if (sub === "stability" && m === "PUT") {
+      const b = await body<{ stability?: boolean; icp?: number | null; research?: string }>(req);
+      const icp = b.icp == null || b.icp === ("" as any) ? null : Number(b.icp);
+      if (icp != null && !(await getSheet(env, e.channel, icp))) return json({ error: `No ICP sheet ${b.icp} on ${e.channel}.` }, 400);
+      await env.DB.prepare("UPDATE episodes SET meta = json_set(meta, '$.stability', json(?), '$.icp', json(?)), updated_at = datetime('now') WHERE key = ?")
+        .bind(JSON.stringify(b.stability === true), JSON.stringify(icp), key).run();
+      // V2 (F1): the research engine flag, "v1" (default, today's desks) or "v2" (P6). Saved only when sent; no behaviour yet.
+      if (b.research === "v1" || b.research === "v2") await env.DB.prepare("UPDATE episodes SET meta = json_set(meta, '$.research', ?) WHERE key = ?").bind(b.research, key).run();
+      return json({ ok: true, stability: b.stability === true, icp, research: b.research === "v2" ? "v2" : "v1" });
+    }
+    // Make (or make again) the ICP Reality card without re-running the Brief desk: it joins the Brief's output,
+    // so the founder's Use / Skip / edits on the Brief cards stay as they are.
+    if (sub === "icpcard" && m === "POST") {
+      if (!(e.meta as any).stability) return json({ error: "Turn on Stability mode first." }, 409);
+      const out = await getOutput<Record<string, unknown>>(env, key, "brief");
+      if (!out) return json({ error: "The Brief desk hasn't run yet." }, 409);
+      const icp = await stabilityCard({ env, ep: e, ch: await getChannel(env, e.channel), note: "", get: (d) => getOutput(env, key, d) });
+      // A failed call never replaces a card the founder may already be deciding on.
+      if (icp.failed) return json({ error: icp.none }, 502);
+      // Re-read: the Brief desk may have re-run while the model was thinking; never write its old rows back.
+      const now = await getOutput<Record<string, unknown>>(env, key, "brief");
+      await saveOutput(env, key, "brief", "01-brief.json", { ...(now ?? out), icp });
+      return json({ icp });
+    }
+    // V2 P4: park one of the Pattern Builder's alternative routes as a Discovered Headline Desk candidate.
+    if (sub === "parkroute" && m === "POST") {
+      if (!(e.meta as any).stability) return json({ error: "Turn on Stability mode first." }, 409);
+      const b = await body<{ index?: number }>(req), i = Number(b.index);
+      const pat = (await getOutput<{ pattern?: Pattern }>(env, key, "angle"))?.pattern, route = pat?.alternative_routes?.[i];
+      if (!pat || !route) return json({ error: "No such route on this episode's pattern. Build the pattern again." }, 404);
+      const brief = await getOutput<{ icp?: { sheetId?: number | null } }>(env, key, "brief"), sid = Number(brief?.icp?.sheetId ?? (e.meta as any).icp) || 0;
+      const r = await parkRoute(env, e.channel, { episode: key, at: pat.at, index: i, route, from: e.title, sheet: sid ? await getSheet(env, e.channel, sid) : null, refs: await gateRefs(env, e.channel) });
+      return json({ candidate: r.candidate, already: r.already });
+    }
     if (sub === "attention" && m === "POST") return json({ attention: await runAttention(env, key) });
     if (sub === "briefwrite" && m === "POST") {
       if (e.progress < DESK_IDS.indexOf("youbrief")) return json({ error: "Finish the assumption check before writing the brief." }, 409);
-      return json({ brief: await runBriefWrite(env, key) });
+      try { return json({ brief: await runBriefWrite(env, key) }); }
+      catch (x) { if (x instanceof CardGateError) return json({ error: x.message }, 409); throw x; }
     }
 
     if (sub === "rescout" && m === "POST") {
@@ -323,6 +376,8 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
 
     // Founder memory: what the desks recall for this episode (the Writer's update pass reads it), and learn-now for an approved one.
     if (sub === "memory" && m === "GET") return json({ text: await memoryText(env, e.channel, `${e.title}\n${e.context ?? ""}`, { selfKey: key }) });
+    // The learning loop (phase 6, stage 13) again by hand, e.g. after the founder fixed the ICP sheet. Proposes only.
+    if (sub === "learnloop" && m === "POST") { if (!e.meta?.stability) return json({ error: "The learning loop is for Stability episodes." }, 400); return json(await proposeIcpUpdates(env, key)); }
     if (sub === "learn" && m === "POST") { if (e.meta?.stage !== "approved") return json({ error: "Only approved episodes are learned from." }, 400); return json(await learnEpisode(env, key)); }
 
     // Store the approved edition before updating Airtable. A sync retry uses the same edition.
@@ -352,6 +407,8 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
         const checked = await getOutput<{facts?: {id:string;status:string}[]; yours?: Record<string,{status:string}>}>(env,key,"fact");
         for (const f of checked?.facts ?? []) if (f.status === "Dropped") rejected.add(f.id);
         for (const [id,f] of Object.entries(checked?.yours ?? {})) if (f.status === "Dropped") rejected.add(id);
+        // Stability mode: an evidence id stands for its card, so citing a skipped card's [E004] is rejected too.
+        if ((e.meta as any)?.stability) for (const id of rejectedEvidence(await getOutput<Register>(env,key,"evidence"), rejected)) rejected.add(id);
         if ([...sc.text.matchAll(/\[([A-Z]{1,2}\d+)\]/g)].some(m=>rejected.has(m[1]))) return json({ error: "The script still cites skipped or contradicted research." }, 409);
         if (pack?.script !== sc.text) return json({ error: "Packaging is for a different script. Send the current script to Final again." }, 409);
         const names = ["script.md","script-with-notes.md","sources.md","references.md","assets.md","assets.csv","package.md"];
@@ -386,6 +443,8 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
             .bind(DESK_IDS.length,JSON.stringify(edition),key,e.progress,prior?.id || "").run();
           if (!updated.meta.changes) return json({ error: "This episode changed during approval. Reload before trying again." }, 409);
           ctx.waitUntil(learnEpisode(env,key,snap).catch(x=>console.warn("memory failed",key,String(x))));
+          // Stability mode (phase 6): libraries, hook verdicts and corrections, and the ICP proposals. Off: returns at once.
+          if (e.meta?.stability) ctx.waitUntil(afterApproval(env,key,snap).catch(x=>console.warn("stage 13 failed",key,String(x))));
         }
       }
       if (!edition || e.progress !== DESK_IDS.length && !b.files) return json({ error: "Save an approved production edition first." }, 409);
@@ -403,9 +462,13 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
       if (!prompt.trim()) return json({ error: "The page sent an empty request." }, 400);
       if (prompt.length > 120000) return json({ error: `The request is too long (${prompt.length} characters, the limit is 120000). Shorten the dossier and try again.` }, 400);
       const check = /^\s*You are the Fact checker/.test(prompt);
-      const what = check ? "parallel check" : /polish one block/i.test(prompt) ? "polish" : /write one block/i.test(prompt) ? "writer draft" : /short-video script update/i.test(prompt) ? "writer update" : "page ask";
+      let what = check ? "parallel check" : /polish one block/i.test(prompt) ? "polish" : /write one block/i.test(prompt) ? "writer draft" : /short-video script update/i.test(prompt) ? "writer update" : "page ask";
       const writer = what === "writer update";
-      const model = writer ? (b.tier === "deepseek" ? env.MODEL_DRAFT : env.MODEL_SCRIPT) : check ? env.MODEL_CHECK : env.MODEL_WRITE;
+      // Stability mode (phase 4): the Stability Writer's first draft (spec stage 9) is a whole script, not a patch list,
+      // so it gets its own label, the script model and more room. Only a Stability episode can send this marker.
+      const stabDraft = !!(e.meta as any)?.stability && !writer && /^Stability script draft\b/m.test(prompt);
+      if (stabDraft) what = "stability writer";
+      const model = writer || stabDraft ? (b.tier === "deepseek" ? env.MODEL_DRAFT : env.MODEL_SCRIPT) : check ? env.MODEL_CHECK : env.MODEL_WRITE;
       const accepts = writer ? (text: string, cut: boolean) => {
         if (cut) return false;
         try {
@@ -414,16 +477,17 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
         } catch { return false; }
       } : undefined;
       try {
-        const editorial = writer || what === "writer draft" || what === "polish";
+        const editorial = writer || stabDraft || what === "writer draft" || what === "polish";
         const context: Ctx = { env, ep:e, ch:{}, note:"", get:d => getOutput(env,key,d) };
         const snap = editorial ? await snapOf(context) : {};
-        if (writer) for (const parent of ["news","struct","assets"] as DeskId[]) {
+        if (writer || stabDraft) for (const parent of ["news","struct","assets"] as DeskId[]) {
           requireCurrentHandoff(snap.approvedBrief?.md ?? "",await context.get(parent),parent);
         }
         const brief = editorial && (await approvedResearchBrief(context,snap)).text;
-        const system = (editorial ? [RESEARCH_SCOPE,exclusionRules(snap)].filter(Boolean).join("\n\n") : "Follow the instructions in the user message exactly.") + (b.json ? " Return only the JSON asked for." : "");
+        // Stability mode: the stage-0 rules and the channel rule go into every writing prompt too (phase 4).
+        const system = (editorial ? [RESEARCH_SCOPE,exclusionRules(snap),(e.meta as any)?.stability ? stabilityRules(e.channel) : ""].filter(Boolean).join("\n\n") : "Follow the instructions in the user message exactly.") + (b.json ? " Return only the JSON asked for." : "");
         const user = brief ? `APPROVED BRIEF:\n${brief}\n\nSCRIPT TASK:\n${prompt}` : prompt;
-        const r = await complete(env, { episode: key, what, system, user, model, maxTokens: writer ? 2200 : 3000, accepts, fallback: writer && model !== env.MODEL_DRAFT ? env.MODEL_DRAFT : undefined });
+        const r = await complete(env, { episode: key, what, system, user, model, maxTokens: writer ? 2200 : stabDraft ? 7000 : 3000, accepts, fallback: (writer || stabDraft) && model !== env.MODEL_DRAFT ? env.MODEL_DRAFT : undefined });
         const value = b.json ? parseJson(r.text) : undefined;
         if (writer && value && typeof value === "object" && "patches" in value && Array.isArray(value.patches)) {
           value.patches = value.patches.filter(patch => !excludesContent(snap,patch?.to));
@@ -482,8 +546,20 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
     const b = await body<{ autoOpus?: boolean; airtableUrl?: string; profile?: Record<string, any>; lens?: Record<string, any> | null; name?: string }>(req);
     const ch = await getChannel(env, chKey), { key: _k, name: _n, ...profile } = ch;
     // Edit profile and How the desks think. Only these fields; a null lens goes back to the built-in one.
-    const P = ["northStar", "position", "message", "icp", "notIcp", "voice", "ctas", "formulas", "about"];
+    // dmReady (Stability mode, phase 4): resources ready to send by comment DM; the comment-keyword CTA is pending until listed.
+    // anchors (Stability mode, phase 5): the founder's anchor headlines, edited only on the Headline Desk screen.
+    // freshMonths (Stability mode, phase 6): the reuse libraries' freshness window, edited only on the Reuse library screen.
+    const P = ["northStar", "position", "message", "icp", "notIcp", "voice", "ctas", "formulas", "about", "dmReady", "anchors"];
+    // V2 channel plan (F1): logline, pillars, offers, exclusions. Cleaned here; the page may send offers as objects.
+    if (b.profile?.logline !== undefined) profile.logline = String(b.profile.logline).replace(/\s+/g, " ").trim().slice(0, 300);
+    if (b.profile?.pillars !== undefined) profile.pillars = (Array.isArray(b.profile.pillars) ? b.profile.pillars : []).map((x: unknown) => String(x).trim().slice(0, 120)).filter(Boolean).slice(0, 3);
+    if (b.profile?.exclusions !== undefined) profile.exclusions = (Array.isArray(b.profile.exclusions) ? b.profile.exclusions : []).map((x: unknown) => String(x).trim().slice(0, 200)).filter(Boolean).slice(0, 12);
+    if (b.profile?.offers !== undefined) profile.offers = cleanOffers(b.profile.offers);
     if (b.profile) for (const k of P) if (b.profile[k] !== undefined) profile[k] = b.profile[k];
+    if (b.profile?.freshMonths !== undefined) profile.freshMonths = freshMonths({ freshMonths: b.profile.freshMonths });
+    // spine (Stability mode, phase 4b): "oas" | "pgs". Only a valid value is ever saved; a channel that never set it keeps
+    // the code default (PGS → pgs), so no empty field is written onto an existing channel.
+    if (b.profile?.spine !== undefined) { const v = cleanSpine(b.profile.spine); if (v) profile.spine = v; }
     if (b.lens !== undefined) { if (b.lens) profile.lens = b.lens; else delete profile.lens; }
     if (b.name && String(b.name).trim()) await env.DB.prepare("UPDATE channels SET name = ? WHERE key = ?").bind(String(b.name).trim().slice(0, 80), chKey).run();
     if (typeof b.autoOpus === "boolean") profile.autoOpus = b.autoOpus;
@@ -494,6 +570,123 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
     }
     await env.DB.prepare("UPDATE channels SET profile = ?, updated_at = datetime('now') WHERE key = ?").bind(JSON.stringify(profile), chKey).run();
     return json({ ok: true });
+  }
+
+  // The ICP Library (Stability pipeline): the channel's sheets, one per sub-niche. Draft saves nothing.
+  if (p === "/api/icp" && m === "GET") {
+    // Phase 6: the learning loop's open proposals ride along only when there are any (the reply is otherwise unchanged).
+    const proposals = await listProposals(env, chKey);
+    return json({ sheets: await listSheets(env, chKey), fields: ICP_FIELDS, statuses: ICP_STATUS, ...(proposals.length ? { proposals } : {}) });
+  }
+  const pm = p.match(/^\/api\/icp\/proposals\/(\d+)$/);
+  if (pm && m === "POST") {
+    const b = await body<{ accept?: boolean }>(req);
+    try { return json({ ok: true, ...(await decideProposal(env, chKey, Number(pm[1]), b.accept === true)) }); }
+    catch (x) { return json({ error: String((x as Error).message ?? x).slice(0, 300) }, 400); }
+  }
+  // The reuse libraries (phase 6): browse and remove, per channel. Removing hides the row from every desk for good.
+  if (p === "/api/libraries" && m === "GET") {
+    const ch = await getChannel(env, chKey), lib = await listLibrary(env, chKey, freshDays(ch));
+    return lib ? json({ ...lib, freshMonths: freshMonths(ch) }) : json({ error: "The libraries aren't set up yet (migration 0016)." }, 503);
+  }
+  const lm = p.match(/^\/api\/libraries\/(evidence_items|case_library|metric_library|pattern_library)\/(\d+)$/);
+  if (lm && m === "DELETE") return (await removeLibraryItem(env, chKey, lm[1], Number(lm[2]))) ? json({ ok: true }) : json({ error: "No such library item." }, 404);
+  if (p === "/api/icp/draft" && m === "POST") {
+    const b = await body<{ name?: string; about?: string }>(req), name = String(b.name ?? "").trim().slice(0, 120), about = String(b.about ?? "").trim().slice(0, 6000);
+    if (!name || !about) return json({ error: "Name the sub-niche and describe it first." }, 400);
+    try { return json({ draft: await draftSheet(env, chKey, chPlanText(await getChannel(env, chKey)), { name, about }) }); }
+    catch (x) { return json({ error: `The draft didn't come back: ${String((x as Error).message ?? x).slice(0, 200)}` }, 502); }
+  }
+  // The ICP sheet researcher (spec stage 2): researches the sheet as it is in the editor and returns it merged. Saves nothing.
+  if (p === "/api/icp/research" && m === "POST") {
+    const b = await body<{ id?: number; name?: string; fields?: unknown; language?: unknown; conflicts?: unknown; deep?: boolean }>(req);
+    const name = String(b.name ?? "").trim().slice(0, 120);
+    if (!name) return json({ error: "Name the sub-niche first." }, 400);
+    if (!env.SERPER_API_KEY) return json({ error: "SERPER_API_KEY isn't set, so nothing was searched. The sheet is unchanged." }, 400);
+    const sheet = { id: Number(b.id) || undefined, name, fields: cleanFields(b.fields), language: (Array.isArray(b.language) ? b.language : []).map((x) => String(x).trim()).filter(Boolean).slice(0, 40), conflicts: cleanConflicts(b.conflicts) };
+    try { return json({ result: await researchSheet(env, chKey, chPlanText(await getChannel(env, chKey)), sheet, { deep: b.deep === true }), budget: ICP_BUDGET }); }
+    catch (x) { return json({ error: String((x as Error).message ?? x).slice(0, 400) }, 502); }
+  }
+  if (p === "/api/icp" && m === "PUT") {
+    try { return json({ sheet: await saveSheet(env, chKey, await body(req)) }); }
+    catch (x) { return json({ error: String((x as Error).message ?? x) }, 400); }
+  }
+  const im = p.match(/^\/api\/icp\/(\d+)$/);
+  if (im && m === "GET") { const sh = await getSheet(env, chKey, Number(im[1])); return sh ? json({ sheet: sh }) : json({ error: "No such ICP sheet." }, 404); }
+  if (im && m === "DELETE") return (await deleteSheet(env, chKey, Number(im[1]))) ? json({ ok: true }) : json({ error: "No such ICP sheet." }, 404);
+
+  // The Headline Intelligence Desk (Stability pipeline, phase 5): a channel-level screen, never inside an episode run.
+  // Airtable is read only here; the one write is the founder's "Write to Airtable" (confirm: true), a NEW row.
+  if (p === "/api/headlines" && m === "GET") {
+    return json({ candidates: await listCandidates(env, chKey), modes: MODES, labels: MODE_LABEL, statuses: STATUSES, counts: COUNTS, budget: HEADLINE_BUDGET, airtable: await boardRows(env, chKey), serper: !!env.SERPER_API_KEY });
+  }
+  if (p === "/api/headlines/record" && m === "GET") {
+    const rec = url.searchParams.get("rec") ?? "";
+    if (!/^rec[A-Za-z0-9]{14}$/.test(rec)) return json({ error: "Bad record id." }, 400);
+    try { const r = await readRecord(env, chKey, rec); return r ? json({ record: r }) : json({ record: null, note: "Airtable isn't connected here. Paste the headline instead." }); }
+    catch (x) { return json({ error: `Couldn't read the record: ${String((x as Error).message ?? x).slice(0, 200)}` }, 502); }
+  }
+  if (p === "/api/headlines/run" && m === "POST") {
+    const b = await body<{ mode?: string; count?: number; sheet?: number | null; rec?: string; headline?: string; topic?: string; direction?: string }>(req);
+    const mode = String(b.mode) as Mode;
+    if (!MODES.includes(mode)) return json({ error: `Pick a mode: ${MODES.join(", ")}.` }, 400);
+    let source = null;
+    if (b.rec) {
+      if (!/^rec[A-Za-z0-9]{14}$/.test(String(b.rec))) return json({ error: "Bad record id." }, 400);
+      try { source = await readRecord(env, chKey, String(b.rec)); } catch (x) { return json({ error: `Couldn't read the Airtable record: ${String((x as Error).message ?? x).slice(0, 200)}` }, 502); }
+      if (!source) return json({ error: "Airtable isn't connected here. Paste the headline instead." }, 400);
+    }
+    const ch = await getChannel(env, chKey), rows = (await boardRows(env, chKey)).rows.filter((r) => r.rec !== b.rec);
+    try { return json(await runHeadlineDesk(env, ch, channelText(ch), { mode, count: Number(b.count) || 5, sheet: b.sheet == null || b.sheet === ("" as any) ? null : Number(b.sheet), source, headline: String(b.headline ?? ""), topic: String(b.topic ?? ""), direction: String(b.direction ?? "") }, await gateRefs(env, chKey, rows))); }
+    catch (x) { return json({ error: String((x as Error).message ?? x).slice(0, 400) }, 502); }
+  }
+  const hm = p.match(/^\/api\/headlines\/(\d+)(?:\/(develop|airtable))?$/);
+  if (hm) {
+    const id = Number(hm[1]), sub = hm[2], c = await getCandidate(env, chKey, id);
+    if (!c) return json({ error: "No such candidate." }, 404);
+    if (!sub && m === "PUT") {
+      const rows = (await boardRows(env, chKey)).rows.filter((r) => r.rec !== c.source_rec);
+      try { return json({ candidate: await updateCandidate(env, chKey, id, await body(req), await gateRefs(env, chKey, rows)) }); }
+      catch (x) { return json({ error: String((x as Error).message ?? x) }, 400); }
+    }
+    // "Develop this episode": a new LOCAL episode, Stability mode on, the ICP sheet chosen, the record in its context
+    // and meta (the Brief and the ICP Reality card read it). It doesn't start the run and writes nothing to Airtable.
+    if (sub === "develop" && m === "POST") {
+      if (c.rejected) return json({ error: "It's rejected. Bring it back first." }, 409);
+      if (c.episode) return json({ error: `Already developed: ${c.episode}.` }, 409);
+      if (c.status !== "founder_approved") return json({ error: "Approve it first." }, 409);
+      if (!c.gate.pass) return json({ error: "It fails the quality gate. Edit it first." }, 409);
+      // Claim it first, so a double click can't make two episodes.
+      const claim = await env.DB.prepare("UPDATE headline_candidates SET episode = 'making' WHERE id = ? AND channel = ? AND episode IS NULL").bind(id, chKey).run();
+      if (!claim.meta.changes) return json({ error: "It's being developed already." }, 409);
+      try {
+        const r = c.record, sheet = r.sheet?.id && (await getSheet(env, chKey, r.sheet.id)) ? r.sheet.id : null;
+        const context = [`From the Headline Desk: candidate H${id} (${MODE_LABEL[c.mode] ?? c.mode}). Evidence status: ${r.evidence_status}; the research checks it.`,
+          c.source_headline && c.source_headline !== c.headline ? `Original headline (kept as written${c.source_rec ? `, Airtable ${c.source_rec}` : ""}): ${c.source_headline}` : "",
+          r.logline && `Logline: ${r.logline}`, r.what && `What: ${r.what}`, r.why && `Why: ${r.why}`, r.how && `How: ${r.how}`, r.missing_knowledge && `The gap: ${r.missing_knowledge}`, r.direction && `Founder direction: ${r.direction}`].filter(Boolean).join("\n");
+        // A key no Airtable row already carries (a typed-in key would let the next pull link and overwrite it).
+        const taken = new Set((await boardRows(env, chKey)).rows.map((x) => x.key).filter(Boolean));
+        const mx = await env.DB.prepare("SELECT MAX(CAST(SUBSTR(key, ?) AS INTEGER)) AS n FROM episodes WHERE key LIKE ?").bind(chKey.length + 2, `${chKey}-%`).first<{ n: number | null }>();
+        let n = (mx?.n ?? 100) + 1; while (taken.has(`${chKey}-${n}`)) n++;
+        const key = await createEpisode(env, { channel: chKey, key: `${chKey}-${n}`, title: c.headline, context, meta: { slot: "Not scheduled", stability: true, icp: sheet, intel: { candidate: id, mode: c.mode, direction: r.direction, at: new Date().toISOString(), record: r } } });
+        await markDeveloped(env, chKey, id, key);
+        return json({ key, candidate: await getCandidate(env, chKey, id) });
+      } catch (x) {
+        await env.DB.prepare("UPDATE headline_candidates SET episode = NULL WHERE id = ? AND episode = 'making'").bind(id).run();
+        return json({ error: String((x as Error).message ?? x).slice(0, 300) }, 500);
+      }
+    }
+    // The founder's explicit write-back, behind a confirm on the page: a NEW Airtable row; the original is never changed.
+    if (sub === "airtable" && m === "POST") {
+      const b = await body<{ confirm?: boolean }>(req);
+      if (b.confirm !== true) return json({ error: "Confirm the write first." }, 400);
+      if (c.rejected || !["founder_approved", "script_production"].includes(c.status)) return json({ error: "Only an approved headline can go to Airtable." }, 409);
+      if (c.airtable_rec) return json({ error: `Already in Airtable (${c.airtable_rec}).` }, 409);
+      const r = c.record, context = [r.logline && `Logline: ${r.logline}`, r.what && `What: ${r.what}`, r.why && `Why: ${r.why}`, r.how && `How: ${r.how}`, `From the Headline Desk, candidate H${id}${c.source_rec ? ` (parent record ${c.source_rec})` : ""}. Evidence status: ${r.evidence_status}.`].filter(Boolean).join("\n");
+      const w = await writeCandidateRow(env, chKey, { headline: c.headline, context: context.slice(0, 4000) }).catch((x) => ({ ok: false, note: `Airtable failed: ${String(x).slice(0, 160)}` } as { ok: boolean; rec?: string; note: string }));
+      if (w.ok && w.rec) await markWritten(env, chKey, id, w.rec);
+      return w.ok ? json({ ...w, candidate: await getCandidate(env, chKey, id) }) : json({ error: w.note }, 400);
+    }
   }
 
   if (p === "/api/usage" && m === "GET") {

@@ -1,0 +1,207 @@
+[
+  {
+    "episode": "OAS-109",
+    "channel": "OAS",
+    "sheet": "2",
+    "headline": "Your Website Needs to Sell, Not Just Look Good",
+    "region": "India",
+    "language": "English",
+    "stage": "Deciding which product-page improvement to test",
+    "decisionMaker": "Showroom owner",
+    "payer": "Business",
+    "beneficiary": "Owner",
+    "pillar": 1,
+    "objective": "Help buyers check delivery before committing to furniture. Is placement before price important?",
+    "solution": "Display the postcode-specific charge and upstairs delivery conditions on the product page",
+    "alternative": "Ask a salesperson to confirm unusual access costs before checkout. Slower but viable without a rate calculator.",
+    "journey": [
+      "Compare showroom explanations with online enquiries",
+      "Identify repeated delivery questions",
+      "Test one visible answer before buying more traffic"
+    ],
+    "barrier": "Uncertainty about delivery can persist even when a shipping policy exists",
+    "subBarriers": [
+      "Unknown upstairs charge",
+      "Unclear delivery conditions"
+    ],
+    "offer": "Creative or website execution",
+    "test": "Randomize one delivery answer near price vs the same answer behind a link. Hold rates fixed. Compare contribution per visitor by device, guarding cancellations. Do not roll out on inconclusive mobile data.",
+    "rounds": [
+      {
+        "query": "furniture shipping delivery date product page A/B test conversion furniture retailer case study delivery promise",
+        "url": "https://convertica.org/ecommerce-case-study-12-7-increase-in-revenue/",
+        "kind": "agency",
+        "claim": "Factory to Home tested bundled answers below the description. The agency reports a combined lift in revenue per visitor, with inconclusive mobile evidence.",
+        "quotes": [
+          "Factory to Home",
+          "below the product description",
+          "Revenue per visitor rose 12.7%",
+          "mobile result did not reach statistical significance"
+        ],
+        "limit": "Australian retailer. Timeframe and sample unknown. Multiple answers changed together. No test of before-price placement.",
+        "relatedCase": {
+          "name": "Factory to Home",
+          "type": "reported experiment",
+          "scores": [
+            1,
+            2,
+            2,
+            1
+          ]
+        }
+      },
+      {
+        "query": "furniture delivery estimate shipping cost product page user testing difficulties shipping costs site:baymard.com",
+        "parent": "E1",
+        "why": "The FAQ bundle cannot isolate the answer shoppers need. Check whether a cost estimate itself helps comparison.",
+        "url": "https://baymard.com/research-articles/current-state-ecommerce-product-page-ux",
+        "kind": "usability research",
+        "quotes": [
+          "showing the lowest shipping cost"
+        ],
+        "claim": "Baymard recommends exposing an estimate or minimum with conditions.",
+        "limit": "Design guidance cannot establish the return on moving a delivery answer."
+      }
+    ],
+    "insight": "An answer can be visible yet unusable. Check whether a shopper can compute the delivered price for their floor, independently of where the policy lives."
+  },
+  {
+    "episode": "OAS-801",
+    "channel": "OAS",
+    "sheet": "1",
+    "headline": "Sell Better on Amazon With This Image Formula",
+    "region": "India",
+    "language": "English",
+    "stage": "Before commissioning another shoot",
+    "decisionMaker": "Brand owner",
+    "payer": "Business",
+    "beneficiary": "Owner",
+    "pillar": 1,
+    "objective": "Can a seller test one buying question per image on Amazon.in?",
+    "solution": "Test one supporting image that answers a size question",
+    "alternative": "For an ineligible ASIN, conduct a low-cost comprehension check with buyers. This cannot estimate sales lift.",
+    "journey": [
+      "Review existing images",
+      "Choose one unanswered question",
+      "Check ASIN eligibility before paying for a shoot"
+    ],
+    "barrier": "A polished image may leave a buying question unresolved",
+    "subBarriers": [
+      "Unclear scale",
+      "Insufficient traffic for a reliable test"
+    ],
+    "offer": "Creative or website execution",
+    "test": "Check eligibility in Seller Central. Hold main image, price and stock constant. Test one scale image. Compare units per unique visitor and check returns. Retain the control if unclear.",
+    "rounds": [
+      {
+        "query": "site:sell.amazon.com manage experiments images split test case product images seller A/B result",
+        "url": "https://sell.amazon.com/tools/manage-your-experiments",
+        "kind": "platform US",
+        "quotes": [
+          "randomly split into groups",
+          "enough traffic in recent weeks"
+        ],
+        "claim": "US documentation describes random assignment and a traffic requirement.",
+        "limit": "US guidance alone cannot establish Indian account eligibility."
+      },
+      {
+        "query": "site:sell.amazon.in Manage Your Experiments images A/B testing brand registry India case",
+        "parent": "E1",
+        "why": "Check whether supporting images are testable on the target marketplace.",
+        "url": "https://sell.amazon.in/brand-registry",
+        "kind": "platform India",
+        "quotes": [
+          "main or secondary images"
+        ],
+        "claim": "Amazon India lists secondary images as a test option.",
+        "limit": "Tool availability does not establish the proposed formula works."
+      },
+      {
+        "query": "Amazon manage your experiments image A/B test case study hero product images brand results seller conversion secondary images",
+        "parent": "E2",
+        "why": "Find a named seller testing one buying question.",
+        "gap": "No matched seller experiment in reviewed results."
+      }
+    ],
+    "insight": "Choose the measurement route before paying for photography. A comprehension check can reveal confusion even when traffic cannot support a sales test."
+  },
+  {
+    "episode": "PGS-101",
+    "channel": "PGS",
+    "sheet": "masters",
+    "headline": "Applying for a Master's Abroad? Open These Three University Pages Before Anything Else.",
+    "region": "India to UK",
+    "language": "English",
+    "stage": "Shortlisting before applying",
+    "decisionMaker": "Applicant",
+    "payer": "Unconfirmed, possibly family",
+    "beneficiary": "Applicant",
+    "pillar": 1,
+    "objective": "Which three pages expose timing and affordability constraints before a student commits?",
+    "solution": "Cross-check course requirements, central deadlines and scholarship search",
+    "alternative": "Keep a later intake or an affordable domestic course open if funding closes first. Compare the cost of delaying.",
+    "journey": [
+      "Identify an appropriate degree",
+      "Check eligibility and funding separately",
+      "Work back from the earliest relevant deadline"
+    ],
+    "barrier": "A course can look reachable while a funding path is closing",
+    "subBarriers": [
+      "Separate award forms",
+      "Referee lead time"
+    ],
+    "offer": "Purple Premium",
+    "test": "Record intake, official fee, course cutoff, award cutoff, separate form and referee dates. Mark unknowns unresolved. Keep only routes with a feasible budget and time to complete every item.",
+    "rounds": [
+      {
+        "query": "site:ox.ac.uk graduate application course page fees funding deadlines masters checklist application",
+        "url": "https://www.ox.ac.uk/admissions/graduate/application-guide/starting-your-application/when-to-apply",
+        "kind": "official guidance",
+        "quotes": [
+          "March or later deadline",
+          "scholarships that require a separate application"
+        ],
+        "claim": "Oxford distinguishes course timing from scholarship consideration and flags separate applications.",
+        "limit": "Check each award and intake again. This is Oxford guidance."
+      },
+      {
+        "query": "site:ox.ac.uk MSc advanced computer science scholarship deadlines fees graduate course requirements references",
+        "url": "https://www.ox.ac.uk/admissions/graduate/courses/msc-advanced-computer-science",
+        "parent": "E1",
+        "why": "Test the central rule against one course and its document requirements.",
+        "kind": "official course",
+        "quotes": [
+          "register three referees",
+          "January deadline"
+        ],
+        "claim": "Advanced Computer Science specifies three referee registrations and identifies January for scholarship consideration.",
+        "limit": "Registration and received letters are different. Refresh before acting."
+      },
+      {
+        "query": "site:ox.ac.uk graduate student blog scholarships application advice masters missed funding deadlines student story",
+        "parent": "E2",
+        "why": "Look for evidence of consequences and a counterexample to giving up after a missed deadline.",
+        "url": "https://www.bsg.ox.ac.uk/blog/budget-well-do-your-research-and-dont-give-thinking-creatively-fund-your-year-master-public",
+        "kind": "student account",
+        "quotes": [
+          "Nina Bengtsson",
+          "missed the deadline",
+          "combining multiple"
+        ],
+        "claim": "Nina Bengtsson describes missing some awards and combining funding sources.",
+        "limit": "Danish MPP student, 2021. Neither current rules nor an Indian computing applicant outcome.",
+        "relatedCase": {
+          "name": "Nina Bengtsson",
+          "type": "first-person account",
+          "scores": [
+            1,
+            1,
+            1,
+            2
+          ]
+        }
+      }
+    ],
+    "insight": "Use two clocks. A course can still accept applications after an award closes. Missing an award need not close every funding route."
+  }
+]

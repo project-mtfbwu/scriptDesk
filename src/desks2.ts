@@ -7,8 +7,14 @@ import type { StoryHandoff } from "./desks3";
 import { voicesText } from "./leadread";
 import flowPrompt from "../docs/prompts/flow-gaps.md";
 import { lensFor } from "./lens";
+import { approvedPatternMd, type Pattern } from "./pattern";
+import { buildHooks } from "./hooks";
+import { reviewScript } from "./review";
+import { finalizePack } from "./finalize";
 import { askJson, complete } from "./ai";
-import { PLAIN, TRUTH, RESEARCH_SCOPE, exclusionRules, omitExcluded, excludesContent, approvedResearchBrief, briefText, draftText, channelText, dossierMd, episodeText, founderText, mine, researchLines, type Ctx, type DeskId } from "./desks";
+import { registerMd, type Register } from "./evidence";
+import { researchDossierText, type Research } from "./investigate";
+import { PLAIN, TRUTH, RESEARCH_SCOPE, isStab, exclusionRules, omitExcluded, excludesContent, approvedResearchBrief, briefText, draftText, channelText, dossierMd, episodeText, founderText, mine, researchLines, type Ctx, type DeskId } from "./desks";
 
 const OPUS = "anthropic/claude-opus-5.5";
 
@@ -47,7 +53,7 @@ const DEVICES: [string, string, string][] = [
 
 type AngleRow = { id: string; name: string; line: string; note?: string };
 export type DraftApproval = { blocks: { id: number; beat: string; name: string; md: string }[]; sources: { id: string; title: string; url: string; snippet?: string }[]; earlier?: { beat: string; md: string }[] };
-export type Snap = { scriptScopeBrief?:string; scriptHandoffVersion?:number; _at?: number; approvedBrief?: BriefApproval; approvedDraft?: DraftApproval; research1Approval?: { reviewId: string; cards: {id: string; text: string; who?: string; evidence?: string; topic?: string; benefit?: string; desire?: string}[] }; storyHandoff?: StoryHandoff; knowledge?: { experience?: string; check?: string; exclude?: string }; picked?: string; add?: Record<string, any[]>; edit?: Record<string, Record<string, string>>; build?: Record<string, { use?: string; desk?: { name: string; line: string }; parts?: { part: string; name?: string; gap?: boolean; backs?: string[]; found?: string }[] }>; structure?: { frame?: string; device?: string; rungs?: string[] }; layout?: number[]; blocks?: Record<string, string[]>; defs?: Record<string, { name?: string }>; sel?: Record<string, string>; drop?: Record<string, boolean>; input?: string; version?: number };
+export type Snap = { scriptScopeBrief?:string; scriptHandoffVersion?:number; _at?: number; approvedBrief?: BriefApproval; approvedDraft?: DraftApproval; research1Approval?: { reviewId: string; cards: {id: string; text: string; who?: string; evidence?: string; topic?: string; benefit?: string; desire?: string}[] }; storyHandoff?: StoryHandoff; knowledge?: { experience?: string; check?: string; exclude?: string }; picked?: string; add?: Record<string, any[]>; edit?: Record<string, Record<string, string>>; build?: Record<string, { use?: string; desk?: { name: string; line: string }; parts?: { part: string; name?: string; gap?: boolean; backs?: string[]; found?: string }[] }>; structure?: { frame?: string; device?: string; rungs?: string[] }; layout?: number[]; blocks?: Record<string, string[]>; defs?: Record<string, { name?: string }>; sel?: Record<string, string>; drop?: Record<string, boolean>; input?: string; version?: number; approvedPattern?: import("./pattern").ApprovedPattern; chosenHook?: { id: string; text: string; format?: string; at?: number }; stabDraft?: { at: number; sig: string; parts?: number; bridgeCap?: number; resource?: string; flags?: string[] }; bridgeCap?: number };
 
 /** Your latest History step for this episode (what the page shows right now). */
 export async function snapOf(c: Ctx): Promise<Snap> {
@@ -86,6 +92,9 @@ async function angleText(c: Ctx, s: Snap): Promise<string> {
 /* ---------- Structure desk ---------- */
 async function struct(c: Ctx) {
   const s = await snapOf(c);
+  // Stability mode: the story orders tell the pattern the founder approved at "you1"; without one there is nothing to tell.
+  const patternMd = isStab(c) ? approvedPatternMd(s, (await c.get<{ pattern?: Pattern }>("angle"))?.pattern) : "";
+  if (isStab(c) && !patternMd) throw new Error("Approve the pattern first.");
   const [prem, cases] = await Promise.all([c.get<{ rows?: string[][] }>("premise"), c.get<{ mentions?: { rows?: { name: string; origin: string }[] } }>("case")]);
   // "Shorts by Anjay" orders are written for OAS; other channels don't get them.
   // The story is one CB template, picked by the founder; it carries the opening, so there are no devices to judge.
@@ -118,6 +127,7 @@ Preview lines: what this episode says at that beat, max 25 words each, plain: th
 CB templates:\n${frames.map(([id, n, rule, beats]) => `- ${id} · ${n}: ${beats.join(" → ")} (${rule})`).join("\n")}`,
     user: `${channelText(c.ch)}\n\n${await briefText(c)}\n${await angleText(c, s)}\n\n${(await draftText(c, s)).replace("your job is to find what proves it, makes it real and catches attention", "each story order only shows how to tell THIS draft: its opening style and how the beats connect")}\n\nPremise check: ${JSON.stringify(mine(s,"premise",(prem?.rows ?? []).map(([text,verdict,why],i)=>({id:`P${i+1}`,text,verdict,why}))).filter(p=>s.sel?.[`premise:${p.id}`] === "use"))}\nCase leads: ${JSON.stringify(mine(s,"leads",cases?.mentions?.rows).filter(m=>s.sel?.[`leads:${m.id}`] === "use").map((m) => `${m.name} (${m.origin})`))}\nFacts the founder kept (cite only these, and the cards in the dossier):\n${facts}${dos ? `\n\nThe approved dossier:\n${dos}` : ""}${more ? `\n\nThe founder's input for the story (use it first):\n${more}` : ""}${mv ? `\n\nThe founder's own version of the script (the spine):\n${mv}` : ""}${founder ? `\n\n${founder}` : ""}${(v => v ? `\n\n${v}` : "")(await voicesText(c))}`,
   };
+  if (patternMd) request.user += `\n\n${patternMd}\n(Stability mode: this approved pattern is the lesson. Every story order teaches these steps, in this order, with these examples; it adds no step and drops none.)`;
   let r = await askJson<StoryReply>(c.env, request);
   const missingPreviews = () => frames.filter(([id,,,beats]) => !Array.isArray(r.preview?.[id]) || r.preview[id].length !== beats.length || r.preview[id].some(line => typeof line !== "string" || !line.trim())).map(([id])=>id);
   if (missingPreviews().length) {
@@ -143,7 +153,12 @@ CB templates:\n${frames.map(([id, n, rule, beats]) => `- ${id} · ${n}: ${beats.
     line: omitExcluded(s,String(cr[id]?.line ?? "")), rec: Array.isArray(cr[id]?.rec) ? cr[id]!.rec!.map(String) : ["optional", ""] }])) };
   const loglines = Object.fromEntries(ids.filter(id => typeof r.loglines?.[id] === "string").map(id => [id,omitExcluded(s,r.loglines![id]).trim()]));
   const flow = Object.fromEntries(frames.filter(([id]) => Array.isArray(r.flow?.[id])).map(([id,,,beats]) => [id, beats.map((_, i) => String(r.flow![id][i] ?? "").slice(0,80))]));
-  return { belief: omitExcluded(s,String(r.belief ?? "")).trim(), flow, loglines, aware: [String(r.aware?.level ?? "Medium"), String(r.aware?.why ?? "")], opts, devices: {}, preview, assets, cta, histAt: s._at };
+  const out = { belief: omitExcluded(s,String(r.belief ?? "")).trim(), flow, loglines, aware: [String(r.aware?.level ?? "Medium"), String(r.aware?.why ?? "")], opts, devices: {}, preview, assets, cta, histAt: s._at };
+  if (!patternMd) return out;
+  // Stability mode (phase 4): the Hook Builder runs after the previews, on the approved pattern. A failed hook call
+  // never costs the founder the CB previews: they are saved, and the hooks panel says to preview again.
+  try { return { ...out, hooks: await buildHooks(c, s, patternMd) }; }
+  catch (e) { return { ...out, hooks: { error: String((e as Error)?.message ?? e).slice(0, 300) } }; }
 }
 
 /* ---------- Flow & gaps desk (prompt: docs/prompts/flow-gaps.md) ---------- */
@@ -194,6 +209,8 @@ Never rewrite. Return JSON {"rows": [[check, "pass"|"fail", one line, quoting th
 /* ---------- Packaging desk ---------- */
 async function pack(c: Ctx) {
   const s = await snapOf(c), sc = scriptText(s);
+  // Stability mode (phase 5): Packaging is the Headline Desk in Finalize mode (finalize.ts), not the 7 fixed styles.
+  if (isStab(c)) return stabPack(c, s, sc);
   const request = {
     episode: c.ep.key, what: "packaging", model: c.env.MODEL_WRITE, maxTokens: 4500, whole: true, thinking: "disabled" as const,
     system: `You are the Packaging desk. ${RESEARCH_SCOPE} ${exclusionRules(s)} Write 8 title options, 3 thumbnail texts and 3 spoken hooks for this short. Titles are alternatives for the SAME approved episode, not new story assignments. Thumbnail and spoken hook complement the headline rather than repeating it verbatim.
@@ -216,6 +233,15 @@ ${TRUTH} ${PLAIN} Return JSON {"titles": [[title, short note e.g. "Your directio
   if (!readyTitles(r)) throw new Error("Packaging needs eight ready-to-use headlines without conditional experience claims. Please retry Packaging.");
   return { script: sc.text, titles: (r.titles ?? []).filter(x => !excludesContent(s,x)).slice(0, 8).map((t) => (Array.isArray(t) ? [String(t[0]), String(t[1] ?? "")] : [String(t), ""])), thumbs: (r.thumbs ?? []).filter(x => !excludesContent(s,x)).slice(0, 3).map(String), hooks: (r.hooks ?? []).filter(x => !excludesContent(s,x)).slice(0, 3).map(String) };
 }
+/** Packaging in Stability mode: Finalize (phase 5), then the independent QC review (phase 4, spec stage 11). The review
+ *  only suggests; a failed review never blocks the packaging (it is saved with the error, and "Review again" reruns it). */
+async function stabPack(c: Ctx, s: Snap, sc: ReturnType<typeof scriptText>) {
+  const fin = await finalizePack(c, s, sc);
+  if (!fin.script) return fin; // no script yet: a plain note, no model call, no review
+  const out = { ...fin, titles: fin.titles.filter(x => !excludesContent(s,x)), thumbs: fin.thumbs.filter(x => !excludesContent(s,x)), hooks: fin.hooks.filter(x => !excludesContent(s,x)) };
+  try { return { ...out, review: await reviewScript(c, s, sc) }; }
+  catch (e) { return { ...out, review: { error: String((e as Error)?.message ?? e).slice(0, 300), at: Date.now() } }; }
+}
 
 /* ---------- Dossier compiler (the Newsroom): the library of everything the founder kept ----------
    It runs right after the Research 2 picks, before any angle or story: the approved knowledge every later desk works
@@ -232,6 +258,8 @@ async function news(c: Ctx) {
   const input = String(s.input ?? "").trim(), mv = String((s as any).myVersion ?? "").trim();
   const layers = pl?.input === input ? (pl.layers ?? []).filter((layer: unknown) => !excludesContent(s,layer)).map((l: {gap: string; bridge: string}) => `- ${l.gap} → ${l.bridge}`).join("\n") : "";
   const keptDraft = await draftText(c,s);
+  // Stability mode (phase 2): evidence ids for the kept cards, plus the Mechanism and KPI desks, reach the dossier.
+  const stab = isStab(c) ? await stabDossier(c, s, dat, fa?.facts) : null;
   if (!lines.length && !pains.length && !voices && !s.knowledge?.experience && !input && !mv && !keptDraft) return { md: "", note: "Nothing is marked Use yet. Pick what you want in Research 1 and Research 2, then make the dossier.", histAt: s._at, at: Date.now() };
   const md = await complete(c.env, {
     episode: c.ep.key, what: "newsroom", model: c.env.MODEL_WRITE, maxTokens: 20000,
@@ -245,13 +273,42 @@ Write in Markdown with exactly these "## " headings, in this order, each heading
 ## References and parallels: each with its line, its bridge to the ${L.viewer}, and where it breaks. Keep fictional and hypothetical illustrations framed as such. For sourced examples, use only details backed by a checked fact card and preserve the source's attribution. Put unchecked factual details under Open questions.
 ## Story material by beat: for each kept beat that has relevant approved material, name the point and why this audience would care; cite a verified fact or attributed observation that earns that point when available; then give a relatable parallel, concrete lived detail, or specific case when available and explain what the audience recognizes in it. Refer back to card IDs. Keep the comparison and proof distinct. A beat may need one or both. Leave the gap visible when the material cannot earn a claim. Keep an approved parallel tied to where it actually helps, with the spoken idea and the matched decision or trade-off.
 ## Counterarguments: each objection or contradicting point with the honest answer.
-## Never say: the rejected premises (given below), said as "Don't say …".
+${stab ? STAB_DOSSIER : ""}## Never say: the rejected premises (given below), said as "Don't say …".
 ## Open questions: what we still don't know, claims with no proof yet, and what proof would settle them.
 Cite every card by its id in brackets like [F2], [B3], [PN1], [M2], [R4], [X1]. Long, full paragraphs and short lists are both fine; keep each card's real details (who, where, when, the exact number, its source). Never invent facts, figures, quotes or names. ${TRUTH} ${PLAIN} Return only the dossier in Markdown.`,
-    user: `${channelText(c.ch)}\n\n${await briefText(c)}\n\n${keptDraft}\n\n${s.knowledge?.experience ? `Founder firsthand experience, attributed and scoped: ${s.knowledge.experience}\n\n` : ""}Anjay input (the founder’s own research and direction):\n${input || "(none)"}${pl?.direction && pl.input === input ? `\nInput planner's read of the direction: ${pl.direction}` : ""}${layers ? `\nNew steps from Anjay input (editorial direction):\n${layers}` : ""}${mv ? `\n\nThe founder's own version of the script (their thinking; keep its words):\n${mv}` : ""}\n\nPain the ${L.viewer} lives through (kept):\n${pains.join("\n") || "(none)"}${painBrief ? `\n\nThe Pain scout's brief (built from its search results; synthesis, not quotes):\n${painBrief}` : ""}\n\nResearch the founder kept, every field (cite by id):\n${lines.join("\n") || "(none)"}${voices ? `\n\n${voices}` : ""}\n\nRejected premises (never say):\n${never.join("\n") || "(none)"}`,
+    user: `${channelText(c.ch)}\n\n${await briefText(c)}\n\n${keptDraft}\n\n${s.knowledge?.experience ? `Founder firsthand experience, attributed and scoped: ${s.knowledge.experience}\n\n` : ""}Anjay input (the founder’s own research and direction):\n${input || "(none)"}${pl?.direction && pl.input === input ? `\nInput planner's read of the direction: ${pl.direction}` : ""}${layers ? `\nNew steps from Anjay input (editorial direction):\n${layers}` : ""}${mv ? `\n\nThe founder's own version of the script (their thinking; keep its words):\n${mv}` : ""}\n\nPain the ${L.viewer} lives through (kept):\n${pains.join("\n") || "(none)"}${painBrief ? `\n\nThe Pain scout's brief (built from its search results; synthesis, not quotes):\n${painBrief}` : ""}\n\nResearch the founder kept, every field (cite by id):\n${lines.join("\n") || "(none)"}${voices ? `\n\n${voices}` : ""}\n\nRejected premises (never say):\n${never.join("\n") || "(none)"}${stab?.text ? `\n\n${stab.text}` : ""}`,
   });
   if (md.cut) throw new Error(`Dossier was cut off at the length limit (${md.room} tokens). Nothing was saved; rerun with more room.`);
-  return { histAt: s._at, md: omitExcluded(s,cleanHeads(md.text.replace(/^```(?:markdown|md)?\s*|\s*```$/g, "").trim())).trim(), at: Date.now() };
+  const body = omitExcluded(s,cleanHeads(md.text.replace(/^```(?:markdown|md)?\s*|\s*```$/g, "").trim())).trim();
+  // The register section is written by code from the register, so no evidence id or source is ever made up.
+  return { histAt: s._at, md: stab?.register ? `${body.replace(/\n## Evidence register\b[\s\S]*?(?=\n## |$)/, "").trim()}\n\n${stab.register}` : body, at: Date.now() };
+}
+
+const STAB_DOSSIER = `## Why it could work: the Mechanism desk's reading of the evidence, labelled as our strategic conclusion, each supporting or contradicting source with its evidence id, and when it fails.
+## How they check it worked: the KPI desk's metrics, where to find them, the platform's own test tool and the decision rule against their own baseline, exactly as named, with evidence ids. Never a benchmark or a "good" number.
+`;
+/** Stability mode: the evidence ids of what the founder kept, the Mechanism and KPI desks' output, and the register section. */
+/** Which cards the founder kept: Use (or added by hand), not removed, and never a fact the Fact checker dropped.
+ *  The dossier, the Pattern Builder and the reuse libraries (phase 6) all use this one rule. */
+export function keptBy(s: Snap, facts?: any[]) {
+  const sel = s.sel ?? {}, add = (s.add ?? {}) as Record<string, any[]>;
+  const kept = (kind: string, ref: string) => sel[`${kind}:${ref}`] === "use" || (add[kind] ?? []).some((x: any) => x?.id === ref);
+  // Fact sources are also F-cards; a fact the Fact checker dropped is never kept.
+  const dropped = new Set((facts ?? []).filter((f: any) => f.status === "Dropped").map((f: any) => f.id));
+  return (kind: string, ref: string) => kept(kind, ref) && !(kind === "facts" && dropped.has(ref)) && !s.drop?.[`${kind}:${ref}`];
+}
+export async function stabDossier(c: Ctx, s: Snap, dat: any, facts?: any[]) {
+  const [reg, off, rs] = await Promise.all([c.get<Register>("evidence"), c.get<any>("official"), (c.ep.meta as any)?.research === "v2" ? c.get<Research>("research") : null]);
+  const keep = keptBy(s, facts);
+  const ids = (reg?.items ?? []).filter((x) => x.status === "active" && x.ref && keep(x.kind, x.ref)).map((x) => `${x.ref} → [${x.id}]`);
+  const m = dat?.mechanism, k = off?.kpi;
+  // One source page can back several items (a metric and the test tool), so an id is found by page and by what it says.
+  const idOf = (kind: string, src: string, said: string) => reg?.items.find((r) => r.kind === kind && r.url === src && r.finding.startsWith(String(said ?? "").replace(/\s+/g, " ").trim().slice(0, 40)))?.id ?? "no id";
+  const mech = m?.mechanism ? `Mechanism desk (our reading of the evidence, not a finding): ${m.mechanism}\n${(m.support ?? []).filter((x: any) => !x.lead).map((x: any) => `- supports [${idOf("mechanism", x.src, x.claim)}] ${x.evidence_type}: ${x.claim} (proves: ${x.proves || "—"}; does not prove: ${x.doesnt_prove || "—"})`).join("\n")}\n${(m.against ?? []).filter((x: any) => !x.lead).map((x: any) => `- against [${idOf("mechanism", x.src, x.claim)}] ${x.claim}`).join("\n")}${m.fails_when?.length ? `\nFails when: ${m.fails_when.join(" · ")}` : ""}${m.our_conclusion ? `\nOur strategic conclusion: ${m.our_conclusion}` : ""}` : "";
+  const kid = (src: string, name: string) => idOf("kpi", src, name);
+  const kpi = k?.metrics?.length || k?.experiment ? `KPI desk (${k.platform || "the platform"}'s own pages only):\n${(k.metrics ?? []).map((x: any) => `- [${kid(x.src, x.name)}] ${x.name}${x.where ? ` (${x.where})` : ""}: ${x.tells}${x.step ? ` · funnel step: ${x.step}` : ""}`).join("\n")}${k.experiment ? `\n- test tool [${kid(k.experiment.src, k.experiment.name)}] ${k.experiment.name}: ${k.experiment.tests}${k.experiment.eligibility ? ` · eligibility: ${k.experiment.eligibility}` : ""}${k.experiment.duration ? ` · duration: ${k.experiment.duration}` : ""}` : ""}\nWhen they can't use the test tool: ${k.manual_rule}\nDecision rule: ${k.decision_rule}${k.limits?.length ? `\nWhat these numbers can't tell them: ${k.limits.join(" · ")}` : ""}` : "";
+  const text = [ids.length ? `Evidence ids (cite them next to the card id, like [B3][E004]; the register at the end lists them):\n${ids.join("\n")}` : "", mech, researchDossierText(rs, reg), kpi].filter(Boolean).join("\n\n");
+  return { text, register: registerMd(reg, keep) };
 }
 /** "## Facts and data: every fact with its id…" → "## Facts and data" (the model sometimes copies the section's instructions). */
 export const cleanHeads = (md: string) => md.replace(/^(##\s+[^:\n]{2,60}):[^\n]*$/gm, "$1");

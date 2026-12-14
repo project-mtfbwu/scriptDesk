@@ -1,0 +1,40 @@
+{
+  "PGS-101": [
+    {
+      "id": "course",
+      "publisher": "University of Oxford",
+      "url": "https://www.ox.ac.uk/admissions/graduate/courses/msc-advanced-computer-science",
+      "checked": "2026-12-14",
+      "locator": "Application deadlines and Completing your application",
+      "scope": "Advanced Computer Science MSc, 2027–28",
+      "finding": "The listed cutoff is midday UK time on 6 January 2027. Register three referees. Assessment may start with two received references if otherwise complete. The third may still be required."
+    },
+    {
+      "id": "felix",
+      "publisher": "University of Oxford",
+      "url": "https://www.ox.ac.uk/admissions/graduate/fees-and-funding/fees-funding-and-scholarship-search/felix-scholarships?link=out",
+      "checked": "2026-12-14",
+      "locator": "Eligibility and How to apply",
+      "scope": "Felix India scholarship, 2027 entry",
+      "finding": "Previous study at the same level excludes a second master's. Financial need and additional residency, degree and other conditions apply. There is no separate initial application."
+    },
+    {
+      "id": "clarendon",
+      "publisher": "University of Oxford",
+      "url": "https://www.ox.ac.uk/admissions/graduate/fees-and-funding/funding/clarendon/applicants",
+      "checked": "2026-12-14",
+      "locator": "Information for applicants, eligibility for new courses",
+      "scope": "Clarendon, graduate funding",
+      "finding": "Check new course eligibility separately. Oxford explicitly includes current Oxford master's students applying for a second master's. That example cannot establish any particular Indian applicant's eligibility."
+    },
+    {
+      "id": "voice",
+      "publisher": "The Student Room",
+      "url": "https://www.thestudentroom.co.uk/showthread.php?page=6&t=7556926",
+      "checked": "2026-12-14",
+      "locator": "Oxford MSc Advanced Computer Science 2025 entry, page 6, scholarship email discussion",
+      "scope": "One public question, repeated in replies. Applicant nationality and prior degree unverified.",
+      "finding": "A poster asked whether a scholarship email was an automatic mailing. A reply described a newsletter. Count this as a question about what the email signals, never as an award or an observed pattern."
+    }
+  ]
+}

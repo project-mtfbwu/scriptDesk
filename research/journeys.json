@@ -1,0 +1,80 @@
+{
+  "PGS-101": {
+    "sheet":"masters",
+    "channel":"PGS",
+    "trigger":"A computing MSc looks relevant, but the applicant may need funding to attend.",
+    "exposure":"Course pages, rankings and scholarship lists",
+    "valid":"Checking a university page is a good start.",
+    "gap":"A scholarship with no separate application can still exclude a particular applicant.",
+    "opportunity":"Make a shortlist the applicant could act on before investing in applications.",
+    "influencer":"Academic referees and possible family contributors",
+    "customer":null,
+    "prior":"Compared courses and scanned funding lists",
+    "objection":"Is it worth preparing the application before knowing whether funding is possible?",
+    "disconfirm":"If funding is unnecessary, prioritize course fit and application readiness.",
+    "signal":"Which funding condition last changed a real applicant’s shortlist?",
+    "action":"Record course, intake, previous study, funding need, relevant award, form and reference status. Leave unconfirmed support out of the budget.",
+    "metric":"Shortlisted routes with eligibility, time and cost checks complete",
+    "serviceWhen":"Only if the applicant asks for help checking a complex application",
+    "stages":[
+      ["Choose a course","Compare the target role with the curriculum and entry requirements.","Which course actually develops the skills needed?"],
+      ["Check funding fit","Test the award rules against study history and financial need.","Would this award consider this applicant?"],
+      ["Plan submission","Check the course deadline, award process and referee availability.","Which item depends on someone else?"],
+      ["Decide","Keep an affordable alternative while waiting.","Could the applicant attend without an unconfirmed award?"]
+    ],
+    "publicQuestions":{
+      "unknown":"For 2027 entry to Oxford MSc Advanced Computer Science, which eligibility checks change whether an Indian applicant should pursue Felix funding? Verify on official sources.",
+      "first":"For an Indian applicant seeking a first full-time MSc at Oxford who needs support, what eligibility rules and application steps govern Felix funding for 2027 entry?",
+      "second":"For a second master's at Oxford in 2027, check the Felix exclusion and whether Clarendon considers a second master's. Use the official award terms.",
+      "independent":"Oxford MSc Advanced Computer Science 2027 entry, what are the academic requirements and referee deadlines on the official course page?"
+    }
+  },
+  "OAS-109": {
+    "sheet":"2",
+    "channel":"OAS",
+    "trigger":"The owner is deciding whether to change the page or invest in more traffic.",
+    "exposure":"Repeated questions at the showroom and over messaging",
+    "valid":"A salesperson can explain unusual access and delivery conditions.",
+    "gap":"A delivery policy can exist while the buyer still cannot calculate the delivered price.",
+    "opportunity":"Make the delivered cost understandable before the buyer has to ask.",
+    "influencer":"Showroom sales team and delivery staff",
+    "customer":"Household buying furniture",
+    "prior":"Published photos and answered delivery questions individually",
+    "objection":"What if delivery charges depend on access and floor?",
+    "disconfirm":"If customers already understand the cost, check stock, timing and fit before changing the page.",
+    "signal":"Which delivery questions actually recur in the owner’s enquiries?",
+    "action":"Compare identical estimates in two positions only after testing comprehension.",
+    "metric":"Completed orders per eligible mobile session, with cancellations and margin as guardrails",
+    "serviceWhen":"Only if the owner wants help implementing a validated change",
+    "stages":[
+      ["Observe","Separate the owner’s growth goal from shopper confusion.","Which question recurs before an order?"],
+      ["Diagnose","Ask a shopper to calculate delivery for a specific floor.","Can they find the total without calling?"],
+      ["Test","Vary only the position of the estimate.","Does mobile completion improve without hurting margin?"]
+    ],
+    "publicQuestions":{"unknown":"Indian furniture retail mobile product pages. What evidence separates buyer delivery-cost confusion from the store owner's reasons for changing a page? Seek measured tests and null results."}
+  },
+  "OAS-801": {
+    "sheet":"1",
+    "channel":"OAS",
+    "trigger":"Another product shoot is under consideration.",
+    "exposure":"Competitor listings and customer size questions",
+    "valid":"Good product photographs help show what is for sale.",
+    "gap":"A polished image can leave scale ambiguous. A listing may lack traffic for a test.",
+    "opportunity":"Use the existing listing to decide whether another shoot is worthwhile.",
+    "influencer":"Marketplace manager",
+    "customer":"Shopper evaluating dimensions",
+    "prior":"Uploaded the strongest existing photographs",
+    "objection":"How will the owner know another shoot paid off?",
+    "disconfirm":"If size is already clear, test another documented source of uncertainty.",
+    "signal":"Which pre-purchase questions and returns actually concern dimensions?",
+    "action":"Check ASIN eligibility before paying for creative work. If ineligible, test comprehension without claiming a sales effect.",
+    "metric":"Units per unique visitor, with return rate as a guardrail",
+    "serviceWhen":"Only if an identified buyer question requires a new asset",
+    "stages":[
+      ["Check","Review size questions separately from seller assumptions.","Is scale actually unclear?"],
+      ["Qualify","Check listing eligibility and traffic.","Can the seller run a comparison?"],
+      ["Choose","Test one change or run a comprehension check.","Would a new shoot solve the observed issue?"]
+    ],
+    "publicQuestions":{"unknown":"Amazon India seller eligibility for testing a secondary product image. What can sellers learn before commissioning photography if their ASIN cannot run an experiment?"}
+  }
+}

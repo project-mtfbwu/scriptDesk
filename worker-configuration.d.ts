@@ -11,6 +11,7 @@ interface __BaseEnv_Env {
 	ACCESS_TEAM_DOMAIN: "mtfbwu.cloudflareaccess.com";
 	ACCESS_AUD: "1a912abcfbf6b34cfd7353b664aa8817a00568dbf251ffb3a72a97899ec93618";
 	MODEL_CHECK: "anthropic/claude-haiku-5.5";
+	MODEL_RESEARCH: "anthropic/claude-haiku-5.5";
 	MODEL_WRITE: "anthropic/claude-haiku-5.5";
 	MODEL_DRAFT: "@cf/deepseek-ai/deepseek-v4.1-flash-1017";
 	MODEL_SCRIPT: "openai/gpt-6-luna";
@@ -32,7 +33,7 @@ type StringifyValues<EnvType extends Record<string, unknown>> = {
 	[Binding in keyof EnvType]: EnvType[Binding] extends string ? EnvType[Binding] : string;
 };
 declare namespace NodeJS {
-	interface ProcessEnv extends StringifyValues<Pick<Cloudflare.Env, "ACCESS_TEAM_DOMAIN" | "ACCESS_AUD" | "MODEL_CHECK" | "MODEL_WRITE" | "MODEL_DRAFT" | "MODEL_SCRIPT" | "AI_GATEWAY_ID" | "INR_PER_USD" | "AIRTABLE_BASE" | "AIRTABLE_TABLE" | "AIRTABLE_MAP">> {}
+	interface ProcessEnv extends StringifyValues<Pick<Cloudflare.Env, "ACCESS_TEAM_DOMAIN" | "ACCESS_AUD" | "MODEL_CHECK" | "MODEL_RESEARCH" | "MODEL_WRITE" | "MODEL_DRAFT" | "MODEL_SCRIPT" | "AI_GATEWAY_ID" | "INR_PER_USD" | "AIRTABLE_BASE" | "AIRTABLE_TABLE" | "AIRTABLE_MAP">> {}
 }
 declare module "*.md" {
 	const value: string;

@@ -1,0 +1,517 @@
+{
+  "runs": [
+    {
+      "episode": "PGS-101",
+      "inputHash": "dbf75ff590b8a48bfebd62220e56acb81b1c12ac890704bbdf8423d35449ca81",
+      "provider": "claude",
+      "usd": 0.028052,
+      "ms": 40384,
+      "stop": "round_limit",
+      "rounds": [
+        {
+          "round": 1,
+          "question": "How can a UK masters applicant miss funding while a course is open? Find Oxford official deadlines and a firsthand student example.",
+          "parent": null,
+          "trace": {
+            "queries": [
+              "Oxford graduate funding deadlines masters applicants",
+              "Oxford graduate scholarship application deadline missed student blog"
+            ],
+            "searches": 1,
+            "gatewayUSD": 0.0140504,
+            "leadCount": 10
+          },
+          "provisional": {
+            "counter": "Secondary aggregators conflict. One lists the Oxford Development Studies deadlines as 12 noon UK time, while another quotes an 11:59pm rule that it does not clearly attribute. Another guide gives a 9 January 2027 date for some courses, against the English page's 5 January. I found no firsthand student account of missing funding; the scenarios in one guide are labelled as invented. Treat the official course page as binding.",
+            "test": "Without paying anything, pick one Oxford master's course. Copy its funding deadline and time from the official ox.ac.uk page, convert it to your local time, and set a internal submission target 14 days earlier. Metric: number of required items (references received, documents uploaded) complete by that target. Guardrail: if any reference is unconfirmed at the target, escalate to the referee the same day and do not wait for the deadline.",
+            "why": "Aggregators say a missed December or January funding deadline removes Clarendon consideration for that cycle. Mismatched times and dates can cost an applicant the funding window even when the course itself stays open.",
+            "evidence": [
+              "E1"
+            ]
+          }
+        },
+        {
+          "round": 2,
+          "question": "On the Oxford Graduate Admissions course page for a specific 2027-entry MSc, is the listed funding deadline 12 noon UK time or 11:59pm, and does it match the department's own page?",
+          "parent": {
+            "round": 1,
+            "evidence": [
+              "E1"
+            ],
+            "gap": "check limitations"
+          },
+          "trace": {
+            "queries": [
+              "Oxford graduate admissions MSc 2027 entry funding deadline",
+              "University of Oxford scholarship application deadline 12 noon UK time"
+            ],
+            "searches": 1,
+            "gatewayUSD": 0.0140016,
+            "leadCount": 10
+          },
+          "provisional": {
+            "counter": "The 11:59pm time comes from Cambridge's rules, not Oxford's, so it does not apply here. A third-party guide lists January 9, 2027 as the date for most programmes, which conflicts with the official 6 January 12 noon. Another third-party guide says Oxford considers applicants only after a course offer is made. If the department page shows a different time or date, or a separate funding deadline, the decision changes.",
+            "test": "Without paying anything, open the Oxford course page and the department's own admissions page, copy each deadline's date and time text, and compare them. Metric: exact match of date and time (6 January 2027, 12:00 UK time) on both pages. Guardrail: if they differ, treat the earlier date as binding, rely only on ox.ac.uk pages, and check the date and time shown in the application portal before submitting.",
+            "why": "Applicants who assume 11:59pm, or who use a third-party date, can miss the real cut-off for scholarship consideration, and the deadline is set per course.",
+            "evidence": []
+          }
+        }
+      ],
+      "evidence": [
+        {
+          "id": "E1",
+          "round": 1,
+          "url": "https://www.english.ox.ac.uk/admissions-process-graduate",
+          "accessed": "2026-12-14T04:35:33.588Z",
+          "unsupportedNumbers": [
+            "2027",
+            "5",
+            "2027"
+          ],
+          "review": "required",
+          "allowedWording": null,
+          "hash": "cb36bd7c0e7cf1b6896978b446bf83219a2f4cccaa4e6dd5d66cbb4b23bcec91",
+          "quotes": [
+            {
+              "text": "All applications received for our graduate programmes by the January deadline will also be considered for funding.",
+              "offset": 727
+            }
+          ],
+          "status": "passages_located",
+          "claim": "The University of Oxford English graduate pages set a January 2027 deadline (5 January 2027) and tie funding consideration to applications received by it.",
+          "limit": "One department's page for one cycle. It does not cover other divisions, which may use December or noon cutoffs, and it does not state the time of day. Missing the date means no funding consideration, per the page's logic.",
+          "kind": "official university department webpage"
+        },
+        {
+          "id": "E2",
+          "round": 1,
+          "url": "https://www.facebook.com/OxLifelongLearning/posts/if-one-of-your-new-years-resolutions-is-submitting-your-masters-application-then/1331742592321057",
+          "accessed": "2026-12-14T04:35:34.884Z",
+          "status": "inaccessible",
+          "reason": "unreadable HTTP 302"
+        },
+        {
+          "id": "E3",
+          "round": 2,
+          "url": "https://www.ox.ac.uk/admissions/graduate/courses/msc-advanced-computer-science",
+          "accessed": "2026-12-14T04:35:54.071Z",
+          "status": "inaccessible",
+          "reason": "unreadable HTTP 403"
+        }
+      ]
+    },
+    {
+      "episode": "OAS-109",
+      "inputHash": "01b134d157bffcf68d14b8289aa4ad79ea1f6494f37b7b178ea7bb4b9405bf27",
+      "provider": "openai",
+      "usd": 0.02267564,
+      "ms": 16785,
+      "stop": "round_limit",
+      "rounds": [
+        {
+          "round": 1,
+          "question": "Which named furniture retailer measured adding delivery information on a product page? Check mobile versus desktop.",
+          "parent": null,
+          "trace": {
+            "queries": [
+              "furniture retailer \"delivery information\" \"product page\" A/B test mobile desktop",
+              null
+            ],
+            "searches": 2,
+            "gatewayUSD": 0.01131302,
+            "leadCount": 21
+          },
+          "provisional": {
+            "counter": "The mobile result was not statistically significant, so the combined uplift is not evidence that the change worked on mobile.",
+            "test": "Run a no-purchase prototype task on mobile and desktop: measure the share who can find delivery information and time to find it; guardrail: no increase in misunderstanding delivery cost or timing.",
+            "why": "The intervention was implemented on both devices, but the reported evidence is stronger for desktop than mobile.",
+            "evidence": [
+              "E1"
+            ]
+          }
+        },
+        {
+          "round": 2,
+          "question": "What were the sample sizes and device-specific order-completion results for Factory to Home’s desktop and mobile test?",
+          "parent": {
+            "round": 1,
+            "evidence": [
+              "E1"
+            ],
+            "gap": "check limitations"
+          },
+          "trace": {
+            "queries": [
+              "\"Factory to Home\" desktop mobile test order completion sample size",
+              null
+            ],
+            "searches": 2,
+            "gatewayUSD": 0.01136262,
+            "leadCount": 19
+          },
+          "provisional": {
+            "counter": "The combined lift is not evidence of a significant mobile effect; mobile was reported as not significant.",
+            "test": "Using an existing A/B-testing capability, compare the FAQ pop-up with the current page; track completed orders per eligible product-page visit by device, and guard against a decline in either device group.",
+            "why": "Without those details, the reported combined lift cannot show which device drove it or how precisely it was measured.",
+            "evidence": []
+          }
+        }
+      ],
+      "evidence": [
+        {
+          "id": "E1",
+          "round": 1,
+          "url": "https://convertica.org/ecommerce-case-study-12-7-increase-in-revenue/",
+          "accessed": "2026-12-14T04:32:19.466Z",
+          "hash": "da1d6e737ab9034147ca34a85bcc9dfbbe91be0030ae69501bbe3dd28e09cca9",
+          "quotes": [
+            {
+              "text": "Shipping, warranty and payment FAQs below the product description",
+              "offset": 966
+            }
+          ],
+          "status": "passages_located",
+          "claim": "Convertica reports that Australian furniture and homewares retailer Factory to Home A/B-tested product-page FAQs on desktop and mobile. Order completion rose 18.1% combined; desktop reached 96% confidence, while mobile did not reach significance.",
+          "limit": "The case study gives no test duration, sample sizes, or device-specific effect sizes. The reported combined result does not establish a mobile effect.",
+          "kind": "CRO agency case study"
+        }
+      ]
+    },
+    {
+      "episode": "OAS-801",
+      "inputHash": "f5965a4717793e532d97a54b5c110ffe9598e9728cb13552bd4e3bcfdb436894",
+      "provider": "openai",
+      "usd": 0.02313544,
+      "ms": 25077,
+      "stop": "round_limit",
+      "rounds": [
+        {
+          "round": 1,
+          "question": "Which Amazon India sellers measured changing a single supporting image to explain product size? Check experiment eligibility.",
+          "parent": null,
+          "trace": {
+            "queries": [
+              "Amazon India sellers experiment single supporting image product size A/B test eligibility Manage Your Experiments",
+              null
+            ],
+            "searches": 2,
+            "gatewayUSD": 0.011636345,
+            "leadCount": 33
+          },
+          "provisional": {
+            "counter": "The tool supports image experiments, but that is not evidence anyone measured this specific change or that it improved results. Eligibility is ASIN- and traffic-dependent.",
+            "test": "No-purchase check: show shoppers randomized listing screenshots with the existing versus revised image; measure correct size identification. Guardrail: use verified dimensions and ensure the new image does not imply a misleading scale.",
+            "why": "Without a seller-specific result, the proposed image change is a hypothesis, not a demonstrated sales intervention.",
+            "evidence": []
+          }
+        },
+        {
+          "round": 2,
+          "question": "Can Amazon India sellers share public, anonymized MYE results for changing only one supporting image to clarify product dimensions, including the ASIN’s eligibility and comparison metric?",
+          "parent": {
+            "round": 1,
+            "evidence": [],
+            "gap": "find an accessible original"
+          },
+          "trace": {
+            "queries": [
+              "site:sellercentral.amazon.in MYE Manage Your Experiments image experiment eligibility supporting image"
+            ],
+            "searches": 1,
+            "gatewayUSD": 0.011499095,
+            "leadCount": 22
+          },
+          "provisional": {
+            "counter": "The India help page says eligible ASINs must belong to the brand and have enough recent traffic; eligibility is ASIN-specific. The consulted public sources document implementation and metrics, not public anonymized seller outcomes.",
+            "test": "If the ASIN is eligible, run MYE with only that image changed; track conversion or units sold per unique visitor, and treat insufficient sample or inconclusive results as no demonstrated lift. No paid tool is required.",
+            "why": "The documentation supports testing, but not a public claim that this image change improves results.",
+            "evidence": [
+              "E2"
+            ]
+          }
+        }
+      ],
+      "evidence": [
+        {
+          "id": "E1",
+          "round": 1,
+          "url": "https://sellercentral.amazon.in/help/hub/reference/external/GVP453K5XRBJS7Y9",
+          "accessed": "2026-12-14T04:32:41.435Z",
+          "hash": "55b18873906e5d30e3fe2c0c16853ded6209339d46e44f3405b0653b8f7827b5",
+          "quotes": [
+            {
+              "text": "product title experiments and image experiments can be used to optimise your content",
+              "offset": -1
+            }
+          ],
+          "status": "needs_evidence",
+          "claim": null,
+          "limit": "No public evidence found naming an India seller who tested one size-explaining supporting image, or reporting its effect.",
+          "kind": "Amazon India Seller Central help"
+        },
+        {
+          "id": "E2",
+          "round": 2,
+          "url": "https://sell.amazon.com/blog/manage-your-experiments",
+          "accessed": "2026-12-14T04:32:51.865Z",
+          "hash": "1bed2ee7bf751f575ccf5c10ec0065bc67b53edb8851c86f410b6764cb84e652",
+          "quotes": [
+            {
+              "text": "units sold per unique visitor, conversion, units sold, sales, and sample size",
+              "offset": 6673
+            }
+          ],
+          "status": "passages_located",
+          "claim": "Amazon lists these as metrics sellers can compare in MYE results.",
+          "limit": "This is not evidence of an India seller’s measured effect from changing a dimensions image.",
+          "kind": "Amazon seller blog"
+        }
+      ]
+    },
+    {
+      "episode": "PGS-101",
+      "inputHash": "dbf75ff590b8a48bfebd62220e56acb81b1c12ac890704bbdf8423d35449ca81",
+      "provider": "openai",
+      "usd": 0.022991965000000003,
+      "ms": 23957,
+      "stop": "round_limit",
+      "rounds": [
+        {
+          "round": 1,
+          "question": "How can a UK masters applicant miss funding while a course is open? Find Oxford official deadlines and a firsthand student example.",
+          "parent": null,
+          "trace": {
+            "queries": [
+              "site:ox.ac.uk graduate funding deadlines course deadline Oxford application funding deadline 2026 2027",
+              null
+            ],
+            "searches": 2,
+            "gatewayUSD": 0.01174237,
+            "leadCount": 35
+          },
+          "provisional": {
+            "counter": "A course being open signals remaining admission places, not continued eligibility for Oxford scholarships; some awards also have separate applications and deadlines.",
+            "test": "Before applying, make a free course-and-award deadline checklist; measure the share of eligible awards with a confirmed deadline and application route. Guardrail: label uncertain or externally administered awards as unverified, not available.",
+            "why": "Applicants can still seek admission after the main scholarship cutoff and mistake course availability for funding availability.",
+            "evidence": []
+          }
+        },
+        {
+          "round": 2,
+          "question": "For a named Oxford master’s course, which scholarships remain open after its final admissions deadline, and what are each award’s eligibility and application dates?",
+          "parent": {
+            "round": 1,
+            "evidence": [],
+            "gap": "find an accessible original"
+          },
+          "trace": {
+            "queries": [
+              "site:ox.ac.uk graduate scholarships application deadline course deadline Oxford master's scholarship deadlines 2026-27"
+            ],
+            "searches": 1,
+            "gatewayUSD": 0.011249595000000001,
+            "leadCount": 18
+          },
+          "provisional": {
+            "counter": "The course name and entry year are missing, so a course-specific list of still-open scholarships, eligibility, and dates cannot be verified.",
+            "test": "No-purchase check: compare the course page’s final deadline with each eligible award’s official application dates; count only awards explicitly open to that course, and exclude any whose eligibility or dates are unclear.",
+            "why": "Scholarship eligibility and closing dates must be compared with that course’s final admissions deadline.",
+            "evidence": []
+          }
+        }
+      ],
+      "evidence": [
+        {
+          "id": "E1",
+          "round": 1,
+          "url": "https://www.ox.ac.uk/admissions/graduate/application-guide/starting-your-application/when-to-apply",
+          "accessed": "2026-12-14T04:33:06.998Z",
+          "status": "inaccessible",
+          "reason": "unreadable HTTP 403"
+        },
+        {
+          "id": "E2",
+          "round": 1,
+          "url": "https://www.reddit.com/r/gradadmissions/comments/1s0dg0y/admitted_to_oxford_for_mphil_but_its_looking_like/",
+          "accessed": "2026-12-14T04:33:07.195Z",
+          "status": "inaccessible",
+          "reason": "unreadable HTTP 403"
+        }
+      ]
+    },
+    {
+      "episode": "OAS-109",
+      "inputHash": "01b134d157bffcf68d14b8289aa4ad79ea1f6494f37b7b178ea7bb4b9405bf27",
+      "provider": "claude",
+      "usd": 0.025298099999999997,
+      "ms": 23992,
+      "stop": "round_limit",
+      "rounds": [
+        {
+          "round": 1,
+          "question": "Which named furniture retailer measured adding delivery information on a product page? Check mobile versus desktop.",
+          "parent": null,
+          "trace": {
+            "queries": [
+              "furniture retailer product page delivery information A/B test mobile desktop conversion",
+              "furniture retailer shows delivery date on product page test results"
+            ],
+            "searches": 1,
+            "gatewayUSD": 0.0133888,
+            "leadCount": 10
+          },
+          "provisional": {
+            "counter": "The only retailer-named match I found is a vendor-written case study. It tests a bundle of FAQs, not delivery information alone, and it reports no significant mobile effect. Unless the retailer or the vendor publishes device-level sample sizes, effect sizes and duration, the evidence does not show a delivery-specific or mobile-specific gain.",
+            "test": "On your own furniture product pages, split randomly by device (desktop and mobile analysed separately) between the current page and a version with a visible estimated delivery date. Primary metric: add-to-cart rate per device, with a pre-set sample size and minimum two-week run. Guardrails: page load time and bounce rate on mobile; stop if mobile add-to-cart falls more than 5% relative to control.",
+            "why": "A named furniture retailer with desktop significance and unclear mobile results shows delivery-related content may help on desktop, but it does not establish a mobile effect or isolate the delivery element.",
+            "evidence": [
+              "E1"
+            ]
+          }
+        },
+        {
+          "round": 2,
+          "question": "Did Factory to Home publish or share device-level sample sizes, confidence intervals, test duration, and whether delivery information was tested separately from warranty and payment FAQs?",
+          "parent": {
+            "round": 1,
+            "evidence": [
+              "E1"
+            ],
+            "gap": "check limitations"
+          },
+          "trace": {
+            "queries": [
+              "Factory to Home sample size confidence interval test duration",
+              "Factory to Home delivery information warranty payment FAQ test"
+            ],
+            "searches": 1,
+            "gatewayUSD": 0.0119093,
+            "leadCount": 9
+          },
+          "provisional": {
+            "counter": "No consulted page mentioned Factory to Home, so the search found no device-level sample sizes, confidence intervals, test durations, or separate delivery, warranty, and payment FAQ testing. The search returned only generic statistics material, such as confidence-interval tutorials and unrelated clinical and reliability test protocols, which cannot be attributed to this company. A company page, filing, or press release that states these four items would change the decision. Without one, treat any claim that the company published them as unsupported.",
+            "test": "Using only public pages, check whether the company's site or published materials list (1) the number of devices tested, (2) a confidence interval for each reported result, (3) the test start and end dates, and (4) whether delivery, warranty, and payment questions were tested separately. Score each item present or absent. Guardrail: do not count a claim as verified unless the underlying method is stated, and do not contact the company with personal or account details. Decision rule: if fewer than all four items are present, treat the company's reported outcomes as unverified.",
+            "why": "Without disclosed methods, a reader cannot tell whether a reported result reflects the product or the wording of the FAQs. Missing sample sizes and intervals make small or noisy results look more certain than they are.",
+            "evidence": []
+          }
+        }
+      ],
+      "evidence": [
+        {
+          "id": "E1",
+          "round": 1,
+          "url": "https://convertica.org/ecommerce-case-study-12-7-increase-in-revenue/",
+          "accessed": "2026-12-14T04:33:39.223Z",
+          "unsupportedNumbers": [],
+          "review": "required",
+          "allowedWording": null,
+          "hash": "da1d6e737ab9034147ca34a85bcc9dfbbe91be0030ae69501bbe3dd28e09cca9",
+          "quotes": [
+            {
+              "text": "The desktop change reached statistical significance at a 96% confidence level.",
+              "offset": 4645
+            }
+          ],
+          "status": "passages_located",
+          "claim": "A third-party case study reports that Factory to Home, an Australian furniture and homewares store, A/B tested product-page shipping and delivery FAQs, and that the desktop result reached significance at 96% confidence.",
+          "limit": "The tested change bundled shipping/delivery, warranty and payment FAQs behind pop-ups, so delivery information alone is not isolated. Test length is not published, and the source is not the retailer's own report. Headline figures are desktop and mobile combined.",
+          "kind": "third-party conversion-optimization case study (vendor blog), not retailer-published"
+        }
+      ]
+    },
+    {
+      "episode": "OAS-801",
+      "inputHash": "f5965a4717793e532d97a54b5c110ffe9598e9728cb13552bd4e3bcfdb436894",
+      "provider": "claude",
+      "usd": 0.0129531,
+      "ms": 13439,
+      "stop": "provider_or_format_error",
+      "rounds": [
+        {
+          "round": 1,
+          "question": "Which Amazon India sellers measured changing a single supporting image to explain product size? Check experiment eligibility.",
+          "parent": null,
+          "trace": {
+            "queries": [
+              "Amazon India A/B test product image size chart experiment sellers",
+              "Manage Your Experiments Amazon India eligibility"
+            ],
+            "searches": 1,
+            "gatewayUSD": 0.0129531,
+            "leadCount": 10
+          },
+          "error": "SyntaxError"
+        }
+      ],
+      "evidence": []
+    }
+  ],
+  "reviews": [
+    {
+      "passages": "expanded",
+      "items": [
+        {
+          "episode": "PGS-101",
+          "provider": "claude",
+          "id": "E1",
+          "i": 0,
+          "support": "direct",
+          "reason": "The excerpt gives the Tuesday 5 January 2027 deadline and says applications received by the January deadline are considered for funding."
+        },
+        {
+          "episode": "OAS-109",
+          "provider": "openai",
+          "id": "E1",
+          "i": 1,
+          "support": "partial",
+          "reason": "The excerpt supports the combined 18.1% order-completion increase and 96% desktop confidence, but does not explicitly identify an A/B test or say mobile was nonsignificant."
+        },
+        {
+          "episode": "OAS-109",
+          "provider": "claude",
+          "id": "E1",
+          "i": 2,
+          "support": "partial",
+          "reason": "The excerpt supports the product-page FAQ A/B test and 96% desktop significance, but lists shipping, warranty and payment FAQs—not delivery FAQs specifically."
+        }
+      ]
+    },
+    {
+      "passages": "single",
+      "items": [
+        {
+          "episode": "PGS-101",
+          "provider": "claude",
+          "id": "E1",
+          "i": 0,
+          "support": "partial",
+          "reason": "The excerpt says applications received by the January deadline are considered for funding, but gives no date, year, or Oxford English programme."
+        },
+        {
+          "episode": "OAS-109",
+          "provider": "openai",
+          "id": "E1",
+          "i": 1,
+          "support": "partial",
+          "reason": "It mentions shipping, warranty, and payment FAQs below the product description, but does not support the retailer, A/B test, devices, or results."
+        },
+        {
+          "episode": "OAS-109",
+          "provider": "claude",
+          "id": "E1",
+          "i": 2,
+          "support": "partial",
+          "reason": "The excerpt supports only that a desktop change reached 96% confidence; it gives no other case-study details."
+        },
+        {
+          "episode": "OAS-801",
+          "provider": "openai",
+          "id": "E2",
+          "i": 3,
+          "support": "partial",
+          "reason": "The excerpt lists the metrics, but does not identify Amazon, MYE results, or sellers comparing them."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,156 @@
+[
+  {
+    "episode": "OAS-109",
+    "name": "Factory to Home",
+    "group": "factory-faq",
+    "url": "https://convertica.org/ecommerce-case-study-12-7-increase-in-revenue/",
+    "publisher": "Convertica · agency",
+    "locator": "Test summary and device results",
+    "checked": "2026-12-14",
+    "type": "controlled",
+    "scores": [
+      1,
+      2,
+      2,
+      1
+    ],
+    "intervention": "Added shipping, warranty and payment FAQ pop-ups below the description.",
+    "outcome": "Agency reports an 18.1% combined increase in order completion. Mobile was inconclusive.",
+    "limitations": "Neither position nor delivery alone was isolated. Australian retailer, duration undisclosed.",
+    "lesson": "Ask shoppers to find their total delivery cost before changing the layout.",
+    "branch": 1,
+    "reviewed": true
+  },
+  {
+    "episode": "OAS-109",
+    "name": "Best Heating",
+    "group": "best-heating-variant",
+    "url": "https://www.fabric-analytics.com/case-study/best-heating-cro",
+    "publisher": "Fabric Analytics · agency",
+    "locator": "Control, Variation 1 and The Results",
+    "checked": "2026-12-14",
+    "type": "controlled",
+    "scores": [
+      1,
+      1,
+      2,
+      2
+    ],
+    "intervention": "Grouped standard and made-to-order finishes by lead time, changed delivery text and hid an inapplicable next-day badge.",
+    "outcome": "The agency reports 9.06% more transactions over eight days, with 14,217 control and 14,135 variant sessions.",
+    "limitations": "Radiators, both devices, three changes. The reported figure is a transaction uplift, not a mobile conversion rate.",
+    "lesson": "The problem may be an incorrect promise after selecting a finish. Moving that promise higher would make the mistake more visible.",
+    "branch": 0,
+    "reviewed": true
+  },
+  {
+    "episode": "OAS-801",
+    "name": "Onkata Hardware",
+    "group": "onkata-primary",
+    "url": "https://m.media-amazon.com/images/G/01/sell/pdf/AMZ_CaseStudy_Onkata_04a.pdf#page=3",
+    "publisher": "Amazon · platform",
+    "locator": "PDF pages 3 and 4, image test and separate Doorstud title test",
+    "checked": "2026-12-14",
+    "type": "implementation",
+    "scores": [
+      1,
+      2,
+      1,
+      2
+    ],
+    "intervention": "Compared the package alone with a primary image showing the product in front of the package.",
+    "outcome": "The seller describes improved sales. The separate 8% conversion result concerns a different brand’s title.",
+    "limitations": "Primary image, no isolated secondary size-image result for India. Do not transfer the title metric.",
+    "lesson": "Test whether shoppers know what is included before assuming they need a better sense of size.",
+    "branch": 0,
+    "reviewed": true
+  },
+  {
+    "episode": "PGS-101",
+    "name": "Biswanath Ghosh Dastidar",
+    "group": "oxford-felix-embryology",
+    "url": "https://www.ox.ac.uk/giving/stories/scholarships-that-are-helping-to-change-the-world-8c6ed7271324",
+    "publisher": "Oxford · first-person alumni account",
+    "locator": "Interview on Felix and Commonwealth offers",
+    "checked": "2026-12-14",
+    "type": "account",
+    "scores": [
+      1,
+      2,
+      1,
+      2
+    ],
+    "intervention": "Compared Felix and Commonwealth offers, including the allowance.",
+    "outcome": "The graduate describes choosing Felix for Oxford and completing Clinical Embryology in 2013.",
+    "limitations": "Historical choice in a different subject. No evidence about a computing applicant's odds or present eligibility.",
+    "lesson": "Compare the expenses each confirmed offer leaves uncovered, not only the scholarship name.",
+    "branch": 1,
+    "reviewed": true
+  },
+  {
+    "episode": "PGS-101",
+    "name": "Nina Bengtsson",
+    "group": "oxford-mpp-funding",
+    "url": "https://www.bsg.ox.ac.uk/blog/budget-well-do-your-research-and-dont-give-thinking-creatively-fund-your-year-master-public",
+    "publisher": "Blavatnik School · first-person alumni account",
+    "locator": "Funding path, 6 October 2022",
+    "checked": "2026-12-14",
+    "type": "account",
+    "scores": [
+      1,
+      1,
+      1,
+      2
+    ],
+    "intervention": "Searched for several sources of support after missing earlier deadlines.",
+    "outcome": "The author describes combining funding for an Oxford public policy degree.",
+    "limitations": "Danish applicant, different course and year. Do not assume any two awards can be combined.",
+    "lesson": "Track restrictions and remaining costs even if one funding window closes.",
+    "branch": 0,
+    "reviewed": true
+  },
+  {
+    "episode": "PGS-101",
+    "name": "Ayushi Khare",
+    "group": "oxford-khare",
+    "url": "https://www.bsg.ox.ac.uk/spotlight/ayushi-khare",
+    "publisher": "Blavatnik School · student profile",
+    "locator": "Funding after receiving an offer",
+    "checked": "2026-12-14",
+    "type": "account",
+    "scores": [
+      1,
+      2,
+      2,
+      2
+    ],
+    "intervention": "Followed a scholarship lead from admissions and made a separate application.",
+    "outcome": "The school reports that Khare secured funding including a stipend.",
+    "limitations": "Different course and funding route. No evidence of computing eligibility or a replicable result.",
+    "lesson": "When admissions sends a lead, identify the next required action before counting it as funding.",
+    "branch": 0,
+    "reviewed": true
+  },
+  {
+    "episode": "PGS-101",
+    "name": "Ipshita Chatterjee",
+    "group": "oxford-chatterjee",
+    "url": "https://www.cs.ox.ac.uk/news/2238-full.html",
+    "publisher": "Oxford Computer Science · alumni interview",
+    "locator": "Background before joining Oxford, 1 December 2021",
+    "checked": "2026-12-14",
+    "type": "account",
+    "scores": [
+      0,
+      2,
+      0,
+      2
+    ],
+    "intervention": "Described a computer engineering degree and work experience before Oxford.",
+    "outcome": "The profile confirms study on the 2020–21 MSc Computer Science course.",
+    "limitations": "No evidence in the interview about using scholarship pages to select a course.",
+    "lesson": "Relevant academic background alone does not explain how someone funded their degree.",
+    "branch": null,
+    "reviewed": true
+  }
+]

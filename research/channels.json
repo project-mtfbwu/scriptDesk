@@ -1,0 +1,23 @@
+{
+  "OAS": {
+    "northStar": "Stories Build Brands. Strategy Builds Sales.",
+    "logline": "Investigate which changes turn existing business strengths into profitable demand and recognition.",
+    "pillars": ["Stay relevant online", "Sell better online", "Earn recognition and repeat purchases"],
+    "offers": ["DIY checklist", "Course", "Creative or website execution"],
+    "rules": "Founder-led. Separate owner and shopper. Check margin, time and execution. Keep approved OAS lines."
+  },
+  "PGS": {
+    "northStar": "Mentor and guide students and parents to the right study-abroad decision.",
+    "logline": "Compare reachable education and career paths against the future the student wants.",
+    "pillars": ["Aspiration", "Future stability", "Recognition"],
+    "offers": ["DIY checklist", "PurpleCourses", "Purple Premium"],
+    "rules": "Student leads. Distinguish parent and payer. Verify jurisdiction, intake and qualification. Preserve the Episode 01 spine. No outcome guarantees."
+  },
+  "Nilmek": {
+    "northStar": "Develop capable, independent value creators who build stability and autonomy.",
+    "logline": "The Missing Mentor investigates decisions for the business manual he wished he had at 24.",
+    "pillars": ["Development", "Autonomy", "Contribution and belonging"],
+    "offers": [],
+    "rules": "Context only. Preserve the v1.1 season, 10 War Rooms and 42 episodes."
+  }
+}
