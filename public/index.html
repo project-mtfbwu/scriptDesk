@@ -4401,15 +4401,18 @@ function whereFromPanel(e){
   const P = PATTERN[e.key], H = HOOKS[e.key], C = ES.chosenHook || {}, W = ES.writtenBlocks || {}, kept = new Set(stabKept().map(x => x.id));
   const hookRow = H && (H.hooks || []).find(h => h.id === String(C.id || "").split(" · ")[0]);
   const evLine1 = id => { const x = evById(id); return x ? `<li><span class="key">${esc(id)}</span> ${esc(x.source || domain(x.url) || "source")} · ${esc(x.category || x.type || "uncategorised")}${x.stance ? ` · ${esc(String(x.stance).toLowerCase())}` : ""} · ${x.status === "active" ? (kept.has(id) ? "active, kept" : "active, not kept") : esc(x.status || "gone")}</li>` : `<li><span class="key">${esc(id)}</span> <span class="note">not in this episode's register</span></li>`; };
+  // The analogy: the first block whose wording sets one up; its key noun ("shop counter" → "counter") finds the later callbacks.
+  let anAt = -1, anKey = "";
+  ES.layout.forEach((n, i) => { if (anAt >= 0 || def(n).hookLock || def(n).illus) return; const a = wfAnalogy(mdOf(ES.blocks[n])), m = a && a.match(/\blike (?:a|an|the|your) ([a-z]+(?: [a-z]+)?)/i); if (m) { anAt = i; anKey = m[1].split(" ").pop(); } });
   const cards = ES.layout.map((n, i) => {
     const d = def(n), md = mdOf(ES.blocks[n]), tags = d.tags || [], is = [];
     const ids = [...new Set(citationIds(md))], ill = wfSentences(md).filter(x => /\[illustration\]/i.test(x)), an = wfAnalogy(md), edited = W[n] != null && md !== W[n], line = (k, v) => is.push(`<p style="margin:2px 0"><b>${k}</b> ${v}</p>`);
-    if (d.hookLock && tags.includes("Hook")) {
+    if (d.illus) line("Example numbers", `The approved pattern's illustration${((P && P.illustrations) || [])[0] ? ` (“${esc(String(P.illustrations[0].title || "").replace(/\s*\(Illustrative[^)]*\)\s*$/, ""))}”)` : ""}: shown on screen only, labelled illustrative; never spoken as fact.`);
+    else if (d.hookLock && tags.includes("Hook")) {
       line("Hook route", hookRow ? `${esc(HOOK_ROUTES[hookRow.route] || hookRow.route || "unknown")} · picked as ${esc(C.label || hookRow.id)}${hookRow.mechanism ? ` · ${esc(hookRow.mechanism)}` : ""}` : `${esc(C.label || "your pick")} (route not found in the saved hook set)`);
       const hid = (hookRow && hookRow.evidence) || []; if (hid.length) line("Hook evidence", `<ul class="flist" style="margin:2px 0">${hid.map(evLine1).join("")}</ul>`);
       line("Said", "word for word, locked");
     } else if (d.hookLock) line("Source", "The Hook Builder's short hook for this part, locked.");
-    else if (d.illus) line("Example numbers", "The approved pattern's illustration, shown on screen only, labelled illustrative; never spoken as fact.");
     else if (d.stabCta || tags.includes("CTA")) line("Source", d.stabCta ? `The comment-keyword CTA, placed by the app from the pattern's free resource${stabResource().ready ? "" : " (pending: not ready to send)"}.` : "A CTA rung picked on the Story tab.");
     else {
       const m = wfStep(P, md);
@@ -4417,6 +4420,7 @@ function whereFromPanel(e){
       line("Evidence", ids.length ? `<ul class="flist" style="margin:2px 0">${ids.map(evLine1).join("")}</ul>` : `<span class="note">none cited</span>`);
       if (ill.length) line("Illustration", `${ill.length} sentence${ill.length > 1 ? "s" : ""} tagged [illustration]: “${esc(ill[0].replace(/\s*\[[^\]]*\]/g, "").slice(0, 120))}${ill[0].length > 120 ? "…" : ""}”`);
       if (an) line("Analogy", `“${esc(an.replace(/\s*\[[^\]]*\]/g, "").slice(0, 140))}${an.length > 140 ? "…" : ""}” <small class="note">(spotted by wording, not evidence)</small>`);
+      else if (anKey && new RegExp("\\b" + anKey + "\\b", "i").test(md.split("\n").filter(l => !l.trim().startsWith("//")).join(" "))) line("Analogy", `calls back to the “${esc(anKey)}” picture from block ${anAt + 1}`);
     }
     if (edited) line("Your edit", "You changed this after the Writer saved it.");
     return `<div class="check" style="display:block"><b>${i + 1} · ${esc(d.name)}</b>${is.join("")}</div>`;
