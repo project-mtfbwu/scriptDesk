@@ -1,0 +1,47 @@
+{
+  "OAS-109": {
+    "name":"Follow the delivery promise",
+    "concept":"Promise consistency",
+    "gap":"A delivery estimate can be visible and still be wrong after a shopper changes the finish.",
+    "mechanism":"Following one configuration all the way through checkout separates inaccurate information from a visibility problem.",
+    "steps":[
+      ["Fix the comparison","A location change can explain a different date.","Hold the postcode and quantity constant. Get the dispatch team's expected dates for a stocked and a made-to-order finish.","Oak is stocked. Walnut is made to order.","Expected date for each finish","The dispatch team cannot confirm either date."],
+      ["Follow the same selection","A stale badge can contradict the selected finish.","Switch finishes on mobile. Record the badge, product page, cart and checkout dates. Compare them with dispatch.","Walnut still shows the original next-day badge.","Exact matches divided by configurations checked","Stock or delivery location changes during the check."],
+      ["Choose the smallest correction","A visibility experiment cannot repair inaccurate information.","Correct mismatches first. Once accurate, ask a shopper to find the date. Test placement alone only if they cannot.","The date is correct but shoppers miss it below the description.","Completed orders per eligible mobile session and cancellations per order","Traffic is insufficient or the delivery terms also change."]
+    ],
+    "rule":"Compare against your own baseline. Fix inaccurate estimates first. Keep the existing layout if a placement test is inconclusive or cancellations worsen.",
+    "limit":"A comprehension check cannot establish a sales effect. Test the same offer and inventory in both groups.",
+    "columns":["Finish","Postcode","Dispatch estimate","Page","Cart","Checkout","Accurate?","Found unaided?","Next action"],
+    "professional":["Can you reproduce a mismatch with the same postcode?","Which part of the test changes, and how will you track cancellations?"]
+  },
+  "OAS-801": {
+    "name":"One image, one buying question",
+    "concept":"Product comprehension",
+    "gap":"A shopper can recognize the product without knowing what arrives or whether it fits.",
+    "mechanism":"Asking for a concrete answer exposes the missing information before the seller pays for new photography.",
+    "steps":[
+      ["Pick a real uncertainty","A preference for prettier photos is hard to test.","Look through permitted support questions and returns. Separate contents from dimensions. Pick one repeated question.","Does the box include the stand?","Questions grouped by topic","No actual question recurs."],
+      ["Test understanding","A shopper can like a photo and still misunderstand it.","Show the current listing without coaching. Ask what arrives or whether the item fits a named space. Check against the specification.","A buyer expects the display stand to be included.","Correct answers divided by attempts","The question gives away the answer."],
+      ["Change one image","Changing multiple assets makes the result difficult to interpret.","Check listing rules and experiment eligibility. Change one supporting image. If ineligible, compare comprehension on mock listings only.","A dimension diagram replaces one lifestyle shot.","Units per unique visitor and returns per unit","Price, stock or the title change during the comparison."]
+    ],
+    "rule":"Compare against version A. Keep the original if the result is unclear or returns worsen. Without an eligible test, report comprehension only.",
+    "limit":"Correct answers are not orders. Review returns after the usual return window.",
+    "columns":["Listing","Question","Correct answer","Current answer","Revised answer","Eligible?","Units per visitor","Returns","Decision"],
+    "professional":["Which buyer question justifies this shot?","Can you isolate its effect from the title and offer?"]
+  },
+  "PGS-101": {
+    "name":"Follow the funding to the due date",
+    "concept":"Funding timing",
+    "gap":"An award can cover the year on paper and still arrive too late for the first payment.",
+    "mechanism":"Separating the total funding gap from the amount due before funds arrive reveals two different decisions.",
+    "steps":[
+      ["Classify the message","An invitation to apply is different from money awarded.","Open the course page and the award terms. Label each message as information, application, shortlist or written award. Check conditions.","A general funding email links to an application form.","Confirmed usable awards only","A condition is unresolved or two awards cannot be combined."],
+      ["Check the whole period","An allowance may be restricted to one cost.","Use one currency and the same study period. Subtract confirmed usable support and available personal funds from total costs. Avoid counting a fee waiver twice.","A tuition waiver does not pay a housing deposit.","Uncovered total cost, floored at zero","A required cost or exchange rate is unknown."],
+      ["Check the first due date","The award letter and payment can arrive at different times.","Compare the first payment with usable resources available by that date. Ask for written confirmation of disbursement or deferral if short.","The housing deposit is due before the stipend arrives.","Uncovered amount at the first deadline","Later instalments or restricted funds are treated as cash available today."]
+    ],
+    "rule":"Compare both gaps with your own available resources before committing. If either remains open, confirm an alternative or keep a fallback. Check later dates separately.",
+    "limit":"This is a planning exercise. It does not establish eligibility, admission, visa readiness or affordability across all dates.",
+    "columns":["Cost item","Due date","Amount","Award status","Covered item","Available date","Usable by deadline","Remaining gap","Question to confirm"],
+    "professional":["Which commitments fall due before disbursement?","Which costs are excluded from written funding?"]
+  }
+}
