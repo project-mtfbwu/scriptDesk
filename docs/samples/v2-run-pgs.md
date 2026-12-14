@@ -188,61 +188,51 @@ Leaves out: Made-up programmes and counts. Leaves out module depth and quality, 
 - Limitations: removed "It cannot guarantee admission, a job, a salary or a visa." (a number, result, benchmark or promise with no kept source).
 
 
-## Final script (verbatim, version 3)
+## Final script (revised writer rules) (verbatim, version 5)
 
-### 701 · Hook
+### 709 · Hook
 
 **Narrator:** If you're a marketer with 2 to 5 years in, planning a master's abroad, which degree could actually move your career forward?
 
 **Founder:** That's the question I'd want answered first too, so let's work through it together, one module at a time.
 
-### 702 · A useful first check
+### 710 · The right first question
 
-We tend to ask people who’ve finished a programme what changed for them. That’s a good instinct: their experience can show us things a course page can’t. And rankings can help us narrow the list. But neither tells us, on its own, whether a programme fits the role you want next.
+Asking people who finished a programme what changed for them makes sense. And rankings can help you narrow your options. But before choosing between MSc Marketing, MSc Digital Marketing, MSc Marketing Analytics or an MBA marketing track, there’s another question worth asking: what role do you want next?
 
-So instead of starting with “Which university is best?”, ask: “What job do I want this degree to help me move toward?”
+### 711 · Start with the destination
 
-Think of it like choosing what to stock for a shop. The name on the box matters less than whether it’s right for the people who come through your door. Here, your target role is the customer you’re stocking for.
+Think about a job switch. You wouldn’t choose the next job just because the company name sounds impressive; you’d look at what you’d actually be doing. A degree is a bigger decision, so let’s use the role you want as the yardstick—not the name alone.
 
-And before comparing programmes, remember that an MSc Marketing, an MSc Digital Marketing, an MSc Marketing Analytics and an MBA marketing track aren’t interchangeable labels. One consultancy describes digital marketing as more focused on online channels, and analytics as covering statistics, predictive modelling and tools such as R, Python and SQL. That describes curriculum emphasis, not the jobs graduates get. [E003]
+### 712 · Picture the comparison
 
-### 703 · Start with the role
+[illustration] Say you’re a performance marketer aiming for a marketing analytics lead role, comparing two programmes. This is an illustration, not a forecast: on the screen, Programme A covers four of five example skills from ten example postings; Programme B covers two of five. In this made-up comparison, SQL is a core module in A and an elective in B, while experiment design and attribution are core modules in A and not taught in B. The numbers are illustrative, not real outcomes—and they leave out module depth, what you already know, cost, entry requirements, outcome data and work routes.
 
-Let’s say you work in performance marketing and want to move toward a marketing analytics lead role. That’s an illustration, not a forecast.
+### 713 · Match role to modules
 
-First, find a current posting for that role and write the job title at the top of your page. Then look at the skills and tools employers ask for. For this illustration, imagine you’ve reviewed 10 postings: SQL appears in 8, experiment design in 6, attribution in 6, Python in 4 and paid media in 4. [illustration]
+So how do you actually find out? First, write your goal as a job title from a current posting. Then look at current postings for that role, note the skills and tools they ask for, and check which ones each programme’s module outline clearly teaches. If a module title is too vague to tell, mark the skill unclear—not covered.
 
-Now put two programmes beside those requirements and open their module lists. In this illustration, Programme A teaches SQL, experiment design and attribution in core modules, and Python as an elective. Programme B offers SQL as an elective, doesn’t teach experiment design or attribution, and has paid media as a core module. [illustration]
+A job title makes the comparison concrete: you can check what the role asks for against what each course says it teaches.
 
-On those five listed skills, the illustration shows coverage of 4 of 5 for A and 2 of 5 for B. [illustration] Those are made-up programme details and counts, not real outcomes or a forecast. They also leave out module depth and quality, skills you already have, cost, time away from work, entry requirements, outcome data and visa routes.
+### 714 · Check what outcomes show
 
-That’s the first useful discovery: compare what a programme teaches with what your target role asks for—not what the programme is called.
+Then read each programme’s published outcome table. Note the year, sample size and what the table leaves out. A university’s own placement table can show job titles and companies, for example, but it may not show what those graduates did before the course. [E014] And some courses may not have enough data for course-specific figures at all. [E005] So treat outcomes as useful evidence with limits—not as a promise that a degree leads to a particular role.
 
-### 704 · Check what’s supported
+### 715 · Check the other fit
 
-But a module list can’t tell you whether graduates actually reached the role you want. So how do you actually find out?
+Also check entry requirements against the experience you already have. One US marketing analytics programme requires two years of work experience or comparable; that tells you about that programme’s entry rule, not its outcomes. [E004] And if a post-study work route matters to your plan, check the current rule on the destination’s official government site when you decide. Don’t rely on an old explainer for a rule that may change.
 
-Read each programme’s published outcome table. Note its year, sample size and source, then check whether the roles listed look like your target. A university’s own table can show graduate job titles and companies, but it may not show what those people did before the course. For example, the UT Dallas MS Marketing table is sourced from LinkedIn and lists titles and companies; it doesn’t show before-and-after career change, and it isn’t an analytics programme. [E014]
+### 716 · Let your checklist decide
 
-And sometimes there isn’t course-level data to compare. Discover Uni, the UK’s official course-data site (it mostly covers undergraduate courses), says there wasn’t enough data to publish information for one Derby course. [E005] No table means a gap to record—not a result to guess.
+Now bring it back to that job-switch question. Put each programme beside your target role, the skills its modules cover, its entry fit and whatever its outcome data can—and can’t—show. Put staying in India and growing in marketing on the same checklist too. The strongest choice isn’t automatically the biggest name; it’s the option that best fits the career you want, based on what you can actually check.
 
-Check entry requirements too. Wright State’s MS in Marketing Analytics and Insights lists two years of work experience, or comparable, as a requirement. That’s one programme’s official requirement, not a rule for every analytics course or proof of its outcomes. [E004]
+A checklist makes the comparison fair: the same role and the same questions for every option.
 
-Then ask graduates specific questions: What was your role before the course? What role did you take afterward? Which modules have you used at work? Their answers are useful stories to put beside the published data—not statistics about every graduate.
+### 717 · Keep the choice yours
 
-And keep the other parts of the decision in view. Outcome data can be partial and self-selected. Post-study work rules can change, so check the official government site for the destination on the day you decide.
+One consultancy guide describes digital marketing as focused on online channels and analytics as covering statistics, modelling and tools such as R, Python and SQL. That’s a description of curriculum—not proof of which job graduates get. [E003] So look beyond the degree label, open the module list, and read the outcome data carefully. Like a job switch, the useful question is where the option might take you—not how impressive its name sounds.
 
-A module list is a map of what a course says it teaches. It isn’t proof of where graduates end up, so check the outcome evidence separately.
-
-### 705 · Compare the real options
-
-Now put the pieces together: your target job title, the skills in current postings, each programme’s modules, entry fit, published outcomes and their limits, and what graduates tell you.
-
-Use the same checklist for every option—including staying in India and growing toward that role. That’s a real option to weigh, not a verdict about which path is better. The same question helps: what does this option stock for the role you want?
-
-A programme earns a place on your list by how it fits your goal and what the evidence can actually support—not by its name alone. And when the evidence is missing, your checklist can show you exactly what you still need to find out.
-
-### 706 · Example numbers · Skill match: Programme A
+### 718 · Example numbers · Skill match: Programme A
 
 // visual: On screen, labelled "Illustrative, not real outcomes": Skill match: Programme A vs Programme B (Illustrative, not real outcomes)
 // visual: | Skill from 10 postings | Postings asking | Programme A | Programme B |
@@ -255,14 +245,17 @@ A programme earns a place on your list by how it fits your goal and what the evi
 // visual: | **Skill coverage** | | **4 of 5** | **2 of 5** |
 // visual: Leaves out: Made-up programmes and counts. Leaves out module depth and quality, skills you already have, cost, time away from work, entry requirements, outcome data and visa routes.
 
-### 707 · CTA · comment keyword
+### 719 · CTA · comment keyword
 
-Comment **MATCH** to get the Goal-First Programme Match Sheet. Take the time to make the choice your own, one clear check at a time.
+Comment **MATCH** to get the Goal-First Programme Match Sheet. Take the time to find the path that fits the work you want to do next.
 // CTA pending: "Goal-First Programme Match Sheet" isn't listed as ready to send by comment DM in the channel profile. Comment-to-DM delivery and the resource must both exist before this goes out.
 
-### 708 · More: Follow us
+### 720 · More: Follow us
 
 For more on this, follow us.
+
+
+(Second run with the revised writer rules, commit eb950bb: bridges only when they add a reason, per-audience analogy examples, one [illustration] tag per scenario paragraph. Same hook and pattern. The Packaging, Where-this-came-from and cost sections below belong to the previous version; the new review ran on this script.)
 
 ## Packaging
 
@@ -302,7 +295,112 @@ For more on this, follow us.
 
 A clear way to test whether a master's abroad fits the marketing role you want next. Inside: how to match real job postings to course modules and read outcome data with its limits. Comment MATCH to get the Goal-First Programme Match Sheet.
 
-## QC review (claude-haiku-5.5)
+## QC review (revised script) (claude-haiku-5.5)
+
+8 of 20 REVISE. The page offers no "apply fixes" button (suggestions only).
+
+| # | Check | Verdict | Line | Suggested fix |
+|---|---|---|---|---|
+| 1 | Hook first: a question about their aspiration, in their world, then the founder's curious- | PASS |  |  |
+| 2 | The script opens on the hook you chose, word for word | PASS (code) | If you're a marketer with 2 to 5 years in, planning a master's abroad, which degree could actually move your career forward? |  |
+| 3 | The hook is in their world (the sub-niche or who they are), and the script pays off the qu | PASS |  |  |
+| 4 | Serves the target niche first: the hook, ICP, case and method are built for it. One light  | PASS |  |  |
+| 5 | Audience questions are observed, or said as hypotheses | PASS |  |  |
+| 6 | Recognition and agreement: what we usually do, why it's understandable, then "one more int | REVISE | Asking people who finished a programme what changed for them makes sense. And rankings can help you narrow your options. | Make the habit shared and honest: 'Most of us start with rankings, and it makes sense, they feel safe. There's one more interesting way of approaching this, and it starts with the reverse question.' Then keep the existing question about the next role. |
+| 7 | Enough context for the next idea: each bridge explains the why, not filler | PASS |  |  |
+| 8 | Nested curiosity: the reverse question is felt before the worked example answers it | PASS |  |  |
+| 9 | Discovery: a concrete worked example with steps they can do now, ending on the pattern the | REVISE | Say you’re a performance marketer aiming for a marketing analytics lead role, comparing two programmes. | Keep the illustration label, then end the discovery on the pattern: add 'Notice what happened: the role decided which modules mattered, not the programme name.' Add the concrete steps the viewer can do now before the table appears. |
+| 10 | Inclusive voice: "we / most of us", a curious friend beside them, never a lecture. No case | REVISE (code) |  | Say the recognition in the inclusive "we / most of us": what we usually do, and why that's understandable. |
+| 11 | Every claim carries a kept evidence id, and the source proves what it is used for | PASS (code) |  |  |
+| 12 | No number, result or promise without a source id; no invented benchmark | PASS (code) |  |  |
+| 13 | The method is complete: they can do it without buying anything | REVISE | First, write your goal as a job title from a current posting. Then look at current postings for that role, note the skills and tools they ask for, and check which ones each programme’s module outline  | Add the counting step so the viewer can do it alone: 'Save 10 current postings, count how many mention each skill, then tick only the skills a module clearly teaches.' |
+| 14 | Validation: the pattern is checked against the courses and official data, comparing what e | PASS |  |  |
+| 15 | Limits are hedged with might / could; official data says who the figures cover (for exampl | PASS (code) |  |  |
+| 16 | Solution: it puts everything together, then the possibility within their reach; no promise | REVISE (code) | The strongest choice isn’t automatically the biggest name; it’s the option that best fits the career you want, based on what you can actually check. | Add the possibility after the checklist: 'That's the interesting part: staying in India and growing toward the same role sits on the same checklist, and it might be the better fit.' Do not promise any admission, visa, scholarship or job. |
+| 17 | CTA: "Comment KEYWORD to get the [named resource]" plus a warm close (never "a secret"); p | REVISE (code) | Comment **MATCH** to get the Goal-First Programme Match Sheet. Take the time to find the path that fits the work you want to do next. | Pending: the resource or comment-to-DM delivery isn't marked ready in the channel profile. Hold this CTA until both exist. |
+| 18 | The audience is the protagonist; no credentials or years on screen | PASS |  |  |
+| 19 | Voice: ACOS unchanged, PGS's knowledgeable friend (Friends + HIMYM), conversational discov | REVISE | Like a job switch, the useful question is where the option might take you—not how impressive its name sounds. | Add one light, warm friend line in plain American English, for example: 'Picking a degree by its name is like picking a gym by its sign. Ask what they will actually make you do.' |
+| 20 | Optimism and length: they leave with a way forward; fully developed, and split into ~90s p | REVISE (code) | 645 words, about 215s | Over 3 minutes: split it into parts of about 90 seconds, each with its own short hook. |
+
+## Previous version
+
+### Final script (verbatim, version 3)
+
+#### 701 · Hook
+
+**Narrator:** If you're a marketer with 2 to 5 years in, planning a master's abroad, which degree could actually move your career forward?
+
+**Founder:** That's the question I'd want answered first too, so let's work through it together, one module at a time.
+
+#### 702 · A useful first check
+
+We tend to ask people who’ve finished a programme what changed for them. That’s a good instinct: their experience can show us things a course page can’t. And rankings can help us narrow the list. But neither tells us, on its own, whether a programme fits the role you want next.
+
+So instead of starting with “Which university is best?”, ask: “What job do I want this degree to help me move toward?”
+
+Think of it like choosing what to stock for a shop. The name on the box matters less than whether it’s right for the people who come through your door. Here, your target role is the customer you’re stocking for.
+
+And before comparing programmes, remember that an MSc Marketing, an MSc Digital Marketing, an MSc Marketing Analytics and an MBA marketing track aren’t interchangeable labels. One consultancy describes digital marketing as more focused on online channels, and analytics as covering statistics, predictive modelling and tools such as R, Python and SQL. That describes curriculum emphasis, not the jobs graduates get. [E003]
+
+#### 703 · Start with the role
+
+Let’s say you work in performance marketing and want to move toward a marketing analytics lead role. That’s an illustration, not a forecast.
+
+First, find a current posting for that role and write the job title at the top of your page. Then look at the skills and tools employers ask for. For this illustration, imagine you’ve reviewed 10 postings: SQL appears in 8, experiment design in 6, attribution in 6, Python in 4 and paid media in 4. [illustration]
+
+Now put two programmes beside those requirements and open their module lists. In this illustration, Programme A teaches SQL, experiment design and attribution in core modules, and Python as an elective. Programme B offers SQL as an elective, doesn’t teach experiment design or attribution, and has paid media as a core module. [illustration]
+
+On those five listed skills, the illustration shows coverage of 4 of 5 for A and 2 of 5 for B. [illustration] Those are made-up programme details and counts, not real outcomes or a forecast. They also leave out module depth and quality, skills you already have, cost, time away from work, entry requirements, outcome data and visa routes.
+
+That’s the first useful discovery: compare what a programme teaches with what your target role asks for—not what the programme is called.
+
+#### 704 · Check what’s supported
+
+But a module list can’t tell you whether graduates actually reached the role you want. So how do you actually find out?
+
+Read each programme’s published outcome table. Note its year, sample size and source, then check whether the roles listed look like your target. A university’s own table can show graduate job titles and companies, but it may not show what those people did before the course. For example, the UT Dallas MS Marketing table is sourced from LinkedIn and lists titles and companies; it doesn’t show before-and-after career change, and it isn’t an analytics programme. [E014]
+
+And sometimes there isn’t course-level data to compare. Discover Uni, the UK’s official course-data site (it mostly covers undergraduate courses), says there wasn’t enough data to publish information for one Derby course. [E005] No table means a gap to record—not a result to guess.
+
+Check entry requirements too. Wright State’s MS in Marketing Analytics and Insights lists two years of work experience, or comparable, as a requirement. That’s one programme’s official requirement, not a rule for every analytics course or proof of its outcomes. [E004]
+
+Then ask graduates specific questions: What was your role before the course? What role did you take afterward? Which modules have you used at work? Their answers are useful stories to put beside the published data—not statistics about every graduate.
+
+And keep the other parts of the decision in view. Outcome data can be partial and self-selected. Post-study work rules can change, so check the official government site for the destination on the day you decide.
+
+A module list is a map of what a course says it teaches. It isn’t proof of where graduates end up, so check the outcome evidence separately.
+
+#### 705 · Compare the real options
+
+Now put the pieces together: your target job title, the skills in current postings, each programme’s modules, entry fit, published outcomes and their limits, and what graduates tell you.
+
+Use the same checklist for every option—including staying in India and growing toward that role. That’s a real option to weigh, not a verdict about which path is better. The same question helps: what does this option stock for the role you want?
+
+A programme earns a place on your list by how it fits your goal and what the evidence can actually support—not by its name alone. And when the evidence is missing, your checklist can show you exactly what you still need to find out.
+
+#### 706 · Example numbers · Skill match: Programme A
+
+// visual: On screen, labelled "Illustrative, not real outcomes": Skill match: Programme A vs Programme B (Illustrative, not real outcomes)
+// visual: | Skill from 10 postings | Postings asking | Programme A | Programme B |
+// visual: |---|---|---|---|
+// visual: | SQL | 8 | Core module | Elective |
+// visual: | Experiment design | 6 | Core module | Not taught |
+// visual: | Attribution | 6 | Core module | Not taught |
+// visual: | Python | 4 | Elective | Not taught |
+// visual: | Paid media | 4 | Not taught | Core module |
+// visual: | **Skill coverage** | | **4 of 5** | **2 of 5** |
+// visual: Leaves out: Made-up programmes and counts. Leaves out module depth and quality, skills you already have, cost, time away from work, entry requirements, outcome data and visa routes.
+
+#### 707 · CTA · comment keyword
+
+Comment **MATCH** to get the Goal-First Programme Match Sheet. Take the time to make the choice your own, one clear check at a time.
+// CTA pending: "Goal-First Programme Match Sheet" isn't listed as ready to send by comment DM in the channel profile. Comment-to-DM delivery and the resource must both exist before this goes out.
+
+#### 708 · More: Follow us
+
+For more on this, follow us.
+
+### QC review (claude-haiku-5.5)
 
 11 of 20 REVISE. The page offers no "apply fixes" button (suggestions only).
 
@@ -328,7 +426,6 @@ A clear way to test whether a master's abroad fits the marketing role you want n
 | 18 | The audience is the protagonist; no credentials or years on screen | PASS |  |  |
 | 19 | Voice: ACOS unchanged, PGS's knowledgeable friend (Friends + HIMYM), conversational discov | REVISE | And before comparing programmes, remember that an MSc Marketing, an MSc Digital Marketing, an MSc Marketing Analytics and an MBA marketing track aren’t interchangeable labels. | Use American spelling for plain American English: change 'programme' to 'program' here and in every other line (Blocks 2, 4 and 5). |
 | 20 | Optimism and length: they leave with a way forward; fully developed, and split into ~90s p | REVISE (code) | 856 words, about 285s | Over 3 minutes: split it into parts of about 90 seconds, each with its own short hook. |
-
 
 ## Where this came from (the P9 panel on the Final tab, read from saved data, no model calls)
 
