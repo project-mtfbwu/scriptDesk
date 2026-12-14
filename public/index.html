@@ -4378,8 +4378,9 @@ function wfStep(P, md){
   steps.forEach((s, i) => { let sc = 0; bw.forEach(w => { if (sw[i].has(w)) sc += 1 / df[w]; }); (s.evidence || []).forEach(id => { if (ids.has(id)) sc += 1.5; }); if (sc > top) { top = sc; best = i; } });
   return top >= 1.6 ? {i:best, step:steps[best], score:top} : null;
 }
-const wfSentences = md => String(md || "").split("\n").filter(l => !l.trim().startsWith("//")).join(" ").split(/(?<=[.!?])\s+/).map(x => x.trim()).filter(Boolean);
-const wfAnalogy = md => wfSentences(md).find(x => /\b(it'?s like|just like|think of|imagine|like a|like the|same way|the way a|as if)\b/i.test(x) && !/\[illustration\]/i.test(x));
+const wfSentences = md => String(md || "").split("\n").filter(l => !l.trim().startsWith("//")).join(" ").replace(/\s+(\[illustration\])/gi, "$1").split(/(?<=[.!?]|\[illustration\])\s+/i).map(x => x.trim()).filter(Boolean); // a trailing [illustration] tag stays with the sentence it follows
+const WF_AN = /\b(it'?s like|just like|think of [^.?!]{0,40} (?:as|like)|like a|like the|same way|the way a)\b/i;
+const wfAnalogy = md => { for (const x of wfSentences(md)) { if (/\[illustration\]/i.test(x)) continue; const m = x.match(WF_AN); if (m) return x.slice(Math.max(0, x.lastIndexOf("Think of", m.index) >= 0 && m.index - x.lastIndexOf("Think of", m.index) < 60 ? x.lastIndexOf("Think of", m.index) : m.index)); } return ""; };
 const WF_STAGES = [
   ["Brief and premise", /^(brief|brief writer|what why how|premise.*|ICP.*)$/i],
   ["Research", /^(research.*|.*scout.*|official data.*|case hunter|reference rank|input .*|parallel .*|draft → research.*|page reader)$/i],
