@@ -1,14 +1,138 @@
-# P10 run sample: OAS-802 "How to Sell More Without Spending More" (PARTIAL: stopped at the Hook Builder)
+# P10 run sample: OAS-802 "How to Sell More Without Spending More" (script and review done; stopped at Packaging)
 
 Status (superseded by the 'Where the run stopped now' section below): the run reached the Pattern Builder (desk angle, gate you1) and could not pass it. It failed four times with `[no retry] The Pattern Builder's answer was cut off` (Opus hit the fixed 6,000-token output cap every time). So there is **no pattern, no hook options, no script and no review-gate results** in this sample. Everything below is real output from the run up to that point. Details of the bug: docs/build/v2-run-P10.md.
 
 Setup: channel OAS, Stability on, `research:"v2"`, ICP sheet 5 "Established Indian D2C founder" (drafted through POST /api/icp/draft, saved with PUT /api/icp), job LEAD (the page offers LEAD/SELL/SCALE only). Gates were driven in the page itself (Browser pane) by calling its own handlers.
 
-## Final script
-None produced.
+## Final script (verbatim, as edited by the founder gate: only the four [confirm] marks were resolved by hand; one hook picked)
 
-## Hook options
-None produced (Hook Builder runs after the pattern).
+Writer: openai/gpt-6-luna (Stability writer). Not packaged: the Packaging desk failed (see run notes). Block names are the desk's.
+
+### 701 · Hook
+
+Indian D2C founders, when you open Meta Ads Manager to raise the budget, check one more number first: how many of last year's buyers came back without a new ad.
+
+### 702 · Build on what works
+
+Your ads, your site and your repeat buyers already help keep revenue moving. That’s a base worth protecting—not something to throw out. The next question is: before you raise the budget, how much room is there to grow from the customers and traffic you already have?
+
+### 703 · Look before you spend
+
+You don’t need to assume repeat buying will carry the next stage of growth. First, put it next to what it costs to bring in new customers. Those two numbers can show whether this is a real lever for your category—or a small one.
+
+More repeat orders can spread the cost of winning a customer over more sales, but only if your buyers have a reason to come back.
+
+### 704 · Count repeat buyers
+
+Start with your own site. In Shopify, look at the last 12 months and count all customers who ordered. Then count how many ordered two or more times. Divide the second count by the first. That’s your repeat rate for that period. Write down the date range too. Marketplace orders may not show you who the customer was, so this number may cover only your own site.
+
+For example, imagine a tea brand exports its customer list, filters for customers with two or more orders, and writes the result on a sticky note. That’s just an illustration—not a target for your store.
+
+A repeat rate tells you what happened with buyers. Next, compare it with what you paid to bring in new ones.
+
+### 705 · Work out your CAC
+
+For that same 12 months, add your ad spend across Meta, Google and marketplace ads.
+Divide it by the number of new customers in that period.
+That’s your blended CAC.
+Then work it out by channel too, so one channel doesn’t hide what’s happening in another.
+Blended CAC can hide differences between channels. [E007]
+
+And check what ad platforms report against what actually settled in your bank account each month.
+
+Once the numbers are on the page, you have a starting line—not a promise about what the next test will do.
+
+### 706 · Save the baseline
+
+Put your repeat rate, blended CAC, channel CACs and date range in one row of a sheet. Add today’s date. Don’t change your budgets this week. If several things change at once, it gets harder to tell what made a difference.
+
+Before choosing a follow-up, check whether your product gives people a reason to buy again soon.
+
+### 707 · Check your category
+
+Look at customers with two or more orders. For each one, note the days between their first and second order, then find the middle value—the median. That gives you a rough picture of your buyers’ timing.
+
+A consumable may have a natural reorder rhythm. A sofa or electronics purchase may not. Vendor commentary describes those categories as having different repeat patterns, but it isn’t a measured rule for every brand. [E014] [E015] If you have very few repeat buyers, that middle number may not mean much.
+
+If buyers do come back on a pattern, a reminder can be timed around their own buying rhythm—not a borrowed benchmark.
+
+### 708 · Time one follow-up
+
+If your numbers show a repeat window, try one post-purchase email or WhatsApp message a few days before that point. For example, a made-up coffee brand might send: “Running low? Reorder in one tap.” That’s an illustration, not a result. Only message customers who have opted in; verify WhatsApp’s current rules in Meta’s policy pages before you use it.
+
+If you don’t have an abandoned-cart reminder, the approved method also suggests adding one. Vendor-reported recovery figures are not a guarantee for your store; one cited example is unnamed and has no holdout. [E013]
+
+A reminder can only help if buyers can complete the order. Also check where paid visitors leave your site.
+
+### 709 · Check one site step
+
+In Shopify Analytics, look at sessions and conversion reports. Find the biggest drop between product page, cart and checkout. Fix one thing there—like showing shipping cost earlier, making the delivery date clear, or showing payment options your buyers use. Change one thing at a time.
+
+A made-up kurta brand might notice lots of carts but few checkouts, then add the delivery date on the cart page. That’s an illustration, not a tested result. Compare conversion rate—orders divided by sessions—for the same traffic source before and after. If traffic is thin, there may not be enough data to read a real change.
+
+Now you have a change to test. The fair question is whether it beat your own starting numbers.
+
+### 710 · Compare with your baseline
+
+Choose a test window and compare it with a period of the same length—ideally the same season. Track repeat rate, blended CAC and returning-customer revenue share. Keep ad budget steady during the test. If a sale or festive period lands in only one window, or several other things change, the comparison gets harder to read.
+
+Keep the change only if it beats your own before-numbers over the same length of time. If it doesn’t, go back or test again. No outside benchmark can tell you what your store should hit.
+
+Even a fair test can show little. The category and the amount of data matter.
+
+### 711 · Know where it’s weak
+
+Repeat flows may add little for a product people buy only once in a long while. Furniture and electronics are examples raised in vendor commentary, not a rule for every brand in those categories. [E014] [E015] In that case, lean less on repeat messages and more on the site conversion check, referrals or add-ons.
+
+And if you have few customers or thin traffic, the numbers may be too small to tell you whether a change helped. Don’t turn a small, unclear result into a big claim.
+
+There’s another measure to keep on a different clock: whether more people are finding you by name.
+
+### 712 · Track recall quarterly
+
+Brand recall is a slower measure than an ad test, and I don't have a source for how long it takes, so watch it over quarters, not days. Once a quarter, note direct traffic, branded searches, returning-customer revenue share, and how many new customers say they found you by name. Review the pattern quarter to quarter. Don’t judge it on the same 30-day window as an ad test—or cut brand work based on that first month.
+
+Keep the fast store tests and the slower brand signals separate, so one short window doesn’t decide the whole story.
+
+### 713 · Choose your next move
+
+You can run this yourself with your Shopify data, ad-platform exports and a simple tracker. Or, if you want help, ask any provider: “Will you start with my repeat rate and blended CAC, split CAC by channel, and test against my own baseline?”
+
+The point isn’t to add a new campaign before you know what your current numbers say.
+
+### 714 · Grow from your base
+
+The stronger position is to make budget decisions with your own repeat rate and blended CAC in front of you. Then you can see whether your customers and site are doing more of the work—and decide how much ad spend you need.
+
+### 715 · CTA · comment keyword
+
+Comment **BASELINE** and we'll send you the Two Numbers Before Budget: Baseline and Test Tracker.
+// CTA pending: "Two Numbers Before Budget: Baseline and Test Tracker" isn't listed as ready to send by comment DM in the channel profile. Comment-to-DM delivery and the resource must both exist before this goes out.
+
+### 716 · More: Follow us
+
+For more on this, follow us.
+
+### 717 · Help: Book a GTM assessment call (link pending)
+
+Want help with it? Book a GTM assessment call, if it fits your situation. (Link pending.)
+
+## Hook options (Hook Builder, 5 routes; picked H5)
+
+- **H1 (pattern, interest, pickable=True)**: Indian D2C founders, you already run Meta ads, marketplace listings and a repeat-buyer base, and that base keeps revenue moving.
+Protecting that base is smart work, and your own last twelve months will show how much it can carry. Let's count.
+  - evidence: none; checks: context:PASS ; stakes:PASS ; curiosity:PASS ; connection:PASS ; coherence:PASS ; payoff:PASS ; subniche:PASS
+- **H2 (shift, FOMO, pickable=True)**: Indian D2C founders, social ad prices in India rose over the last year for every advertiser, so the buyers you already won are the next place to look before the budget grows.
+  - evidence: E001; checks: context:PASS ; stakes:PASS ; curiosity:PASS ; connection:PASS ; coherence:PASS ; payoff:PASS ; subniche:PASS
+- **H3 (case, case discovery, pickable=False)**: Indian D2C founders who want more sales without a bigger ad bill need a named brand to learn from, and I'm still searching for one that shows its repeat-buyer numbers. Here's how to check yours in the meantime.
+  - evidence: none; checks: context:PASS ; stakes:FAIL ; curiosity:PASS ; connection:PASS ; coherence:PASS ; payoff:PASS ; subniche:PASS
+- **H4 (mechanism, curiosity, pickable=True)**: Indian D2C founders, the cheapest order in your store may come from someone who already paid to win once, and some founders now say repeat buying matters as much as new customers.
+  - evidence: E006; checks: context:PASS ; stakes:PASS ; curiosity:PASS ; connection:PASS ; coherence:PASS ; payoff:PASS ; subniche:PASS
+- **H5 (day, existing behaviour, pickable=True)** PICKED: Indian D2C founders, when you open Meta Ads Manager to raise the budget, check one more number first: how many of last year's buyers came back without a new ad.
+  - evidence: none; checks: context:PASS ; stakes:PASS ; curiosity:PASS ; connection:PASS ; coherence:PASS ; payoff:PASS ; subniche:PASS
+
+Flags: Hook 3: the case route has no kept case, so it can't be picked. Never a stand-in.
+Length plan: 41 words (hook only counted), one part.
 
 ## Evidence register (research v2 items, as registered before any pruning)
 
@@ -209,8 +333,32 @@ How built on: We keep the founder's two numbers, their order (measure first, the
 - Formula "Repeat rate": removed because it carried a number or a target. Formulas are written without benchmarks.
 - Pro checklist: removed "Do they avoid guaranteeing sales or quoting vendor benchmarks as targets?" (a number, result, benchmark or promise with no kept source).
 
-## Where the run stopped now
-Hook Builder (desk struct) fails: "The Hook Builder's answer was cut off" on every try (4 calls so far, Haiku, output 4000 then 8000 tokens). No hooks, so no writer, review or final. See docs/build/v2-run-P10.md.
+## Review-gate results (Stability review, Haiku, 20 checks; run on the script above)
+
+PASS: checks 1-7, 13, 15, 19. REVISE: 8, 9, 10, 11, 12, 14, 16, 17, 18, 20. Nothing was revised afterwards (the run stopped), so these REVISE notes stand.
+
+| # | By | Verdict | Check | Line | Fix |
+|---|---|---|---|---|---|
+| 1 | editor | PASS | Hook first: one complete thought with context, stakes or FOMO, curiosity and connection; n |  |  |
+| 2 | code | PASS | The script opens on the hook you chose, word for word | Indian D2C founders, when you open Meta Ads Manager to raise the budget, check one more number first: how many of last y |  |
+| 3 | editor | PASS | The hook names the sub-niche, and the script pays off what it opened |  |  |
+| 4 | editor | PASS | Serves the target niche first: the hook, ICP, case and method are built for it. One light  |  |  |
+| 5 | editor | PASS | Audience questions are observed, or said as hypotheses |  |  |
+| 6 | editor | PASS | Agree before expand: their valid existing pattern is respected |  |  |
+| 7 | editor | PASS | Enough context for the next idea: each bridge explains the why, not filler |  |  |
+| 8 | editor | REVISE | Nested curiosity: the HOW is felt as a question before the method answers it | Start with your own site. In Shopify, look at the last 12 months and count all customers who ordered. | Add a question before it, such as "So how do you find your own repeat rate?", so the viewer wants the how before the method answers it. |
+| 9 | editor | REVISE | Gap → mechanism → method: each link is explained, not just asserted | More repeat orders can spread the cost of winning a customer over more sales, but only if your buyers have a reason to c | Add the why: a repeat order brings in revenue with no new acquisition cost, so the cost already paid to win that customer is spread over more sales (label it as our strategic conclusion). |
+| 10 | editor | REVISE | A real, named case: what they did, what happened, and what it can't prove (implementation  | For example, imagine a tea brand exports its customer list, filters for customers with two or more orders, and writes th | Add one line saying no verified Indian D2C case has been found yet for this move, so the examples are illustrations only and the real case is still to be sourced. |
+| 11 | code | REVISE | Every claim carries a kept evidence id, and the source proves what it is used for | And check what ad platforms report against what actually settled in your bank account each month. | Add the tag [E005] and say it is advice from a vendor, leaving out the unsourced 30–60% figure from the same piece. |
+| 12 | code | REVISE | No number, result or promise without a source id; no invented benchmark | If buyers do come back on a pattern, a reminder can be timed around their own buying rhythm—not a borrowed benchmark. | 3 lines carry a number or result with no source id. Cite a kept id or cut the number. |
+| 13 | editor | PASS | The method is complete: they can do it without buying anything |  |  |
+| 14 | editor | REVISE | Self-test with the platform's own metric names and a rule against their own baseline | Track repeat rate, blended CAC and returning-customer revenue share. Keep ad budget steady during the test. | Name where each number lives (Shopify Analytics for repeat and returning revenue, Meta and Google Ads for spend, bank deposits for settled revenue), and mark the exact Shopify report names as to verify. |
+| 15 | editor | PASS | Where it breaks: limits, failure signs and what to fix first; and every visual named in th |  |  |
+| 16 | editor | REVISE | Two paths: DIY, or help, with a checklist to judge any provider | Or, if you want help, ask any provider: “Will you start with my repeat rate and blended CAC, split CAC by channel, and t | Give the viewer the fuller provider checklist (category and reorder timing, bank reconciliation, WhatsApp and email opt-in), not one question. |
+| 17 | code | REVISE | CTA: comment keyword + a named resource (never "a secret"); pending until it's ready | Comment **BASELINE** and we'll send you the Two Numbers Before Budget: Baseline and Test Tracker. | Pending: the resource or comment-to-DM delivery isn't marked ready in the channel profile. Hold this CTA until both exist. |
+| 18 | editor | REVISE | The audience is the protagonist; no credentials or years on screen | Brand recall is a slower measure than an ad test, and I don't have a source for how long it takes, so watch it over quar | Drop the first-person confession and state the gap plainly: "Brand recall is a slower measure than an ad test. No verified source gives its timing yet, so watch it over quarters, not days." |
+| 19 | editor | PASS | Voice: ACOS unchanged, the founder's calibration and lines kept, plain American English, n |  |  |
+| 20 | code | REVISE | Optimism and length: they leave with a way forward; fully developed, and split into ~90s p | 1190 words, about 397s | Over 3 minutes: split it into parts of about 90 seconds, each with its own short hook. |
 
 ## Approved brief (kept by the founder gate)
 
@@ -287,24 +435,28 @@ How repeat buyers and brand recognition can add sales on their own, so revenue n
 - A broad touch for any online seller (second audience, for a future episode).
 
 
-## Cost per stage, updated
+## Cost per stage, final (ai_usage, episode OAS-802)
 
 | Stage | Calls | USD |
 |---|---|---|
 | pattern builder | 5 | 0.9629 |
 | research v2 round 1 | 1 | 0.0619 |
 | research v2 round 2 | 1 | 0.0506 |
+| hook builder | 5 | 0.0238 |
+| structure | 6 | 0.0233 |
 | newsroom | 2 | 0.0198 |
-| hook builder | 4 | 0.0172 |
 | research 1 hypotheses | 4 | 0.0165 |
-| structure | 4 | 0.0157 |
+| packaging (finalize) | 4 | 0.0115 |
+| stability review | 1 | 0.0051 |
 | research v2 extract 1 | 1 | 0.0034 |
 | research v2 extract 2 | 1 | 0.0028 |
 | counterargument scout | 1 | 0.0028 |
 | input planner | 1 | 0.0025 |
 | parallel finder | 1 | 0.0024 |
 | buyer scout | 1 | 0.0024 |
+| stability writer | 1 | 0.0022 |
 | brief writer | 1 | 0.0022 |
+| assets plan | 1 | 0.0021 |
 | case hunter | 1 | 0.0017 |
 | pain scout | 1 | 0.0016 |
 | draft → research 1 handoff | 1 | 0.0016 |
@@ -317,5 +469,6 @@ How repeat buyers and brand recognition can add sales on their own, so revenue n
 | what why how | 1 | 0.0006 |
 | research v2 follow-up | 1 | 0.0005 |
 | premise: assumptions | 1 | 0.0005 |
+| assets relevance | 1 | 0.0004 |
 
-Total OAS-802: **$1.1768** (pattern builder 5 calls $0.9630: four cut-off at 6000 tokens $0.7042 plus one success $0.2588 at 10,326 output tokens; hook builder 4 failed calls $0.0173).
+Total OAS-802: **$1.2122** (pattern builder 5 calls $0.9630 of which four cut-off calls $0.7042; research v2 $0.1193; review $0.0051; hooks 5 calls $0.0225; packaging 4 failed calls about $0.0115). The script itself cost $0.0022 (writer).
