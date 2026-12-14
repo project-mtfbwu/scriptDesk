@@ -7,21 +7,22 @@ const cues={
  'PGS-101':[/india|delhi/i,/advanced computer science/i,/oxford/i,/scholarship|funding/i,/decided|chose|applying|i applied/i,/eligib|deadline|consideration/i]
 }
 const count=(s,id)=>cues[id].filter(re=>re.test(s)).length
-export function rank(id,urls,exclude){
+export function rank(id,urls,exclude,explore=false){
  const unique=new Map()
  for(const u of urls){
   try{
    const url=canonical(u),{hostname,pathname,search}=new URL(url)
-   if(search||exclude.has(url)||unique.has(url)||/\.pdf$|\/download$|https?:/i.test(pathname))continue
+   if(search||exclude.has(url)||unique.has(url)||(!explore&&/\.pdf$/i.test(pathname))||/\/download$|https?:/i.test(pathname))continue
    const bonus=/case-stud|\/news\/|\/posts\/|portfolio|scholarship/.test(pathname)?2:0
    unique.set(url,{url,hostname,score:count(url.replaceAll('-',' '),id)*3+bonus})
   }catch{}
  }
  const hosts=new Map()
+ let reserved=0
  return [...unique.values()].sort((a,b)=>b.score-a.score).filter(x=>{
   const n=hosts.get(x.hostname)||0
   hosts.set(x.hostname,n+1)
-  return n<2&&x.score>0
+  return n<2&&(x.score>0||explore&&reserved++<2)
  }).slice(0,10)
 }
 export function windowFor(id,text){
@@ -33,8 +34,8 @@ export function windowFor(id,text){
  }
  return best
 }
-export async function discover(id,urls,exclude,read=openPage){
- const rows=rank(id,urls,exclude),seen=new Set()
+export async function discover(id,urls,exclude,read=openPage,explore=false){
+ const rows=rank(id,urls,exclude,explore),seen=new Set()
  for(let i=0;i<rows.length;i+=3){
   await Promise.all(rows.slice(i,i+3).map(async row=>{
    try{

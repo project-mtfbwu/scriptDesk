@@ -1,0 +1,119 @@
+{
+  "OAS-109": {
+    "role": "A showroom operator deciding whether to pay for a mobile redesign. The buyer needs a reliable delivered price and handover point. Test this hypothesis against the cart lookup observation.",
+    "criteria": [
+      "named furniture retailer",
+      "mobile-only result",
+      "identical delivery wording moved above price alone",
+      "completed orders"
+    ],
+    "queries": [
+      "furniture store \"delivery information\" mobile A/B test placement product page price purchases furniture CRO case study",
+      "\"delivery\" \"A/B test\" furniture delivery estimate conversion \"product page\" furniture delivery shipping CRO tests -sofas"
+    ],
+    "cases": [
+      [
+        "Flex Commerce",
+        "https://flexcommerce.co.uk/articles/uk-furniture-brand-doubled-revenue",
+        [],
+        [
+          "moving it above the fold increased add-to-cart rate by 22%"
+        ],
+        "An agency reports more cart adds at an unnamed furniture retailer. Above the fold does not specify above price. No isolated mobile order result.",
+        "Track cart lookups separately. A shopper who finds the answer earlier may skip the cart."
+      ],
+      [
+        "Best Heating",
+        "https://www.fabric-analytics.com/case-study/best-heating-cro",
+        [
+          "completed orders"
+        ],
+        [
+          "Three interconnected changes",
+          "all desktop and mobile traffic",
+          "14,217 sessions and variation 1 received 14,135 sessions",
+          "8 days", "+9.06% uplift in transactions"
+        ],
+        "Fabric reports a combined-device transaction gain over eight days for radiators. The colour selector, delivery wording and badge changed together. No arm-level order counts.",
+        "Choose two finishes with different lead times. If the fast badge survives the slower selection, fix that conflict before testing placement."
+      ]
+    ]
+  },
+  "OAS-801": {
+    "role": "An Amazon.in seller deciding whether to pay for photography. A shopper needs to know if the product fits. Scale confusion was observed outside Amazon, transfer is hypothetical.",
+    "criteria": [
+      "named brand",
+      "Amazon.in",
+      "one secondary size image alone",
+      "sales measured"
+    ],
+    "queries": [
+      "\"Amazon.in\" \"secondary image\" A/B test size infographic sales conversion Indian brand case study",
+      "Amazon Manage your experiments size infographic secondary image A/B test sales brand case study results"
+    ],
+    "cases": [
+      [
+        "HelixBoost",
+        "https://helixboost.com/amazon-image-ab-test/",
+        [
+          "sales measured"
+        ],
+        [
+          "Amazon US",
+          "I changed the gallery",
+          "18,948 19,005",
+          "22 26",
+          "57% probability that version B is better"
+        ],
+        "US seller report, whole gallery, eight weeks. Weak evidence. The tested brand is undisclosed.",
+        "Compare 22/18,948 with 26/19,005. That is about 1.16 versus 1.37 units per thousand visitors. This US comparison cannot estimate an Indian seller’s return. Use local retained orders and actual contribution after returns."
+      ],
+      [
+        "Onkata Hardware",
+        "https://m.media-amazon.com/images/G/01/sell/pdf/AMZ_CaseStudy_Onkata_04a.pdf",
+        [
+          "named brand"
+        ],
+        [
+          "AccuTec",
+          "primary listing image",
+          "several experiments",
+          "multipack sales"
+        ],
+        "Amazon describes a primary package graphic and multiple experiments. Annual sales mix in multipacks. No isolated secondary size result.",
+        "Ask what is included separately from whether it fits. A package photo can leave either question open."
+      ]
+    ]
+  },
+  "PGS-101": {
+    "role": "A prospective applicant in India deciding whether to keep a funded route open. Hypothesis: an email or a course receipt can be mistaken for funding confirmation. One public forum question cannot establish prevalence.",
+    "criteria": [
+      "named applicant",
+      "Indian applicant confirmed",
+      "Oxford MSc Advanced Computer Science",
+      "official course and award pages informed decision"
+    ],
+    "queries": [
+      "\"MSc in Advanced Computer Science\" \"Oxford\" Indian \"I\" scholarship applied blog funding India Clarendon decision",
+      "\"Nikhil Khatri\" Oxford graduate scholarship funding computer science application India blog",
+      "\"Ipshita Chatterjee\" Oxford \"apply\" funding MSc scholarship how application blog"
+    ],
+    "cases": [
+      [
+        "Nikhil Khatri",
+        "https://www.linkedin.com/posts/khatri-nikhil_oxford-activity-6841244302195224576-6b2D",
+        [
+          "named applicant",
+          "Oxford MSc Advanced Computer Science"
+        ],
+        [
+          "Nikhil Khatri",
+          "MSc in Advanced Computer Science program",
+          "scholarship from the Oxford and Cambridge Society of India"
+        ],
+        "Historical self-report of support. Does not establish nationality, selection reasoning, or use of either page. Different scholarship.",
+        "Ask which dated page changed the decision before applying. Keep the approved worked example pending that evidence."
+      ]
+    ]
+  }
+}

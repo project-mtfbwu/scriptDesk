@@ -1,0 +1,797 @@
+[
+  {
+    "episode": "OAS-109",
+    "decisionHash": "a193acc52036ff12c011f6af24c6132976e4b5610b1e889a8021e0bad6ad8dd1",
+    "checked": "2026-12-14T16:53:44.377Z",
+    "cases": [
+      {
+        "name": "Flex Commerce",
+        "url": "https://flexcommerce.co.uk/articles/uk-furniture-brand-doubled-revenue",
+        "missing": [
+          "named furniture retailer",
+          "mobile-only result",
+          "identical delivery wording moved above price alone",
+          "completed orders"
+        ],
+        "status": "related",
+        "matched": [],
+        "anchors": [
+          "moving it above the fold increased add-to-cart rate by 22%"
+        ],
+        "offsets": [
+          1547
+        ],
+        "digest": "b92a53c21cfe7fbcdaec61d660f12b497aad75ee3acd5ab40636ea0a3b2a62f6",
+        "limit": "An agency reports more cart adds at an unnamed furniture retailer. Above the fold does not specify above price. No isolated mobile order result.",
+        "lesson": "Track cart lookups separately. A shopper who finds the answer earlier may skip the cart."
+      },
+      {
+        "name": "Best Heating",
+        "url": "https://www.fabric-analytics.com/case-study/best-heating-cro",
+        "missing": [
+          "named furniture retailer",
+          "mobile-only result",
+          "identical delivery wording moved above price alone"
+        ],
+        "status": "related",
+        "matched": [
+          "completed orders"
+        ],
+        "anchors": [
+          "Three interconnected changes",
+          "all desktop and mobile traffic",
+          "14,217 sessions and variation 1 received 14,135 sessions",
+          "+9.06% uplift in transactions"
+        ],
+        "offsets": [
+          3506,
+          4789,
+          4950,
+          5239
+        ],
+        "digest": "719eeb8999d6767f8fd7a4d59219e122097b59e79abffed08f2b09857326b3e0",
+        "limit": "Fabric reports a combined-device transaction gain over eight days for radiators. The colour selector, delivery wording and badge changed together. No arm-level order counts.",
+        "lesson": "Choose two finishes with different lead times. If the fast badge survives the slower selection, fix that conflict before testing placement."
+      }
+    ],
+    "role": "A showroom operator deciding whether to pay for a mobile redesign. The buyer needs a reliable delivered price and handover point. Test this hypothesis against the cart lookup observation.",
+    "queries": [
+      "furniture store \"delivery information\" mobile A/B test placement product page price purchases furniture CRO case study",
+      "\"delivery\" \"A/B test\" furniture delivery estimate conversion \"product page\" furniture delivery shipping CRO tests -sofas"
+    ],
+    "metric": {
+      "name": "Completed-order rate",
+      "numerator": "Eligible mobile visitors with a completed order",
+      "denominator": "Unique eligible mobile visitors assigned to that version",
+      "source": "Experiment assignment log joined to completed orders by visitor ID. Confirm the order window before launch.",
+      "baseline": "Current location versus identical copy above price. Use the same attribution window and one assignment per visitor.",
+      "diagnostic": "Attempts with both the total and handover point correct divided by all attempts. Record cart lookups separately.",
+      "guardrail": "Cancellation rate per order and contribution per assigned visitor after delivery, refunds and rollout cost.",
+      "rule": "Keep the original if the fixed-horizon result is inconclusive or incremental contribution is nonpositive. If dispatch disagrees with the displayed promise, fix accuracy first."
+    },
+    "sourceNext": "Ask a furniture retailer for a mobile-only test with the same wording, fee and inventory in both arms. Require visitor and completed-order counts by arm, assignment method, dates and cancellation follow-up.",
+    "counter": "If shoppers already quote the right total and handover point, stop. Check other purchase barriers before changing the page.",
+    "approved": false,
+    "revision": "01b134d157bffcf68d14b8289aa4ad79ea1f6494f37b7b178ea7bb4b9405bf27",
+    "score": 2.65,
+    "criticalFlags": [
+      "The 13,809 per arm and 70-day figures are presented as definitive guardrail numbers without shown computation output.",
+      "Convertica's 'mobile not significant' result is cited as evidence without establishing it concerns delivery placement."
+    ],
+    "full": false,
+    "reviewers": [
+      {
+        "scores": [
+          [
+            4,
+            "Claims are qualified and tied to supplied quotes; no exact outcome is asserted."
+          ],
+          [
+            3,
+            "Searches use primary, source-switching, and challenge tactics, but find no matching case."
+          ],
+          [
+            3,
+            "Baymard observations and IKEA terms are relevant; agency results are indirect and confounded."
+          ],
+          [
+            1,
+            "A showroom decision-maker is only a hypothesis; no visible evidence establishes buyer desire."
+          ],
+          [
+            3,
+            "The trace shows distinct search tactics and follow-up leads, but limited documented pivots."
+          ],
+          [
+            4,
+            "Separating cart lookups from completed orders is a useful, decision-relevant distinction."
+          ],
+          [
+            4,
+            "The inconclusive mobile result and combined-change cases are appropriately treated as limits."
+          ],
+          [
+            4,
+            "The proposal specifies measurement, guardrails, and a fallback, though it remains unvalidated."
+          ],
+          [
+            3,
+            "Discovery cost is very low, but the yield is adjacent evidence, not an exact case; follow-up cost is unmetered."
+          ]
+        ],
+        "critical": [],
+        "exact": false,
+        "next": "Seek a named furniture retailer’s mobile-only experiment with identical delivery wording and arm-level assignment, completed-order, and cancellation data.",
+        "total": 3.2
+      },
+      {
+        "scores": [
+          [
+            2,
+            "Mostly grounded in quotes, but the 13,809-per-arm and 70-day figures are asserted as an example without a verified calculation trace, and the Convertica mobile result is misapplied to placement."
+          ],
+          [
+            2,
+            "Searches covered primary, switched and challenge tactics, yet no named furniture retailer with a mobile-only delivery-above-price test was found and only two related cases surfaced."
+          ],
+          [
+            2,
+            "Baymard and IKEA sources are credible and fit the intervention, but the Convertica and agency case studies are weak, unnamed, or bundled with other changes."
+          ],
+          [
+            2,
+            "Audience is only hypothesized from the proposal; no visible decision-maker evidence beyond a showroom operator framing, and buyer desire rests on one usability observation."
+          ],
+          [
+            2,
+            "Recursion shows three search rounds with challenge queries and related-case follow-ups, but no iteration on the failed primary match beyond adding manual searches."
+          ],
+          [
+            2,
+            "The proposal's fixed-horizon, randomized-identical-copy design and separate cart-lookup tracking are useful, though largely a standard A/B template applied to this context."
+          ],
+          [
+            2,
+            "Counterevidence is noted (cart adds vs. lost sales, Fabric's combined-device confound, inconclusive mobile result), but no source directly contradicts the core hypothesis."
+          ],
+          [
+            3,
+            "The measurement plan, stop rule, and diagnostic split give a concrete, decision-linked path; the next-evidence ask is specific and actionable."
+          ],
+          [
+            3,
+            "Discovery spend of about $0.035 yielded five passages and three related cases at modest cost, though no exact match was found and manual searches were unmetered."
+          ]
+        ],
+        "critical": [
+          "The 13,809 per arm and 70-day figures are presented as definitive guardrail numbers without shown computation output.",
+          "Convertica's 'mobile not significant' result is cited as evidence without establishing it concerns delivery placement."
+        ],
+        "exact": false,
+        "next": "A named furniture retailer's mobile-only experiment with identical delivery wording above price, reporting visitor and completed-order counts by arm, assignment method, dates and cancellation follow-up.",
+        "total": 2.1
+      }
+    ],
+    "inputHash": "93ececd08566cdd67095401d1c86567b20b036273fb063a2e2b7085491b67708",
+    "usage": [
+      [
+        "openai",
+        "gpt-6-luna",
+        1850,
+        1223
+      ],
+      [
+        "anthropic",
+        "claude-haiku-5.5",
+        3179,
+        696
+      ]
+    ],
+    "meter": [
+      [
+        "2026-12-14T16:54:06.135Z",
+        "openai/gpt-6-luna",
+        1850,
+        1223,
+        0.000842675,
+        200
+      ],
+      [
+        "2026-12-14T16:54:06.000Z",
+        "anthropic/claude-haiku-5.5",
+        3179,
+        696,
+        0.0006659,
+        200
+      ],
+      [
+        "2026-12-14T16:55:42.730Z",
+        "openai/gpt-6-luna",
+        12899,
+        859,
+        0.0118292,
+        200
+      ]
+    ],
+    "followup": {
+      "queries": [
+        "furniture retailer \"delivery information\" \"order completion\" mobile test price",
+        "\"delivery\" \"price\" \"order completion\" furniture mobile A/B test retailer"
+      ],
+      "links": [
+        {
+          "url": "https://www.vendry.io/case-study/sofasofa-lifts-conversion-rate-85-with-a-tailored-basket-page-278992",
+          "status": "unreadable"
+        },
+        {
+          "url": "https://salience.co.uk/project/growing-conversion-rate-fourfold-with-mobile-first-product-pages",
+          "status": "unreadable"
+        },
+        {
+          "url": "https://www.abtasty.com/resources/case-study-ashley-home-furniture/",
+          "status": "unreadable"
+        },
+        {
+          "url": "https://www.dispatchtrack.com/case-studies/morris-furniture.pdf",
+          "status": "unreadable"
+        },
+        {
+          "url": "https://www.casestudies.com/company/tangiblee/case-study/how-apt2bcom-mitigates-risk-for-online-furniture-shoppers",
+          "status": "unreadable"
+        },
+        {
+          "url": "https://mrmansouri.ir/case-studies/delivery-description-case-study/",
+          "status": "lead",
+          "hash": "bf19554ead771bdd2e124dea1f247138777629ab881ea7ceb01c888ee32ef580"
+        },
+        {
+          "url": "https://vertexhq.dev/case-studies/furniture-retailer-cro/",
+          "status": "lead",
+          "hash": "deaa6ef2102584c5052c77a1b4669117dfd4d5e17f65a17cdf8870dd02770afe"
+        },
+        {
+          "url": "https://liftarchive.com/tests/checkout/",
+          "status": "lead",
+          "hash": "12d0c7ed6862250787cc0a829aaf4f3c9729b713fcfe4e362992c6ac4602c1e3"
+        },
+        {
+          "url": "https://spacemonline.com/case-studies/how-a-2m-home-goods-retailer-cut-ad-spend-by-35-while-growing-revenue-67/",
+          "status": "lead",
+          "hash": "c8ed44d8b722b210080dbd7cbf6d9f4943be9628f41f53b3b4b80b876b681a65"
+        },
+        {
+          "url": "https://www.abtasty.com/wp-content/uploads/2024/02/Case-Study-Ashley-EN.pdf",
+          "status": "unreadable"
+        }
+      ]
+    }
+  },
+  {
+    "episode": "OAS-801",
+    "decisionHash": "9843021ce1a05d4b9c2ac4ad26dd1cab64d5c860c11cca8ba383540390227f02",
+    "checked": "2026-12-14T16:53:45.135Z",
+    "cases": [
+      {
+        "name": "HelixBoost",
+        "url": "https://helixboost.com/amazon-image-ab-test/",
+        "missing": [
+          "named brand",
+          "Amazon.in",
+          "one secondary size image alone"
+        ],
+        "status": "related",
+        "matched": [
+          "sales measured"
+        ],
+        "anchors": [
+          "Amazon US",
+          "I changed the gallery",
+          "18,948 19,005",
+          "22 26",
+          "57% probability that version B is better"
+        ],
+        "offsets": [
+          726,
+          1737,
+          2432,
+          2461,
+          2646
+        ],
+        "digest": "ba2535fe4dde0e6596d094442aaa79ffd30d26b212ebdd554c0dacc6d0038a9e",
+        "limit": "US seller report, whole gallery, eight weeks. Weak evidence. The tested brand is undisclosed.",
+        "lesson": "Compare 22/18,948 with 26/19,005. That is about 1.16 versus 1.37 units per thousand visitors. Four extra units cannot justify an India photoshoot."
+      },
+      {
+        "name": "Onkata Hardware",
+        "url": "https://m.media-amazon.com/images/G/01/sell/pdf/AMZ_CaseStudy_Onkata_04a.pdf",
+        "missing": [
+          "Amazon.in",
+          "one secondary size image alone",
+          "sales measured"
+        ],
+        "status": "related",
+        "matched": [
+          "named brand"
+        ],
+        "anchors": [
+          "AccuTec",
+          "primary listing image",
+          "several experiments",
+          "multipack sales"
+        ],
+        "offsets": [
+          1989,
+          3791,
+          3832,
+          4971
+        ],
+        "digest": "d4cb033f661e4170affc5b7baed910f6ad1ed8d6e4300f793203fad5e18d996b",
+        "limit": "Amazon describes a primary package graphic and multiple experiments. Annual sales mix in multipacks. No isolated secondary size result.",
+        "lesson": "Ask what is included separately from whether it fits. A package photo can leave either question open."
+      }
+    ],
+    "role": "An Amazon.in seller deciding whether to pay for photography. A shopper needs to know if the product fits. Scale confusion was observed outside Amazon, transfer is hypothetical.",
+    "queries": [
+      "\"Amazon.in\" \"secondary image\" A/B test size infographic sales conversion Indian brand case study",
+      "Amazon Manage your experiments size infographic secondary image A/B test sales brand case study results"
+    ],
+    "metric": {
+      "name": "Units per unique visitor",
+      "numerator": "Units sold for the tested listing in each assigned version",
+      "denominator": "Unique visitors in that version as defined by the experiment report",
+      "source": "Use the eligible listing’s own experiment results. Confirm available metrics in the India account before launch. The US guide is a reference only.",
+      "baseline": "Original image versus one new supporting image. Hold price, title and stock stable through the platform’s prescribed run.",
+      "diagnostic": "Both fit judgments correct per participant. Also count incorrect yes answers on the opening that is too narrow.",
+      "guardrail": "Returns per unit after the same return window and contribution after photography and return costs.",
+      "rule": "Reject a mock if false fits increase. Without a reliable sales test report comprehension only. Keep the original if the gain fails to cover costs."
+    },
+    "sourceNext": "Seek a seller-approved Amazon.in experiment export for a named ASIN. Require an image-only change, original and revised images, visitor counts, units and return-window data. Confirm the marketplace, stock and price.",
+    "counter": "If both answers are correct on the existing listing, the buyer’s problem may lie elsewhere. Check variant confusion before commissioning a shoot.",
+    "approved": false,
+    "revision": "f5965a4717793e532d97a54b5c110ffe9598e9728cb13552bd4e3bcfdb436894",
+    "score": 2.825,
+    "criticalFlags": [
+      "The HelixBoost lesson says four extra units cannot justify an India photoshoot, but no production cost or unit contribution is supplied to support that conclusion.",
+      "Amazon India suggests size charts in secondary images (sourced only to guidance, presented as platform recommendation; acceptable only as guidance)",
+      "Burke Decor participant observation is cited as evidence of scale confusion on Amazon-style listings; it is outside Amazon and transfer is unverified",
+      "Break-even figure (six extra retained orders for ₹3,000 at ₹500 net contribution) is arithmetic-correct but depends on unverified cost inputs"
+    ],
+    "full": false,
+    "reviewers": [
+      {
+        "scores": [
+          [
+            4,
+            "Quoted sources support the limited claims; the sample-size and duration examples are internally consistent."
+          ],
+          [
+            3,
+            "Searches used several query angles and source switches, but no matching case emerged."
+          ],
+          [
+            3,
+            "Amazon guidance and a usability observation fit the proposal, but neither validates sales impact in India."
+          ],
+          [
+            1,
+            "The seller decision maker and shopper need are hypothesized, not evidenced by visible audience statements."
+          ],
+          [
+            3,
+            "The trace shows primary, source-switching, and challenge searches, though follow-up searches were unmetered."
+          ],
+          [
+            4,
+            "Separating fit comprehension from scale judgment yields a useful diagnostic for choosing an image intervention."
+          ],
+          [
+            3,
+            "The response notes transfer limits and alternative causes, but provides no direct contrary sales evidence."
+          ],
+          [
+            4,
+            "The protocol, guardrails, and decision rules are concrete, with appropriate caveats about platform metrics."
+          ],
+          [
+            3,
+            "Discovery was inexpensive and quick, with useful near matches, but no exact case; some follow-up cost is unmetered."
+          ]
+        ],
+        "critical": [
+          "The HelixBoost lesson says four extra units cannot justify an India photoshoot, but no production cost or unit contribution is supplied to support that conclusion."
+        ],
+        "exact": false,
+        "next": "Seek a seller-approved Amazon.in experiment export for a named ASIN showing an isolated secondary size-image change, assigned visitors, sales, and return-window outcomes.",
+        "total": 3.15
+      },
+      {
+        "scores": [
+          [
+            2,
+            "Only one usability quote from a non-Amazon site; Amazon claims are generic guidance, and no measured secondary-size-image case for an Amazon India brand was found."
+          ],
+          [
+            2,
+            "Three passages plus three query tactics; the closest matches are a US report and a multipack case study, neither matching the primary question."
+          ],
+          [
+            3,
+            "Amazon's own pages are credible for platform features but only guidance-level for the intervention; Burke Decor is a usability study, appropriately limited."
+          ],
+          [
+            2,
+            "Audience is a plausible seller deciding on photography spend, but no visible decision-maker or stated desire is evidenced; transfer from non-Amazon observation is hypothetical."
+          ],
+          [
+            3,
+            "Search traces show a primary query, a source-switch, and a challenge query, plus manual follow-ups, though the switch and challenge queries did not converge on a match."
+          ],
+          [
+            3,
+            "The proposed mock-test and break-even framing is practical and decision-relevant, though largely the author's own design rather than sourced insight."
+          ],
+          [
+            3,
+            "Limitations are explicitly stated for each source and the lack of an exact case is acknowledged, but no direct counterevidence to the intervention was sought."
+          ],
+          [
+            3,
+            "The stepwise guardrails (skip shoot if original clear, reject mock if false fits rise, freeze price/stock) are concrete and tied to decisions."
+          ],
+          [
+            3,
+            "Discovery cost of $0.034 over 36 seconds for three query groups is efficient, yielding two related but non-matching cases."
+          ]
+        ],
+        "critical": [
+          "Amazon India suggests size charts in secondary images (sourced only to guidance, presented as platform recommendation; acceptable only as guidance)",
+          "Burke Decor participant observation is cited as evidence of scale confusion on Amazon-style listings; it is outside Amazon and transfer is unverified",
+          "Break-even figure (six extra retained orders for ₹3,000 at ₹500 net contribution) is arithmetic-correct but depends on unverified cost inputs"
+        ],
+        "exact": false,
+        "next": "A seller-approved Amazon.in experiment export for a named ASIN showing an isolated secondary size image change with original and revised images, visitor counts, units, and return data.",
+        "total": 2.5
+      }
+    ],
+    "inputHash": "5303c5be6df3720035bbd1d01e79e957f70f5b0efd6e38010b601cf38fdd35bc",
+    "usage": [
+      [
+        "openai",
+        "gpt-6-luna",
+        1686,
+        1496
+      ],
+      [
+        "anthropic",
+        "claude-haiku-5.5",
+        2891,
+        713
+      ]
+    ],
+    "meter": [
+      [
+        "2026-12-14T16:54:21.947Z",
+        "openai/gpt-6-luna",
+        1686,
+        1496,
+        0.000958675,
+        200
+      ],
+      [
+        "2026-12-14T16:54:11.602Z",
+        "anthropic/claude-haiku-5.5",
+        2891,
+        713,
+        0.0006456,
+        200
+      ],
+      [
+        "2026-12-14T16:56:02.016Z",
+        "openai/gpt-6-luna",
+        13147,
+        446,
+        0.01115137,
+        200
+      ]
+    ],
+    "followup": {
+      "queries": [
+        "Amazon India brand \"secondary image\" A/B test sales image",
+        "\"Amazon.in\" \"Manage Your Experiments\" case study image sales brand"
+      ],
+      "links": [
+        {
+          "url": "https://www.horisonmarketing.com/case-studies/main-image-experiment",
+          "status": "lead",
+          "hash": "7c4e578e8f5b9d596bba555fa8c590340c6c5825bb7712958b57b87c9cf9b9af"
+        },
+        {
+          "url": "https://blog.kimiinc.com/test-new-main-image-amazon-manage-your-experiments",
+          "status": "lead",
+          "hash": "73389f84b067f176e517bb03db713365929cfe0eae9bf9689ce3b312ad067567"
+        },
+        {
+          "url": "https://www.reddit.com/r/AmazonFBA/comments/1yfjv9n/swapped_the_secondary_images_on_4_listings_for_ai/",
+          "status": "unreadable"
+        },
+        {
+          "url": "https://www.reddit.com/r/AmazonFBA/comments/1y3j11a/amazon_keeps_moving_my_dimensions_image_to_slot_2/",
+          "status": "unreadable"
+        },
+        {
+          "url": "https://scallence.com/case-studies/berenti-main-image-rebuild/",
+          "status": "lead",
+          "hash": "ff19dd6893901062606adc6b47b4295233b4287ce3705511af484a8af7f94825"
+        },
+        {
+          "url": "https://www.amzonestep.com/blog/how-amz-one-step-grew-sales-by-53-in-60-days/amp/",
+          "status": "unreadable"
+        },
+        {
+          "url": "https://sophiesociety.com/blog/amazon-main-image-changed/",
+          "status": "lead",
+          "hash": "712743dadb484a551faa09e8da3c1a13e3723a66c527ca1e5897aa8553cc501f"
+        },
+        {
+          "url": "https://sellervine.com/blog/amazon-manage-your-experiments-guide/",
+          "status": "lead",
+          "hash": "c81f306d523f9044cfb92040f5af8fb0714619f510faa9fe2d757e42a990ae8d"
+        },
+        {
+          "url": "https://www.growthnaavik.com/blog/amazon-marketing/amazon-product-images-not-converting/",
+          "status": "lead",
+          "hash": "45426236e449f38bc67e3cf265a6d7e485cd8d394610e138ba45f4fc88032492"
+        },
+        {
+          "url": "https://sellercentral.amazon.in/seller-forums/discussions/t/ed89cef9-940d-4eb6-86f0-91befe2ae43a",
+          "status": "lead",
+          "hash": "e0bec27a72fb755d80ab622a4d37b71a0345cda3c9f24c1eb8ce2abe32d68208"
+        }
+      ]
+    }
+  },
+  {
+    "episode": "PGS-101",
+    "decisionHash": "fd0c2cd56b5494efa0016b2fc749a25e1da25dd2e1703c6568b662b24703c61d",
+    "checked": "2026-12-14T16:53:44.867Z",
+    "cases": [
+      {
+        "name": "Nikhil Khatri",
+        "url": "https://www.linkedin.com/posts/khatri-nikhil_oxford-activity-6841244302195224576-6b2D",
+        "missing": [
+          "Indian applicant confirmed",
+          "official course and award pages informed decision"
+        ],
+        "status": "related",
+        "matched": [
+          "named applicant",
+          "Oxford MSc Advanced Computer Science"
+        ],
+        "anchors": [
+          "Nikhil Khatri",
+          "MSc in Advanced Computer Science program",
+          "scholarship from the Oxford and Cambridge Society of India"
+        ],
+        "offsets": [
+          10,
+          316,
+          648
+        ],
+        "digest": "f6328589617c330f77af196ac9f67c7b52f952ff5723559e7eac19c468696289",
+        "limit": "Historical self-report of support. Does not establish nationality, selection reasoning, or use of either page. Different scholarship.",
+        "lesson": "Ask which dated page changed the decision before applying. Keep the approved worked example pending that evidence."
+      }
+    ],
+    "role": "A prospective applicant in India deciding whether to keep a funded route open. Hypothesis: an email or a course receipt can be mistaken for funding confirmation. One public forum question cannot establish prevalence.",
+    "queries": [
+      "\"MSc in Advanced Computer Science\" \"Oxford\" Indian \"I\" scholarship applied blog funding India Clarendon decision",
+      "\"Nikhil Khatri\" Oxford graduate scholarship funding computer science application India blog",
+      "\"Ipshita Chatterjee\" Oxford \"apply\" funding MSc scholarship how application blog"
+    ],
+    "metric": {
+      "name": "Open funding requirements",
+      "numerator": "Required steps without submission proof or written clearance",
+      "denominator": "Track as a count per award. List total applicable steps alongside it and flag unknown requirements separately.",
+      "source": "Course and award terms, applicant portal, dated receipts and written correspondence. Use redacted records only.",
+      "baseline": "Snapshot every award at course submission, then check again after each request and before the relevant deadline.",
+      "diagnostic": "Count pending forms and unresolved eligibility questions separately from funding awarded.",
+      "guardrail": "First-payment gap equals amount due minus usable funds by that date, floored at zero. An invitation contributes nothing.",
+      "rule": "Resolve every open or unknown requirement. If the cash gap remains positive, confirm a deferral or preserve a fallback before any nonrefundable commitment."
+    },
+    "sourceNext": "Verify all three official pages for the exact intake. Separately seek a permissioned applicant account with a dated decision and the pages used. An award announcement cannot establish why the applicant applied.",
+    "counter": "A submitted form receipt or written confirmation that no action applies closes that step. Silence does not establish an award.",
+    "approved": false,
+    "revision": "dbf75ff590b8a48bfebd62220e56acb81b1c12ac890704bbdf8423d35449ca81",
+    "score": 2.525,
+    "criticalFlags": [
+      "Optiver eligibility for India and MSc Advanced Computer Science is consequential but supported only by a check note, not a quoted passage.",
+      "Clarendon consideration is said to be 'timely' and requires no extra form, implying automatic award consideration without verified terms beyond the quoted line.",
+      "Claim that checking the funding box and receiving an additional request confirms the proposed route for India-based applicants is not verified against applicant-specific criteria.",
+      "Example figures (£4,000 due, £2,500 usable) and the statement that a deferral or fallback should precede deposit commitment are hypothetical but presented as decision guidance.",
+      "Assertion that Oxford's course lists India as eligible for Optiver is claimed as checked on 14 Dec 2026 without a retrieved passage supporting that eligibility list."
+    ],
+    "full": false,
+    "reviewers": [
+      {
+        "scores": [
+          [
+            4,
+            "Official-page excerpts support the main deadline and application-step claims, with limits noted; the Optiver eligibility-list detail is not quoted."
+          ],
+          [
+            3,
+            "Searches use targeted, switched-source, and challenge tactics, but find no exact matching applicant case."
+          ],
+          [
+            4,
+            "Official Oxford pages fit the procedural guidance; they cannot establish an applicant’s decision process."
+          ],
+          [
+            2,
+            "A prospective applicant and decision are identified, but no visible evidence establishes an actual decision-maker’s desire."
+          ],
+          [
+            3,
+            "The trace shows source switching and challenge searches, but little documented follow-up from specific findings."
+          ],
+          [
+            3,
+            "The open-task and usable-cash distinction is practical, though its originality or user value is untested."
+          ],
+          [
+            3,
+            "The related profile’s limits and different scholarship are acknowledged; no substantive contrary findings are documented."
+          ],
+          [
+            4,
+            "The proposal gives concrete checks, closure criteria, and a funding-gap fallback, with rechecking advised."
+          ],
+          [
+            3,
+            "Discovery cost and time are low, but the exact-case yield is absent and later search costs are unmetered."
+          ]
+        ],
+        "critical": [
+          "Optiver eligibility for India and MSc Advanced Computer Science is consequential but supported only by a check note, not a quoted passage."
+        ],
+        "exact": false,
+        "next": "Seek a permissioned account from a named Indian applicant documenting their application decision and the dated official course and scholarship pages they used.",
+        "total": 3.3
+      },
+      {
+        "scores": [
+          [
+            2,
+            "Official Oxford passages support deadline, Clarendon no-form and Optiver tick-box claims, but the India/eligibility manual checks and the example gap are unsourced to a verified decision; no award-outcome verification."
+          ],
+          [
+            1,
+            "Searches mostly targeted one applicant lead and generic blogs; little breadth across applicant accounts or the Oxford funding office."
+          ],
+          [
+            3,
+            "Oxford official pages are highly credible and fit the intervention, but single-source per claim and no independent corroboration."
+          ],
+          [
+            1,
+            "Audience is a hypothetical prospective applicant; no visible decision-maker or desire evidence beyond a single forum question."
+          ],
+          [
+            1,
+            "Searches show limited recursion: a primary query, a source switch, and a challenge query, but no follow-up on the Related applicant lead beyond noting it."
+          ],
+          [
+            2,
+            "The 'receipt is not funding' and cash-gap guardrail is a useful framing, but largely generic budgeting logic applied to Oxford."
+          ],
+          [
+            1,
+            "Limitations are noted (self-report, different scholarship), but no contrary evidence on whether Clarendon consideration reliably leads to awards."
+          ],
+          [
+            3,
+            "Actions are concrete (save receipt by noon UK, ask in writing, check spam) and would change a decision, though the gap-measurement plan is heavy for a single applicant."
+          ],
+          [
+            2,
+            "About $0.03 discovery cost is cheap, but yield is one related lead that does not match the primary question and no exact case."
+          ]
+        ],
+        "critical": [
+          "Clarendon consideration is said to be 'timely' and requires no extra form, implying automatic award consideration without verified terms beyond the quoted line.",
+          "Claim that checking the funding box and receiving an additional request confirms the proposed route for India-based applicants is not verified against applicant-specific criteria.",
+          "Example figures (£4,000 due, £2,500 usable) and the statement that a deferral or fallback should precede deposit commitment are hypothetical but presented as decision guidance.",
+          "Assertion that Oxford's course lists India as eligible for Optiver is claimed as checked on 14 Dec 2026 without a retrieved passage supporting that eligibility list."
+        ],
+        "exact": false,
+        "next": "A permissioned, dated account from an Indian applicant who used these exact Oxford course and Optiver/Clarendon pages to decide whether to apply, plus the current Optiver eligibility page text confirming India and female/residence criteria.",
+        "total": 1.75
+      }
+    ],
+    "inputHash": "5d6184b32dd3e6436abc4420727d99d20eb0731228a5c99c80ff0df50810b7fd",
+    "usage": [
+      [
+        "openai",
+        "gpt-6-luna",
+        1813,
+        1966
+      ],
+      [
+        "anthropic",
+        "claude-haiku-5.5",
+        3146,
+        789
+      ]
+    ],
+    "meter": [
+      [
+        "2026-12-14T16:54:34.923Z",
+        "openai/gpt-6-luna",
+        1813,
+        1966,
+        0.00120955,
+        200
+      ],
+      [
+        "2026-12-14T16:54:16.229Z",
+        "anthropic/claude-haiku-5.5",
+        3146,
+        789,
+        0.0007091,
+        200
+      ],
+      [
+        "2026-12-14T16:56:16.183Z",
+        "openai/gpt-6-luna",
+        13095,
+        443,
+        0.011144920000000001,
+        200
+      ]
+    ],
+    "followup": {
+      "queries": [
+        "\"MSc Advanced Computer Science\" Oxford Indian scholarship applicant",
+        "\"MSc Advanced Computer Science\" Oxford \"India\" \"scholarship\" \"I applied\""
+      ],
+      "links": [
+        {
+          "url": "https://gradpilot.com/news/oxford-cambridge-masters-deadlines-2027",
+          "status": "lead",
+          "hash": "43dc68024888f22b3bb5670945a640f3935d27e6925ed0590cfcbf80ed4d96d9"
+        },
+        {
+          "url": "https://www.some.ox.ac.uk/centres-research/the-margaret-thatcher-scholarship-trust/alumni-scholars/",
+          "status": "lead",
+          "hash": "8367f8f23c5149e49abd552b3c908e2f9cd0f69da2a819dededd8d495eae9b9c"
+        },
+        {
+          "url": "https://chinaoxford.org/wp-content/uploads/2025/10/2025-CHINA-OXFORD-SCHOLARS-2.pdf",
+          "status": "unreadable"
+        },
+        {
+          "url": "https://www.univ.ox.ac.uk/wp-content/uploads/2026/11/University-College-Oxford-Record-2026.pdf",
+          "status": "unreadable"
+        },
+        {
+          "url": "https://www.reddit.com/r/oxforduni/comments/1qsilfd/monthly_admissionsprospiesoffer_holders_questions/",
+          "status": "unreadable"
+        },
+        {
+          "url": "https://www.reddit.com/r/oxforduni/comments/1345px5",
+          "status": "unreadable"
+        },
+        {
+          "url": "https://www.cs.ox.ac.uk/people/yashovardhan.sharma/",
+          "status": "lead",
+          "hash": "973635af0dcbab6dfab56669e57caf13c97145b535bad049f1587e242528f615"
+        },
+        {
+          "url": "https://www.rhodeshouse.ox.ac.uk/media2/vhghawcr/winners_bios_2024-final.pdf",
+          "status": "lead",
+          "hash": "2023117075be7dd4afc2bf0dd8ac8b8c85a101acae6750c0081f55b25de6be6a"
+        }
+      ]
+    }
+  }
+]
