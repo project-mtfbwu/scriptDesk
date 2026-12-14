@@ -1830,12 +1830,12 @@ function briefPanel(e){
    "The gap we think exists" from the fields you kept. The channel profile holds the ICP Library: one sheet per sub-niche. */
 const ICP_BUDGET_PAGE = {haiku:0.05, opus:0.6}; // the ICP researcher's per-run caps (src/icpresearch.ts ICP_BUDGET)
 const ICP_CARD = {}, ICP_LIB = {}, ICP_WORKING = {}; let icpApi = null; // live: {list, draft, save, del, setMode, card}
-const ICP_STATUS_LABEL = {founder:["acc","Founder"], hypothesis:["","Hypothesis"], observed_once:["info","Observed once"], observed_repeatedly:["info","Observed repeatedly"], verified:["ok","Verified"], conclusion:["warn","Our conclusion"]};
+const ICP_STATUS_LABEL = {founder:["acc","Founder"], hypothesis:["","Hypothesis"], observed_once:["info","Observed once"], observed_repeatedly:["info","Observed repeatedly"], verified:["ok","Verified"], commercial:["ok","Commercial (our sales)"], conclusion:["warn","Our conclusion"]};
 const icpPill = st => { const [cls, label] = ICP_STATUS_LABEL[st] || ["", st || "Hypothesis"]; return `<span class="pill ${cls}" title="Evidence status">${esc(label)}</span>`; };
 function stabilityBar(e){
   if (SAMPLE_EP(e)) return "";
   const lib = ICP_LIB[state.ch], sheets = lib?.sheets || [];
-  const pick = e.stability ? `<label style="display:inline-flex;align-items:center;gap:6px;font-weight:400">ICP sheet <select data-stabicp style="width:auto;padding:2px 6px;font-size:12px"><option value="">Let the ICP Reality desk pick</option>${sheets.map(s => `<option value="${s.id}" ${String(e.icp) === String(s.id) ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select></label>${!sheets.length ? `<span class="note">No sheets yet: add one in the channel profile's ICP Library.</span>` : ""}` : "";
+  const pick = e.stability ? `<label style="display:inline-flex;align-items:center;gap:6px;font-weight:400">ICP sheet <select data-stabicp style="width:auto;padding:2px 6px;font-size:12px"><option value="">Let the ICP Reality desk pick</option>${sheets.map(s => `<option value="${s.id}" ${String(e.icp) === String(s.id) ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select></label>${!sheets.length ? `<span class="note">No sheets yet: add one in the channel profile's ICP Library.</span>` : ""}<label style="display:inline-flex;align-items:center;gap:6px;font-weight:400" title="v2 is not built yet: the flag is saved and nothing changes">Research <select data-stabres style="width:auto;padding:2px 6px;font-size:12px"><option value="v1" ${e.research !== "v2" ? "selected" : ""}>v1 (today)</option><option value="v2" ${e.research === "v2" ? "selected" : ""}>v2 (coming)</option></select></label>` : "";
   return `<div class="bd-ident"><b>Stability mode</b><button class="switch" role="switch" aria-checked="${!!e.stability}" aria-label="Stability mode" data-stab></button><span class="note">${e.stability ? "On: the Brief also makes the ICP Reality card, research labels its evidence, and the Pattern Builder builds the solution after the dossier." : "Off: this episode runs as before."}</span>${pick}</div>`;
 }
 // Stability mode (phase 3): the angle slot is the Pattern Builder, and "you1" is where you approve the pattern.
@@ -2035,6 +2035,9 @@ document.addEventListener("click", ev => {
       .catch(x => toast(String(x.message || x))).finally(() => { ICP_WORKING[e.key] = false; render(); }); }
 });
 document.addEventListener("change", ev => {
+  const r = ev.target.closest("[data-stabres]");
+  if (r) { const e = EPISODES.find(x => x.key === state.ep); if (!e || !icpApi) return;
+    icpApi.setMode(e.key, {stability:!!e.stability, icp:e.icp ?? null, research:r.value}).then(() => { e.research = r.value; render(); toast(`Research ${r.value} saved.`); }).catch(x => toast(String(x.message || x))); return; }
   const t = ev.target.closest("[data-stabicp]"); if (!t) return;
   const e = EPISODES.find(x => x.key === state.ep); if (!e || !icpApi) return;
   const icp = t.value ? Number(t.value) : null;
@@ -5113,14 +5116,20 @@ function openForm(title, fields, o){
   o.ready?.(s, fill);
 }
 const busy = (b, on, label) => { if (b) { b.disabled = on; if (label) b.textContent = label; } };
+/* V2 channel plan (F1): one offer per line, "name | tier | price | what it solves | ready | provisional". Mirrors src/channelplan.ts. */
+const offerLine = o => [o.name, o.tier, o.price, o.solves, o.ready === false ? "not ready" : "ready", o.status === "provisional" ? "provisional" : ""].join(" | ").replace(/ \| $/, "");
+const parseOfferLine = l => { const p = l.split("|").map(x => x.trim()); if (!p[0]) return null; const tier = ["free","course","paid"].includes((p[1] || "").toLowerCase()) ? p[1].toLowerCase() : "paid";
+  return {name:p[0], tier, price:p[2] || "", solves:p[3] || "", ready:!/^not/i.test(p[4] || ""), status:/provisional/i.test(p[5] || "") ? "provisional" : "confirmed"}; };
 function editProfile(){ const c = CHANNEL;
-  openForm(`Edit the ${state.ch} profile`, [["name","Channel name","text",c.name],["northStar","North Star","text",c.northStar],["position","Position","area",c.position],["message","Channel message","area",c.message],["icp","Who we talk to (one per line)","list",c.icp],["notIcp","Not for (one per line)","list",c.notIcp],["voice","Voice","area",c.voice],["ctas","CTAs, one per line: LEAD: the action","list",c.ctas], ...(c.dmReady !== undefined || EPISODES.some(e => e.stability) ? [["dmReady","Ready to send by comment DM (Stability mode): one free resource per line, only once it exists and comment-to-DM delivery is set up","list",c.dmReady || []], ["spine","Script spine for Stability episodes: oas (recognize, gap, case, method, self-test, where it breaks, two paths) or pgs (question hook, curious friend, we, worked example, validation, possibility)","text",c.spine || spineDefault(state.ch)]] : [])], {submit:(v, s) => {
+  openForm(`Edit the ${state.ch} profile`, [["name","Channel name","text",c.name],["northStar","North Star","text",c.northStar],["position","Position","area",c.position],["message","Channel message","area",c.message],["icp","Who we talk to (one per line)","list",c.icp],["notIcp","Not for (one per line)","list",c.notIcp],["voice","Voice","area",c.voice],["ctas","CTAs, one per line: LEAD: the action","list",c.ctas], ...(c.offers !== undefined || c.pillars !== undefined ? [["logline","Channel logline (provisional until you edit it)","text",c.logline || ""],["pillars","Desire pillars, up to three lines (provisional until you edit them)","list",c.pillars || []],["offers","Offers, one per line: name | free, course or paid | price | what it solves | ready or not ready | provisional (delete the word \"provisional\" to confirm the line)","list",(c.offers || []).map(offerLine)],["exclusions","Never promise or push, one per line","list",c.exclusions || []]] : []), ...(c.dmReady !== undefined || EPISODES.some(e => e.stability) ? [["dmReady","Ready to send by comment DM (Stability mode): one free resource per line, only once it exists and comment-to-DM delivery is set up","list",c.dmReady || []], ["spine","Script spine for Stability episodes: oas (recognize, gap, case, method, self-test, where it breaks, two paths) or pgs (question hook, curious friend, we, worked example, validation, possibility)","text",c.spine || spineDefault(state.ch)]] : [])], {submit:(v, s) => {
     if (v.dmReady && !v.dmReady.length && c.dmReady === undefined) delete v.dmReady; // phase 4: never save an empty list on a channel that never set one
     if (v.spine !== undefined) { // phase 4b: only "oas" or "pgs"; the code default is never written onto a channel that never set one
       const sp = String(v.spine).trim().toLowerCase();
       if (sp !== "oas" && sp !== "pgs") { toast("Script spine: type oas or pgs."); return; }
       if (c.spine === undefined && sp === spineDefault(state.ch)) delete v.spine; else v.spine = sp;
     }
+    if (v.offers) v.offers = v.offers.map(parseOfferLine).filter(Boolean); // V2 channel plan (F1)
+    if (v.logline === undefined) { delete v.pillars; delete v.offers; delete v.exclusions; }
     const {name, ...profile} = {...v, ctas:v.ctas.map(l => { const m = l.match(/^(LEAD|SELL|SCALE)\s*[:·-]\s*(.+)$/i); return m ? [m[1].toUpperCase(), m[2].trim()] : ["LEAD", l]; })};
     const done = () => { Object.assign(CHANNEL, profile, name ? {name} : {}); s.remove(); render(); };
     if (!chApi) { done(); toast("Saved in the prototype only."); return; }

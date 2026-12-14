@@ -36,12 +36,17 @@ export const ICP_FIELDS: [key: string, label: string, group: string][] = [
   ["knowledge_gaps", "Knowledge gaps", "Missing"], ["missing_patterns", "Missing patterns", "Missing"], ["execution_barriers", "Execution barriers", "Missing"],
   ["achievement", "Achievement", "Outcome"], ["recognition", "Recognition", "Outcome"], ["higher_stability", "Higher stability", "Outcome"],
   ["distribution", "Distribution (where they learn)", "Distribution"], ["audience_language", "Audience language", "Distribution"],
+  // V2 deep ICP (F1 slots; P2 teaches the drafter and researcher to fill them). decision_journey is 5-8 thoughts, one per line.
+  ["pain_logline", "Pain-point logline (the one line)", "Deep ICP"], ["pillar", "Desire pillar (one of the channel's three)", "Deep ICP"],
+  ["desire_intensity", "Desire intensity (casual · active · urgent)", "Deep ICP"], ["exposure", "Exposure (how much of this they already see and hear)", "Deep ICP"],
+  ["budget", "Budget (money and time they can spend)", "Deep ICP"], ["buying_motivation", "Buying motivation", "Deep ICP"],
+  ["decision_journey", "Decision journey (the 5-8 thoughts they go through, one per line)", "Deep ICP"],
   ["their_customers", "Their customers (OAS only, kept separate)", "Their customers"],
 ];
 const FIELD_KEYS = new Set(ICP_FIELDS.map(([k]) => k));
 
 /** Evidence status on every field (formula §3). The drafter only uses the first two; research upgrades them (phase 2). */
-export const ICP_STATUS = ["founder", "hypothesis", "observed_once", "observed_repeatedly", "verified"] as const;
+export const ICP_STATUS = ["founder", "hypothesis", "observed_once", "observed_repeatedly", "verified", "commercial"] as const;
 export type IcpStatus = (typeof ICP_STATUS)[number];
 /** kind: who the source is (audience, research, official, press, founder); snippet: the quote was only in a search
  *  snippet, not on an opened page, so it is a lead and never raises a status (phase 2 QC I1). */
@@ -56,7 +61,10 @@ const str = (v: unknown, max = 600) => String(v ?? "").replace(/\s+/g, " ").trim
 const strList = (v: unknown, n: number, max = 300) => (Array.isArray(v) ? v : []).map((x) => str(x, max)).filter(Boolean).slice(0, n);
 const statusOf = (v: unknown): IcpStatus => (ICP_STATUS as readonly string[]).includes(String(v)) ? (v as IcpStatus) : "hypothesis";
 /** Observed and verified are evidence statuses: without at least one evidence item they can't be saved (phase 1 QC M3). */
-export const NEEDS_EVIDENCE: IcpStatus[] = ["observed_once", "observed_repeatedly", "verified"];
+export const NEEDS_EVIDENCE: IcpStatus[] = ["observed_once", "observed_repeatedly", "verified", "commercial"];
+/** Founder-owned statuses: research and the learning loop never change a field with one. "commercial" is our own
+ *  inquiries, sales calls and conversions, set by the founder with a note (the evidence quote). */
+export const isLocked = (s: string) => s === "founder" || s === "commercial";
 const cleanEvidence = (v: unknown): IcpEvidence[] => (Array.isArray(v) ? v : []).slice(0, 12).map((e: any) => ({
   quote: str(e?.quote, 300), url: /^https?:\/\//i.test(str(e?.url, 500)) ? str(e?.url, 500) : "", date: str(e?.date, 40), platform: str(e?.platform, 80), who: str(e?.who, 120), group: str(e?.group, 4),
   ...(str(e?.kind, 20) ? { kind: str(e?.kind, 20) } : {}), ...(e?.snippet === true ? { snippet: true } : {}),

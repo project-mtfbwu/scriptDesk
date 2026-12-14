@@ -16,7 +16,7 @@
 
 import { complete, parseJson } from "./ai";
 import { estimateUsd } from "./icpresearch";
-import { ICP_FIELDS, ICP_STATUS, getSheet, saveSheet, stabilityRules, type IcpCard, type IcpEvidence, type IcpSheet, type IcpStatus } from "./icp";
+import { ICP_FIELDS, isLocked, ICP_STATUS, getSheet, saveSheet, stabilityRules, type IcpCard, type IcpEvidence, type IcpSheet, type IcpStatus } from "./icp";
 import { keptCard } from "./stability";
 import { keptBy, snapOf, type Snap } from "./desks2";
 import { approvedPatternMd } from "./pattern";
@@ -90,13 +90,13 @@ export function cleanProposals(raw: any, a: { channel: string; sheet: IcpSheet; 
   const g = raw?.gap, gv = String(g?.verdict ?? "").toLowerCase(), gx = ids(g?.evidence);
   if ((gv === "confirmed" || gv === "refuted") && gx.length) {
     const f = sh.fields.knowledge_gaps, to = gv === "confirmed" ? statusFrom(gx.filter((x) => a.basis.aud.get(x.id) === "owner")) : "";
-    const up = to && f && f.status !== "founder" && RANK[to] > (RANK[f.status] ?? 0) ? to : "";
+    const up = to && f && !isLocked(f.status) && RANK[to] > (RANK[f.status] ?? 0) ? to : "";
     add({ kind: "gap", field: "knowledge_gaps", current: cur("knowledge_gaps"), proposed: gv, status_to: up, evidence: gx.slice(0, 6).map((x) => evOf(x, a.basis)), why: str(g?.why, 400) || (gv === "confirmed" ? "The kept evidence shows the gap." : "The kept evidence points the other way.") });
   }
   // Field statuses: only an upgrade, only from kept observed evidence of the right group, never a founder field.
   for (const fx of (Array.isArray(raw?.fields) ? raw.fields : []).slice(0, 10)) {
     const k = str(fx?.field, 40), f = sh.fields[k];
-    if (!FIELD_KEYS.has(k) || !f || f.status === "founder" || (k === "their_customers" && !oas)) continue;
+    if (!FIELD_KEYS.has(k) || !f || isLocked(f.status) || (k === "their_customers" && !oas)) continue;
     // Never mixed (QC I2): the owner's fields only from the owner's opened words, their_customers only from customers'.
     const ev = ids(fx?.evidence).filter((x) => a.basis.aud.get(x.id) === (k === "their_customers" ? "customer" : "owner"));
     const to = statusFrom(ev);
@@ -182,7 +182,7 @@ export async function decideProposal(env: Env, channel: string, id: number, acce
   if (!sh) throw new Error("The sheet is gone.");
   const ev = p.evidence.map(({ eid: _e, ...x }) => x);
   const addEv = (k: string) => { const f = sh.fields[k]; const urls = new Set((f.evidence ?? []).map((x) => `${x.url}|${squash(x.quote)}`)); f.evidence = [...(f.evidence ?? []), ...ev.filter((x) => !urls.has(`${x.url}|${squash(x.quote)}`))].slice(0, 12); };
-  const raise = (k: string, to: string) => { const f = sh.fields[k]; if (to && (ICP_STATUS as readonly string[]).includes(to) && f.status !== "founder" && RANK[to] > (RANK[f.status] ?? 0)) f.status = to as IcpStatus; };
+  const raise = (k: string, to: string) => { const f = sh.fields[k]; if (to && (ICP_STATUS as readonly string[]).includes(to) && !isLocked(f.status) && RANK[to] > (RANK[f.status] ?? 0)) f.status = to as IcpStatus; };
   if (p.kind === "language") { if (!sh.language.some((x) => squash(x) === squash(p.proposed))) sh.language = [...sh.language, p.proposed]; if (sh.language.length > 40) throw new Error("The sheet already has 40 phrases. Remove one first."); }
   else if (p.kind === "question") { if (!sh.questions.some((x) => squash(x) === squash(p.proposed))) { if (sh.questions.length >= 12) throw new Error("The sheet already has 12 research questions. Remove one first."); sh.questions = [...sh.questions, p.proposed]; } }
   else if (p.kind === "gap" && p.proposed === "refuted") {
@@ -191,7 +191,7 @@ export async function decideProposal(env: Env, channel: string, id: number, acce
   } else {
     const f = sh.fields[p.field];
     if (!f) throw new Error("That field is empty on the sheet now. Dismiss this one.");
-    if (f.status === "founder") throw new Error("That field is yours (Founder): the learning loop never changes it. Dismiss this one.");
+    if (isLocked(f.status)) throw new Error("That field is yours (Founder): the learning loop never changes it. Dismiss this one.");
     addEv(p.field); raise(p.field, p.status_to);
   }
   const sheet = await saveSheet(env, channel, sh);

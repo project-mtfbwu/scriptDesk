@@ -47,6 +47,8 @@
     "MODEL_DRAFT": "@cf/deepseek-ai/deepseek-v4.1-flash-1017",
     // Final changes to an approved draft.
     "MODEL_SCRIPT": "openai/gpt-6-luna",
+    // V2 research engine (P6, not built yet): the investigator model for episodes with meta.research = "v2". Unused until then.
+    "MODEL_RESEARCH": "anthropic/claude-haiku-5.5",
     "AI_GATEWAY_ID": "default",
     "INR_PER_USD": "88",
     // The Board syncs with this table (Season 1) unless the channel has its own link. Needs AIRTABLE_TOKEN (secret).

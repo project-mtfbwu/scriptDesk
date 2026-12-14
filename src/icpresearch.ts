@@ -14,7 +14,7 @@
 import { complete, parseJson, PRICES, STANCE } from "./ai";
 import { serperWeb, type WebResult } from "./serper";
 import { Reader } from "./reader";
-import { ICP_FIELDS, cleanConflicts, cleanFields, stabilityRules, type IcpConflict, type IcpEvidence, type IcpField, type IcpStatus } from "./icp";
+import { ICP_FIELDS, isLocked, cleanConflicts, cleanFields, stabilityRules, type IcpConflict, type IcpEvidence, type IcpField, type IcpStatus } from "./icp";
 import { RUN_CTX } from "./util";
 
 const OPUS = "anthropic/claude-opus-5.5";
@@ -94,7 +94,7 @@ export function mergeResearch(sheet: SheetIn, r: Reply, hits: Hit[], pages: Map<
     }
     cur.evidence = [...(cur.evidence ?? []), ...agree].slice(0, 12);
     added += agree.length; changes.add(key);
-    if (cur.status === "founder") continue; // founder values and statuses are never touched
+    if (isLocked(cur.status)) continue; // founder values and statuses are never touched
     // A hypothesis may be restated in the evidence's words, but then it stays a hypothesis: the quotes agreed with the
     // old line, not with the model's rewrite. Only an unchanged value can rise.
     if (cur.status === "hypothesis" && proposed && proposed !== cur.value) { cur.value = proposed; continue; }

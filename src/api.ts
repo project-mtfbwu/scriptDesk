@@ -20,6 +20,7 @@ import { draftChannel } from "./chdraft";
 import { lensFor } from "./lens";
 import { DESK_IDS, RESEARCH_SCOPE, SERVER, STAGE1, approvedResearchBrief, channelText, exclusionRules, excludesContent, stabilityCard, type Ctx, type DeskId } from "./desks";
 import { channelExists, costOf, createEpisode, getChannel, getEpisode, getOutput, saveOutput, setRun } from "./store";
+import { cleanOffers, planOf } from "./channelplan";
 import { ICP_FIELDS, ICP_STATUS, cleanConflicts, cleanFields, deleteSheet, draftSheet, getSheet, listSheets, saveSheet, stabilityRules } from "./icp";
 import { ICP_BUDGET, researchSheet } from "./icpresearch";
 import { afterApproval, decideProposal, listProposals, proposeIcpUpdates } from "./learnloop";
@@ -105,7 +106,7 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
       if (o) hist[e.key] = { ...await o.json<Record<string,unknown>>(), revision:o.etag };
     }));
     const chan = await getChannel(env, chKey), { results: chans } = await env.DB.prepare("SELECT key, name FROM channels ORDER BY rowid").all<{ key: string; name: string }>();
-    return json({ me, channel: chan, lens: { ...lensFor(chan), _saved: !!chan.lens }, channels: chans, episodes: results.map(row), outputs, hist, stage1: STAGE1, server: SERVER, serper: !!env.SERPER_API_KEY, airtable: airtableReady(env), blocks: await listBlocks(env, chKey) });
+    return json({ me, channel: { ...chan, ...planOf(chan) }, lens: { ...lensFor(chan), _saved: !!chan.lens }, channels: chans, episodes: results.map(row), outputs, hist, stage1: STAGE1, server: SERVER, serper: !!env.SERPER_API_KEY, airtable: airtableReady(env), blocks: await listBlocks(env, chKey) });
   }
 
   if (p === "/api/blocks" && m === "POST") {
@@ -231,12 +232,14 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
     if (sub === "www" && m === "POST") return json({ www: await runWww(env, key) });
     // Stability mode (off by default) and the episode's ICP sheet. Only these two meta keys change.
     if (sub === "stability" && m === "PUT") {
-      const b = await body<{ stability?: boolean; icp?: number | null }>(req);
+      const b = await body<{ stability?: boolean; icp?: number | null; research?: string }>(req);
       const icp = b.icp == null || b.icp === ("" as any) ? null : Number(b.icp);
       if (icp != null && !(await getSheet(env, e.channel, icp))) return json({ error: `No ICP sheet ${b.icp} on ${e.channel}.` }, 400);
       await env.DB.prepare("UPDATE episodes SET meta = json_set(meta, '$.stability', json(?), '$.icp', json(?)), updated_at = datetime('now') WHERE key = ?")
         .bind(JSON.stringify(b.stability === true), JSON.stringify(icp), key).run();
-      return json({ ok: true, stability: b.stability === true, icp });
+      // V2 (F1): the research engine flag, "v1" (default, today's desks) or "v2" (P6). Saved only when sent; no behaviour yet.
+      if (b.research === "v1" || b.research === "v2") await env.DB.prepare("UPDATE episodes SET meta = json_set(meta, '$.research', ?) WHERE key = ?").bind(b.research, key).run();
+      return json({ ok: true, stability: b.stability === true, icp, research: b.research === "v2" ? "v2" : "v1" });
     }
     // Make (or make again) the ICP Reality card without re-running the Brief desk: it joins the Brief's output,
     // so the founder's Use / Skip / edits on the Brief cards stay as they are.
@@ -527,6 +530,11 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
     // anchors (Stability mode, phase 5): the founder's anchor headlines, edited only on the Headline Desk screen.
     // freshMonths (Stability mode, phase 6): the reuse libraries' freshness window, edited only on the Reuse library screen.
     const P = ["northStar", "position", "message", "icp", "notIcp", "voice", "ctas", "formulas", "about", "dmReady", "anchors"];
+    // V2 channel plan (F1): logline, pillars, offers, exclusions. Cleaned here; the page may send offers as objects.
+    if (b.profile?.logline !== undefined) profile.logline = String(b.profile.logline).replace(/\s+/g, " ").trim().slice(0, 300);
+    if (b.profile?.pillars !== undefined) profile.pillars = (Array.isArray(b.profile.pillars) ? b.profile.pillars : []).map((x: unknown) => String(x).trim().slice(0, 120)).filter(Boolean).slice(0, 3);
+    if (b.profile?.exclusions !== undefined) profile.exclusions = (Array.isArray(b.profile.exclusions) ? b.profile.exclusions : []).map((x: unknown) => String(x).trim().slice(0, 200)).filter(Boolean).slice(0, 12);
+    if (b.profile?.offers !== undefined) profile.offers = cleanOffers(b.profile.offers);
     if (b.profile) for (const k of P) if (b.profile[k] !== undefined) profile[k] = b.profile[k];
     if (b.profile?.freshMonths !== undefined) profile.freshMonths = freshMonths({ freshMonths: b.profile.freshMonths });
     // spine (Stability mode, phase 4b): "oas" | "pgs". Only a valid value is ever saved; a channel that never set it keeps
