@@ -2209,6 +2209,11 @@ function patternItems(){
     {id:`DIY route · ${t}`, label:"DIY route", value:P.commercial?.diy || ""},
     {id:`Free resource · ${t}`, label:"Free resource", value:P.commercial?.resource?.title ? `${P.commercial.resource.title} (${P.commercial.resource.readiness === "exists" ? "exists" : "to make: not ready yet"})` : ""},
     {id:`Course or service · ${t}`, label:"Course or service", value:P.commercial?.course_or_service || ""},
+    // V2 P4: the offer ladder (free → course → service), the idea underneath, who should reconsider and our formulas.
+    P.commercial?.ladder && {id:`Offer ladder · ${t}`, label:"Offer ladder", value:[`Free resource: ${P.commercial.ladder.free || "none"}`, `Course: ${P.commercial.ladder.course || "none"}`, `Service: ${P.commercial.ladder.service || "none"}`, "Always a no-purchase path: the DIY route and the free resource stand on their own."].join("\n")},
+    P.idea_underneath && {id:`The idea underneath · ${t}`, label:"The idea underneath", value:`${P.idea_underneath.concepts.join(" · ")} (${P.idea_underneath.taught === "named" ? "say it outright" : "taught implicitly"})`},
+    (P.who_should_reconsider || []).length ? {id:`Who should reconsider · ${t}`, label:"Who should reconsider", value:P.who_should_reconsider.map(x => `${x.who}: ${x.why} ${(x.evidence || []).length ? x.evidence.map(id => `[${id}]`).join("") : "(our conclusion)"}`).join("\n")} : null,
+    (P.formulas || []).length ? {id:`Our formulas · ${t}`, label:"Our formulas", value:`${P.formulas.map(x => `${x.name} = ${x.formula.replace(/^[^=]*=\s*/, "")}`).join("\n")}\n(Our formulas for your own numbers: no targets, no benchmarks.)`} : null,
     {id:`Higher stability · ${t}`, label:"Higher stability", value:P.higher_stability},
     {id:`Open questions · ${t}`, label:"Open questions", value:lines(P.open_questions)},
   ].filter(x => x && String(x.value || "").trim());
@@ -2250,11 +2255,24 @@ function patternSection(e){
     ${stale ? `<div class="callout" style="margin-bottom:10px"><b>${rebuilt ? "Built again since you approved it." : "Changed since you approved it."}</b> <span>${rebuilt ? "Decide the new version and approve it again" : "Approve it again to save your latest picks and edits"}; the Story desk, the hooks and the Writer read only the version you approved.</span></div>` : approved ? `<div class="callout ok" style="margin-bottom:10px"><b>Approved</b> <span>The hooks and the Writer read the parts you kept, in your words.</span></div>` : ""}
     ${(P.flags || []).length ? `<details class="callout" style="display:block;margin-bottom:10px"><summary><b>${P.flags.length} thing${P.flags.length === 1 ? "" : "s"} the honesty check removed or relabelled</b></summary><ul class="note" style="margin:6px 0 0">${P.flags.map(f => `<li>${esc(f)}</li>`).join("")}</ul></details>` : ""}
     <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Step</th><th>What · why</th><th>How</th><th>Example</th><th>Evidence</th><th>Measure</th><th>Fails when</th><th></th></tr></thead><tbody>${steps.map(row).join("")}</tbody></table></div>
-    <div style="margin-top:12px">${items.map(card).join("")}</div>${illusSection(illus, ctl)}
+    <div style="margin-top:12px">${items.map(card).join("")}</div>${illusSection(illus, ctl)}${routesSection(e, P)}
     <div class="cl-f">${open ? skipBtns(patKinds(), open) + `<button class="btn" data-selall="${patKinds().join(",")}|use">Use all</button>` : ""}${e.progress === deskIdx("you1") || stale || (!approved && e.progress > deskIdx("you1")) ? `<button class="btn primary" data-patternok ${open || working ? "disabled" : ""} title="${open ? "Decide every part first (Use, Skip or edit)." : ""}">${e.progress === deskIdx("you1") ? "Approve the pattern · Preview the CBs →" : "Approve this pattern"}</button>` : ""}</div>
     <p class="note" style="margin:8px 0 0">Mark each step and part Use or Skip, or edit it (an edit counts as Use). Evidence ids open their source. An example is Real only when it cites an evidence id you kept; everything else is an illustration.</p></div>`;
   return approved && !patEarly(e) ? `<details class="panel" style="margin-bottom:14px"><summary class="panel-h" style="cursor:pointer"><h2 class="grow">The pattern <span class="note" style="font-weight:400">· ${esc(P.pattern_name)} · approved</span></h2></summary>${body}</details>` : `<section class="panel" style="margin-bottom:14px">${head}${body}</section>`;
 }
+/* V2 P4: other routes to the same desire. Not taught in this episode and not part of the approval: each can be parked
+   as a Discovered candidate on the Headline Desk (the existing separate-episode parking). */
+function routesSection(e, P){
+  const rs = P.alternative_routes || []; if (!rs.length) return "";
+  return `<div style="margin-top:12px"><b>Other routes to the same desire</b> <span class="note">Not taught here. Park one and it appears on the Headline Desk as Discovered.</span>${rs.map((r, i) => `<div class="bf-item"><div class="bf-l"><span>${esc(r.headline)}</span><button class="btn sm" data-parkroute="${i}">Park as episode</button></div><p>${esc(r.route)}${r.why_separate ? ` <span class="note">· ${esc(r.why_separate)}</span>` : ""}</p></div>`).join("")}</div>`;
+}
+document.addEventListener("click", ev => {
+  const t = ev.target.closest("[data-parkroute]"); if (!t || t.disabled) return;
+  const e = EPISODES.find(x => x.key === state.ep); if (!e || !icpApi) { toast("Parking needs the live app."); return; }
+  t.disabled = true;
+  icpApi.park(e.key, Number(t.dataset.parkroute)).then(d => { t.textContent = `Parked as H${d.candidate.id}`; toast(d.already ? `Already parked as H${d.candidate.id} on the Headline Desk.` : `Parked as H${d.candidate.id}: find it on the Headline Desk as Discovered.`); })
+    .catch(x => { t.disabled = false; toast(String(x.message || x)); });
+});
 /* Example numbers under the pattern: each card says it's illustrative and what it leaves out. "Add example numbers"
    is always there, so you can mark your own numbers as an illustration instead of having them stripped as a claim. */
 function illusSection(illus, ctl){

@@ -7,7 +7,8 @@ import { readLeads } from "./leadread";
 import { FOCUS_DESK, type Focus } from "./run";
 import { complete, parseJson } from "./ai";
 import { addDeskColumns, addExtra, airtableReady, boardRows, editField, getBoard, parseUrl, pull, pushQuiet, readRecord, startFromRecord, writeApproval, writeCandidateRow } from "./airtable";
-import { COUNTS, HEADLINE_BUDGET, MODES, MODE_LABEL, STATUSES, gateRefs, getCandidate, listCandidates, markDeveloped, markWritten, runHeadlineDesk, updateCandidate, type Mode } from "./headlines";
+import { COUNTS, HEADLINE_BUDGET, MODES, MODE_LABEL, STATUSES, gateRefs, getCandidate, listCandidates, markDeveloped, markWritten, parkRoute, runHeadlineDesk, updateCandidate, type Mode } from "./headlines";
+import type { Pattern } from "./pattern";
 import { findFor } from "./desks3";
 import { buildAngle, type BuildIn } from "./anglebuild";
 import { listBlocks, listRefs, saveBlock, saveRef } from "./library";
@@ -128,7 +129,7 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
     return json({ key, airtable });
   }
 
-  const em = p.match(/^\/api\/episodes\/([A-Z]{2,5}-\d+)(?:\/(history|run|status|rescout|anglebuild|assetfiles|assetfile|sample|find|final|approve|inputread|briefwrite|leadread|research|memory|learn|learnloop|www|restart|attention|stability|icpcard))?$/);
+  const em = p.match(/^\/api\/episodes\/([A-Z]{2,5}-\d+)(?:\/(history|run|status|rescout|anglebuild|assetfiles|assetfile|sample|find|final|approve|inputread|briefwrite|leadread|research|memory|learn|learnloop|www|restart|attention|stability|icpcard|parkroute))?$/);
   if (em) {
     const [, key, sub] = em;
     const e = await getEpisode(env, key);
@@ -256,6 +257,16 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
       const now = await getOutput<Record<string, unknown>>(env, key, "brief");
       await saveOutput(env, key, "brief", "01-brief.json", { ...(now ?? out), icp });
       return json({ icp });
+    }
+    // V2 P4: park one of the Pattern Builder's alternative routes as a Discovered Headline Desk candidate.
+    if (sub === "parkroute" && m === "POST") {
+      if (!(e.meta as any).stability) return json({ error: "Turn on Stability mode first." }, 409);
+      const b = await body<{ index?: number }>(req), i = Number(b.index);
+      const pat = (await getOutput<{ pattern?: Pattern }>(env, key, "angle"))?.pattern, route = pat?.alternative_routes?.[i];
+      if (!pat || !route) return json({ error: "No such route on this episode's pattern. Build the pattern again." }, 404);
+      const brief = await getOutput<{ icp?: { sheetId?: number | null } }>(env, key, "brief"), sid = Number(brief?.icp?.sheetId ?? (e.meta as any).icp) || 0;
+      const r = await parkRoute(env, e.channel, { episode: key, at: pat.at, index: i, route, from: e.title, sheet: sid ? await getSheet(env, e.channel, sid) : null, refs: await gateRefs(env, e.channel) });
+      return json({ candidate: r.candidate, already: r.already });
     }
     if (sub === "attention" && m === "POST") return json({ attention: await runAttention(env, key) });
     if (sub === "briefwrite" && m === "POST") {

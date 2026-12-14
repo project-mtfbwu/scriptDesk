@@ -27,11 +27,13 @@ import { snapOf, stabDossier, type Snap } from "./desks2";
 import type { Register } from "./evidence";
 import { freshDays, libraryPatterns } from "./libraries";
 import { ILLUS_LABEL } from "./spine";
+import { planOf, planText, type Offer } from "./channelplan";
 
 const OPUS = "anthropic/claude-opus-5.5";
 /** The per-build cap (spec: about $0.15–0.40 an episode on Opus). The estimate is the worst case, not the usual cost. */
 export const PATTERN_CAP = 0.5;
-const MAX_OUT = 5000;
+// V2 P4 added five short parts to the answer: 5000 → 6000 tokens, still inside the $0.50 worst-case cap (inputs trim to fit).
+const MAX_OUT = 6000;
 /** Every Pattern Builder error starts with this: the workflow never retries it (a retry would be a second paid call). */
 export const NO_RETRY = "[no retry]";
 
@@ -45,7 +47,17 @@ export type Pattern = {
   cases: { id: string; class: string; name: string; shows: string }[]; cases_none?: string;
   validation: { self_test: string; decision_rule: string };
   limitations: string[]; worksheet: { title: string; columns: string[] }; pro_checklist: string[];
-  commercial: { diy: string; resource: { title: string; readiness: "exists" | "to make" }; course_or_service: string };
+  commercial: { diy: string; resource: { title: string; readiness: "exists" | "to make" }; course_or_service: string;
+    /** V2 P4: the offer ladder, free resource → course/LMS → service. Course and service are catalog offers only, "" when the research doesn't support one. */
+    ladder?: { free: string; course: string; service: string } };
+  /** V2 P4: the principle underneath the episode (1-2 concepts), named on screen or taught implicitly. */
+  idea_underneath?: { concepts: string[]; taught: "named" | "implicit" };
+  /** V2 P4: other solutions to the same desire. Each can be parked as a Discovered headline candidate (src/headlines.ts parkRoute). */
+  alternative_routes?: { route: string; headline: string; why_separate: string }[];
+  /** V2 P4: who should reconsider, next to fails_when. Without a kept evidence id it is our conclusion, and says so. */
+  who_should_reconsider?: { who: string; why: string; evidence: string[] }[];
+  /** V2 P4: KPI business formulas, written as formulas ("our formula"), never with a number or a target. */
+  formulas?: { name: string; formula: string }[];
   higher_stability: string; open_questions: string[];
   /** Phase 4b: example numbers (a comparison table or calculator), kept as on-screen illustrations, never evidence.
    *  Present only when the builder made one, so a pattern without any is unchanged. */
@@ -95,7 +107,9 @@ export function offerLines(ch: any): OfferLine[] {
     if (Array.isArray(x)) add(String(x[0] ?? ""), String(x[1] ?? ""), x.filter(Boolean).join(": "));
     else add("", String(x ?? ""), String(x ?? ""));
   }
-  for (const v of [ch?.offer, ch?.offers]) for (const line of String(Array.isArray(v) ? v.join("\n") : v ?? "").split(/\n+/)) {
+  // V2 channel plan (F1): catalog offers are objects. Only ready ones are offers the pattern may name.
+  for (const o of planOf(ch).offers) if (o.ready && o.tier !== "free") add(o.name, o.solves, `${o.name}: ${o.solves}`);
+  for (const v of [ch?.offer, Array.isArray(ch?.offers) && typeof ch.offers[0] === "object" ? [] : ch?.offers]) for (const line of String(Array.isArray(v) ? v.join("\n") : v ?? "").split(/\n+/)) {
     const l = line.replace(/^\s*[-*•]\s*/, "").trim(), m = l.match(/^([^:]{1,60}):\s*(.+)$/);
     if (l) add(m ? m[1] : "", m ? m[2] : l, l);
   }
@@ -103,7 +117,7 @@ export function offerLines(ch: any): OfferLine[] {
 }
 
 /** The honesty pass. Pure, so the harness can test it: `allowed` = kept evidence ids, `caseRows` = E-id → case row. */
-export function cleanPattern(raw: any, a: { register?: { source?: string; finding?: string }[]; allowed: Set<string>; caseRows: Map<string, { class: string; name: string }>; hunterNone: string; kpiRule: string; offers: OfferLine[]; founderText: string; founderGiven: boolean; model: string; estimate: number }): Pattern {
+export function cleanPattern(raw: any, a: { register?: { source?: string; finding?: string }[]; allowed: Set<string>; caseRows: Map<string, { class: string; name: string }>; hunterNone: string; kpiRule: string; offers: OfferLine[]; catalog?: Offer[]; founderText: string; founderGiven: boolean; model: string; estimate: number }): Pattern {
   const flags: string[] = [];
   const ids = (v: unknown, where: string) => [...new Set((Array.isArray(v) ? v : [v]).map((x) => String(x ?? "").trim().toUpperCase()).filter(Boolean))].filter((id) => {
     if (a.allowed.has(id)) return true;
@@ -178,6 +192,30 @@ export function cleanPattern(raw: any, a: { register?: { source?: string; findin
     warn.forEach((w) => flags.push(`Example numbers ${i + 1}: ${w}`));
     return { title: s(x?.title, 120) || `Example numbers ${i + 1}`, md, exclusions: ex, ...(warn.length ? { warn } : {}) };
   }).filter((x: Illustration) => x.md);
+  // V2 P4. Each part is optional: an older or shorter answer just doesn't carry it.
+  const concepts = arr(raw?.idea_underneath?.concepts ?? raw?.idea_underneath, 2).map((x) => text(x, "The idea underneath", 160)).filter(Boolean);
+  const idea = concepts.length ? { concepts, taught: raw?.idea_underneath?.taught === "named" ? "named" as const : "implicit" as const } : undefined;
+  const routes = (Array.isArray(raw?.alternative_routes) ? raw.alternative_routes : []).slice(0, 6).map((x: any) => ({ route: text(x?.route, "Alternative route", 200), headline: s(x?.headline, 160), why_separate: text(x?.why_separate, "Alternative route", 240) }))
+    .filter((x: { route: string; headline: string }) => x.route && x.headline);
+  const reconsider = (Array.isArray(raw?.who_should_reconsider) ? raw.who_should_reconsider : []).slice(0, 4).map((x: any) => ({ who: text(x?.who, "Who should reconsider", 200), why: text(x?.why, "Who should reconsider", 300), evidence: ids(x?.evidence, "Who should reconsider") }))
+    .filter((x: { who: string }) => x.who);
+  // A formula is words and symbols only: a digit, a percent or a benchmark word makes it a target, so it is dropped.
+  const formulas = (Array.isArray(raw?.formulas) ? raw.formulas : []).slice(0, 6).flatMap((x: any) => {
+    const name = s(x?.name, 80), formula = s(x?.formula, 240);
+    if (!name || !/[=÷×/*]/.test(formula)) return [];
+    if (/\d|%|\bbenchmark|\btarget|\btypical|\baverage/i.test(`${name} ${formula}`)) { flags.push(`Formula "${name}": removed because it carried a number or a target. Formulas are written without benchmarks.`); return []; }
+    return [{ name, formula }];
+  });
+  // The ladder: course and service must be ready catalog offers of that tier; anything else is left out and said.
+  const cat = (a.catalog ?? []).filter((o) => o.ready);
+  const rung = (v: unknown, tier: Offer["tier"], label: string) => {
+    const asked = norm(s(v, 200));
+    if (!asked) return "";
+    const o = cat.find((x) => x.tier === tier && (norm(x.name) === asked || asked.includes(norm(x.name))));
+    if (!o) { flags.push(`Offer ladder: "${s(v, 80)}" isn't a ready ${label} in the channel's offer catalog, so it was left out.`); return ""; }
+    return o.name;
+  };
+  const ladder = { free: resTitle, course: rung(raw?.commercial?.ladder?.course, "course", "course"), service: rung(raw?.commercial?.ladder?.service, "paid", "service") };
   const howBuilt = a.founderGiven ? text(raw?.founder_method?.how_built_on, "Your method", 800) : "";
   if (a.founderGiven && !steps.some((x) => x.from === "founder")) flags.push(`No step builds on your method: no step is marked as yours${howBuilt ? "" : " and the builder didn't say how it keeps your method"}. Check the steps against "Your method" before you approve.`);
   return {
@@ -190,7 +228,8 @@ export function cleanPattern(raw: any, a: { register?: { source?: string; findin
     limitations: arr(raw?.limitations, 8).map((x) => text(x, "Limitations", 400)).filter(Boolean),
     worksheet: { title: text(raw?.worksheet?.title, "Worksheet", 120), columns: arr(raw?.worksheet?.columns, 12).map((x) => text(x, "Worksheet column", 400)).filter(Boolean) },
     pro_checklist: arr(raw?.pro_checklist, 10).map((x) => text(x, "Pro checklist", 300)).filter(Boolean),
-    commercial: { diy: text(raw?.commercial?.diy, "DIY", 800), resource: { title: resTitle, readiness: named && (res?.readiness === "exists") ? "exists" : "to make" }, course_or_service: offer },
+    commercial: { diy: text(raw?.commercial?.diy, "DIY", 800), resource: { title: resTitle, readiness: named && (res?.readiness === "exists") ? "exists" : "to make" }, course_or_service: offer, ...(ladder.free || ladder.course || ladder.service ? { ladder } : {}) },
+    ...(idea ? { idea_underneath: idea } : {}), ...(routes.length ? { alternative_routes: routes } : {}), ...(reconsider.length ? { who_should_reconsider: reconsider } : {}), ...(formulas.length ? { formulas } : {}),
     higher_stability: text(raw?.higher_stability, "Higher stability", 600), open_questions: arr(raw?.open_questions, 8).map((x) => text(x, "Open questions", 400)).filter(Boolean),
     ...(illustrations.length ? { illustrations } : {}),
     flags: [...new Set(flags)].slice(0, 30),
@@ -212,9 +251,15 @@ Stage 4, the complete solution: an actionable framework, 3–8 steps. For every 
 Examples: a real example must cite the kept evidence id it comes from ("source": "E004"). Anything else is "source": "illustration" and must read as an illustration (a made-up shop or product, no named brand, no numbers that look like results).
 Stage 5, validate: the most relevant real case from the Case hunter ids you were given, and what it shows (the code adds its class: implementation, reported result or tested result). If none fits, return no cases. Give the viewer a way to test it themselves, using the KPI desk's metric names and test tool. The decision rule compares to their own baseline. Never invent benchmarks, statistics or guaranteed outcomes.
 Stage 6, commercial application: the complete DIY route · a checklist for judging professional help (useful even if they hire someone else) · one downloadable resource (worksheet or tracker; "readiness": "exists" only if the founder or the channel profile names it, else "to make") · the relevant course or service, ONLY if the channel profile's CTAs name it (else ""). The audience's achievement is the objective; our product is optional.
+The idea underneath: name the 1–2 principles this episode really teaches (for example "uncertainty reduction", "desire is not purchase confidence"). "taught": "named" if the script should say the idea outright, "implicit" if it should be felt through the steps.
+Alternative routes: 3–6 other solutions to the SAME desire that this episode does not teach. Each is a possible future episode: "route" (the other solution, one line), "headline" (a plain 7–8 word headline for it, desire-first, never fear-led), "why_separate" (why it is its own episode). Never teach them here.
+Who should reconsider: who this method does not suit (for example low-traffic stores can't test reliably), each with "why" and the kept evidence ids that support it. With no kept evidence the line is our conclusion: still write it, with "evidence": [].
+Formulas: the business formulas the viewer can compute for this method (for example conversion rate = orders ÷ sessions, revenue per visit = revenue ÷ sessions, CAC = acquisition spend ÷ new customers, contribution profit = revenue − variable costs). Words and symbols only: never a number, a target or a benchmark. They are our formulas, not platform metrics; platform metric names stay as the platform writes them.
+Offer ladder: in "commercial", "ladder": {"course": a course or LMS offer, "service": a service offer}, each EXACTLY a name from the channel's offer catalog, only when the kept research points to it, else "". The free resource is the ladder's first rung. There is always a no-purchase path: the DIY route and the free resource stand on their own.
+Desire before pain: open from what they already know and want; never "are you struggling".
 Example numbers: when a simple worked comparison or calculator would help the viewer see the pattern (for example the cost, salary and savings of two options side by side), put it in "illustrations", never in a step: round, clearly made-up numbers with placeholder names only (University A / B, Option A / B, Shop A), never a real university, company, brand or person, and never a figure taken from the evidence, as a small Markdown table or a few calculator lines, each with "exclusions" (what the simplified numbers leave out, for example loan interest, lost income, time out of work, currency changes). They are shown on screen labelled "Illustrative, not real outcomes", never said as fact, never in a hook or headline. Return [] when none would help.
 Cite evidence only with the E-ids listed under "Evidence you may cite". Do not write dialogue, hooks or headlines. Be concise: short plain sentences.
-Return JSON only: {"founder_method": {"summary": the founder's method in their words, or "" if none, "how_built_on": how the pattern keeps and extends it, "concerns": [{"concern", "evidence": ["E…"]}]}, "knowledge_gap", "pattern_name": 2–6 words, "summary": 2–3 sentences, "mechanism": {"text", "evidence": ["E…"]}, "steps": [{"what", "why", "how", "example": {"text", "source": "E…" or "illustration"}, "evidence": ["E…"], "measure", "fails_when", "from": "founder"|"research"|"ours"}], "cases": [{"id": "E…", "shows": what it shows for this pattern and what it doesn't}], "validation": {"self_test", "decision_rule"}, "limitations": [".."], "worksheet": {"title", "columns": [".."]}, "pro_checklist": [".."], "commercial": {"diy", "resource": {"title", "readiness": "exists"|"to make"}, "course_or_service"}, "higher_stability", "open_questions": [".."], "illustrations": [{"title", "md", "exclusions"}]}`;
+Return JSON only: {"founder_method": {"summary": the founder's method in their words, or "" if none, "how_built_on": how the pattern keeps and extends it, "concerns": [{"concern", "evidence": ["E…"]}]}, "knowledge_gap", "pattern_name": 2–6 words, "summary": 2–3 sentences, "mechanism": {"text", "evidence": ["E…"]}, "steps": [{"what", "why", "how", "example": {"text", "source": "E…" or "illustration"}, "evidence": ["E…"], "measure", "fails_when", "from": "founder"|"research"|"ours"}], "cases": [{"id": "E…", "shows": what it shows for this pattern and what it doesn't}], "validation": {"self_test", "decision_rule"}, "limitations": [".."], "worksheet": {"title", "columns": [".."]}, "pro_checklist": [".."], "commercial": {"diy", "resource": {"title", "readiness": "exists"|"to make"}, "course_or_service", "ladder": {"course", "service"}}, "idea_underneath": {"concepts": ["..", ".."], "taught": "named"|"implicit"}, "alternative_routes": [{"route", "headline", "why_separate"}], "who_should_reconsider": [{"who", "why", "evidence": ["E…"]}], "formulas": [{"name", "formula"}], "higher_stability", "open_questions": [".."], "illustrations": [{"title", "md", "exclusions"}]}`;
 
 /** The episode context counts as a method only when it reads like one (a list, steps, "I do / I use…"), not just because
  *  it exists: the context is often a one-line topic note. */
@@ -256,7 +301,7 @@ export async function buildPattern(c: Ctx): Promise<Pattern> {
   const libPats = await libraryPatterns(c.env, { channel: c.ep.channel, episode: c.ep.key, sheet: Number((c.ep.meta as any)?.icp) || card0?.sheetId || null, days: freshDays(c.ch), about: [gap, sub, c.ep.title, card0?.rows?.find((x) => x.key === "candidate_pattern")?.value].filter(Boolean).join(" ") });
   const library = libPats.map((p) => `### ${p.name} (approved on ${p.episode}, ${p.checked}${p.subniche ? `, for ${p.subniche}` : ""})\nGap: ${p.gap}\n${String(p.md).split("\n").filter((l) => !/^- (Evidence|Example)\b/.test(l) && !/^## The approved pattern/.test(l)) /* QC M1: another episode's examples are its cases, not evidence here */.map((l) => l.replace(/^#{1,6}\s*/, "- ")).join("\n").replace(/\s*[[(]?\bE\d{3,4}\b[\])]?/g, "")}`).join("\n\n");
   const parts: [string, string, number][] = [
-    ["Channel", channelText(c.ch), 2500],
+    ["Channel", `${channelText(c.ch)}\n${planText(c.ch)}`, 3500],
     ["Episode", episodeText(c), 3000],
     ["The ICP Reality card the founder approved (each line keeps its evidence status)", card.map((x) => `- ${x.label} [${x.status}]: ${x.value}`).join("\n") || "(no card approved: work from the brief)", 3000],
     ["The founder's own method and notes (build on this; never replace it)", method || "(the founder wrote no method for this episode: propose one, clearly as ours)", 7000],
@@ -284,7 +329,7 @@ export async function buildPattern(c: Ctx): Promise<Pattern> {
   const raw = r.cut ? null : parseJson<any>(r.text);
   if (!raw) throw new Error(`${NO_RETRY} The Pattern Builder's answer ${r.cut ? "was cut off" : "wasn't valid JSON"}, so nothing was saved. Build it again.`);
   const register = (reg?.items ?? []).filter((x) => allowed.has(x.id)).map((x) => ({ source: x.source, finding: x.finding }));
-  try { return cleanPattern(raw, { register, allowed, caseRows, hunterNone: cs?.hunter?.none ?? "", kpiRule: off?.kpi?.decision_rule || BASELINE_RULE, offers, founderText: method, founderGiven: !!method, model: r.model, estimate: est }); }
+  try { return cleanPattern(raw, { register, allowed, caseRows, hunterNone: cs?.hunter?.none ?? "", kpiRule: off?.kpi?.decision_rule || BASELINE_RULE, offers, catalog: planOf(c.ch).offers, founderText: method, founderGiven: !!method, model: r.model, estimate: est }); }
   catch (e) { const m = String((e as Error)?.message ?? e); throw new Error(m.startsWith(NO_RETRY) ? m : `${NO_RETRY} ${m}`); }
 }
 

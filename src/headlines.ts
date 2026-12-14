@@ -240,6 +240,23 @@ export function intelText(meta: Record<string, any> | null | undefined): string 
     L("Free resource", r.free_resource), L("Offer", r.offer), L("CTA", r.cta), i.direction || r.direction ? `- Founder direction: ${i.direction || r.direction}` : ""].filter(Boolean).join("\n");
 }
 
+/** V2 P4: an alternative route from the Pattern Builder, parked as a Discovered candidate through the same
+ *  `separate_episode` field the Improve mode uses. Idempotent per episode and route: parking again returns the same row.
+ *  Nothing is researched or written to Airtable; the gate still runs so the founder sees its result. */
+export async function parkRoute(env: Env, channel: string, a: { episode: string; at: number; index: number; route: { route: string; headline: string; why_separate: string }; from: string; sheet: IcpSheet | null; refs: GateRefs }): Promise<{ candidate: Candidate; already: boolean }> {
+  const run = `park:${a.episode}:${a.at}:${a.index}`;
+  const had = await env.DB.prepare("SELECT id FROM headline_candidates WHERE channel = ? AND run = ?").bind(channel, run).first<{ id: number }>();
+  if (had) return { candidate: (await getCandidate(env, channel, had.id))!, already: true };
+  const source = { rec: null, headline: a.from, table: `Pattern Builder · ${a.episode}` };
+  const rec = cleanCandidate({ headline: a.route.headline, form: "Direct advantage", pattern: a.route.route, separate_episode: a.route.why_separate, missing_knowledge: "", ranking: {} },
+    { channel, mode: "discover", source, sheet: a.sheet, leads: [], direction: `Parked from ${a.episode}'s pattern: an alternative route to the same desire.` });
+  const gate = gateHeadline(rec.headline, { ...a.refs, source: a.from });
+  const hist = [{ at: new Date().toISOString(), what: `Parked from ${a.episode}'s pattern`, to: "discovered" }];
+  const res = await env.DB.prepare("INSERT INTO headline_candidates (channel, run, mode, source_rec, source_headline, headline, record, gate, status, history) VALUES (?, ?, 'discover', NULL, ?, ?, ?, ?, 'discovered', ?)")
+    .bind(channel, run, a.from, rec.headline, JSON.stringify(rec), JSON.stringify(gate), JSON.stringify(hist)).run();
+  return { candidate: (await getCandidate(env, channel, Number(res.meta.last_row_id)))!, already: false };
+}
+
 /* ---------- Storage ---------- */
 const j = <T>(t: unknown, d: T): T => { try { return JSON.parse(String(t ?? "")) as T; } catch { return d; } };
 const fromRow = (r: Record<string, any>): Candidate => ({ id: r.id, channel: r.channel, run: r.run, mode: r.mode, source_rec: r.source_rec ?? null, source_headline: r.source_headline, headline: r.headline, record: j(r.record, {} as IntelRecord), gate: j(r.gate, { words: 0, checks: [], pass: false, flags: [] }), status: r.status, rejected: !!r.rejected, reject_reason: r.reject_reason, episode: r.episode ?? null, airtable_rec: r.airtable_rec ?? null, history: j(r.history, []), created_at: r.created_at, updated_at: r.updated_at });

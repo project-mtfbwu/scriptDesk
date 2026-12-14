@@ -623,6 +623,7 @@
     card: (key) => flush(key).then(() => api(`/episodes/${key}/icpcard`, { method: "POST" })).then((d) => d.icp),
     research: (b) => api("/icp/research", { method: "POST", body: b }).then((d) => d.result),
     decide: (id, accept) => api(`/icp/proposals/${id}`, { method: "POST", body: { accept } }),
+    park: (key, index) => api(`/episodes/${key}/parkroute`, { method: "POST", body: { index } }), // V2 P4: park an alternative route as a Discovered headline
   };
   /* Stability pipeline (phase 6): the channel's reuse libraries. */
   libApi = {
