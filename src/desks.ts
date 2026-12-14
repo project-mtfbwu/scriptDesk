@@ -21,9 +21,10 @@ import { snapOf, type DraftApproval, type Snap } from "./desks2";
 import { sourceHabits } from "./memory";
 import { wwwText, WWW_RULES } from "./www";
 import { icpCard, stabilityRules, type IcpCard } from "./icp";
-import { CASE_SITES, DOC_SITES, EVIDENCE_ASK, cardValue, evFields, registryText, stabilityContext } from "./stability";
+import { CASE_SITES, DOC_SITES, EVIDENCE_ASK, cardValue, evFields, registryText, researchQuestions, stabilityContext } from "./stability";
 import { rejectedEvidence, type Register } from "./evidence";
 import { buildPattern } from "./pattern";
+import { investigate, researchDeskText, type Research } from "./investigate";
 import { intelText } from "./headlines";
 import { freshDays, harvest, libHit, libraryCases, libraryEvidence, libraryMetrics, type LibRow } from "./libraries";
 
@@ -78,7 +79,7 @@ export function founderKnowledge(s: Snap): string {
   ].filter(Boolean).join("\n\n");
 }
 
-export type Ctx = { env: Env; ep: Episode; ch: Record<string, any>; note: string; opus?: boolean; focused?: boolean; researchFirst?: boolean; get: <T = any>(d: DeskId | "gapsOpus" | "briefwrite" | "drafthandoff" | "research1handoff" | "evidence") => Promise<T | null> };
+export type Ctx = { env: Env; ep: Episode; ch: Record<string, any>; note: string; opus?: boolean; focused?: boolean; researchFirst?: boolean; get: <T = any>(d: DeskId | "gapsOpus" | "briefwrite" | "drafthandoff" | "research1handoff" | "evidence" | "research") => Promise<T | null> };
 
 export function channelText(ch: Record<string, any>): string {
   const l = (a: unknown) => (Array.isArray(a) ? a.map((x) => (Array.isArray(x) ? x.join(": ") : String(x))).join("; ") : String(a ?? ""));
@@ -171,7 +172,13 @@ export const isStab = (c: Ctx) => !!(c.ep.meta as any)?.stability;
 async function stabOf(c: Ctx, desk: string, snap?: Snap): Promise<string> {
   if (!isStab(c)) return "";
   const s = snap ?? await snapOf(c), b = await c.get<{ icp?: IcpCard }>("brief");
-  return stabilityContext({ channel: c.ep.channel, card: b?.icp, snap: s, briefMd: (await approvedResearchBrief(c, s)).brief, desk });
+  const base = stabilityContext({ channel: c.ep.channel, card: b?.icp, snap: s, briefMd: (await approvedResearchBrief(c, s)).brief, desk });
+  // Research v2 (P6): the Case hunter and the Counterargument scout are told what the investigator already confirmed.
+  if ((desk === "case" || desk === "counter") && (c.ep.meta as any)?.research === "v2") {
+    const found = researchDeskText(await c.get<Research>("research"), desk);
+    if (found) return `${base}\n\n${found}`;
+  }
+  return base;
 }
 /** The candidate pattern from the approved card (the method research tests), or "" when there's none. */
 async function candidateOf(c: Ctx, snap?: Snap): Promise<string> {
@@ -701,8 +708,18 @@ When there is a first draft (the lesson, written before research), aim every sco
     return gap && bridge && !excludesContent(s,l) && quote.length <= 220 && briefAnchor.length <= 220 && quoteMatches(input, quote) && quoteMatches(authority, briefAnchor)
       ? [{quote, briefAnchor, gap, bridge}] : [];
   }).slice(0,3);
-  return { histAt: s._at, revision:scope.revision, handoff:{...scope.handoff,research1:first.cards,input,knowledge,verification:first.verification}, input, layers, direction: String(r.direction ?? ""), asks: Object.fromEntries(["pain", "official", "case", "culture", "parallel", "counter"].map((k) => [k, omitExcluded(s,String(A[k] ?? ""))])),
+  const planned = { histAt: s._at, revision:scope.revision, handoff:{...scope.handoff,research1:first.cards,input,knowledge,verification:first.verification}, input, layers, direction: String(r.direction ?? ""), asks: Object.fromEntries(["pain", "official", "case", "culture", "parallel", "counter"].map((k) => [k, omitExcluded(s,String(A[k] ?? ""))])),
     claims: [...(r.claims ?? []).slice(0, 8).map((x) => ({ claim: String(x.claim ?? ""), need: String(x.need ?? "a source") }))].filter((x) => x.claim && !excludesContent(s,x)).slice(0, 14), yourPain: input ? (r.yourPain ?? []).slice(0, 6) : [] };
+  // Research v2 (P6): Stability mode with meta.research "v2" runs the investigator once, before the Research 2 scouts, and
+  // saves it as its own desk output ("research"). It never fails the planner: any error leaves v1's research as it is.
+  if (isStab(c) && (c.ep.meta as any)?.research === "v2" && !c.focused) {
+    const reader = new Reader(c.env, c.ep.key, { cache: { days: freshDays(c.ch) }, browserAttempts: 4 });
+    try {
+      await investigate({ env: c.env, episode: c.ep.key, title: c.ep.title, revision: String(scope.revision), stab: await stabOf(c, "data", s), rules: `${TRUTH} ${PLAIN}`,
+        questions: researchQuestions((await approvedResearchBrief(c, s)).brief), asks: { case: planned.asks.case, counter: planned.asks.counter }, reader });
+    } catch (e) { console.warn("research v2", c.ep.key, String((e as Error)?.message ?? e)); } finally { await reader.close(); }
+  }
+  return planned;
 }
 
 /* ---------- Official data scout (Research 2): official and primary figures, aimed at the input's claims ---------- */

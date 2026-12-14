@@ -26,10 +26,22 @@ async function call(env: Env, kind: "search" | "news" | "maps" | "images" | "vid
 
 export type WebResult = { title: string; url: string; snippet: string; date?: string; source?: string };
 
-/** Google web results. `tbs` "qdr:w" or "qdr:m" limits them to the last week or month. */
+export type WebFull = { results: WebResult[]; peopleAlsoAsk: { question: string; snippet: string; url: string }[]; relatedSearches: string[] };
+
+/** Google web results plus what Serper returns for free alongside them: "People also ask" and related searches
+ *  (how people phrase the question: audience wording, a lead and never evidence). `tbs` "qdr:w" or "qdr:m" limits to the last week or month. */
+export async function serperWebFull(env: Env, q: string, tbs?: string, page = 1, deadline = Infinity): Promise<WebFull> {
+  const d = await call(env, "search", { q: q.slice(0, 400), num: 10, page, ...(tbs ? { tbs } : {}) }, deadline);
+  return {
+    results: ((d.organic ?? []) as Hit[]).filter((h) => h.title && h.link).map((h) => ({ title: String(h.title).trim(), url: h.link, snippet: String(h.snippet ?? "").trim(), date: h.date })),
+    peopleAlsoAsk: ((d.peopleAlsoAsk ?? []) as Hit[]).filter((h) => h.question).map((h) => ({ question: String(h.question).trim(), snippet: String(h.snippet ?? "").trim(), url: String(h.link ?? "") })),
+    relatedSearches: ((d.relatedSearches ?? []) as Hit[]).map((h) => String(h.query ?? "").trim()).filter(Boolean),
+  };
+}
+
+/** Google web results. The same call as before; callers that want "People also ask" use serperWebFull. */
 export async function serperWeb(env: Env, q: string, tbs?: string, page = 1, deadline = Infinity): Promise<WebResult[]> {
-  const d = await call(env, "search", { q: q.slice(0, 400), num: 10, page, ...(tbs ? { tbs } : {}) },deadline);
-  return ((d.organic ?? []) as Hit[]).filter((h) => h.title && h.link).map((h) => ({ title: String(h.title).trim(), url: h.link, snippet: String(h.snippet ?? "").trim(), date: h.date }));
+  return (await serperWebFull(env, q, tbs, page, deadline)).results;
 }
 
 /** Google News results with outlet and date. */

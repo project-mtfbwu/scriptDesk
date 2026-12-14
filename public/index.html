@@ -1838,7 +1838,7 @@ const icpPill = st => { const [cls, label] = ICP_STATUS_LABEL[st] || ["", st || 
 function stabilityBar(e){
   if (SAMPLE_EP(e)) return "";
   const lib = ICP_LIB[state.ch], sheets = lib?.sheets || [];
-  const pick = e.stability ? `<label style="display:inline-flex;align-items:center;gap:6px;font-weight:400">ICP sheet <select data-stabicp style="width:auto;padding:2px 6px;font-size:12px"><option value="">Let the ICP Reality desk pick</option>${sheets.map(s => `<option value="${s.id}" ${String(e.icp) === String(s.id) ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select></label>${!sheets.length ? `<span class="note">No sheets yet: add one in the channel profile's ICP Library.</span>` : ""}<label style="display:inline-flex;align-items:center;gap:6px;font-weight:400" title="v2 is not built yet: the flag is saved and nothing changes">Research <select data-stabres style="width:auto;padding:2px 6px;font-size:12px"><option value="v1" ${e.research !== "v2" ? "selected" : ""}>v1 (today)</option><option value="v2" ${e.research === "v2" ? "selected" : ""}>v2 (coming)</option></select></label>` : "";
+  const pick = e.stability ? `<label style="display:inline-flex;align-items:center;gap:6px;font-weight:400">ICP sheet <select data-stabicp style="width:auto;padding:2px 6px;font-size:12px"><option value="">Let the ICP Reality desk pick</option>${sheets.map(s => `<option value="${s.id}" ${String(e.icp) === String(s.id) ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select></label>${!sheets.length ? `<span class="note">No sheets yet: add one in the channel profile's ICP Library.</span>` : ""}<label style="display:inline-flex;align-items:center;gap:6px;font-weight:400" title="v2: an investigator searches the web itself before Research 2 (2 rounds, about $0.15–0.40 per episode, capped at $0.60); every claim is checked on its page. v1: today's scouts only. Takes effect the next time Research 2 starts.">Research <select data-stabres style="width:auto;padding:2px 6px;font-size:12px"><option value="v1" ${e.research !== "v2" ? "selected" : ""}>v1 (today)</option><option value="v2" ${e.research === "v2" ? "selected" : ""}>v2 (web investigator)</option></select></label>` : "";
   return `<div class="bd-ident"><b>Stability mode</b><button class="switch" role="switch" aria-checked="${!!e.stability}" aria-label="Stability mode" data-stab></button><span class="note">${e.stability ? "On: the Brief also makes the ICP Reality card, research labels its evidence, and the Pattern Builder builds the solution after the dossier." : "Off: this episode runs as before."}</span>${pick}</div>`;
 }
 // Stability mode (phase 3): the angle slot is the Pattern Builder, and "you1" is where you approve the pattern.
@@ -2871,7 +2871,7 @@ const researchAnchor = x => x.anchor ? `<p class="note">Supports <q>${esc(x.anch
 /* ---------- Stability mode (phase 2): evidence labels, evidence ids, and the Mechanism, KPI and Case hunter panels.
    Every helper returns "" unless the episode is in Stability mode and the desk produced the data, so an episode with
    Stability mode off looks exactly as before. ---------- */
-const EV_REG = {}, MECH = {}, KPI = {}, HUNTER = {}; // live: the evidence register, data.mechanism, official.kpi, case.hunter
+const EV_REG = {}, MECH = {}, KPI = {}, HUNTER = {}, RESV2 = {}; // live: the evidence register, data.mechanism, official.kpi, case.hunter
 const stabEp = () => !!EPISODES.find(x => x.key === state.ep)?.stability;
 const evItems = () => stabEp() ? (EV_REG[state.ep]?.items || []) : [];
 const evOf = (kind, id) => evItems().find(x => x.kind === kind && x.ref === id && x.status === "active");
@@ -2900,6 +2900,18 @@ function mechanismPanel(){
     ${m.fails_when?.length ? `<h3>When it fails</h3><ul>${m.fails_when.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : ""}
     ${m.our_conclusion ? `<p><span class="pill warn">Our strategic conclusion</span> ${esc(m.our_conclusion)}</p>` : ""}
     <p class="note" style="margin:8px 0 0">This feeds the solution pattern. Its sources get evidence ids; the paragraph and the conclusion are our reading, never a finding.</p></div></div>`;
+}
+/* Research v2 (P6): the investigator's trail: rounds, what each follow-up found, what our code confirmed, and what stayed a lead. */
+function researchTrailPanel(){
+  const r = stabEp() && RESV2[state.ep]; if (!r || !r.records) return "";
+  const rec = x => `<li>${x.status === "verified" ? evKey(evUrl("research", x.url, x.claim)) : `<span class="pill warn" title="${esc(x.why || "")}">${esc(x.status)}</span> `}${x.stance && x.stance !== "supports" ? `<span class="pill ${x.stance === "language" ? "info" : "bad"}">${esc(x.stance)}</span> ` : ""}${x.category ? `<b>${esc(x.category)}</b> · ` : ""}${esc(x.claim)}${srcLink(x.url)}${x.found_while ? `<br><span class="note">found while following up on: ${esc(x.found_while)}</span>` : ""}${x.quote ? `<br><span class="note"><q>${esc(x.quote)}</q></span>` : ""}${x.doesnt_prove ? `<br><span class="limits">doesn't prove: ${esc(x.doesnt_prove)}</span>` : ""}</li>`;
+  const lang = r.language || [];
+  return `<div class="panel" style="margin-top:12px"><div class="panel-h"><h2 class="grow">Web investigator <span class="note" style="font-weight:400">· Research v2 · ${r.cost ? "$" + Number(r.cost.usd).toFixed(2) + ", " + r.cost.searches + " searches" : ""}</span></h2></div><div class="panel-b">
+    ${r.failed ? `<div class="callout">${esc(r.failed)}</div>` : ""}${r.stopped ? `<p class="note">Stopped: ${esc(r.stopped)}</p>` : ""}
+    ${(r.trail || []).length ? `<ul>${r.trail.map(t => `<li class="note">${esc(t)}</li>`).join("")}</ul>` : ""}
+    ${r.records.length ? `<ul>${r.records.map(rec).join("")}</ul>` : ""}
+    ${lang.length ? `<h3>How people ask it <span class="note" style="font-weight:400">· leads for wording, not evidence</span></h3><ul>${lang.map(l => `<li>${esc(l.phrase)} <span class="note">${esc(l.via)}</span></li>`).join("")}</ul>` : ""}
+    <p class="note" style="margin:8px 0 0">Only items with an evidence id were confirmed on their page (or the search result's own excerpt) with every figure in the passage. The rest are leads: never cite them.</p></div></div>`;
 }
 /* KPI desk (spec 5b): how the viewer checks it worked, from the platform's own pages only. No benchmarks. */
 function kpiPanel(){
@@ -3081,7 +3093,7 @@ function tabResearch(part){
     ${part === 1 ? research1AssignmentPanel(e) : ""}
     ${researchHandoff(e, part)}
     <p class="res-purpose">${part === 1 ? "Pick the audience hypotheses you want to test. Research 1 then searches for public comments, official links, and cases. Review the evidence before carrying your picks to Anjay input. Haiku uses a 3× output allowance for this stage." : "Research 2 follows your Anjay input and shows new findings. Only cards you <b>Use</b> go into the dossier."}</p>
-    ${part === 2 ? planPanel(e) : ""}
+    ${part === 2 ? planPanel(e) + researchTrailPanel() : ""}
     ${early ? "" : researchCoverage(e, part)}${part === 1 ? mechanismPanel() : ""}
     ${part === 1 ? `
     ${review ? `<div class="action r1-proof-bar"><div><b aria-live="polite">${picked} selected</b><span>Choose Use on the hypotheses you want to check.</span></div>${r1ProofButton(picked)}</div>` : ""}

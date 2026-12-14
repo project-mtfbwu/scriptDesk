@@ -50,6 +50,7 @@
     // Stability mode only (phase 2): the evidence register, the Mechanism desk, the KPI desk and the Case hunter.
     if (out.evidence?.items) EV_REG[key] = out.evidence;
     if (out.data) { if (out.data.mechanism) MECH[key] = out.data.mechanism; else delete MECH[key]; }
+    if (out.research) RESV2[key] = out.research; else delete RESV2[key];
     if (out.official) { if (out.official.kpi) KPI[key] = out.official.kpi; else delete KPI[key]; }
     if (out.case) { if (out.case.hunter) HUNTER[key] = out.case.hunter; else delete HUNTER[key]; }
     if (out.premise?.rows) R.premise = out.premise.rows;

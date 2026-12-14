@@ -15,6 +15,8 @@ export type EvItem = {
   checked: string; status: "active" | "gone";
   /** Phase 6: the item came from the channel's reuse library; the date its page was last checked there. */
   lib?: string;
+  /** Research v2: what kind of source and where ("apparel survey, US"), whether it supports / contradicts / limits the method, the round it was found in and the follow-up question that led to it. */
+  category?: string; stance?: string; round?: number; foundWhile?: string;
 };
 export type Register = { items: EvItem[]; next: number; at: number };
 type Cand = Omit<EvItem, "id" | "checked" | "status">;
@@ -51,6 +53,9 @@ export function candidates(o: Record<string, any>): Cand[] {
   // Snippet-only mechanism items are leads, not evidence: no id (QC I3).
   for (const x of m?.support ?? []) if (!x.lead) add("mechanism", "", "data", x, urlOf(x.src), x.claim);
   for (const x of m?.against ?? []) if (!x.lead) add("mechanism", "", "data", { ...x, evidence_type: x.evidence_type || "counter-evidence" }, urlOf(x.src), x.claim);
+  // Research v2 (P6): only records whose passage our code confirmed. No card, so no ref: like the Mechanism desk's items they are always kept.
+  for (const x of o.research?.records ?? []) if (x.status === "verified") add("research", "", "research", { evidence_type: x.source_type, proves: x.population, doesnt_prove: x.doesnt_prove }, urlOf(x.url), x.claim,
+    { category: str(x.category, 100), stance: str(x.stance, 12), round: Number(x.round) || 1, ...(x.found_while ? { foundWhile: str(x.found_while, 200) } : {}) });
   const k = o.official?.kpi;
   for (const x of k?.metrics ?? []) add("kpi", "", "official", { evidence_type: "platform documentation", proves: `what ${x.name} measures and where to find it`, doesnt_prove: "that the change will improve it", library: x.library }, urlOf(x.src), `${x.name}: ${x.tells ?? ""}`);
   if (k?.experiment?.src) add("kpi", "", "official", { evidence_type: "platform documentation", proves: "that the platform offers this test and who can use it", doesnt_prove: "that a test will win", library: k.experiment.library }, urlOf(k.experiment.src), `${k.experiment.name}: ${k.experiment.tests ?? ""}`);
@@ -76,7 +81,7 @@ export function assign(before: Register | null, cands: Cand[], day: string): Reg
   return reg;
 }
 
-const RESEARCH_DESKS = ["data", "buyer", "pain", "fact", "case", "official", "culture", "parallel", "counter"];
+const RESEARCH_DESKS = ["data", "buyer", "pain", "fact", "case", "official", "culture", "parallel", "counter", "research"];
 
 /** Rebuilds the episode's register from its research outputs. Called after a research desk saves, Stability mode only. */
 export async function syncRegister(env: Env, key: string): Promise<Register> {
@@ -97,6 +102,6 @@ export function rejectedEvidence(reg: Register | null, rejected: Set<string>): s
 export function registerMd(reg: Register | null, kept: (kind: string, ref: string) => boolean): string {
   const rows = (reg?.items ?? []).filter((x) => x.status === "active" && (!x.ref || kept(x.kind, x.ref)));
   if (!rows.length) return "";
-  const by = (x: EvItem) => x.kind === "mechanism" ? "Mechanism desk" : x.kind === "kpi" ? "KPI desk" : x.ref;
-  return `## Evidence register\n${rows.map((x) => `- [${x.id}] ${x.type} · ${x.source} · ${by(x)}: ${x.finding}${x.intervention ? ` · changed: ${x.intervention}` : ""}${x.other ? ` · also changed: ${x.other}` : ""}${x.supports ? ` · supports: ${x.supports}` : ""}${x.doesnt_support ? ` · does not support: ${x.doesnt_support}` : ""} · ${x.lib ? `from library (checked ${x.lib})` : `checked ${x.checked}`} · ${x.url}`).join("\n")}`;
+  const by = (x: EvItem) => x.kind === "mechanism" ? "Mechanism desk" : x.kind === "kpi" ? "KPI desk" : x.kind === "research" ? "Research v2" : x.ref;
+  return `## Evidence register\n${rows.map((x) => `- [${x.id}] ${x.stance === "contradicts" ? "CONTRADICTS · " : x.stance === "limits" ? "LIMIT · " : ""}${x.type}${x.category ? ` (${x.category})` : ""} · ${x.source} · ${by(x)}: ${x.finding}${x.intervention ? ` · changed: ${x.intervention}` : ""}${x.other ? ` · also changed: ${x.other}` : ""}${x.foundWhile ? ` · found while following up on: ${x.foundWhile}` : ""}${x.supports ? ` · supports: ${x.supports}` : ""}${x.doesnt_support ? ` · does not support: ${x.doesnt_support}` : ""} · ${x.lib ? `from library (checked ${x.lib})` : `checked ${x.checked}`} · ${x.url}`).join("\n")}`;
 }

@@ -13,6 +13,7 @@ import { reviewScript } from "./review";
 import { finalizePack } from "./finalize";
 import { askJson, complete } from "./ai";
 import { registerMd, type Register } from "./evidence";
+import { researchDossierText, type Research } from "./investigate";
 import { PLAIN, TRUTH, RESEARCH_SCOPE, isStab, exclusionRules, omitExcluded, excludesContent, approvedResearchBrief, briefText, draftText, channelText, dossierMd, episodeText, founderText, mine, researchLines, type Ctx, type DeskId } from "./desks";
 
 const OPUS = "anthropic/claude-opus-5.5";
@@ -297,7 +298,7 @@ export function keptBy(s: Snap, facts?: any[]) {
   return (kind: string, ref: string) => kept(kind, ref) && !(kind === "facts" && dropped.has(ref)) && !s.drop?.[`${kind}:${ref}`];
 }
 export async function stabDossier(c: Ctx, s: Snap, dat: any, facts?: any[]) {
-  const [reg, off] = await Promise.all([c.get<Register>("evidence"), c.get<any>("official")]);
+  const [reg, off, rs] = await Promise.all([c.get<Register>("evidence"), c.get<any>("official"), (c.ep.meta as any)?.research === "v2" ? c.get<Research>("research") : null]);
   const keep = keptBy(s, facts);
   const ids = (reg?.items ?? []).filter((x) => x.status === "active" && x.ref && keep(x.kind, x.ref)).map((x) => `${x.ref} → [${x.id}]`);
   const m = dat?.mechanism, k = off?.kpi;
@@ -306,7 +307,7 @@ export async function stabDossier(c: Ctx, s: Snap, dat: any, facts?: any[]) {
   const mech = m?.mechanism ? `Mechanism desk (our reading of the evidence, not a finding): ${m.mechanism}\n${(m.support ?? []).filter((x: any) => !x.lead).map((x: any) => `- supports [${idOf("mechanism", x.src, x.claim)}] ${x.evidence_type}: ${x.claim} (proves: ${x.proves || "—"}; does not prove: ${x.doesnt_prove || "—"})`).join("\n")}\n${(m.against ?? []).filter((x: any) => !x.lead).map((x: any) => `- against [${idOf("mechanism", x.src, x.claim)}] ${x.claim}`).join("\n")}${m.fails_when?.length ? `\nFails when: ${m.fails_when.join(" · ")}` : ""}${m.our_conclusion ? `\nOur strategic conclusion: ${m.our_conclusion}` : ""}` : "";
   const kid = (src: string, name: string) => idOf("kpi", src, name);
   const kpi = k?.metrics?.length || k?.experiment ? `KPI desk (${k.platform || "the platform"}'s own pages only):\n${(k.metrics ?? []).map((x: any) => `- [${kid(x.src, x.name)}] ${x.name}${x.where ? ` (${x.where})` : ""}: ${x.tells}${x.step ? ` · funnel step: ${x.step}` : ""}`).join("\n")}${k.experiment ? `\n- test tool [${kid(k.experiment.src, k.experiment.name)}] ${k.experiment.name}: ${k.experiment.tests}${k.experiment.eligibility ? ` · eligibility: ${k.experiment.eligibility}` : ""}${k.experiment.duration ? ` · duration: ${k.experiment.duration}` : ""}` : ""}\nWhen they can't use the test tool: ${k.manual_rule}\nDecision rule: ${k.decision_rule}${k.limits?.length ? `\nWhat these numbers can't tell them: ${k.limits.join(" · ")}` : ""}` : "";
-  const text = [ids.length ? `Evidence ids (cite them next to the card id, like [B3][E004]; the register at the end lists them):\n${ids.join("\n")}` : "", mech, kpi].filter(Boolean).join("\n\n");
+  const text = [ids.length ? `Evidence ids (cite them next to the card id, like [B3][E004]; the register at the end lists them):\n${ids.join("\n")}` : "", mech, researchDossierText(rs, reg), kpi].filter(Boolean).join("\n\n");
   return { text, register: registerMd(reg, keep) };
 }
 /** "## Facts and data: every fact with its id…" → "## Facts and data" (the model sometimes copies the section's instructions). */
