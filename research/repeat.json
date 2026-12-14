@@ -1,0 +1,540 @@
+{
+  "dimensions": [
+    "accuracy",
+    "discovery",
+    "sourceFit",
+    "recursion",
+    "originality",
+    "counterevidence",
+    "action"
+  ],
+  "rows": [
+    {
+      "episode": "OAS-109",
+      "revision": "01b134d157bffcf68d14b8289aa4ad79ea1f6494f37b7b178ea7bb4b9405bf27",
+      "at": "2026-12-14T09:22:19.446Z",
+      "ms": 28940,
+      "original": {
+        "episode": "OAS-109",
+        "queries": [
+          "furniture home goods product page A/B test before and after conversion rate size guide delivery return information (site:linkedin.com/posts OR site:linkedin.com/pulse)",
+          "furniture online shoppers questions before buying size material delivery returns survey reviews India",
+          "mobile product page layout test add to cart button position above the fold furniture ecommerce",
+          "furniture ecommerce cart abandonment reasons delivery cost return policy unclear study"
+        ],
+        "mentions": 0,
+        "candidates": 0
+      },
+      "prior": [
+        "passages_located",
+        "passages_located",
+        "passages_located"
+      ],
+      "question": "Find a named furniture retailer that tested moving delivery information alone above price on mobile and reported order completion. Look in India then globally. If absent, seek named home goods tests of changing delivery promises when a variant is selected.",
+      "rounds": [
+        {
+          "question": "Find a named furniture retailer that tested moving delivery information alone above price on mobile and reported order completion. Look in India then globally. If absent, seek named home goods tests of changing delivery promises when a variant is selected.",
+          "counter": "This supports a variant-specific messaging test, not the requested furniture test moving delivery information above price; it does not establish an order-completion lift.",
+          "test": "Run a no-purchase A/B test on eligible mobile product pages: show variant-specific delivery messaging versus current messaging. Measure order completion; guardrail against increased delivery-date misses or cancellations."
+        },
+        {
+          "question": "Find a named furniture retailer that tested moving delivery information alone above price on mobile and reported order completion. Look in India then globally. If absent, seek named home goods tests of changing delivery promises when a variant is selected. Seek an independent test or a contrary finding. Check what else changed. Can Best Heating disclose the test population, mobile results, order-completion outcome, and delivery-mismatch guardrail?",
+          "counter": "The Best Heating result is not evidence that moving delivery information alone above price on mobile increased completed orders; the reported uplift could reflect the combined changes. No qualifying India test surfaced.",
+          "test": "Run a randomized mobile-only product-page test changing only delivery information placement; measure completed orders per eligible session and guardrail against delivery-promise mismatches or cancellations. No purchase required."
+        }
+      ],
+      "sources": [
+        {
+          "id": "E1",
+          "url": "https://www.fabric-analytics.com/case-study/best-heating-cro",
+          "claim": "Best Heating tested changing product-page delivery messaging according to the selected colour variant.",
+          "quote": "surface accurate, colour-specific information at the point of selection.",
+          "limit": "The consulted evidence gives no numeric order-completion result, population, or mobile-only comparison."
+        },
+        {
+          "id": "E2",
+          "url": "https://baymard.com/research-articles/furniture-and-home-decor-ux-research",
+          "claim": "Independent furniture-site usability research documented missing delivery information as a shopper concern.",
+          "quote": "no information about delivery options was provided",
+          "limit": "Usability observation, not a controlled test or measured order-completion effect."
+        }
+      ],
+      "assessment": {
+        "facts": [
+          {
+            "id": "E1",
+            "support": "partial",
+            "reason": "Quote supports only that colour-specific information was surfaced at selection; the claim that Best Heating tested changing delivery messaging is not directly stated. The source gives no numeric order-completion result, population, or mobile-only comparison, and the claim's mobile and order-completion details are unsupported."
+          },
+          {
+            "id": "E2",
+            "support": "partial",
+            "reason": "Quote supports that missing delivery information was noted as a shopper concern, but the claim that it is 'documented research' is stronger than a single quoted observation; it is not a test of moving delivery information above price and reports no outcome metrics."
+          }
+        ],
+        "scores": [
+          2,
+          2,
+          2,
+          1,
+          2,
+          3,
+          2
+        ],
+        "exact": false,
+        "rationale": "No documented named furniture retailer test matches the first requested population (India or global, mobile, moving delivery information above price, order completion). The only candidate, Best Heating, is a variant-specific delivery-messaging case with no numeric results, so it is a fallback at best and cannot prove a causal order-completion effect. Counterevidence is noted but the round-two claim that the uplift 'could reflect combined changes' is speculative and not sourced. Action proposals are reasonable but generic and do not cite the research.",
+        "gap": "Find a documented named test of delivery-information placement on mobile product pages (India first, then global) reporting order completion with population and guardrail metrics; verify Best Heating's results directly.",
+        "approved": false
+      },
+      "inspected": [
+        {
+          "id": "E1",
+          "status": "passages_located",
+          "url": "https://www.fabric-analytics.com/case-study/best-heating-cro",
+          "hash": "719eeb8999d6767f8fd7a4d59219e122097b59e79abffed08f2b09857326b3e0"
+        },
+        {
+          "id": "E2",
+          "status": "passages_located",
+          "url": "https://baymard.com/research-articles/furniture-and-home-decor-ux-research",
+          "hash": "4bd836a0b7d62bff68884273bd9ccc762355b35c58e660671c270bee4c8f685e"
+        }
+      ],
+      "queries": [
+        [
+          "India furniture ecommerce case study \"delivery\" \"order completion\" mobile price UX test",
+          "India furniture retailer A/B test delivery information product page conversion case study delivery promise"
+        ],
+        [
+          "furniture retailer \"delivery information\" \"price\" mobile A/B test order completion India",
+          "India furniture ecommerce case study A/B test delivery information price mobile conversion retailer"
+        ]
+      ],
+      "rejections": [
+        "already read"
+      ],
+      "distinctLeads": 34,
+      "calls": [
+        [
+          "2026-12-14T09:21:50.981Z",
+          "openai/gpt-6-luna",
+          13209,
+          1120,
+          0.01149857
+        ],
+        [
+          "2026-12-14T09:22:04.522Z",
+          "openai/gpt-6-luna",
+          13263,
+          1312,
+          0.011600895
+        ],
+        [
+          "2026-12-14T09:23:48.627Z",
+          "anthropic/claude-haiku-5.5",
+          1147,
+          472,
+          0.0003507
+        ]
+      ],
+      "checks": [
+        {
+          "id": "E1",
+          "changed": false,
+          "items": [
+            {
+              "claim": "Best Heating's product pages showed a default delivery message even after users selected coloured variants that had longer lead times.",
+              "offset": 1483,
+              "support": "partial",
+              "decision": "hold",
+              "reason": "The excerpt confirms the delivery message remained after colour selection, but does not establish that it was the default message or that the selected variants had longer lead times. Best Heating is not shown to be a furniture retailer, and the excerpt does not describe moving delivery information above price on mobile or reporting order completion."
+            },
+            {
+              "claim": "The test redesigned colour selection and delivery messaging on the product detail page to show colour-specific delivery information.",
+              "offset": 699,
+              "support": "direct",
+              "decision": "context_only",
+              "reason": "The excerpt supports redesigning colour selection and delivery messaging to show colour-specific information. It describes a bundled change, not moving delivery information alone above price on mobile; Best Heating is not shown to be a furniture retailer, and order completion is not reported here."
+            },
+            {
+              "claim": "The winning variant produced a 9% uplift in transactions.",
+              "offset": 941,
+              "support": "direct",
+              "decision": "quote_missing",
+              "reason": "The excerpt reports a 9% uplift in transactions. It does not establish a furniture retailer, the specified mobile placement test, or an order-completion result."
+            },
+            {
+              "claim": "The winning variant produced £142K in incremental revenue.",
+              "offset": 992,
+              "support": "direct",
+              "decision": "quote_missing",
+              "reason": "The excerpt reports £142K incremental revenue. It does not establish a furniture retailer, the specified mobile placement test, or an order-completion result."
+            }
+          ]
+        },
+        {
+          "id": "E2",
+          "changed": false,
+          "items": [
+            {
+              "claim": "Baymard's furniture and home decor research found that missing delivery information was a shopper concern.",
+              "offset": 14928,
+              "support": "partial",
+              "decision": "hold",
+              "reason": "The excerpt says insufficient detail on high-consideration items reduced likelihood of purchase, but does not specifically identify missing delivery information. The furniture and home-decor research is relevant, but does not establish a named retailer's specified test or its order-completion result."
+            },
+            {
+              "claim": "In Baymard testing, a participant at Article trailed off when no information about delivery options was provided.",
+              "offset": 22580,
+              "support": "direct",
+              "decision": "context_only",
+              "reason": "The excerpt directly supports that an Article participant trailed off when delivery options were not provided. It does not describe testing delivery information alone above price on mobile or reporting order completion."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "episode": "OAS-801",
+      "revision": "f5965a4717793e532d97a54b5c110ffe9598e9728cb13552bd4e3bcfdb436894",
+      "at": "2026-12-14T09:22:53.735Z",
+      "ms": 34288,
+      "original": null,
+      "prior": [
+        "inaccessible",
+        "passages_located",
+        "passages_located",
+        "passages_located"
+      ],
+      "question": "Find a named Amazon India brand testing one secondary size image with measured sales. If unavailable, search Amazon's own published Manage Your Experiments case studies for named sellers testing a single product photo. Distinguish image changes from title changes.",
+      "rounds": [
+        {
+          "question": "Find a named Amazon India brand testing one secondary size image with measured sales. If unavailable, search Amazon's own published Manage Your Experiments case studies for named sellers testing a single product photo. Distinguish image changes from title changes.",
+          "counter": "I found no public evidence here of a named Amazon India brand testing one secondary image with measured sales; general tool descriptions and aggregate claims do not establish that result.",
+          "test": "If eligible, use Amazon’s free experiment tool to compare the current listing with a version changing only one secondary image; track units sold per unique visitor and sales, keep price and promotions unchanged, and stop or disregard the result if the test lacks statistical significance."
+        },
+        {
+          "question": "Find a named Amazon India brand testing one secondary size image with measured sales. If unavailable, search Amazon's own published Manage Your Experiments case studies for named sellers testing a single product photo. Distinguish image changes from title changes. Seek an independent test or a contrary finding. Check what else changed. Has Amazon published a named-seller case with the ASIN category, one secondary-image change, comparison period, sample size, and sales or conversion results—separate from any title change?",
+          "counter": "The closest Amazon case concerns the primary image and separately mentions a title test—not the requested one-secondary-image test. Its sales claim is post-publication, without disclosed test data.",
+          "test": "Use Amazon’s existing experiment tool on one eligible listing to test only that secondary image; keep title, price, ads, and other content unchanged. Track conversion or units per visitor through statistical significance, and do not adopt the change if the result is inconclusive or conversion worsens."
+        }
+      ],
+      "sources": [
+        {
+          "id": "E1",
+          "url": "https://sell.amazon.com/tools/manage-your-experiments/",
+          "claim": "Amazon says Manage Your Experiments randomly divides detail-page viewers between versions and reports measures including sales and conversion.",
+          "quote": "customers who view your product detail page are randomly split into groups",
+          "limit": "This describes the testing method, not a named seller’s result; it does not establish an effect from changing one secondary image."
+        },
+        {
+          "id": "E4",
+          "url": "https://metrics.mindfulgoods.co/",
+          "claim": "A non-Amazon tracker reports favorable results for 67.1% of 76 main-image tests.",
+          "quote": "main image tests 67.1% across 76",
+          "limit": "Not a named-seller case; the result does not establish how tests were selected or whether a secondary image was tested."
+        }
+      ],
+      "assessment": {
+        "facts": [
+          {
+            "id": "E1",
+            "support": "partial",
+            "reason": "Quote supports that viewers are randomly split between groups; the claim that sales and conversion are reported is not in the quoted words."
+          },
+          {
+            "id": "E4",
+            "support": "direct",
+            "reason": "Quote matches the 67.1% across 76 main-image tests figure; the source is non-Amazon and the limit about no named seller is correctly stated."
+          }
+        ],
+        "scores": [
+          3,
+          2,
+          2,
+          2,
+          1,
+          3,
+          3
+        ],
+        "exact": false,
+        "rationale": "The research never finds a named Amazon India brand testing one secondary size image with measured sales; the fallback search of Amazon case studies is only asserted, with no named seller or sourced case. E1 supports random splitting but not the claimed sales/conversion metrics. E4 is accurately quoted but is a main-image, non-Amazon aggregate, which is drift from the requested secondary-image population. The counter-evidence notes a closest Amazon case concerning a primary image, but no such source is cited. The action steps are reasonable but generic. Exact match fails.",
+        "gap": "No documented named Amazon India case with one secondary-image change, sample size, and sales or conversion results; no source cited for the Amazon case-study fallback.",
+        "approved": false
+      },
+      "inspected": [
+        {
+          "id": "E1",
+          "status": "passages_located",
+          "url": "https://sell.amazon.com/tools/manage-your-experiments/",
+          "hash": "d923c203018dfc62f7bb32032fd7d25cc00053ef2b0adbfae7d2ad2cb911bf19"
+        },
+        {
+          "id": "E2",
+          "status": "needs_evidence",
+          "url": "https://www.youtube.com/watch?v=PtAJX1ZMjxo",
+          "hash": "07daff4fee9a1705f571f752a466f0b4ad450ac041fdacbf3cc85c31bdcfcca4"
+        },
+        {
+          "id": "E3",
+          "status": "inaccessible",
+          "url": "https://m.media-amazon.com/images/G/01/sell/pdf/AMZ_CaseStudy_Onkata_04a.pdf"
+        },
+        {
+          "id": "E4",
+          "status": "passages_located",
+          "url": "https://metrics.mindfulgoods.co/",
+          "hash": "ad37a056f42bece9f8b8acd30f2154ebbe5b84a9f18167dd50021c48468b1616"
+        }
+      ],
+      "queries": [
+        [
+          "site:advertising.amazon.com \"Manage Your Experiments\" \"image\" case study seller",
+          "Amazon Seller \"Manage Your Experiments\" \"Version A\" \"Version B\" image case study brand"
+        ],
+        [
+          "site:sell.amazon.com \"Manage Your Experiments\" \"image\" case study seller",
+          null
+        ]
+      ],
+      "rejections": [],
+      "distinctLeads": 54,
+      "calls": [
+        [
+          "2026-12-14T09:22:19.502Z",
+          "openai/gpt-6-luna",
+          13314,
+          1243,
+          0.011570645000000001
+        ],
+        [
+          "2026-12-14T09:22:34.680Z",
+          "openai/gpt-6-luna",
+          13377,
+          2066,
+          0.011989745
+        ],
+        [
+          "2026-12-14T09:23:52.307Z",
+          "anthropic/claude-haiku-5.5",
+          1246,
+          400,
+          0.0003246
+        ]
+      ],
+      "checks": [
+        {
+          "id": "E1",
+          "changed": true,
+          "items": [
+            {
+              "claim": "Amazon's Manage Your Experiments randomly splits customers viewing a product detail page into groups shown different content versions.",
+              "offset": 1135,
+              "support": "direct",
+              "decision": "context_only",
+              "reason": "The excerpt directly describes random assignment to different product-detail-page content versions. It does not identify an Amazon India brand, a test of one secondary size image, or measured sales for such a test."
+            },
+            {
+              "claim": "Amazon reports experiment results using metrics including units sold, sales, and conversion rate.",
+              "offset": 1393,
+              "support": "direct",
+              "decision": "context_only",
+              "reason": "The excerpt lists units sold, sales, and conversion rate among experiment metrics. It does not provide results for a named Amazon India brand's secondary-size-image test."
+            }
+          ]
+        },
+        {
+          "id": "E4",
+          "changed": false,
+          "items": [
+            {
+              "claim": "The non-Amazon tracker reports main image tests were favorable 67.1% of the time across 76 tests.",
+              "offset": 5334,
+              "support": "direct",
+              "decision": "context_only",
+              "reason": "The excerpt supports the stated 67.1% rate across 76 main-image tests. The tracker is non-Amazon and the claim concerns main-image tests, not a named Amazon India brand testing one secondary size image."
+            },
+            {
+              "claim": "The tracker states that the 67.1% rate is a rate across tests and not a promise for any one listing.",
+              "offset": 5412,
+              "support": "contradicted",
+              "decision": "number_missing",
+              "reason": "The excerpt says 79% is a rate across tests, not a promise for one listing; it does not state that the 67.1% rate has that qualification. The tracker is non-Amazon, not a named Amazon India brand's secondary-image test."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "episode": "PGS-101",
+      "revision": "dbf75ff590b8a48bfebd62220e56acb81b1c12ac890704bbdf8423d35449ca81",
+      "at": "2026-12-14T09:23:33.559Z",
+      "ms": 39823,
+      "original": {
+        "episode": "PGS-101",
+        "source": "R2 05-cases.json",
+        "queries": [
+          "Indian students Master's abroad alumni success story course cost job visa PR site:.edu OR site:.ac.uk OR site:.edu.au OR site:.ca",
+          "Indian graduate student testimonial Master's degree outcome post-study work visa job after graduation university news",
+          "IRCC study permit post-graduation work permit Indian students Master's program data site:canada.ca",
+          "Indian student Master's abroad experience tuition living cost part-time work graduate job first-person story Times of India OR Hindustan Times OR The Hindu"
+        ],
+        "mentions": 0,
+        "candidates": 0
+      },
+      "prior": [
+        "inaccessible",
+        "inaccessible",
+        "passages_located"
+      ],
+      "question": "Find a named Indian Oxford MSc Advanced Computer Science applicant who used official course and scholarship pages to decide whether to apply. If no exact account, find a first-person Indian Oxford graduate describing an actual choice between two funding offers. Distinguish past experience from current eligibility.",
+      "rounds": [
+        {
+          "question": "Find a named Indian Oxford MSc Advanced Computer Science applicant who used official course and scholarship pages to decide whether to apply. If no exact account, find a first-person Indian Oxford graduate describing an actual choice between two funding offers. Distinguish past experience from current eligibility.",
+          "counter": "I found no exact account documenting the requested page-based decision or an actual choice between two funding offers. The post is only a near match; neither source measures an effect on applications.",
+          "test": "No-purchase test: ask volunteer applicants to use the public pages and record the share who correctly identify a relevant scholarship’s eligibility and deadline. Guardrail: count an answer as correct only when verified against the current official page; do not infer personal eligibility from an alumnus’s story."
+        },
+        {
+          "question": "Find a named Indian Oxford MSc Advanced Computer Science applicant who used official course and scholarship pages to decide whether to apply. If no exact account, find a first-person Indian Oxford graduate describing an actual choice between two funding offers. Distinguish past experience from current eligibility. Seek an independent test or a contrary finding. Check what else changed. Rai Sengupta, did you choose between the two Oxford scholarship offers, and did Oxford’s course or scholarship pages inform that choice?",
+          "counter": "Rai’s post also points to applying for more scholarships and prioritizing a course based on available funding—plausible factors besides page use. No independent test or contrary evaluation of page influence surfaced.",
+          "test": "No-purchase test: ask three prospective applicants to use only current public Oxford pages, then measure whether all correctly identify the course deadline and scholarship application route; guardrail: don’t treat Rai’s past awards as evidence of current eligibility or odds."
+        }
+      ],
+      "sources": [
+        {
+          "id": "E2",
+          "url": "https://www.linkedin.com/posts/rai-sengupta_scholarship-university-mastersdegree-activity-7231614188664545281-n1cg",
+          "claim": "Rai Sengupta’s first-person post describes securing admission and two Oxford scholarships.",
+          "quote": "securing admission and two scholarships at Oxford",
+          "limit": "It does not establish a choice between the two offers or use of official course pages; past awards do not establish current eligibility."
+        }
+      ],
+      "assessment": {
+        "facts": [
+          {
+            "id": "E2",
+            "support": "partial",
+            "reason": "The quote supports that the post describes admission and two scholarships at Oxford, but the claim omits that the post is first-person and that it does not show a choice between the offers or use of official pages. The quoted words alone do not establish the claim's implied decision narrative."
+          }
+        ],
+        "scores": [
+          3,
+          1,
+          2,
+          2,
+          1,
+          2,
+          2
+        ],
+        "exact": false,
+        "rationale": "Only one source is supplied and it is a near match: it confirms admission and two awards but not the requested decision process (use of official course and scholarship pages, or an actual choice between offers). The second round's counterevidence and test are plausible but unsupported by any retrieved source, and the claim of an alternative explanation (more scholarships applied for) is speculative. Round two repeats the question without adding sources, so recursion adds little. No exact named case is documented.",
+        "gap": "No source documents a named applicant using official pages to decide, nor any independent evaluation of page influence on application decisions; need a first-person account describing the actual choice and its basis.",
+        "approved": false
+      },
+      "inspected": [
+        {
+          "id": "E1",
+          "status": "inaccessible",
+          "url": "https://www.ox.ac.uk/admissions/graduate/courses/msc-advanced-computer-science"
+        },
+        {
+          "id": "E2",
+          "status": "passages_located",
+          "url": "https://www.linkedin.com/posts/rai-sengupta_scholarship-university-mastersdegree-activity-7231614188664545281-n1cg",
+          "hash": "d7a6e69eed9aaff5a8e8d34afeed0e6672ee564d6edce2b25c96ce7ebef0f276"
+        }
+      ],
+      "queries": [
+        [
+          "site:ox.ac.uk \"MSc in Advanced Computer Science\" India scholarship applicant \"I decided\"",
+          null
+        ],
+        [
+          "\"Rai Sengupta\" Oxford scholarship",
+          null
+        ]
+      ],
+      "rejections": [
+        "already read",
+        "already read"
+      ],
+      "distinctLeads": 70,
+      "calls": [
+        [
+          "2026-12-14T09:22:53.811Z",
+          "openai/gpt-6-luna",
+          13288,
+          2033,
+          0.011963195
+        ],
+        [
+          "2026-12-14T09:23:14.183Z",
+          "openai/gpt-6-luna",
+          13184,
+          2254,
+          0.01206432
+        ],
+        [
+          "2026-12-14T09:24:17.319Z",
+          "anthropic/claude-haiku-5.5",
+          1249,
+          341,
+          0.0002954
+        ],
+        [
+          "2026-12-14T09:23:54.864Z",
+          "anthropic/claude-haiku-5.5",
+          1198,
+          364,
+          0.0003018
+        ]
+      ],
+      "checks": [
+        {
+          "id": "E2",
+          "changed": false,
+          "items": [
+            {
+              "claim": "Rai Sengupta reports being admitted to the University of Oxford twice, the first time without funding.",
+              "offset": 447,
+              "support": "direct",
+              "decision": "context_only",
+              "reason": "The excerpt supports two Oxford admissions and says the first did not proceed because of lack of funding. It does not establish that Rai Sengupta is Indian, applied for MSc Advanced Computer Science, or used official course and scholarship pages to decide whether to apply."
+            },
+            {
+              "claim": "Rai Sengupta reports receiving two full scholarships on the second admission: the Weidenfeld-Hoffmann Trust Scholarship and the Chevening Awards Scholarship.",
+              "offset": 647,
+              "support": "direct",
+              "decision": "context_only",
+              "reason": "The excerpt names both full scholarships. It does not establish that Rai Sengupta is an Indian applicant to Oxford's MSc Advanced Computer Science or that official course and scholarship pages informed the application decision."
+            },
+            {
+              "claim": "In the second cycle, Rai Sengupta prioritised scholarships rather than an equal focus on course admissions and scholarships.",
+              "offset": 1164,
+              "support": "direct",
+              "decision": "context_only",
+              "reason": "The excerpt supports prioritising scholarships in the second application cycle. It does not establish the specified applicant's nationality or course, or that official course and scholarship pages were used to decide whether to apply."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "shared": [
+    [
+      "2026-12-14T09:24:35.994Z",
+      "anthropic/claude-haiku-5.5",
+      3041,
+      1019,
+      0.0008136
+    ],
+    [
+      "2026-12-14T09:24:40.284Z",
+      "openai/gpt-6-luna",
+      1311,
+      2341,
+      0.0013343
+    ]
+  ],
+  "verificationMs": 24045
+}
