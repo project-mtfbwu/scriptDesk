@@ -1,0 +1,46 @@
+[
+  {
+    "episode":"OAS-109",
+    "decision":"Should the showroom fix its delivery promise or move it nearer the price?",
+    "gap":"A cart addition can mean the shopper is looking up a delivery option. A correct price can still promise the wrong handover point.",
+    "sourceNext":"Ask a furniture retailer for a mobile-only test with the same wording, fee and inventory in both arms. Require visitor and completed-order counts by arm, assignment method, dates and cancellation follow-up.",
+    "counter":"If shoppers already quote the right total and handover point, stop. Check other purchase barriers before changing the page.",
+    "blocks":[
+      ["recognize","E001","Observed behavior","Recreate a shopper opening the cart to check pickup. Label it a reenactment. Do not imply a purchase."],
+      ["gap","E003","Implementation","Show the published floor limit alongside a fifth-floor walk-up illustration. Identify the retailer and keep its rule separate from the showroom’s terms."],
+      ["selftest","E005","Demonstration","Use the same sofa, floor and postcode. Toggle lift access. Compare each predicted charge and handover point with a redacted dispatch quote."],
+      ["breaks","E004","Counterevidence","Highlight the inconclusive mobile result and keep desktop confidence out of the sales column."]
+    ],
+    "metric":{"name":"Completed-order rate","numerator":"Eligible mobile visitors with a completed order","denominator":"Unique eligible mobile visitors assigned to that version","source":"Experiment assignment log joined to completed orders by visitor ID. Confirm the order window before launch.","baseline":"Current location versus identical copy above price. Use the same attribution window and one assignment per visitor.","diagnostic":"Attempts with both the total and handover point correct divided by all attempts. Record cart lookups separately.","guardrail":"Cancellation rate per order and contribution per assigned visitor after delivery, refunds and rollout cost.","rule":"Keep the original if the fixed-horizon result is inconclusive or incremental contribution is nonpositive. If dispatch disagrees with the displayed promise, fix accuracy first."},
+    "commercial":"Offer implementation help only when a reproducible site defect or validated change needs engineering."
+  },
+  {
+    "episode":"OAS-801",
+    "decision":"Is one supporting image worth changing before paying for new photography?",
+    "gap":"A shopper who answers yes to every fit question can pass a test where every example fits. Include a near miss.",
+    "sourceNext":"Seek a seller-approved Amazon.in experiment export for a named ASIN. Require an image-only change, original and revised images, visitor counts, units and return-window data. Confirm the marketplace, stock and price.",
+    "counter":"If both answers are correct on the existing listing, the buyer’s problem may lie elsewhere. Check variant confusion before commissioning a shoot.",
+    "blocks":[
+      ["recognize","E001","Observed behavior","Show a lamp close-up beside an in-room scale view as an illustration. Label the original research as a separate retail example."],
+      ["method","E002","Demonstration","Measure a sample box including handles. Mark the relevant edge and compare openings just narrower and wider than the required clearance."],
+      ["selftest","E003","Capability","Show the image experiment option with an eligibility reminder. Use a blank comparison sheet until an actual seller report is available."]
+    ],
+    "metric":{"name":"Units per unique visitor","numerator":"Units sold for the tested listing in each assigned version","denominator":"Unique visitors in that version as defined by the experiment report","source":"Use the eligible listing’s own experiment results. Confirm available metrics in the India account before launch. The US guide is a reference only.","baseline":"Original image versus one new supporting image. Hold price, title and stock stable through the platform’s prescribed run.","diagnostic":"Both fit judgments correct per participant. Also count incorrect yes answers on the opening that is too narrow.","guardrail":"Returns per unit after the same return window and contribution after photography and return costs.","rule":"Reject a mock if false fits increase. Without a reliable sales test report comprehension only. Keep the original if the gain fails to cover costs."},
+    "commercial":"Commission a new image only after the buyer test identifies a missing visual answer. Reuse existing photos where possible."
+  },
+  {
+    "episode":"PGS-101",
+    "decision":"After submitting the course application, which scholarship step is still open?",
+    "gap":"The same course submission can complete one scholarship route and leave another waiting for a form.",
+    "sourceNext":"Verify all three official pages for the exact intake. Separately seek a permissioned applicant account with a dated decision and the pages used. An award announcement cannot establish why the applicant applied.",
+    "counter":"A submitted form receipt or written confirmation that no action applies closes that step. Silence does not establish an award.",
+    "blocks":[
+      ["discovery","E001","Official rule","Show the course name, intake and UK deadline together. Keep a visible date checked."],
+      ["validation","E002","Official rule","Highlight Clarendon’s application route beside the course submission receipt. Use a clearly fictional receipt."],
+      ["validation","E003","Official rule","Highlight the Optiver checkbox separately. Show the eligibility conditions before the checklist."],
+      ["solution","E004","Demonstration","Use an illustrative tracker with requested, submitted and confirmed columns. Leave the award amount blank until confirmed."]
+    ],
+    "metric":{"name":"Open funding requirements","numerator":"Required steps without submission proof or written clearance","denominator":"Track as a count per award. List total applicable steps alongside it and flag unknown requirements separately.","source":"Course and award terms, applicant portal, dated receipts and written correspondence. Use redacted records only.","baseline":"Snapshot every award at course submission, then check again after each request and before the relevant deadline.","diagnostic":"Count pending forms and unresolved eligibility questions separately from funding awarded.","guardrail":"First-payment gap equals amount due minus usable funds by that date, floored at zero. An invitation contributes nothing.","rule":"Resolve every open or unknown requirement. If the cash gap remains positive, confirm a deferral or preserve a fallback before any nonrefundable commitment."},
+    "commercial":"Offer optional application guidance only when the applicant needs help reconciling requirements. Make no funding promise."
+  }
+]

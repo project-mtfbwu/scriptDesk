@@ -1,0 +1,449 @@
+[
+  {
+    "episode": "OAS-109",
+    "revision": "01b134d157bffcf68d14b8289aa4ad79ea1f6494f37b7b178ea7bb4b9405bf27",
+    "decisionHash": "a193acc52036ff12c011f6af24c6132976e4b5610b1e889a8021e0bad6ad8dd1",
+    "score": 2.65,
+    "criticalFlags": [
+      "Power calculation numbers (13,809 per arm, 70 days) are asserted without a stated source and should be checked against the baseline before use."
+    ],
+    "full": false,
+    "approved": false,
+    "reviewers": [
+      {
+        "scores": [
+          [
+            2,
+            "Quotes support lookup observations and terms, but the contested claim about a tested retailer result is unverified; no matching case cited."
+          ],
+          [
+            2,
+            "Searches tried several phrasings and one challenge query, yet no retailer-specific test was located despite a site-specific attempt."
+          ],
+          [
+            3,
+            "Retailer terms and a reputable UX research source are credible, but none measures order completion from delivery placement."
+          ],
+          [
+            2,
+            "Mobile shopper decision-makers are visible via UX observations, but desire to see handover and total before cart is inferred, not evidenced."
+          ],
+          [
+            2,
+            "Three search batches show some switching and challenge, but no follow-up on the Salience lead or case-level verification."
+          ],
+          [
+            2,
+            "Proposal's randomized test design and binary-outcome guardrail are useful, though it restates known checkout friction."
+          ],
+          [
+            2,
+            "Convertica's mobile-null result is cited but the search never tests whether it reflects delivery placement, leaving counterevidence thin."
+          ],
+          [
+            3,
+            "Concrete decision rules (fix quoting, randomize, skip redesign) and sample-size illustration give a usable plan."
+          ],
+          [
+            3,
+            "About $0.03 and 46 seconds for a modest yield; cost is low but the single unrelated lead is poor return."
+          ]
+        ],
+        "critical": [
+          "Power calculation numbers (13,809 per arm, 70 days) are asserted without a stated source and should be checked against the baseline before use."
+        ],
+        "exact": false,
+        "next": "A named retailer's own published A/B test report or case study that isolates delivery-plus-handover information placed above price on mobile and records completed-order rates.",
+        "total": 2.25
+      },
+      {
+        "scores": [
+          [
+            4,
+            "Quotes support the limited observations and terms; the proposal does not present them as proof of sales impact."
+          ],
+          [
+            3,
+            "Searches cover several relevant angles, but yield no case matching the primary question."
+          ],
+          [
+            3,
+            "Baymard and IKEA provide relevant adjacent evidence; the agency result changes multiple FAQs and cannot isolate placement."
+          ],
+          [
+            0,
+            "No visible decision maker or evidence of buyer desire."
+          ],
+          [
+            2,
+            "The trace shows source switching and challenge searches, but little documented follow-up from findings."
+          ],
+          [
+            4,
+            "Separating a wrong fulfillment promise from a correct but hidden one gives a useful test logic."
+          ],
+          [
+            4,
+            "The answer notes observational limits and the inconclusive, confounded mobile result."
+          ],
+          [
+            4,
+            "The proposal specifies comparisons, outcomes, and guardrails, though its evidence is not case validation."
+          ],
+          [
+            4,
+            "Discovery was fast and very low cost, with useful adjacent evidence but no exact case."
+          ]
+        ],
+        "critical": [],
+        "exact": false,
+        "next": "Seek a named retailer’s documented mobile test isolating delivery-information placement above price and reporting order completion.",
+        "total": 3.05
+      }
+    ],
+    "meters": [
+      [
+        "2026-12-14T16:43:43.964Z",
+        "anthropic/claude-haiku-5.5",
+        1908,
+        510,
+        0.0004458
+      ],
+      [
+        "2026-12-14T16:43:43.963Z",
+        "openai/gpt-6-luna",
+        1135,
+        1070,
+        0.0006768
+      ]
+    ],
+    "headline": "Your Website Needs to Sell, Not Just Look Good",
+    "outline": [
+      "recognize",
+      "gap",
+      "case",
+      "method",
+      "selftest",
+      "breaks",
+      "paths",
+      "next"
+    ],
+    "readerMatches": [
+      "E001",
+      "E002",
+      "E003",
+      "E004",
+      "E005"
+    ],
+    "manual": [],
+    "status": "held",
+    "blockersAtTrial": [
+      "full_benchmark_missing",
+      "decision_approval_missing",
+      "founder_approval_missing",
+      "exact_case_or_founder_alternative_missing"
+    ],
+    "writerInput": null
+  },
+  {
+    "episode": "OAS-801",
+    "revision": "f5965a4717793e532d97a54b5c110ffe9598e9728cb13552bd4e3bcfdb436894",
+    "decisionHash": "9843021ce1a05d4b9c2ac4ad26dd1cab64d5c860c11cca8ba383540390227f02",
+    "score": 2.35,
+    "criticalFlags": [
+      "Sample size of ~13,809 per arm and 70 days at 400 visitors/day is asserted as an illustration without a source; it is an unsupported quantitative claim unless recomputed for the stated baseline.",
+      "Taparia site-specific lead referenced in searches but no passage supplied; any implied brand evidence is unverified."
+    ],
+    "full": false,
+    "approved": false,
+    "reviewers": [
+      {
+        "scores": [
+          [
+            2,
+            "Dimensional and test-design claims are plausible but the sample math is unsourced; the only quoted evidence is a non-Amazon usability note and generic guidance."
+          ],
+          [
+            1,
+            "Three search tactics but only three passages curated, none a named Amazon India brand case with measured sales; little depth beyond generic queries."
+          ],
+          [
+            2,
+            "Amazon seller pages and a usability blog are relevant but mostly guidance; no primary test report or measured outcome from an eligible listing."
+          ],
+          [
+            1,
+            "Audience desire is visible (sellers asking about size images) but no decision maker or willingness evidence is shown; the claim about buyer scale comprehension is not established."
+          ],
+          [
+            2,
+            "Searches reformulate the same primary query with a few variants and one site-specific attempt; limited branching or follow-up on the Taparia lead."
+          ],
+          [
+            2,
+            "The test design and power/break-even framing are practical, but the core insight is standard A/B logic not drawn from the supplied sources."
+          ],
+          [
+            2,
+            "No contrary findings are supplied; the Baymard passage is one observation and the guardrail recognizes inconclusive outcomes but no counterevidence is examined."
+          ],
+          [
+            3,
+            "Procedure is concrete and decision-linked (skip shoot if original clear, keep control if inconclusive), but depends on eligibility checks not yet confirmed."
+          ],
+          [
+            3,
+            "Cost is about $0.03 for three passages and no exact match; yield is low, though the search itself was modest in scope."
+          ]
+        ],
+        "critical": [
+          "Sample size of ~13,809 per arm and 70 days at 400 visitors/day is asserted as an illustration without a source; it is an unsupported quantitative claim unless recomputed for the stated baseline.",
+          "Taparia site-specific lead referenced in searches but no passage supplied; any implied brand evidence is unverified."
+        ],
+        "exact": false,
+        "next": "A named Amazon India brand case or platform report documenting a secondary size image test with measured conversion, returns, or sales change.",
+        "total": 1.8
+      },
+      {
+        "scores": [
+          [
+            3,
+            "Quotes support the cited guidance, but no named Amazon India sales test is verified."
+          ],
+          [
+            3,
+            "Three targeted searches vary sources and challenge the initial query, but yield is limited."
+          ],
+          [
+            3,
+            "Amazon guidance is relevant; the usability example is outside Amazon and only one observation."
+          ],
+          [
+            1,
+            "Seller and buyer roles appear, but no visible decision-maker or evidence of desire."
+          ],
+          [
+            3,
+            "The trace shows source switching and challenge searches, with limited follow-through."
+          ],
+          [
+            4,
+            "The proposal usefully separates misreading dimensions from poor scale judgment and sets stop rules."
+          ],
+          [
+            3,
+            "It notes source limitations and includes contrary outcomes as guardrails, but no external counterfindings."
+          ],
+          [
+            4,
+            "The test, metrics, sample-size illustration, and keep-control criteria are specific and usable."
+          ],
+          [
+            2,
+            "Discovery was cheap and quick, but it did not produce the requested matching case."
+          ]
+        ],
+        "critical": [],
+        "exact": false,
+        "next": "Seek a traceable Amazon India brand case documenting a test of one secondary size image and measured sales.",
+        "total": 2.9
+      }
+    ],
+    "meters": [
+      [
+        "2026-12-14T16:43:49.992Z",
+        "anthropic/claude-haiku-5.5",
+        1656,
+        634,
+        0.0004826
+      ],
+      [
+        "2026-12-14T16:43:56.383Z",
+        "openai/gpt-6-luna",
+        964,
+        1250,
+        0.0007214000000000001
+      ]
+    ],
+    "headline": "Sell Better on Amazon With This Image Formula",
+    "outline": [
+      "recognize",
+      "gap",
+      "case",
+      "method",
+      "selftest",
+      "breaks",
+      "paths",
+      "next"
+    ],
+    "readerMatches": [
+      "E001",
+      "E002",
+      "E003"
+    ],
+    "manual": [],
+    "status": "held",
+    "blockersAtTrial": [
+      "full_benchmark_missing",
+      "decision_approval_missing",
+      "founder_approval_missing",
+      "exact_case_or_founder_alternative_missing"
+    ],
+    "writerInput": null
+  },
+  {
+    "episode": "PGS-101",
+    "revision": "dbf75ff590b8a48bfebd62220e56acb81b1c12ac890704bbdf8423d35449ca81",
+    "decisionHash": "fd0c2cd56b5494efa0016b2fc749a25e1da25dd2e1703c6568b662b24703c61d",
+    "score": 2.175,
+    "criticalFlags": [
+      "Clarendon consideration needing no extra form is supported, but the claim that timely consideration is guaranteed or automatic is not quoted.",
+      "The funding gap example (£4,000 due, £2,500 usable, £1,500 gap) is hypothetical and should not be presented as Oxford's cost figure.",
+      "Advice to save a receipt and that Optiver requires exclusion checks is only partly quoted; the 'additional form' instruction is supported but the timing is not.",
+      "Optiver eligibility for the course and India is asserted without a supporting quote.",
+      "The reference to a nonrefundable deposit is unsupported by the supplied evidence."
+    ],
+    "full": false,
+    "approved": false,
+    "reviewers": [
+      {
+        "scores": [
+          [
+            3,
+            "Official pages quoted for deadline, Clarendon, Optiver and eligibility; no contradiction seen, but the proposal's practical claims were not all quoted (e.g. 'no extra form' for Clarendon is supported, but the funding box instruction is only partly quoted)."
+          ],
+          [
+            1,
+            "Searches were three narrow queries with no evidence of a named Indian applicant; discovery of a matching case was not achieved."
+          ],
+          [
+            3,
+            "Official Oxford pages are credible and fit the intervention, but the source set covers only one funder and omits the general fees and funding pages."
+          ],
+          [
+            1,
+            "Decision maker visible only as a generic prospective applicant; no evidence of an Indian applicant's stated desire or decision."
+          ],
+          [
+            1,
+            "Searches were one primary round and one site-restricted retry; no recursive follow-up on discovered leads."
+          ],
+          [
+            1,
+            "Mostly restates official criteria; the deposit-gap example and sequencing advice are hypothetical and not drawn from any applicant's experience."
+          ],
+          [
+            1,
+            "No counterevidence sought; limitations quoted but no contrary finding or failed-application case examined."
+          ],
+          [
+            2,
+            "Checklist is usable, but the guardrail and funding gap example are unverified, and the 'never count consideration as cash' point is not sourced."
+          ],
+          [
+            3,
+            "Three searches, about $0.03 and 27 seconds, yielded six official passages with no matching case, a reasonable but low-yield discovery cost."
+          ]
+        ],
+        "critical": [
+          "Clarendon consideration needing no extra form is supported, but the claim that timely consideration is guaranteed or automatic is not quoted.",
+          "The funding gap example (£4,000 due, £2,500 usable, £1,500 gap) is hypothetical and should not be presented as Oxford's cost figure.",
+          "Advice to save a receipt and that Optiver requires exclusion checks is only partly quoted; the 'additional form' instruction is supported but the timing is not."
+        ],
+        "exact": false,
+        "next": "A named Indian applicant's blog, forum post or interview describing the decision to apply to Oxford MSc Advanced Computer Science using official funding pages.",
+        "total": 1.85
+      },
+      {
+        "scores": [
+          [
+            3,
+            "Official Oxford quotes support the deadline and funding steps, but the Optiver course-and-India claim is not quoted."
+          ],
+          [
+            2,
+            "Several targeted searches used different tactics, but no matching applicant case was found."
+          ],
+          [
+            4,
+            "Official Oxford course and funding pages fit the practical funding question well."
+          ],
+          [
+            0,
+            "No visible decision-maker or evidence of audience desire is supplied."
+          ],
+          [
+            2,
+            "The trace shows tactic changes, but little evidence that searches followed up on specific findings."
+          ],
+          [
+            3,
+            "The saved-form check and proof-based task closure make the funding step concrete."
+          ],
+          [
+            2,
+            "The answer notes that consideration is not an award, but supplies no contrary findings."
+          ],
+          [
+            3,
+            "It gives usable checks and escalation steps, though some eligibility details need verification."
+          ],
+          [
+            3,
+            "Discovery cost was low and yielded useful official guidance, but not the requested case."
+          ]
+        ],
+        "critical": [
+          "Optiver eligibility for the course and India is asserted without a supporting quote.",
+          "The reference to a nonrefundable deposit is unsupported by the supplied evidence."
+        ],
+        "exact": false,
+        "next": "Seek a named Indian applicant’s firsthand account showing that official Oxford course and scholarship pages informed their decision whether to apply.",
+        "total": 2.5
+      }
+    ],
+    "meters": [
+      [
+        "2026-12-14T16:43:54.530Z",
+        "anthropic/claude-haiku-5.5",
+        2079,
+        686,
+        0.0005509
+      ],
+      [
+        "2026-12-14T16:44:11.926Z",
+        "openai/gpt-6-luna",
+        1216,
+        1348,
+        0.000825925
+      ]
+    ],
+    "headline": "Applying for a Master's Abroad? Open These Three University Pages Before Anything Else.",
+    "outline": [
+      "narrator hook",
+      "founder line",
+      "recognize",
+      "discovery",
+      "validation",
+      "solution",
+      "CTA and warm close"
+    ],
+    "readerMatches": [],
+    "manual": [
+      "E001",
+      "E002",
+      "E003",
+      "E004",
+      "E005",
+      "E006"
+    ],
+    "status": "held",
+    "blockersAtTrial": [
+      "full_benchmark_missing",
+      "decision_approval_missing",
+      "founder_approval_missing",
+      "verified_evidence_missing"
+    ],
+    "writerInput": null
+  }
+]
