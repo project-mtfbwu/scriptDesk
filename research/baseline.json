@@ -1,0 +1,147 @@
+{
+  "date": "2026-12-14",
+  "source": "production D1 unless marked, candidates are pre-check facts",
+  "rows": [
+    {
+      "episode": "OAS-104",
+      "queries": [
+        "India retailer case study cutting discounts full-price sales results margin brand",
+        "Shopify or Google success story Asia small business omnichannel offline online sales measured results",
+        "Google Ads India small business success story sales increase without discounting results",
+        "global retailer case study reduced promotional discounting measured sales margin brand results"
+      ],
+      "mentions": 0,
+      "candidates": 0
+    },
+    {
+      "episode": "PGS-102",
+      "queries": [
+        "master in management admissions requirements work experience optional or required site:edu",
+        "MBA admissions work experience requirement average years class profile official programme page",
+        "Indian students MiM vs MBA after bachelor's degree no work experience outcomes university alumni",
+        "master in management career services report alumni network recruiters employment stage"
+      ],
+      "mentions": 0,
+      "candidates": 0
+    },
+    {
+      "episode": "PGS-103",
+      "queries": [
+        "Indian embassy study abroad guidance MS admission deadlines international students",
+        "graduate program deadline department page vs main university admissions page MS international applicants",
+        "Indian student missed MS application deadline lost a year later admitted next intake",
+        "Indian student MS admission outcome course cost job visa after applying on department deadline"
+      ],
+      "mentions": 0,
+      "candidates": 0
+    },
+    {
+      "episode": "PGS-104",
+      "queries": [
+        "IPEDS College Navigator international student enrollment by institution site:nces.ed.gov",
+        "SEVIS by the Numbers annual report international students by school site:ice.gov",
+        "EducationUSA India how to choose a US university shortlist checklist site:educationusa.state.gov",
+        "Indian students study abroad university shortlist checklist alumni outcomes visa PR verify before applying"
+      ],
+      "mentions": 0,
+      "candidates": 0
+    },
+    {
+      "episode": "PGS-105",
+      "queries": [
+        "site:gov.in scholarship for Indian students master's abroad 2026 eligibility official",
+        "site:ac.uk international postgraduate taught scholarship \"new students only\" OR \"non-renewable\" OR \"first year only\" India",
+        "site:ac.uk postgraduate funding finder international scholarships where to find official page",
+        "Indian student master's scholarship university news success story graduate job visa outcome 2025"
+      ],
+      "mentions": 2,
+      "candidates": 1
+    },
+    {
+      "episode": "PGS-106",
+      "queries": [
+        "research internship abroad Indian students outcome cost first job visa (site:linkedin.com/posts OR site:linkedin.com/pulse)",
+        "fake internship abroad fee scam warning students how to verify provider",
+        "university career placement office vet internship abroad options students",
+        "short-term abroad programme certificate hackathon summer school Indian students CV experience"
+      ],
+      "mentions": 2,
+      "candidates": 1
+    },
+    {
+      "episode": "OAS-109",
+      "queries": [
+        "furniture home goods product page A/B test before and after conversion rate size guide delivery return information (site:linkedin.com/posts OR site:linkedin.com/pulse)",
+        "furniture online shoppers questions before buying size material delivery returns survey reviews India",
+        "mobile product page layout test add to cart button position above the fold furniture ecommerce",
+        "furniture ecommerce cart abandonment reasons delivery cost return policy unclear study"
+      ],
+      "mentions": 0,
+      "candidates": 0
+    },
+    {
+      "episode": "PGS-101",
+      "source": "R2 05-cases.json",
+      "queries": [
+        "Indian students Master's abroad alumni success story course cost job visa PR site:.edu OR site:.ac.uk OR site:.edu.au OR site:.ca",
+        "Indian graduate student testimonial Master's degree outcome post-study work visa job after graduation university news",
+        "IRCC study permit post-graduation work permit Indian students Master's program data site:canada.ca",
+        "Indian student Master's abroad experience tuition living cost part-time work graduate job first-person story Times of India OR Hindustan Times OR The Hindu"
+      ],
+      "mentions": 0,
+      "candidates": 0
+    }
+  ],
+  "costs": [
+    {
+      "episode": null,
+      "estimate": 0.038,
+      "events": 38
+    },
+    {
+      "episode": "OAS-104",
+      "estimate": 0.022072,
+      "events": 23
+    },
+    {
+      "episode": "OAS-108",
+      "estimate": 0.024028,
+      "events": 23
+    },
+    {
+      "episode": "OAS-109",
+      "estimate": 0.24018,
+      "events": 161
+    },
+    {
+      "episode": "PGS-101",
+      "estimate": 0.044221,
+      "events": 36
+    },
+    {
+      "episode": "PGS-102",
+      "estimate": 0.113369,
+      "events": 106
+    },
+    {
+      "episode": "PGS-103",
+      "estimate": 0.046266,
+      "events": 45
+    },
+    {
+      "episode": "PGS-104",
+      "estimate": 0.171368,
+      "events": 105
+    },
+    {
+      "episode": "PGS-105",
+      "estimate": 2.080908,
+      "events": 179
+    },
+    {
+      "episode": "PGS-106",
+      "estimate": 0.306598,
+      "events": 246
+    }
+  ]
+}

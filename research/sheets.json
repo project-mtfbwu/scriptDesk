@@ -1,0 +1,180 @@
+{
+  "1": {
+    "channel": "OAS",
+    "name": "Indian brand owner on Amazon.in",
+    "fields": {
+      "icp": {
+        "value": "Owner of an Indian product brand",
+        "status": "hypothesis"
+      },
+      "niche": {
+        "value": "Brands selling on marketplaces",
+        "status": "hypothesis"
+      },
+      "sub_niche": {
+        "value": "Indian brand owner selling on Amazon.in with Brand Registry and steady sales",
+        "status": "hypothesis"
+      },
+      "current_existence": {
+        "value": "Runs a product brand. Amazon.in is one of their sales channels",
+        "status": "hypothesis"
+      },
+      "current_stability": {
+        "value": "Live listings, reviews, regular orders, a photo shoot already paid for",
+        "status": "hypothesis"
+      },
+      "stability_dependency": {
+        "value": "Listing traffic (organic + ads), stock, price, ratings",
+        "status": "hypothesis"
+      },
+      "desired_stability": {
+        "value": "More profitable sales from the listings they already have",
+        "status": "hypothesis"
+      },
+      "objective": {
+        "value": "Elevate listing performance while protecting ad spend",
+        "status": "hypothesis"
+      },
+      "human_desires": {
+        "value": "Growth, wealth, control (deciding from data, not guesses)",
+        "status": "hypothesis"
+      },
+      "stability_fomo": {
+        "value": "Paying for ads that send visitors to a page that doesn't answer their questions",
+        "status": "hypothesis"
+      },
+      "opportunity_fomo": {
+        "value": "More orders from traffic they already get",
+        "status": "hypothesis"
+      },
+      "existing_knowledge": {
+        "value": "Images matter. Amazon has image rules. A white-background main image",
+        "status": "hypothesis"
+      },
+      "existing_beliefs": {
+        "value": "Professional, attractive photos sell",
+        "status": "hypothesis"
+      },
+      "existing_patterns": {
+        "value": "One shoot, upload the best-looking shots, run ads",
+        "status": "hypothesis"
+      },
+      "failed_patterns": {
+        "value": "Re-shooting for better-looking photos without a way to tell whether sales changed",
+        "status": "hypothesis"
+      },
+      "knowledge_gaps": {
+        "value": "Each image can answer a different buying question, and the result can be tested",
+        "status": "hypothesis"
+      },
+      "execution_barriers": {
+        "value": "Not sure what to shoot. Don't know if it worked. Testing sounds technical",
+        "status": "hypothesis"
+      },
+      "recognition": {
+        "value": "Being seen as a real brand, not just another listing",
+        "status": "hypothesis"
+      },
+      "higher_stability": {
+        "value": "A tested image system across the whole catalogue",
+        "status": "hypothesis"
+      },
+      "audience_language": {
+        "value": "ASIN, listing, main image, conversion, \"my photos look good but…\" (to research)",
+        "status": "hypothesis"
+      }
+    }
+  },
+  "2": {
+    "channel": "OAS",
+    "name": "Furniture showroom owner",
+    "fields": {
+      "icp": {
+        "value": "Owner of an established furniture showroom in an Indian city",
+        "status": "hypothesis"
+      },
+      "niche": {
+        "value": "Furniture retail",
+        "status": "hypothesis"
+      },
+      "sub_niche": {
+        "value": "Family-run showroom with walk-in buyers and a website or Instagram that mostly shows product photos",
+        "status": "hypothesis"
+      },
+      "current_existence": {
+        "value": "Sells mostly through the showroom floor; enquiries also come over WhatsApp",
+        "status": "hypothesis"
+      },
+      "current_stability": {
+        "value": "A trusted showroom with a sales team that answers buyer questions well",
+        "status": "hypothesis"
+      },
+      "desired_stability": {
+        "value": "Buyers who already trust them before they walk in, and growth beyond walk-ins",
+        "status": "hypothesis"
+      },
+      "objective": {
+        "value": "Elevate online enquiries while protecting the in-store trust they built",
+        "status": "hypothesis"
+      },
+      "existing_knowledge": {
+        "value": "A good salesperson answers questions before the price",
+        "status": "founder"
+      },
+      "existing_patterns": {
+        "value": "A good-looking website or Instagram with product photos",
+        "status": "hypothesis"
+      },
+      "knowledge_gaps": {
+        "value": "A website can answer buyer questions the way their best salesperson does; a pretty site often doesn't",
+        "status": "founder"
+      },
+      "human_desires": {
+        "value": "Growth, recognition",
+        "status": "hypothesis"
+      },
+      "higher_stability": {
+        "value": "A website that sells for them between showroom visits",
+        "status": "hypothesis"
+      },
+      "their_customers": {
+        "value": "Families furnishing a home, often deciding together; they ask about fit in the room, quality and delivery",
+        "status": "hypothesis"
+      }
+    }
+  },
+  "masters": {
+    "channel": "PGS",
+    "name": "Indian graduate comparing UK taught computing degrees for 2027–28",
+    "fields": {
+      "sub_niche": {
+        "value": "Indian computing graduate shortlisting a UK taught MSc for 2027–28",
+        "status": "hypothesis"
+      },
+      "current_existence": {
+        "value": "Completing a first degree and comparing programs",
+        "status": "hypothesis"
+      },
+      "current_stability": {
+        "value": "Academic foundation and a possible domestic route",
+        "status": "hypothesis"
+      },
+      "human_desires": {
+        "value": "Career progress within a feasible budget",
+        "status": "hypothesis"
+      },
+      "existing_knowledge": {
+        "value": "University pages are more reliable than rankings for requirements",
+        "status": "hypothesis"
+      },
+      "higher_stability": {
+        "value": "A reachable, funded shortlist with time to apply",
+        "status": "hypothesis"
+      },
+      "knowledge_gaps": {
+        "value": "Funding and course closing dates can differ",
+        "status": "hypothesis"
+      }
+    }
+  }
+}
