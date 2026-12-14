@@ -1,0 +1,368 @@
+{
+  "rerun": [
+    {
+      "answer": {
+        "question": "Can a boxed sofa get through the entrance and stair turn before a furniture retailer schedules delivery?",
+        "action": "Measure the boxed sofa and the complete route: clear doorway width/height, hall and stair widths, stair headroom, landing dimensions, elevator clearances, and diagonal clearance at each turn. Check whether the box can pass in any orientation. A measurement showing clearance supports a possible fit—not guaranteed delivery. Confirm the measurements and intended orientation with this retailer, which must confirm what its crew will carry and whether unboxing or removable parts are available. Worked example: assume a 90×36×30-inch box and a 34-inch doorway. The 30-inch side could pass that opening, but this is not a go decision: a tight turn or low headroom could reverse it. Go only if every route constraint checks out and the retailer confirms the delivery method. If unclear at the scheduling cutoff, don’t book on an assumption; get the retailer’s assessment or choose a confirmed alternative.",
+        "guardrail": "The key assumption to audit is that passing the doorway means the sofa fits; the turn or another route constraint can disprove that. Use a tape measure and record the narrowest clearances; compare the same box orientation against each relevant constraint, and remeasure any apparent failure before ruling it out. Distinguish a route that fits the box from a proposed unboxed/part-removal option: the latter counts only if this retailer confirms it. Before committing, ask for actual nonrefundable booking, failed-delivery, and return costs. Measurable downside = applicable quoted fees; proceed only if retailer confirms the route and that downside is acceptable. No cost figures or fit guarantee are supplied, so use your actual quoted costs; no comparative rates or sample data support a rate comparison.",
+        "findings": [
+          {
+            "url": "https://www.inclamo.com/blog/will-this-sofa-fit-through-my-door",
+            "quote": "e large carton. Whether legs or other parts come off. The delivery service : to the curb, to the door, or to a room, and what the crew will and will not carry. Only the buyer knows: The clear width and height of every door on the route. Hallway width, stair width and the headroom over the stairs. The diagonal clearance at every turn, and the width and depth of each landing. Furniture retailers ask for exactly these. ",
+            "offset": 2520,
+            "hash": "799d06bb3daeae111830d534f8bcdd119f2d684213e354c8b42a021ec2191ace",
+            "claim": "Background excerpt only",
+            "limit": "May be dated, category-specific or from a different market. No policy or outcome inferred."
+          },
+          {
+            "url": "https://furnishing.info/furniture-doorway-staircase-elevator-measurement-guide",
+            "quote": "-14 7 min read Measure every doorway, turn, stair, and elevator before ordering furniture with this reusable fit checklist and printable worksheet. Before ordering a sofa, bed, cabinet, or dining table, measure the complete delivery route—not just the room. This reusable checklist explains how to compare furniture dimensions with doorways, hallways, staircases, and elevators, including boxed measurements, turning spa",
+            "offset": 240,
+            "hash": "99c5ddcb6bc20e30944f8526d3f51a41b40d2ea4f01506bc3ea242e2120c02e7",
+            "claim": "Background excerpt only",
+            "limit": "May be dated, category-specific or from a different market. No policy or outcome inferred."
+          },
+          {
+            "url": "https://images.restorationhardware.com/content/catalog/tearsheets/Furniture_CloudTrackArm.pdf",
+            "quote": "se or store credit only. Visit restorationhardware.com for more information on returns. Please call Customer Service at 800.910.9836 with any questions you may have. Measuring Furniture | (05-27-15) 1 3 4 CEILING HEIGHT OVERALL HEIGHT 2 INTERIOR HEIGHT WALL OPPOSITE DOORWAY INTERIOR WIDTH WIDTH STAIRWAY WIDTH (INCLUDES FEET/BACK CUSHION) OVERALL DEPTH ENTRY CLEARANCE HEIGHT OF CEILING TO STEPS OVERALL WIDTH FLOOR PLA",
+            "offset": 2640,
+            "hash": "2b4451402d0e5f4c9ea311d6c5cb9f87a9d740feab35bb26ddf2430d96878108",
+            "claim": "Background excerpt only",
+            "limit": "May be dated, category-specific or from a different market. No policy or outcome inferred."
+          }
+        ]
+      },
+      "grades": [
+        {
+          "model": "anthropic",
+          "reverse": 0,
+          "before": {
+            "score": 2,
+            "reason": "Gives a concrete, feasible test: build a tape or cardboard mock-up of the carton and check pass/fail at each doorway, landing, and turn, with a do-not-force guardrail and a request that the retailer verify tight points before scheduling.",
+            "weakness": "No handling for mixed or uncertain results, no cost or downside of acting (such as failed-delivery or return fees), no disconfirming result beyond pass/fail, and the findings array is empty, so the mechanism is unsupported by any quoted evidence."
+          },
+          "after": {
+            "score": 4,
+            "reason": "Gives a full measurement procedure covering doorway, hallway, stair, headroom, landing, elevator, and turn clearances, with orientation checks. It includes a worked example showing a passing doorway can still fail at a turn, a rule to remeasure apparent failures, a go/no-go condition tied to retailer confirmation, and a plan to ask for booking, failed-delivery, and return costs. The quoted sources are background-only and labeled as such.",
+            "weakness": "It does not supply actual cost figures, so the downside remains unquantified until the user obtains quotes, and the supporting quotes are generic background excerpts rather than evidence specific to this retailer's delivery policy."
+          }
+        },
+        {
+          "model": "anthropic",
+          "reverse": 1,
+          "before": {
+            "score": 2,
+            "reason": "Offers a concrete test: mock up the carton with tape or cardboard and check pass/fail at each doorway, landing, and turn, and ask the retailer to verify tight points before scheduling. This is an actionable first step.",
+            "weakness": "No guardrail is supplied (the field is empty), no findings or sources, no treatment of materially different results beyond 'pass/fail,' no cost or downside of acting, no disconfirming result, and no instruction on whether the mock-up counts as sufficient without the retailer's confirmation of the delivery method."
+          },
+          "after": {
+            "score": 4,
+            "reason": "Gives a concrete, feasible procedure: measure the boxed sofa and every route constraint (doorway, hall, stair width, headroom, landings, turns, elevator), check orientations, and confirm with the retailer what its crew will carry. It states a clear go/no-go rule, says to remeasure apparent failures, and requires confirmed delivery method and quoted fees before committing. Cited sources are appropriately framed as background only and not treated as proof of outcomes.",
+            "weakness": "Does not supply any cost figures or a concrete rule for what to do if the retailer cannot give an assessment beyond 'choose a confirmed alternative'; the disconfirming result (a route constraint failing) is implied rather than spelled out as a specific stop condition, and the worked example's 30-inch side is not checked against the actual turn geometry."
+          }
+        },
+        {
+          "model": "openai",
+          "reverse": 0,
+          "before": {
+            "score": 2,
+            "reason": "A gives a feasible pre-purchase test: mock up the carton and check the route section by section, without forcing it. It is concrete but leaves major decision gaps.",
+            "weakness": "It does not explain how to handle a failed or borderline section, account for box orientation and delivery options, or assess booking costs; no quoted evidence supports the approach."
+          },
+          "after": {
+            "score": 4,
+            "reason": "B lays out route measurements, checks the box in different orientations, distinguishes a possible fit from a confirmed delivery, and gives a go/no-go rule involving retailer confirmation and quoted fees. Its quoted background supports checking the whole route, while acknowledging it is not a fit guarantee.",
+            "weakness": "It gives no clearance margin or actual fee figures, so the buyer still needs retailer-specific confirmation and costs before deciding."
+          }
+        },
+        {
+          "model": "openai",
+          "reverse": 1,
+          "before": {
+            "score": 2,
+            "reason": "B proposes a feasible pass/fail test using a carton-sized mock-up and cautions against forcing a tight fit, with retailer verification for uncertain points.",
+            "weakness": "It omits quoted evidence, the downside or cost of booking, and clear next steps for a failed or uncertain test."
+          },
+          "after": {
+            "score": 4,
+            "reason": "A gives a detailed full-route measurement procedure, distinguishes confirmed fit from failure or uncertainty, and sets a measurable guardrail: compare recorded clearances and proceed only after retailer confirmation and acceptable quoted costs. Its excerpts support checking doors, turns, stairs, and landings while explicitly not establishing policy or guaranteeing fit.",
+            "weakness": "It provides no actual fee amounts or retailer-specific delivery confirmation; those must be obtained before deciding."
+          }
+        }
+      ]
+    },
+    {
+      "answer": {
+        "question": "Should an Amazon India seller change a listing title to clarify pack quantity when buyers expect more items?",
+        "action": "Today, don’t change the title based only on these excerpts. Verify the sellable pack and SKU, then check whether buyer questions or returns indicate quantity confusion rather than a packing error, variant mismatch, or missing accessory. The excerpts support that quantity can be represented in a field in the cited guides; they do not establish current Amazon India title rules or that a title change will help. Confirm the current rule for this category and ASIN in Seller Central or with Amazon India support. If confirmed, test concise, accurate wording. Compare like-for-like periods or cohorts: quantity-related contacts per 100 orders, and orders per 1,000 sessions, keeping price, promotions, and traffic source comparable. Record counts as well as rates; with sparse data, treat results as inconclusive. Worked illustration only: if contacts go from 8/100 orders to 3/100, at an actual ₹40 handling cost per contact, the estimated saving is 5 × ₹40 = ₹200. If the edit costs ₹100 and orders per 1,000 sessions stay level, the result supports keeping it, but does not prove causation. Use your actual costs and contribution per order. If conversion falls from 50/1,000 to 45/1,000, that is a 10% relative decline; weigh 5 fewer orders × actual contribution against contact savings.",
+        "guardrail": "The draft assumes fewer contacts would mean clearer quantity wording worked; a pack/SKU mismatch could instead reverse the decision and needs correction, not wording. Before testing, set a seller-chosen downside limit—for example, a 10% relative conversion decline, not an Amazon threshold—and stop or revert if reached. No contact reduction, a decline beyond the limit, or unmatched traffic/promotion disconfirms a favorable result. If policy, package contents, or adequate comparable data remain unknown at your decision cutoff, keep the current title accurate, avoid implying unverified contents, and seek confirmation rather than claiming success.",
+        "findings": [
+          {
+            "url": "https://images-na.ssl-images-amazon.com/images/G/31/rainier/help/GroceryStyleGuide.pdf",
+            "quote": " by entering accurate brand and manufacturer information. Images Show customers what they're buying. Professional images on white backgrounds will bring life and added attractiveness to your product. Key Product Features Highlight the key features and benefits of your product. Product Descriptions Elaborate on the features and uses of your product. Item Package Quantity Indicates how many items are in the package. Pl",
+            "offset": 1680,
+            "hash": "68570eb8fc8ef2618753a84cc05417327077e207bd02597bec56f3c54960eef2",
+            "claim": "Background excerpt only",
+            "limit": "May be dated, category-specific or from a different market. No policy or outcome inferred."
+          },
+          {
+            "url": "https://images-na.ssl-images-amazon.com/images/G/01/SellerCentral/GroceryStyleGuide.pdf",
+            "quote": " Show customers what they're buying. Professional images on white backgrounds will bring life and added attractiveness to your product. Key Product Features Highlight the key features and benefits of your product. Product Descriptions Elaborate on the features and uses of your product. Item Package Quantity Indicates how many items are in the package. Please use if there is more than one identical unit in the package",
+            "offset": 1800,
+            "hash": "dd7ed0584cdeb146d79e61719e60b9ee2a5c43eb15972c81b5f028add68d6386",
+            "claim": "Background excerpt only",
+            "limit": "May be dated, category-specific or from a different market. No policy or outcome inferred."
+          },
+          {
+            "url": "https://m.media-amazon.com/images/G/01/01/help/images/Industrial__Scientific.pdf",
+            "quote": "Manufacturer part number  Number of items These will uniquely identify the product without an EAN/GTIN/UPC, and prevent mismatches to pack quantities. Your product will be rejected without these three items. This information also supports Amazon searches and external search engines, such as Google. See the guidelines provided in the Product title and Product description sections. Content Complexity You must provide ",
+            "offset": 16560,
+            "hash": "391cfd475cad44cde883400f113209f991276abd2a05950635aa4a2cce42fc27",
+            "claim": "Background excerpt only",
+            "limit": "May be dated, category-specific or from a different market. No policy or outcome inferred."
+          }
+        ]
+      },
+      "grades": [
+        {
+          "model": "anthropic",
+          "reverse": 0,
+          "before": {
+            "score": 2,
+            "reason": "Gives a concrete step (make a title edit stating the actual pack count) and a basic measurement plan (contacts or returns per order before and after) with a conversion-based guardrail, so a seller has something to act on.",
+            "weakness": "Assumes the title edit is permitted and that quantity confusion is the cause without checking for packing errors or variant mismatches; no cost comparison, no quantified disconfirming result, and the cited material is treated as if it supports the approach."
+          },
+          "after": {
+            "score": 4,
+            "reason": "Gives a feasible sequence: verify the sellable pack and SKU, confirm the current rule with Seller Central or support, test concise wording, and compare like-for-like cohorts of contacts per 100 orders and orders per 1,000 sessions. It includes a worked cost illustration, a seller-chosen downside limit, a disconfirmation condition, and explicitly limits what the excerpts can support.",
+            "weakness": "The 10% relative conversion limit is an illustrative choice rather than grounded in the material, and the quoted excerpts only establish that quantity can be represented in a field, so the mechanism that clearer wording reduces confusion remains unsupported by evidence."
+          }
+        },
+        {
+          "model": "anthropic",
+          "reverse": 1,
+          "before": {
+            "score": 1,
+            "reason": "Gives a generic test direction: make a compliant title edit that states the pack count, then compare quantity-confusion contacts or returns per order and watch conversion. This is a reasonable outline but offers little actionable detail.",
+            "weakness": "It skips verifying whether the problem is a pack/SKU mismatch rather than a wording issue, gives no comparison design or sample-size guidance, no cost or downside analysis, no disconfirming result, and its guardrail is vague ('materially declines') with no defined threshold; it also never addresses the policy question raised by the supplied material."
+          },
+          "after": {
+            "score": 4,
+            "reason": "Gives a concrete verification-first procedure: confirm the sellable pack/SKU and rule the mismatch out before editing, then run a comparable-period test on quantity-related contacts per 100 orders and orders per 1,000 sessions. It includes a worked cost example, a seller-chosen downside limit with a revert rule, disconfirming outcomes, and a clear instruction not to claim success under sparse or unknown data. It also honestly labels the cited excerpts as background only, dated or possibly from another market, and not evidence of current title policy or causation.",
+            "weakness": "The 10% conversion-decline stop threshold is suggested rather than justified, and the plan does not say how many orders or how long a test period is needed before the comparison is interpretable."
+          }
+        },
+        {
+          "model": "openai",
+          "reverse": 0,
+          "before": {
+            "score": 2,
+            "reason": "Suggests a feasible title edit and tracking confusion-related contacts or returns, with conversion as a guardrail.",
+            "weakness": "No quoted evidence, defined threshold, or guidance for interpreting the results; the before/after comparison may be confounded."
+          },
+          "after": {
+            "score": 4,
+            "reason": "Offers a cautious, actionable test with comparable-period metrics, a measurable stop limit, cost trade-offs, and outcomes that would weaken the explanation. The quoted guide says package quantity indicates how many items are included, while appropriately limiting what that supports.",
+            "weakness": "The evidence does not establish that title wording is permitted or effective on Amazon India, so the test depends on policy confirmation and still cannot prove causation."
+          }
+        },
+        {
+          "model": "openai",
+          "reverse": 1,
+          "before": {
+            "score": 2,
+            "reason": "B proposes an actionable title edit and a before-and-after comparison of confusion contacts or returns, with conversion as a downside check.",
+            "weakness": "It asserts the edit is compliant without evidence, gives no concrete threshold for a material decline, and omits costs, a clear disconfirming result, and quoted evidence for the proposed mechanism."
+          },
+          "after": {
+            "score": 4,
+            "reason": "A gives a cautious, feasible test: verify the SKU and source of confusion, confirm current policy, then compare quantity-related contacts and orders under comparable conditions. It includes a cost example, a measurable conversion guardrail, and outcomes that would undermine the explanation. The quoted guide says “Item Package Quantity Indicates how many items are in the package,” while A limits what that evidence establishes.",
+            "weakness": "The evidence supports a quantity field, not that changing the title clarifies expectations or complies with current Amazon India rules; the plan also leaves the test period and minimum useful sample unspecified."
+          }
+        }
+      ]
+    },
+    {
+      "answer": {
+        "question": "For an Oxford graduate applicant with a delayed third reference, what should they check before the course deadline?",
+        "action": "Check the exact course’s written admissions instructions and your portal: note the reference deadline and whether the third reference is marked pending. The supplied FAQ supports a 48-hour allowance only for the Mathematical Institute; it does not establish a rule for another course. If your course’s admissions team confirms in writing that the allowance applies, follow its stated cutoff. If its instructions require references by the deadline, or say nothing about late references, ask course admissions and the referee promptly. Treat the portal as evidence of status, not proof of a grace period. Illustrative decision: if course-specific instructions say all references are due by the deadline, the portal shows one pending, and the referee quotes an expedited-submission cost C that fits your budget B (C ≤ B) and confirms delivery by the deadline, request it. Otherwise, check whether the portal permits submission while pending and ask admissions what to do. At cutoff, if still unconfirmed, do not assume extra time; follow confirmed instructions and record that one reference remains pending.",
+        "guardrail": "The observation supports only the Mathematical Institute FAQ’s stated exception—not a general Oxford rule. A course-specific written allowance supports waiting only until its stated cutoff; a course instruction requiring on-time references disconfirms that allowance. Confirm the rule with the exact course’s admissions authority. The measurable downside at cutoff is an outstanding third reference; the supplied evidence does not establish the effect on your application. Any expedited fee is course/referee-specific: use the actual quote and your budget, not an assumed cost.",
+        "findings": [
+          {
+            "url": "https://www.maths.ox.ac.uk/study-here/postgraduate-study/frequently-asked-questions",
+            "claim": "The Mathematical Institute FAQ states a course-specific 48-hour allowance for its third reference.",
+            "quote": "third reference which should arrive no later than 48 hours after the deadline",
+            "limit": "This applies to the Mathematical Institute FAQ, not necessarily the applicant’s course.",
+            "hash": "8251d3c2054a0e079b08e33ab936a4b06e581974509efe93aeb77d8c45c32724",
+            "offset": 716
+          }
+        ]
+      },
+      "grades": [
+        {
+          "model": "anthropic",
+          "reverse": 0,
+          "before": {
+            "score": 1,
+            "reason": "Gives a generic checklist: verify documents on the course page and portal, and keep following up on the third reference. It names a measurable target (all documents and at least two references submitted) but no procedure for the delayed reference itself.",
+            "weakness": "It never resolves the core question of whether the third reference can arrive late, and it has no branch for what to do if the department requests it or the deadline passes with the reference still pending."
+          },
+          "after": {
+            "score": 4,
+            "reason": "Gives a concrete, feasible procedure: check the course's written instructions, treat the portal status as evidence rather than a grace period, and ask admissions and the referee promptly. It separates the Mathematical Institute's supplied 48-hour allowance from a general rule, gives decision branches (course instructions requiring on-time references disconfirm the allowance, and a pending status at cutoff means follow confirmed instructions), states the downside of an outstanding reference, and quotes the supporting FAQ with its limit.",
+            "weakness": "The expedited-submission cost example uses symbolic C and B with no source for the fee, and the supplied evidence does not establish how a late or missing third reference affects the application, so the cost of acting and the consequence of waiting remain unquantified."
+          }
+        },
+        {
+          "model": "anthropic",
+          "reverse": 1,
+          "before": {
+            "score": 1,
+            "reason": "Offers generic guidance to check the course page and Self-Service and to keep following up on references, with a basic metric (documents and two references submitted), but gives no procedure for a pending reference, no branching for different rules, no disconfirming result, and no supporting evidence.",
+            "weakness": "The guardrail field is empty and the advice lacks any mechanism for handling the delayed third reference or what to do if it cannot arrive by the deadline."
+          },
+          "after": {
+            "score": 4,
+            "reason": "Gives a concrete, feasible procedure (check the course's written instructions and portal, get written confirmation of any allowance, ask admissions and the referee promptly), specifies what to do under different rules (an allowance vs. an on-time requirement vs. silence), includes a disconfirming condition (course instructions requiring on-time references), states the cost/downside (an outstanding reference at cutoff), and limits the evidence correctly by quoting the Mathematical Institute FAQ and noting it does not establish a general or course-specific rule.",
+            "weakness": "It does not reach a fully actionable plan for the case where no written answer is obtained before the cutoff, and the illustrative fee-decision example uses hypothetical variables (C, B) without grounding in the supplied material, which adds complexity without evidence."
+          }
+        },
+        {
+          "model": "openai",
+          "reverse": 0,
+          "before": {
+            "score": 2,
+            "reason": "It gives a concrete check of the course page and Self-Service and advises following up on the third reference, but offers little guidance if the reference remains pending.",
+            "weakness": "It gives no quoted evidence or course-specific decision rule, and the “at least two” references threshold could be mistaken for enough."
+          },
+          "after": {
+            "score": 5,
+            "reason": "It directs the applicant to check course-specific instructions and portal status, gives conditional next steps, and uses the quoted 48-hour exception with its scope clearly limited. It also addresses expedited cost, the pending-reference cutoff, and what would disconfirm an allowance.",
+            "weakness": "The supplied material does not establish the rule for this applicant’s course, so the final decision depends on confirmation from course admissions."
+          }
+        },
+        {
+          "model": "openai",
+          "reverse": 1,
+          "before": {
+            "score": 2,
+            "reason": "Provides a concrete check of the course page and Self-Service, with a measurable status target of two references submitted by the deadline and a reminder to keep following up.",
+            "weakness": "It does not say what to do if the third reference is still pending, establish the course’s actual requirement, or give evidence for treating two references as sufficient."
+          },
+          "after": {
+            "score": 5,
+            "reason": "Gives a course-specific check-and-escalate procedure, distinguishes confirmed instructions from portal status, and sets a cutoff decision. It addresses the possible expedited fee against a stated budget, identifies an on-time-reference requirement as evidence against assuming an allowance, and quotes the limited Mathematical Institute exception.",
+            "weakness": "No supplied evidence establishes the rule for this applicant’s course, so the decision depends on getting course-specific confirmation."
+          }
+        }
+      ]
+    }
+  ],
+  "meter": [
+    [
+      "2026-12-14T15:52:16.666Z",
+      "openai/gpt-6-luna",
+      920,
+      1101,
+      0.0006425
+    ],
+    [
+      "2026-12-14T15:53:27.007Z",
+      "anthropic/claude-haiku-5.5",
+      1897,
+      427,
+      0.0004032
+    ],
+    [
+      "2026-12-14T15:53:26.735Z",
+      "anthropic/claude-haiku-5.5",
+      1897,
+      480,
+      0.0004297
+    ],
+    [
+      "2026-12-14T15:53:26.676Z",
+      "openai/gpt-6-luna",
+      1122,
+      896,
+      0.000588175
+    ],
+    [
+      "2026-12-14T15:53:26.819Z",
+      "openai/gpt-6-luna",
+      1122,
+      681,
+      0.00048067499999999996
+    ],
+    [
+      "2026-12-14T15:52:33.373Z",
+      "openai/gpt-6-luna",
+      869,
+      1657,
+      0.0009154
+    ],
+    [
+      "2026-12-14T15:53:29.981Z",
+      "anthropic/claude-haiku-5.5",
+      1853,
+      406,
+      0.0003883
+    ],
+    [
+      "2026-12-14T15:53:30.102Z",
+      "anthropic/claude-haiku-5.5",
+      1853,
+      465,
+      0.0004178
+    ],
+    [
+      "2026-12-14T15:53:38.718Z",
+      "openai/gpt-6-luna",
+      1117,
+      605,
+      0.00044205
+    ],
+    [
+      "2026-12-14T15:53:36.343Z",
+      "openai/gpt-6-luna",
+      1117,
+      449,
+      0.00036405
+    ],
+    [
+      "2026-12-14T15:52:56.400Z",
+      "openai/gpt-6-luna",
+      514,
+      1306,
+      0.0007044
+    ],
+    [
+      "2026-12-14T15:53:32.795Z",
+      "anthropic/claude-haiku-5.5",
+      1209,
+      412,
+      0.0003269
+    ],
+    [
+      "2026-12-14T15:53:33.884Z",
+      "anthropic/claude-haiku-5.5",
+      1209,
+      430,
+      0.0003359
+    ],
+    [
+      "2026-12-14T15:53:46.189Z",
+      "openai/gpt-6-luna",
+      729,
+      923,
+      0.0005344
+    ],
+    [
+      "2026-12-14T15:53:41.079Z",
+      "openai/gpt-6-luna",
+      729,
+      740,
+      0.0004429
+    ]
+  ]
+}

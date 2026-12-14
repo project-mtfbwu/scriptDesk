@@ -32,14 +32,15 @@ export function readable(html) {
     .replace(/<[^>]+>/g,' ').replace(/&nbsp;|&#160;/gi,' ').replace(/&amp;/gi,'&')
     .replace(/&rsquo;|&#39;|&#x27;/gi,"'").replace(/&quot;/gi,'"'))
 }
-export async function openPage(raw, signal) {
+export async function openPage(raw, signal, pdfText=null) {
   const url = canonical(raw)
   const { address } = await lookup(new URL(url).hostname,{family:4})
   publicIP(address)
   return new Promise((resolve,reject)=>{
     const req = get(url,{signal,agent:false,family:4,lookup:(_,opts,done)=>done(null,address,4)},res=>{
       res.on('error',reject)
-      if (res.statusCode !== 200 || !/^text\/(html|plain)\b/i.test(res.headers['content-type']||'')) {
+      const pdf=typeof pdfText==='function'&&/^application\/pdf\b/i.test(res.headers['content-type']||'')
+      if (res.statusCode !== 200 || !pdf&&!/^text\/(html|plain)\b/i.test(res.headers['content-type']||'')) {
         res.destroy()
         return reject(Error('unreadable HTTP '+res.statusCode))
       }
@@ -51,7 +52,11 @@ export async function openPage(raw, signal) {
         else chunks.push(chunk)
       })
       res.on('end',()=>{
-        const text=readable(Buffer.concat(chunks).toString())
+        if(bytes>3500000||signal?.aborted)return reject(Error('cancelled or too large'))
+        const data=Buffer.concat(chunks)
+        if(pdf&&data.subarray(0,5).toString()!=='%PDF-')return reject(Error('invalid PDF'))
+        let text
+        try{text=pdf?normalize(pdfText(data)):readable(data.toString())}catch(e){return reject(e)}
         if (text.length<120) return reject(Error('thin page'))
         resolve(text)
       })

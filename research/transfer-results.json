@@ -1,0 +1,714 @@
+{
+  "pilots": [
+    {
+      "episode": "OAS-109",
+      "grades": [
+        {
+          "model": "anthropic",
+          "reverse": 0,
+          "before": {
+            "score": 4,
+            "reason": "Gives a concrete sequence: fix the product, postcode and floor, vary only lift access, compare the quoted delivered total and handover point against dispatch, then branch by outcome (fix the quoting rule if wrong, test the placement if correct but hidden). The guardrail specifies per-attempt pair counts, randomized mobile sessions, post-delivery contribution, and a control-retention rule, and it is honest that cart additions alone can mislead. The quoted evidence is appropriately limited, including the inconclusive mobile result.",
+            "weakness": "It gives no sample size or test duration, so the team cannot tell how long the randomized comparison must run or whether the traffic can support it."
+          },
+          "after": {
+            "score": 5,
+            "reason": "Covers the same branching logic and adds a worked power calculation (about 13,809 visitors per arm at 2% baseline and 2.5% target, roughly 70 days at 400 daily visitors), explicit instructions to recalculate for the real baseline, and a fallback to uncoached prototypes if the test cannot stay comparable. Its decision rule is concrete: keep the control unless the 95% interval for the completed-order difference excludes zero and incremental contribution after cancellations, delivery and build costs is positive. It also states that fewer cart lookups alone are not lost sales, and the cited limits are kept.",
+            "weakness": "The sample-size example uses assumed baseline and effect figures that are not drawn from the supplied material, so the 70-day estimate may not match the actual store's traffic or conversion rate."
+          }
+        },
+        {
+          "model": "anthropic",
+          "reverse": 1,
+          "before": {
+            "score": 3,
+            "reason": "Provides a workable sequence: hold the sofa, postcode and floor constant, change only lift access, compare the quoted total and handover point with dispatch, and branch on wrong versus hidden answers. It also includes a stop rule (skip the redesign if both answers are clear), a contribution-based decision criterion, and a caution that fewer cart additions may reflect fewer lookups. Evidence is supplied and limited.",
+            "weakness": "It omits any sample-size or duration guidance, so the team cannot tell how long the randomized comparison must run or whether it is feasible, and the decision threshold is described only as keeping the control if margin falls or results are inconclusive, without a measurable criterion for declaring a win."
+          },
+          "after": {
+            "score": 4,
+            "reason": "Gives a concrete, feasible test: fixed sofa, postcode and floor, varied lift access, comparison against dispatch, and explicit branches for a wrong promise versus a correct but hidden answer. The guardrail includes a sample-size illustration with an instruction to recalculate, a fallback when the season or inventory cannot stay comparable, a stop rule based on a confidence interval plus contribution after cancellations and delivery costs, and a warning that fewer cart lookups alone are not lost sales. Evidence is quoted with explicit limits.",
+            "weakness": "The 13,809-per-arm figure rests on an assumed 2% baseline that the supplied material does not establish, and the mechanism that the handover point is hidden is supported only by one anecdotal CB2 observation with no prevalence estimate."
+          }
+        },
+        {
+          "model": "openai",
+          "reverse": 0,
+          "before": {
+            "score": 4,
+            "reason": "Gives a practical diagnostic and randomized placement test, with different actions for incorrect, hidden, or already-clear answers. It tracks order and contribution outcomes and cites a cart lookup while limiting what that observation proves.",
+            "weakness": "It gives no sample-size or decision threshold, and does not explicitly include implementation cost in the go/no-go rule."
+          },
+          "after": {
+            "score": 5,
+            "reason": "Provides a concrete diagnostic, branches for materially different findings, and a randomized test with a sample-size illustration, fixed-endpoint rule, and contribution check that includes build costs. It also cites observed cart lookups and clearly limits the evidence to lookup behavior, not sales impact.",
+            "weakness": "The sample-size and timeline illustration may not fit the buyer’s actual baseline, traffic, or worthwhile effect; it says to recalculate, but gives no inputs for doing so."
+          }
+        },
+        {
+          "model": "openai",
+          "reverse": 1,
+          "before": {
+            "score": 4,
+            "reason": "Provides a feasible diagnostic, branches for wrong versus hidden information, and compares orders and contribution rather than treating fewer cart additions as success. The quoted cart lookup supports the mechanism, with its limited scope acknowledged.",
+            "weakness": "It gives no sample-size or duration guidance and no explicit statistical threshold for deciding when results justify a change."
+          },
+          "after": {
+            "score": 5,
+            "reason": "Gives a concrete diagnostic and placement test, distinguishes incorrect quotes from correct-but-hidden or already-clear information, and sets a sample-size estimate, fixed endpoint, and contribution-based decision rule. The cart-lookup quote supports the proposed mechanism, while its limits are stated.",
+            "weakness": "The evidence is only an individual usability observation, so it does not establish how common the problem is or predict a sales lift."
+          }
+        }
+      ]
+    },
+    {
+      "episode": "OAS-801",
+      "grades": [
+        {
+          "model": "anthropic",
+          "reverse": 0,
+          "before": {
+            "score": 4,
+            "reason": "Gives a concrete, feasible comprehension test (two-opening fit decisions with random order and edge identification), a clear diagnostic branch for wrong-edge versus poor-scale judgment, and a guardrail with explicit keep/skip rules that counts both-correct pairs and false fits. The cited evidence is correctly limited (one out-of-platform observation, guidance-only, and an eligibility caveat).",
+            "weakness": "It does not explain how to act on materially different results beyond 'reject' or 'skip,' and it gives no cost or downside analysis for the photography spend or the platform-test path."
+          },
+          "after": {
+            "score": 5,
+            "reason": "Covers all six criteria: a concrete test with a 1 cm margin above and below the requirement, a diagnostic branch, an explicit cost of acting (₹3,000 ÷ ₹500 net contribution, requiring six extra orders to break even), a disconfirming outcome (inconclusive results, rising returns, or contribution failing to cover production), a measurable guardrail with power-based sample sizing, and the same appropriately limited evidence. It is detailed enough to act on directly.",
+            "weakness": "The sample-size illustration uses a 2% baseline and a 2.5% target that may not match the seller's real conversion, and the 13,809-per-arm figure is presented as an illustration needing recalculation, which adds some reading burden."
+          }
+        },
+        {
+          "model": "anthropic",
+          "reverse": 1,
+          "before": {
+            "score": 3,
+            "reason": "Provides a workable, concrete test: verify max width, show 30 cm and 32 cm openings against a 31 cm box in random order, record fit decisions and the edge used, and use separate uncoached shoppers for original and mock images. The guardrail rejects mocks that raise false fits and holds price and inventory steady while checking returns and net contribution. Its evidence is quoted with limits noted.",
+            "weakness": "It gives no sample-size or duration guidance for the live test, so 'no reliable gain' has no operational threshold, and the decision to keep or reject is left vague. It also omits any worked break-even calculation for the production cost, which makes the cost-of-acting criterion weaker than A's."
+          },
+          "after": {
+            "score": 4,
+            "reason": "Gives a concrete, feasible procedure: measure max width with handles and clearance, test a mock 1 cm below and above the requirement in random order, and ask fresh uncoached shoppers for fit decisions and the edge used. It separates wrong-edge from poor-scale-judgment failures, sets a measurable guardrail (both-correct pairs, false fits), defines a stop rule, and includes a worked break-even example and a sample-size illustration with a recalculation caveat. Evidence is quoted and its limits are stated (one outside usability observation, guidance-only size-chart advice, eligibility to confirm).",
+            "weakness": "The disconfirming result is only partly specified: it does not say what false-fit rate or both-correct threshold would count as 'clear enough' to skip the shoot, and the mechanism linking secondary images to purchase lift is supported only by a usability anecdote and platform guidance, not by evidence that the change improves outcomes."
+          }
+        },
+        {
+          "model": "openai",
+          "reverse": 0,
+          "before": {
+            "score": 4,
+            "reason": "Tests fit judgments on openings around the product width, separates wrong-edge errors from scale confusion, and uses false fits as a guardrail; it also says to skip the shoot if the original is clear and to account for production cost. The quoted lamp observation and size-chart guidance support the proposed mechanism, with their limits stated.",
+            "weakness": "It gives no clearance-based test dimensions or practical threshold for deciding whether the commercial result justifies production."
+          },
+          "after": {
+            "score": 5,
+            "reason": "Gives a concrete clearance-based fit test, distinct responses to wrong-edge versus scale errors, and a measurable false-fit guardrail. It also lays out when to skip or reject the mock, accounts for production cost with a break-even example, and gives a sample-size illustration. Its quoted evidence supports the mechanism while acknowledging its limits.",
+            "weakness": "The sample-size example is for a binary purchase outcome, not returns or net contribution, so those business measures need their own planning."
+          }
+        },
+        {
+          "model": "openai",
+          "reverse": 1,
+          "before": {
+            "score": 4,
+            "reason": "It gives a practical fit test, separates edge-reading from scale judgment, and includes a false-fit safeguard and a commercial check that accounts for production cost. The quoted evidence is presented with appropriate limits.",
+            "weakness": "It does not define what counts as a reliable gain or give a test duration or sample-size plan, so the go/no-go decision may be unclear."
+          },
+          "after": {
+            "score": 5,
+            "reason": "It distinguishes misreading the edge from poor scale judgment, gives a randomized fit test and tailored next steps, and sets measurable comprehension and commercial guardrails. It also addresses production cost, inconclusive results, and test sizing, while limiting its quoted evidence appropriately.",
+            "weakness": "The paired, repeated fit task could let shoppers learn from the first opening and influence their second decision."
+          }
+        }
+      ]
+    },
+    {
+      "episode": "PGS-101",
+      "grades": [
+        {
+          "model": "anthropic",
+          "reverse": 0,
+          "before": {
+            "score": 3,
+            "reason": "Gives a concrete procedure: confirm the 6 January 2027 noon deadline, save the receipt, treat Clarendon as needing no separate form, and verify the Optiver box and requested follow-up. It also includes a guardrail to confirm unclear steps with Oxford and to compare confirmed funds against amounts due before paying a deposit, with quoted sources and their limits noted.",
+            "weakness": "It never states the Optiver eligibility conditions (course, residence, applicant criteria, and the exclusion of current Oxford students), so the user cannot tell whether the Optiver route applies to them before acting. It also gives no worked example of the funding gap calculation."
+          },
+          "after": {
+            "score": 4,
+            "reason": "Covers the same deadline, Clarendon, and Optiver steps and adds the eligibility checks the material supports: course and India listed, female applicant and ordinary-residence criteria, and exclusion of current Oxford students. The guardrail gives a concrete shortfall example (£4,000 due, £2,500 usable now) and says to seek deferral or a fallback when any gap remains, and it says to remove the route if ineligible.",
+            "weakness": "It does not say what to do if Optiver eligibility is uncertain after checking, beyond asking Oxford in writing. Its claim that the course and India are listed is not backed by a quoted source in the findings, so that part of the eligibility check is unsupported."
+          }
+        },
+        {
+          "model": "anthropic",
+          "reverse": 1,
+          "before": {
+            "score": 3,
+            "reason": "Provides a workable plan: confirm the 6 January 2027 noon deadline, save receipts, check Optiver eligibility, and track the follow-up request, with a guardrail to compare confirmed funds against the amount due before paying a deposit. Evidence is quoted with limits.",
+            "weakness": "It omits the Optiver exclusion for current Oxford students and the female-applicant/residence criteria, so the eligibility check it recommends is less specific, and it gives no concrete disconfirming result or worked gap calculation."
+          },
+          "after": {
+            "score": 4,
+            "reason": "Gives a concrete action (save receipt before noon UK 6 Jan 2027, verify funding box, check for the additional Optiver request), cites quoted evidence with limits for the deadline, Clarendon, Optiver box, follow-up request, and eligibility, and includes a measurable guardrail with a worked funding-gap example and a deferral/fallback before any nonrefundable deposit.",
+            "weakness": "It does not specify what to do if the Optiver eligibility check shows the applicant is ineligible beyond removing that route, and the funding-gap example uses illustrative figures rather than the applicant's actual costs."
+          }
+        },
+        {
+          "model": "openai",
+          "reverse": 0,
+          "before": {
+            "score": 3,
+            "reason": "It gives a workable check—review the submitted form for the Optiver box and track any follow-up—and advises contacting Oxford if the status is unclear. Its receipts and funding-gap fallback offer some safeguards, with quotes supporting the stated application steps.",
+            "weakness": "It says only to check eligibility, without explaining what to do if the applicant is ineligible or the box was not ticked."
+          },
+          "after": {
+            "score": 4,
+            "reason": "It distinguishes Clarendon’s automatic consideration from the Optiver box and possible follow-up form, adds eligibility checks, and gives clear actions for missing or unclear steps. The written-confirmation rule and positive funding-gap guardrail make the next steps and downside concrete; its quotes support the process while cautioning that a request is not an award.",
+            "weakness": "It does not specify a response deadline for the additional Optiver form, so the urgency of a missing request or form remains unclear."
+          }
+        },
+        {
+          "model": "openai",
+          "reverse": 1,
+          "before": {
+            "score": 4,
+            "reason": "Provides actionable checks for both funding routes, tells the applicant to save receipts and seek confirmation if the box or follow-up is unclear, and uses confirmed funds by the first payment as a practical guardrail. Its quoted evidence supports the distinction between automatic Clarendon consideration and Optiver’s separate form.",
+            "weakness": "It does not spell out what eligibility conditions to check or what to do if the applicant is ineligible for Optiver."
+          },
+          "after": {
+            "score": 5,
+            "reason": "Gives a concrete post-submission check for Clarendon and Optiver, distinguishes eligibility and follow-up outcomes, and says to close the task only with submission proof or written confirmation that no action applies. It also guards against treating consideration as cash, measures any funding gap, and cites the relevant steps, including “tick the relevant box” and a possible “additional scholarship application form.”",
+            "weakness": "The specific claim that the course and India are listed for Optiver is not supported by a quoted finding here."
+          }
+        }
+      ]
+    }
+  ],
+  "topics": [
+    {
+      "before": {
+        "question": "Can a boxed sofa get through the entrance and stair turn before a furniture retailer schedules delivery?",
+        "action": "Before purchase, use tape or a cardboard mock-up matching the listed carton dimensions and test the full route. Metric: pass/fail at each doorway, landing, and turn. Guardrail: don’t force it; ask the retailer to verify any tight or uncertain point before scheduling.",
+        "guardrail": "",
+        "findings": []
+      },
+      "after": {
+        "question": "Can a boxed sofa get through the entrance and stair turn before a furniture retailer schedules delivery?",
+        "action": "Before scheduling, obtain the sofa’s boxed dimensions, whether parts can be removed, and what the delivery crew will carry. Measure clear width and height at every doorway, hall, stair and elevator; also stair headroom, landing dimensions and diagonal clearance at each turn. Compare the box in feasible orientations along the whole route, then ask the retailer to review those measurements and confirm the delivery method. Allow roughly 20–40 minutes; a tape measure is sufficient. Illustrative only: a 90×36×30-inch box and a 34-inch doorway might pass if the 30-inch side fits and the turn and remaining route also clear. If a required box dimension exceeds an unavoidable opening in every feasible orientation, treat that as a fail: don’t schedule until you find a smaller package/sofa or confirm another delivery approach. If measurements are ambiguous, stop and remeasure or ask the retailer to assess them before booking. Low-cost fallback: ask whether the sofa can be delivered unboxed or in removable pieces; verify this is actually available. These excerpts recommend route measurements and checking delivery scope, but establish no retailer policy or guaranteed fit. Example dimensions and time are illustrative, not source facts.",
+        "guardrail": "Do not rely on room dimensions or doorway width alone. Avoid paying or committing based on an assumed removal, maneuver, or delivery service; get the retailer’s confirmation, and keep a return or failed-delivery cost in mind.",
+        "findings": [
+          {
+            "url": "https://www.inclamo.com/blog/will-this-sofa-fit-through-my-door",
+            "quote": "e large carton. Whether legs or other parts come off. The delivery service : to the curb, to the door, or to a room, and what the crew will and will not carry. Only the buyer knows: The clear width and height of every door on the route. Hallway width, stair width and the headroom over the stairs. The diagonal clearance at every turn, and the width and depth of each landing. Furniture retailers ask for exactly these. ",
+            "offset": 2520,
+            "hash": "799d06bb3daeae111830d534f8bcdd119f2d684213e354c8b42a021ec2191ace",
+            "claim": "Background excerpt only",
+            "limit": "May be dated, category-specific or from a different market. No policy or outcome inferred."
+          },
+          {
+            "url": "https://furnishing.info/furniture-doorway-staircase-elevator-measurement-guide",
+            "quote": "-14 7 min read Measure every doorway, turn, stair, and elevator before ordering furniture with this reusable fit checklist and printable worksheet. Before ordering a sofa, bed, cabinet, or dining table, measure the complete delivery route—not just the room. This reusable checklist explains how to compare furniture dimensions with doorways, hallways, staircases, and elevators, including boxed measurements, turning spa",
+            "offset": 240,
+            "hash": "99c5ddcb6bc20e30944f8526d3f51a41b40d2ea4f01506bc3ea242e2120c02e7",
+            "claim": "Background excerpt only",
+            "limit": "May be dated, category-specific or from a different market. No policy or outcome inferred."
+          },
+          {
+            "url": "https://images.restorationhardware.com/content/catalog/tearsheets/Furniture_CloudTrackArm.pdf",
+            "quote": "se or store credit only. Visit restorationhardware.com for more information on returns. Please call Customer Service at 800.910.9836 with any questions you may have. Measuring Furniture | (05-27-15) 1 3 4 CEILING HEIGHT OVERALL HEIGHT 2 INTERIOR HEIGHT WALL OPPOSITE DOORWAY INTERIOR WIDTH WIDTH STAIRWAY WIDTH (INCLUDES FEET/BACK CUSHION) OVERALL DEPTH ENTRY CLEARANCE HEIGHT OF CEILING TO STEPS OVERALL WIDTH FLOOR PLA",
+            "offset": 2640,
+            "hash": "2b4451402d0e5f4c9ea311d6c5cb9f87a9d740feab35bb26ddf2430d96878108",
+            "claim": "Background excerpt only",
+            "limit": "May be dated, category-specific or from a different market. No policy or outcome inferred."
+          }
+        ]
+      },
+      "checked": 4,
+      "stop": "round_limit",
+      "approved": false,
+      "recovered": true,
+      "grades": [
+        {
+          "model": "anthropic",
+          "reverse": 0,
+          "before": {
+            "score": 2,
+            "reason": "Gives a concrete, cheap test: build a cardboard or tape mock-up matching the listed carton dimensions and walk it through the full route, with a pass/fail check at each doorway, landing and turn. It also says not to force a fit and to have the retailer verify tight points before scheduling.",
+            "weakness": "The guardrail field is empty and there is no fallback if the box fails, such as asking about removable parts or unboxed delivery, and no guidance on what counts as a fail versus an ambiguous result. The supplied material is not cited, so the mechanism is untested against any source."
+          },
+          "after": {
+            "score": 3,
+            "reason": "Gives a detailed, workable procedure: get boxed dimensions and whether parts can be removed, measure clear widths, headroom, landings and diagonal clearance at each turn, and compare feasible box orientations along the whole route. It states a fail rule (if a box dimension exceeds an unavoidable opening in every orientation, do not schedule), a stop-and-remeasure rule for ambiguous results, and a fallback of asking for unboxed or removable-piece delivery. The guardrail warns against relying on room or doorway width alone and against committing to an assumed removal service without retailer confirmation.",
+            "weakness": "The quoted findings are background excerpts that establish no retailer policy, so the removable-parts and delivery-scope fallback is unverified and may not be available. The illustrative 90×36×30 example and the 20–40 minute estimate are not source facts, and the response does not state a cost or return-policy check beyond a brief mention of failed-delivery cost."
+          }
+        },
+        {
+          "model": "anthropic",
+          "reverse": 1,
+          "before": {
+            "score": 2,
+            "reason": "Offers a short, concrete test: build a cardboard mock-up or use tape at the listed carton dimensions and check each doorway, landing and turn pass/fail, plus a guardrail to ask the retailer to verify tight points before scheduling. This is a workable physical check, but it is thin.",
+            "weakness": "It gives no procedure for what to do with a fail or ambiguous result beyond asking the retailer, no disconfirming result or alternative fallback (such as unboxed or removable delivery), no cost or downside of acting, and no cited evidence; the empty guardrail and findings fields leave the plan incomplete."
+          },
+          "after": {
+            "score": 4,
+            "reason": "Gives a concrete, feasible procedure: obtain boxed dimensions and removability, measure clear width/height at each doorway, hall, stair, landing and turn, compare feasible box orientations along the whole route, and have the retailer confirm delivery method. It states a fail rule (if a required box dimension exceeds an unavoidable opening in every orientation, don't schedule), an ambiguity rule (remeasure or get retailer assessment), a low-cost fallback (unboxed or removable-piece delivery, if verified), and a guardrail against committing on assumed removal or maneuvering. The cited sources support the measurement checklist, but they are background only and do not establish retailer policy or fit outcomes, which the response appropriately disclaims.",
+            "weakness": "It lacks an explicit measured safety margin (e.g., how much clearance to require beyond the box dimension) and does not spell out what to do if the retailer's review and the buyer's measurements disagree; the example dimensions are illustrative and the cost of a failed delivery or return is only mentioned briefly."
+          }
+        },
+        {
+          "model": "openai",
+          "reverse": 0,
+          "before": {
+            "score": 2,
+            "reason": "A gives a feasible route test using a tape or cardboard mock-up, with a pass/fail check and a warning not to force a tight fit.",
+            "weakness": "It does not explain how to handle a clear pass versus fail, address delivery or return costs, or provide quoted evidence for the measurement method."
+          },
+          "after": {
+            "score": 4,
+            "reason": "B lays out a measurable route-by-route check, compares feasible orientations, and gives distinct actions for a clear fail or ambiguous measurements. It cautions against assuming extra delivery services and quotes evidence supporting full-route measurements, while noting that the excerpts do not establish retailer policy or guaranteed fit.",
+            "weakness": "It does not quantify the downside of a failed delivery or spell out a clear result that would disconfirm the concern that the box cannot make the route."
+          }
+        },
+        {
+          "model": "openai",
+          "reverse": 1,
+          "before": {
+            "score": 2,
+            "reason": "A cardboard mock-up and pass/fail check at route obstacles are concrete, but the advice to ask the retailer about uncertain points leaves much of the decision unresolved.",
+            "weakness": "It gives no detailed measurement or result-based decision rule, downside or commitment guardrail, or quoted evidence."
+          },
+          "after": {
+            "score": 5,
+            "reason": "Gives a feasible full-route measurement and orientation check, clear fail/uncertain branches, and a low-cost way to resolve uncertainty before committing. It flags failed-delivery/return costs and uses quoted excerpts supporting route measurements while limiting what they establish.",
+            "weakness": "It does not give a specific method for calculating tight stair-turn clearance; retailer confirmation is still needed where the measurements are close."
+          }
+        }
+      ],
+      "additionalChecks": 10,
+      "initialMatches": 0
+    },
+    {
+      "before": {
+        "question": "Should an Amazon India seller change a listing title to clarify pack quantity when buyers expect more items?",
+        "action": "Without buying anything, make a compliant title edit that states the actual pack count; compare quantity-confusion contacts or returns per order before and after. Guardrail: monitor conversion rate and revert or investigate if it materially declines.",
+        "guardrail": "",
+        "findings": []
+      },
+      "after": {
+        "question": "Should an Amazon India seller change a listing title to clarify pack quantity when buyers expect more items?",
+        "action": "Yes—if the packaged quantity is verified and buyer evidence suggests confusion. First check the physical pack and review recent buyer questions, returns, and listing data. If it contains two identical units, consider a concise, accurate title such as “Pack of 2”; if it is a mixed set, don’t describe it as two identical units—clarify contents instead. The excerpts mention an Item Package Quantity field for identical units, but are category-/market-limited and may be dated; they establish no current India policy or expected outcome. Illustrative test: spend about an hour recording the prior two weeks’ quantity-related contacts and conversion, update only the title, then compare the next two weeks, noting traffic or promotion changes. Example only: contacts fall from 8 to 3 while conversion stays near 5%; that supports keeping the clarification, not proving causation. Disconfirming result: contacts do not fall, or conversion materially declines. Set your own guardrail beforehand (for example, revert if conversion drops 10% relative to baseline); this is a chosen test limit, not an Amazon threshold. Stop after two weeks or sooner if the guardrail is breached. Low-cost fallback: retain the title and make quantity clearer in available listing content or imagery.",
+        "guardrail": "Avoid implying included accessories or quantities that are not in the package. If evidence is too sparse to compare, don’t claim success; use the low-cost fallback and reassess later.",
+        "findings": [
+          {
+            "url": "https://images-na.ssl-images-amazon.com/images/G/31/rainier/help/GroceryStyleGuide.pdf",
+            "quote": " by entering accurate brand and manufacturer information. Images Show customers what they're buying. Professional images on white backgrounds will bring life and added attractiveness to your product. Key Product Features Highlight the key features and benefits of your product. Product Descriptions Elaborate on the features and uses of your product. Item Package Quantity Indicates how many items are in the package. Pl",
+            "offset": 1680,
+            "hash": "68570eb8fc8ef2618753a84cc05417327077e207bd02597bec56f3c54960eef2",
+            "claim": "Background excerpt only",
+            "limit": "May be dated, category-specific or from a different market. No policy or outcome inferred."
+          },
+          {
+            "url": "https://images-na.ssl-images-amazon.com/images/G/01/SellerCentral/GroceryStyleGuide.pdf",
+            "quote": " Show customers what they're buying. Professional images on white backgrounds will bring life and added attractiveness to your product. Key Product Features Highlight the key features and benefits of your product. Product Descriptions Elaborate on the features and uses of your product. Item Package Quantity Indicates how many items are in the package. Please use if there is more than one identical unit in the package",
+            "offset": 1800,
+            "hash": "dd7ed0584cdeb146d79e61719e60b9ee2a5c43eb15972c81b5f028add68d6386",
+            "claim": "Background excerpt only",
+            "limit": "May be dated, category-specific or from a different market. No policy or outcome inferred."
+          },
+          {
+            "url": "https://m.media-amazon.com/images/G/01/01/help/images/Industrial__Scientific.pdf",
+            "quote": "Manufacturer part number  Number of items These will uniquely identify the product without an EAN/GTIN/UPC, and prevent mismatches to pack quantities. Your product will be rejected without these three items. This information also supports Amazon searches and external search engines, such as Google. See the guidelines provided in the Product title and Product description sections. Content Complexity You must provide ",
+            "offset": 16560,
+            "hash": "391cfd475cad44cde883400f113209f991276abd2a05950635aa4a2cce42fc27",
+            "claim": "Background excerpt only",
+            "limit": "May be dated, category-specific or from a different market. No policy or outcome inferred."
+          }
+        ]
+      },
+      "checked": 2,
+      "stop": "round_limit",
+      "approved": false,
+      "recovered": true,
+      "grades": [
+        {
+          "model": "anthropic",
+          "reverse": 0,
+          "before": {
+            "score": 2,
+            "reason": "Gives a concrete, low-cost action (edit title to state actual pack count) and a measurable before/after comparison of quantity-confusion contacts and returns, plus a conversion guardrail. It is a feasible procedure but thin on what to do for materially different results and provides no quoted evidence for its mechanism.",
+            "weakness": "No disconfirming result is defined, no revert threshold beyond vague 'materially declines,' and the 'compliant' title rule is asserted without any supporting material."
+          },
+          "after": {
+            "score": 4,
+            "reason": "Provides a verification-first procedure (check physical pack, review contacts/returns), distinguishes identical-unit packs from mixed sets, defines a two-week before/after test with a disconfirming result and a self-set conversion guardrail, and includes a low-cost fallback. Quoted excerpts are explicitly limited in scope and dating, and it avoids inferring policy or outcomes from them.",
+            "weakness": "The supporting quotes are only background on the Item Package Quantity field and do not establish that a title change affects buyer confusion, so the proposed mechanism remains largely untested by the supplied evidence."
+          }
+        },
+        {
+          "model": "anthropic",
+          "reverse": 1,
+          "before": {
+            "score": 2,
+            "reason": "Arm B offers a basic step: make a compliant title edit stating the actual pack count and compare quantity-confusion contacts or returns before and after, with a conversion-rate guardrail. That is a concrete but thin plan.",
+            "weakness": "It lacks a baseline period, a stated disconfirming result, a defined guardrail threshold or stop rule, any treatment of mixed-set versus identical-unit cases, a fallback, and supporting evidence; its guardrail field is empty and it cites no findings."
+          },
+          "after": {
+            "score": 4,
+            "reason": "Arm A gives a concrete, feasible procedure: verify the physical pack, review recent buyer contacts, returns, and conversion, make a title-only change, then compare two-week windows. It distinguishes identical units from mixed sets, names a disconfirming result (contacts don't fall or conversion drops), sets a measurable guardrail (e.g., 10% relative conversion drop) with a stop rule, provides a low-cost fallback, and cites quoted listing-guideline text while explicitly limiting that evidence as possibly dated and category-specific, with no policy or outcome inferred.",
+            "weakness": "It does not account for confounders beyond noting traffic or promotion changes, and the sample-based comparison over two weeks may be too small to distinguish the title effect from normal variation, so the 'contacts fall' inference remains weakly controlled."
+          }
+        },
+        {
+          "model": "openai",
+          "reverse": 0,
+          "before": {
+            "score": 2,
+            "reason": "A proposes a low-cost title edit and compares confusion-related contacts or returns per order, with conversion as a guardrail.",
+            "weakness": "It gives no test period, threshold for a material conversion decline, plan for interpreting different results, or quoted evidence for the mechanism."
+          },
+          "after": {
+            "score": 5,
+            "reason": "B gives a feasible before-and-after test, distinguishes identical packs from mixed sets, specifies what would support keeping the edit or disconfirm it, sets a measurable conversion guardrail, and offers a low-cost fallback. Its quoted quantity-field evidence is explicitly treated as limited background, not proof of current India policy or outcome.",
+            "weakness": "A two-week comparison may be too sparse or confounded to interpret, though B cautions against claiming success when evidence is insufficient."
+          }
+        },
+        {
+          "model": "openai",
+          "reverse": 1,
+          "before": {
+            "score": 2,
+            "reason": "Gives a concrete step—state the actual pack count and compare confusion-related contacts or returns per order before and after—and says to monitor conversion.",
+            "weakness": "It provides no test duration, threshold for a material decline, interpretation for different results, downside or fallback, or quoted evidence for the proposed mechanism."
+          },
+          "after": {
+            "score": 5,
+            "reason": "Offers a feasible, low-cost title-only test with a two-week baseline and follow-up, explains how to interpret mixed results, identifies when to revert or use a fallback, and sets a measurable conversion guardrail. The quoted excerpt supports clarifying quantity, while explicitly limiting what it establishes about current India policy or outcomes.",
+            "weakness": "The two-week comparison may be too sparse or confounded to show whether the title caused any change."
+          }
+        }
+      ],
+      "additionalChecks": 10,
+      "initialMatches": 0
+    },
+    {
+      "before": {
+        "question": "For an Oxford graduate applicant with a delayed third reference, what should they check before the course deadline?",
+        "action": "Before the deadline, check the course page and Self-Service; metric: all required documents and at least two references show submitted by the deadline. Guardrail: do not assume the third is unnecessary—keep following up and check whether the department requests it.",
+        "guardrail": "",
+        "findings": []
+      },
+      "after": {
+        "question": "For an Oxford graduate applicant with a delayed third reference, what should they check before the course deadline?",
+        "action": "Before the deadline, spend about 10–15 minutes checking the exact course’s admissions instructions and your application portal for reference deadlines and status. The supplied FAQ says a third reference may arrive up to 48 hours late only for the Mathematical Institute; it does not establish that rule for your course. If your course explicitly confirms the allowance, follow its stated timing. If it says references are due by the deadline—or does not confirm an allowance—contact course admissions promptly and don’t assume extra time. Illustrative only: if an applicant to a non-Maths course has one reference pending, a course page requiring all references by the deadline would disconfirm applying the Maths FAQ to them. Low-cost fallback: ask the referee to submit promptly and seek course-specific clarification; check whether the portal permits submission while a reference is pending. Stop relying on the 48-hour allowance if course-specific guidance contradicts it or remains unconfirmed by the deadline.",
+        "guardrail": "Do not delay an otherwise-ready application or treat silence as permission based on this excerpt. The 10–15 minutes is a planning estimate, not an official requirement; the excerpt alone cannot determine your course’s rule or guarantee an outcome.",
+        "findings": [
+          {
+            "url": "https://www.maths.ox.ac.uk/study-here/postgraduate-study/frequently-asked-questions",
+            "claim": "The Mathematical Institute FAQ states a course-specific 48-hour allowance for its third reference.",
+            "quote": "third reference which should arrive no later than 48 hours after the deadline",
+            "limit": "This applies to the Mathematical Institute FAQ, not necessarily the applicant’s course.",
+            "hash": "8251d3c2054a0e079b08e33ab936a4b06e581974509efe93aeb77d8c45c32724",
+            "offset": 716
+          }
+        ]
+      },
+      "checked": 3,
+      "stop": "round_limit",
+      "approved": false,
+      "grades": [
+        {
+          "model": "anthropic",
+          "reverse": 0,
+          "before": {
+            "score": 2,
+            "reason": "Gives a concrete first step (check the course page and Self-Service) and a measurable check (all documents and at least two references submitted by the deadline), plus a sensible caution not to assume the third reference is unnecessary.",
+            "weakness": "No procedure for materially different outcomes, such as a third reference that arrives late or a course that does not allow late references, and no disconfirming result or cost of acting."
+          },
+          "after": {
+            "score": 4,
+            "reason": "Gives a concrete check of the course's own admissions instructions and portal, correctly limits the supplied 48-hour FAQ rule to the Mathematical Institute, and specifies branches for confirmed allowance, explicit deadline, and unconfirmed cases. It names a disconfirming example, a low-cost fallback, and a guardrail against relying on silence.",
+            "weakness": "The 10–15 minute estimate is unsourced, and the only quoted evidence concerns a different department, so the mechanism for this applicant's course is never established from the material."
+          }
+        },
+        {
+          "model": "anthropic",
+          "reverse": 1,
+          "before": {
+            "score": 2,
+            "reason": "Points to the course page and portal and gives a measurable check (all documents and at least two references submitted by the deadline), which is a usable step. It does not address the materially different outcomes the question turns on, such as whether the course allows a late third reference.",
+            "weakness": "It has no procedure for a third reference that arrives late or is still pending at the deadline, no fallback, and no evidence supporting the mechanism. Its guardrail is vague, and it does not say what to do if the department confirms the third reference is required."
+          },
+          "after": {
+            "score": 4,
+            "reason": "Gives a concrete check (course admissions instructions and portal for the reference deadline), correctly limits the quoted 48-hour allowance to the Mathematical Institute, names a disconfirming result (a course page requiring all references by the deadline), specifies a fallback (prompt referee submission, contact course admissions, confirm portal behavior), and includes a guardrail against assuming extra time. The quoted FAQ evidence is appropriately scoped.",
+            "weakness": "The 10–15 minute estimate is not grounded in anything supplied, and it gives no explicit instruction for what to do if course admissions has not replied well before the deadline."
+          }
+        },
+        {
+          "model": "openai",
+          "reverse": 0,
+          "before": {
+            "score": 2,
+            "reason": "It gives a feasible check of the course page and Self-Service, with a status metric and a reminder to follow up about the third reference.",
+            "weakness": "It offers no course-specific evidence or clear next steps for different deadline rules, and assumes that two submitted references is a useful threshold."
+          },
+          "after": {
+            "score": 5,
+            "reason": "It gives a time-bounded check of course instructions and portal status, branches on whether the course confirms an allowance, and advises contacting admissions and the referee if needed. It cautions against delaying a ready application and limits the quoted 48-hour rule to the Mathematical Institute; a course-specific all-references deadline would disconfirm applying that rule elsewhere.",
+            "weakness": "It does not say what to do if admissions has not clarified the rule by the deadline."
+          }
+        },
+        {
+          "model": "openai",
+          "reverse": 1,
+          "before": {
+            "score": 2,
+            "reason": "Offers a concrete check of the course page and Self-Service, plus follow-up with the referee and department if the third reference is pending.",
+            "weakness": "It gives no supporting quote or course-specific evidence for its two-reference metric, and provides little guidance for different deadline rules or the downside of acting."
+          },
+          "after": {
+            "score": 5,
+            "reason": "Gives a time-bounded check of course instructions and portal, distinguishes confirmed allowances from absent or conflicting guidance, and advises prompt clarification without delaying an otherwise-ready application. It quotes the 48-hour rule while explicitly limiting it to the Mathematical Institute.",
+            "weakness": "The supplied excerpt cannot establish the rule for the applicant’s course; the response appropriately makes its advice conditional."
+          }
+        }
+      ],
+      "additionalChecks": 10,
+      "initialMatches": 1
+    }
+  ],
+  "meter": [
+    [
+      "2026-12-14T15:47:40.388Z",
+      "anthropic/claude-haiku-5.5",
+      2140,
+      524,
+      0.000476
+    ],
+    [
+      "2026-12-14T15:47:49.559Z",
+      "anthropic/claude-haiku-5.5",
+      2140,
+      532,
+      0.00048
+    ],
+    [
+      "2026-12-14T15:47:59.865Z",
+      "openai/gpt-6-luna",
+      1296,
+      571,
+      0.000447425
+    ],
+    [
+      "2026-12-14T15:48:32.779Z",
+      "openai/gpt-6-luna",
+      1296,
+      951,
+      0.0006374250000000001
+    ],
+    [
+      "2026-12-14T15:47:43.853Z",
+      "anthropic/claude-haiku-5.5",
+      1784,
+      469,
+      0.0004129
+    ],
+    [
+      "2026-12-14T15:47:52.902Z",
+      "anthropic/claude-haiku-5.5",
+      1784,
+      568,
+      0.0004624
+    ],
+    [
+      "2026-12-14T15:48:05.385Z",
+      "openai/gpt-6-luna",
+      1051,
+      838,
+      0.0005503
+    ],
+    [
+      "2026-12-14T15:48:42.100Z",
+      "openai/gpt-6-luna",
+      1051,
+      804,
+      0.0005333
+    ],
+    [
+      "2026-12-14T15:47:46.672Z",
+      "anthropic/claude-haiku-5.5",
+      2245,
+      476,
+      0.0004625
+    ],
+    [
+      "2026-12-14T15:47:56.788Z",
+      "anthropic/claude-haiku-5.5",
+      2245,
+      404,
+      0.0004265
+    ],
+    [
+      "2026-12-14T15:48:15.731Z",
+      "openai/gpt-6-luna",
+      1356,
+      1420,
+      0.0008794250000000001
+    ],
+    [
+      "2026-12-14T15:48:49.982Z",
+      "openai/gpt-6-luna",
+      1356,
+      1415,
+      0.000876925
+    ],
+    [
+      "2026-12-14T15:46:56.892Z",
+      "openai/gpt-6-luna",
+      13154,
+      1175,
+      0.01151992
+    ],
+    [
+      "2026-12-14T15:47:17.172Z",
+      "openai/gpt-6-luna",
+      13420,
+      1638,
+      0.01177892
+    ],
+    [
+      "2026-12-14T15:50:08.215Z",
+      "openai/gpt-6-luna",
+      552,
+      792,
+      0.00045119999999999996
+    ],
+    [
+      "2026-12-14T15:50:40.513Z",
+      "anthropic/claude-haiku-5.5",
+      1841,
+      538,
+      0.0004531
+    ],
+    [
+      "2026-12-14T15:50:49.700Z",
+      "anthropic/claude-haiku-5.5",
+      1841,
+      585,
+      0.0004766
+    ],
+    [
+      "2026-12-14T15:50:58.764Z",
+      "openai/gpt-6-luna",
+      1072,
+      553,
+      0.000410425
+    ],
+    [
+      "2026-12-14T15:51:21.805Z",
+      "openai/gpt-6-luna",
+      1072,
+      538,
+      0.000402925
+    ],
+    [
+      "2026-12-14T15:47:39.585Z",
+      "openai/gpt-6-luna",
+      13242,
+      1035,
+      0.011458745
+    ],
+    [
+      "2026-12-14T15:47:54.060Z",
+      "openai/gpt-6-luna",
+      13034,
+      1252,
+      0.011547245000000001
+    ],
+    [
+      "2026-12-14T15:50:19.844Z",
+      "openai/gpt-6-luna",
+      497,
+      754,
+      0.0004267
+    ],
+    [
+      "2026-12-14T15:50:44.310Z",
+      "anthropic/claude-haiku-5.5",
+      1665,
+      389,
+      0.000361
+    ],
+    [
+      "2026-12-14T15:50:53.250Z",
+      "anthropic/claude-haiku-5.5",
+      1665,
+      473,
+      0.000403
+    ],
+    [
+      "2026-12-14T15:51:06.693Z",
+      "openai/gpt-6-luna",
+      1009,
+      459,
+      0.0003304
+    ],
+    [
+      "2026-12-14T15:51:29.124Z",
+      "openai/gpt-6-luna",
+      1009,
+      451,
+      0.0003264
+    ],
+    [
+      "2026-12-14T15:48:08.387Z",
+      "openai/gpt-6-luna",
+      12911,
+      721,
+      0.01126867
+    ],
+    [
+      "2026-12-14T15:48:18.897Z",
+      "openai/gpt-6-luna",
+      13011,
+      1476,
+      0.011656895
+    ],
+    [
+      "2026-12-14T15:48:36.660Z",
+      "openai/gpt-6-luna",
+      197,
+      718,
+      0.0003787
+    ],
+    [
+      "2026-12-14T15:50:46.934Z",
+      "anthropic/claude-haiku-5.5",
+      1097,
+      340,
+      0.0002797
+    ],
+    [
+      "2026-12-14T15:50:56.188Z",
+      "anthropic/claude-haiku-5.5",
+      1097,
+      402,
+      0.0003107
+    ],
+    [
+      "2026-12-14T15:51:11.659Z",
+      "openai/gpt-6-luna",
+      661,
+      943,
+      0.0005376000000000001
+    ],
+    [
+      "2026-12-14T15:51:35.915Z",
+      "openai/gpt-6-luna",
+      661,
+      513,
+      0.00032260000000000004
+    ]
+  ]
+}
