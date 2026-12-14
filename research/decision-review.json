@@ -1,0 +1,159 @@
+{
+  "reviews": [
+    {
+      "episode": "OAS-109",
+      "checks": [
+        {
+          "id": "E001",
+          "verdict": "partial",
+          "why": "The quoted terms support that IKEA India limits no-elevator delivery to the 4th floor or handover at security/reception. They do not show a tested mobile sequence, price-first versus delivery-first ordering, or completed-order outcomes."
+        },
+        {
+          "id": "E002",
+          "verdict": "partial",
+          "why": "The quote shows shoppers weigh cost and logistics, which is adjacent behavioral support. It is not a named tested retailer, does not isolate delivery information above price, and reports no order completion."
+        },
+        {
+          "id": "E003",
+          "verdict": "unsupported",
+          "why": "The quote reports an inconclusive mobile result from a multi-change FAQ test and a desktop confidence figure. It does not show a named retailer, delivery-before-price tested alone, or completed orders."
+        }
+      ],
+      "exact": false,
+      "caseFit": 1,
+      "decisionFit": 2,
+      "usefulness": 2,
+      "gap": "No cited source tests delivery information alone above price on mobile with completed-order outcomes for a named furniture retailer. The evidence supports only the handover-limit rule and general cost-plus-logistics behavior, so the proposed experiment remains an untested design rather than established case evidence.",
+      "approved": false
+    },
+    {
+      "episode": "OAS-801",
+      "checks": [
+        {
+          "id": "E001",
+          "verdict": "partial",
+          "why": "The quote supports that some shoppers try to judge size from product images, a behavioral observation. It is not Amazon India-specific, its context is null, and it does not show that a secondary size image changes purchase or return outcomes."
+        },
+        {
+          "id": "E002",
+          "verdict": "partial",
+          "why": "The quote shows Amazon India suggests size charts among secondary image types. It is advisory guidance, so it cannot establish a sales effect or a named brand's test."
+        },
+        {
+          "id": "E003",
+          "verdict": "partial",
+          "why": "The quote supports that Amazon India lists secondary images as an A/B testing option. It implies nothing about eligibility for a given listing or any seller outcome, and the cited page does not name a tested brand."
+        }
+      ],
+      "exact": false,
+      "caseFit": 1,
+      "decisionFit": 2,
+      "usefulness": 2,
+      "gap": "No cited source names an Amazon India brand that tested one secondary size image with measured sales, units per visitor, or returns. The evidence supports only general behavior, a guidance suggestion, and a testing capability. The proposed comprehension protocol is useful for the adjacent decision, but it does not reach the named case.",
+      "approved": false
+    },
+    {
+      "episode": "PGS-101",
+      "checks": [
+        {
+          "id": "E001",
+          "verdict": "partial",
+          "why": "The quote supports only that Somerville's OICSD scholarships have no separate application process; it does not establish a named applicant, a funding step, or the Oxford MSc context. The claim's own limit flags the scope."
+        },
+        {
+          "id": "E002",
+          "verdict": "partial",
+          "why": "The quote supports a checkbox requirement on the Optiver route, but the page is an Oxford general funding page and the quote gives no course, intake, or applicant-specific context."
+        },
+        {
+          "id": "E003",
+          "verdict": "partial",
+          "why": "The quote supports an additional scholarship form for applicants meeting Optiver criteria, but it is a general rule rather than evidence of a named applicant's decision."
+        }
+      ],
+      "exact": false,
+      "caseFit": 0,
+      "decisionFit": 2,
+      "usefulness": 2,
+      "gap": "No named Indian Oxford MSc Advanced Computer Science applicant is identified, so the exact original case is absent. The evidence is generic scholarship rules that can inform the funding checklist but cannot establish how any applicant decided, and the claims don't verify MSc Advanced Computer Science eligibility or the specific deadlines and forms.",
+      "approved": false
+    }
+  ],
+  "checks": [
+    {
+      "id": "0-E001",
+      "verdict": "direct",
+      "why": "The quote states IKEA will deliver only till the 4th floor or hand over at building security/reception, and the context ties this to no elevator, matching the claim."
+    },
+    {
+      "id": "0-E002",
+      "verdict": "partial",
+      "why": "The quote supports that shoppers considered cost and logistics, but the claim's reference to a usability study is only implied by the URL and the quote does not confirm the study's population or findings."
+    },
+    {
+      "id": "0-E003",
+      "verdict": "direct",
+      "why": "The quote reports that the mobile result was not significant, which matches the claim of an inconclusive mobile result, though the agency's own framing is not visible."
+    },
+    {
+      "id": "1-E001",
+      "verdict": "partial",
+      "why": "The quote says users try to ascertain size from product page images, which supports the claim, but the 'some shoppers' qualifier is an interpretation not stated in the quote."
+    },
+    {
+      "id": "1-E002",
+      "verdict": "direct",
+      "why": "The quote explicitly lists size charts among secondary image types Amazon India suggests, matching the claim."
+    },
+    {
+      "id": "1-E003",
+      "verdict": "partial",
+      "why": "The quote mentions running A/B tests on secondary images, but it does not explicitly list secondary images as an experiment option in a way that is clearly the claim's framing; it is a list item rather than a clear statement of an option."
+    },
+    {
+      "id": "2-E001",
+      "verdict": "partial",
+      "why": "The quote says there is no separate application process for most scholarships, but the claim's attribution to Somerville's page is only supported by the URL, and the 'most' qualifier is present in the quote while the claim's wording is broader."
+    },
+    {
+      "id": "2-E002",
+      "verdict": "direct",
+      "why": "The quote states applicants must tick the relevant box on the graduate application form, matching the claim of a checkbox requirement."
+    },
+    {
+      "id": "2-E003",
+      "verdict": "partial",
+      "why": "The quote says an additional form will be requested, but the claim's condition that applicants meet the advertised criteria is not stated in the quote and is absent from the provided context."
+    }
+  ],
+  "bills": [
+    [
+      "2026-12-14T14:42:03.438Z",
+      "anthropic/claude-haiku-5.5",
+      1110,
+      687,
+      0.0004545
+    ],
+    [
+      "2026-12-14T14:42:00.053Z",
+      "anthropic/claude-haiku-5.5",
+      935,
+      395,
+      0.000291
+    ],
+    [
+      "2026-12-14T14:41:29.513Z",
+      "anthropic/claude-haiku-5.5",
+      865,
+      404,
+      0.0002885
+    ],
+    [
+      "2026-12-14T14:41:24.859Z",
+      "anthropic/claude-haiku-5.5",
+      941,
+      402,
+      0.0002951
+    ]
+  ]
+}

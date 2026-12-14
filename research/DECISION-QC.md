@@ -1,0 +1,15 @@
+# Decision evidence and offline writer preview · 14 December 2026
+
+From research in the isolated worktree on codex/decision-evidence, run `node decision-preview.mjs` and open the newly printed file. Run `node writer-adapter.mjs decision-results.json decision-rechecks.json` to inspect blockers. Neither command spends money or contacts the writer. Run `node --test *.test.mjs` and `npm run typecheck` in the parent project for regressions.
+
+## Evidence
+
+Three analyst-authored proposals preserve the original exact-case questions and add separate practical decisions. The source list and excerpts are curated. No autonomous discovery gain is claimed. The initial reader matched seven passages and reproduced each hash and offset on a second read. The Oxford Optiver page returned HTTP 403 in the Node reader. Two excerpts from the same [official source](https://www.ox.ac.uk/admissions/graduate/fees-and-funding/fees-funding-and-scholarship-search/optiver-foundation-scholarships) were checked manually for October 2027, with quotation hashes only and null offsets. Oxford lists India and MSc Advanced Computer Science subject to its other criteria. Never assume eligibility. Fresh `node decisions.mjs` and `node decision-captures.mjs` runs write new private files. Unreadable pages cannot inherit the manual checks.
+
+A separate model graded case fit 1, 1, 0 and usefulness 2, 2, 2. It sometimes judged a claim against the entire case. A second pass with only individual excerpts and claims rated four direct and five partial. It uses the same reviewer model and is not a human grade. The narrow results do not satisfy a full benchmark. All four Gateway calls cost $0.0013291 total, including the response initially wrapped in Markdown and parsed locally. The saved meter tuples contain UTC time, model, input tokens, output tokens and USD. Inspect decision-review.json for both judgments. Paid reruns only with a budget via `ATOMS=1 node decision-grade.mjs --paid`.
+
+## Handoff and limits
+
+writer-adapter.mjs is a local serialization preview for the Stability input contract in public/index.html. No API endpoint, script generation, write or deployment. A positive path was exercised with synthetic data only. Real pilots have no approved packets. The CLI trusts local review records and does not authenticate approvers. For the optional second argument supply an array with episode, captures, benchmark, editorial and, for an exact case, caseReview. See writer-adapter.test.mjs for the field contract. The 4.5 threshold, zero critical failures, reviewed claims, matching decision hashes, founder and evidence checks must all pass. OAS also needs a reviewed case or an approved alternative. PGS preserves its seven beats and four coverage keys. Exact case is optional. Nilmek excluded.
+
+Changed files are decisions.mjs, decision-captures.mjs, decision-grade.mjs, decision-results.json, decision-review.json, decision-rechecks.json, decisions.test.mjs, decision-preview.mjs, writer-adapter.mjs, writer-adapter.test.mjs and this document. Switch to codex/discovery-benchmark at 4380506 to roll back. No production rollback required.

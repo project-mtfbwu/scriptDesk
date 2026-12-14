@@ -1,0 +1,149 @@
+[
+  {
+    "episode": "OAS-109",
+    "revision": "01b134d157bffcf68d14b8289aa4ad79ea1f6494f37b7b178ea7bb4b9405bf27",
+    "objective": "Find a named furniture retailer that tested moving delivery information alone above price on mobile and reported order completion.",
+    "question": "Can a buyer tell both where the sofa will be handed over and what it will cost?",
+    "findings": [
+      {
+        "id": "E001",
+        "url": "https://www.ikea.com/in/en/customer-service/terms-conditions/ikea-india-delivery-service-terms-and-conditions-pubc7928a40/",
+        "kind": "implementation",
+        "quote": "till the 4th floor only or will deliver the same at the building security/reception",
+        "claim": "IKEA India describes a fourth-floor limit or handover at security or reception when there is no elevator.",
+        "limit": "One retailer’s terms. This is not the showroom’s policy or evidence of conversion.",
+        "hash": "02dd2b000ee17b20332c6b621fc004457fd7948e896e44de4cc4214438372e69",
+        "offset": 933,
+        "provenance": "reader",
+        "context": "In case of no elevator"
+      },
+      {
+        "id": "E002",
+        "url": "https://baymard.com/research-articles/furniture-and-home-decor-ux-research",
+        "kind": "behavior",
+        "quote": "factor in delivery costs and logistical challenges",
+        "claim": "Furniture shoppers in the usability study considered both cost and logistics.",
+        "limit": "A usability observation cannot quantify lost orders.",
+        "hash": "4bd836a0b7d62bff68884273bd9ccc762355b35c58e660671c270bee4c8f685e",
+        "offset": 23636,
+        "provenance": "reader",
+        "context": null
+      },
+      {
+        "id": "E003",
+        "url": "https://convertica.org/ecommerce-case-study-12-7-increase-in-revenue/",
+        "kind": "counterexample",
+        "quote": "Confidence 96% on desktop; mobile not significant",
+        "claim": "The agency reports an inconclusive mobile result.",
+        "limit": "The test changed multiple FAQs together. The desktop figure measures confidence, not revenue growth.",
+        "hash": "da1d6e737ab9034147ca34a85bcc9dfbbe91be0030ae69501bbe3dd28e09cca9",
+        "offset": 1253,
+        "provenance": "reader",
+        "context": null
+      }
+    ],
+    "missing": [],
+    "action": "Use the same sofa and postcode for two addresses. Give one a working lift and the other a fifth-floor walk-up. Ask each shopper where the sofa will stop and what they will pay. Compare both answers with dispatch.",
+    "guardrail": "Count a correct price with the wrong handover point as a failed quote. Fix the promise before testing placement. Track completed orders and cancellations separately.",
+    "exact": false,
+    "approved": false
+  },
+  {
+    "episode": "OAS-801",
+    "revision": "f5965a4717793e532d97a54b5c110ffe9598e9728cb13552bd4e3bcfdb436894",
+    "objective": "Find a named Amazon India brand testing one secondary size image with measured sales.",
+    "question": "Does a buyer understand real-world scale, or can they already tell whether the item fits?",
+    "findings": [
+      {
+        "id": "E001",
+        "url": "https://baymard.com/research-articles/current-state-ecommerce-product-page-ux",
+        "kind": "behavior",
+        "quote": "users try to ascertain the size of a product from the product page images",
+        "claim": "Some shoppers use product images to infer size.",
+        "limit": "General usability research, not an Amazon India experiment.",
+        "hash": "3431f39f60ef74eabdf80b0fcb955ab547f1ddb6e1b23d43a942afbf2df1e88c",
+        "offset": 6207,
+        "provenance": "reader",
+        "context": null
+      },
+      {
+        "id": "E002",
+        "url": "https://www.aboutamazon.in/news/small-business/how-to-start-selling-on-amazon",
+        "kind": "guidance",
+        "quote": "Use secondary images to showcase angles, close-ups, lifestyle shots, and size charts.",
+        "claim": "Amazon India suggests size charts in secondary images.",
+        "limit": "Guidance does not establish a sales effect.",
+        "hash": "7b6feef7083595fb86984986dd8135b3cb549946cd65a9a93526efb85c619226",
+        "offset": 2038,
+        "provenance": "reader",
+        "context": null
+      },
+      {
+        "id": "E003",
+        "url": "https://sell.amazon.in/brand-registry",
+        "kind": "capability",
+        "quote": "Run A/B tests on your product titles, descriptions, main or secondary images",
+        "claim": "Amazon India lists secondary images as an experiment option.",
+        "limit": "Check current account and listing eligibility. No seller outcome is implied.",
+        "hash": "32474dd40c0fb4ba4461e1da740cbc1160ed67a27a998dd50fe58b5ff77c1eaf",
+        "offset": 7650,
+        "provenance": "reader",
+        "context": null
+      }
+    ],
+    "missing": [],
+    "action": "Give shoppers a shelf width and ask whether the product fits. Then ask them to point to the dimension they used. If they misread the width, label that edge. If they read it correctly but misjudge scale, try a familiar object for comparison.",
+    "guardrail": "Compare correct fit decisions first. For eligible listings test just one secondary image and track units per visitor and returns. Comprehension alone cannot prove a lift.",
+    "exact": false,
+    "approved": false
+  },
+  {
+    "episode": "PGS-101",
+    "revision": "dbf75ff590b8a48bfebd62220e56acb81b1c12ac890704bbdf8423d35449ca81",
+    "objective": "Find a named Indian Oxford MSc Advanced Computer Science applicant who used official course and scholarship pages to decide whether to apply.",
+    "question": "Which funding step is still open after submitting the course application?",
+    "findings": [
+      {
+        "id": "E001",
+        "url": "https://www.some.ox.ac.uk/centres-research/the-oicsd/scholarships/",
+        "kind": "rule",
+        "quote": "There is no separate application process for most of these scholarships.",
+        "claim": "Somerville describes most OICSD scholarships as having no separate application process.",
+        "limit": "Specific to this group of scholarships. Check course and award fit separately.",
+        "hash": "8dfcf996320158e5434f89362b77e493b36469c2a176839c0867b6a8734a0a1c",
+        "offset": 247,
+        "provenance": "reader",
+        "context": null
+      },
+      {
+        "id": "E002",
+        "url": "https://www.ox.ac.uk/admissions/graduate/fees-and-funding/fees-funding-and-scholarship-search/optiver-foundation-scholarships",
+        "kind": "exception",
+        "quote": "tick the relevant box on the graduate application form",
+        "claim": "Oxford’s Optiver funding route requires a checkbox on the graduate application.",
+        "limit": "Check the relevant intake, course deadline, residence and applicant criteria.",
+        "hash": "3d9161caae6908ab0f1d3b64dd92342def08daeef4e4a09331223f5873a3b98f",
+        "offset": null,
+        "provenance": "manual",
+        "context": null
+      },
+      {
+        "id": "E003",
+        "url": "https://www.ox.ac.uk/admissions/graduate/fees-and-funding/fees-funding-and-scholarship-search/optiver-foundation-scholarships",
+        "kind": "exception",
+        "quote": "we will ask you to complete an additional scholarship application form",
+        "claim": "Applicants meeting the advertised Optiver criteria are asked for an additional form.",
+        "limit": "This is a rule, not a record of how an applicant decided.",
+        "hash": "e6ac1cfa5f23ab022b7f5ebe8a2880c41b569c4f1ee3be50071e3cab06592134",
+        "offset": null,
+        "provenance": "manual",
+        "context": null
+      }
+    ],
+    "missing": [],
+    "action": "For each award, record the course deadline, funding checkbox, invitation, extra form and submission receipt. Mark inapplicable steps separately. Check the relevant rules before treating the award application as complete.",
+    "guardrail": "An invitation is not an award. Count only confirmed funds toward the first payment. Never infer eligibility from nationality or the course name alone.",
+    "exact": false,
+    "approved": false
+  }
+]
