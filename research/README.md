@@ -61,3 +61,19 @@ The standalone desk is a CLI. Paid discovery is bounded to two calls per brief a
 All changes are under research/. The runner is run.mjs, with desk.mjs, providers.mjs, proxy.json, probe.mjs, reader.mjs, check.mjs, expand.mjs, review.mjs and dossier.mjs. Inputs are channels.json, sheets.json and pilots.json. Tests are desk.test.mjs. Evidence is baseline.json, benchmark.json and gateway.json. Documentation is README.md and AUDIT.md. A local .gitignore excludes runs/. The pre-existing parent .gitignore edit is untouched.
 
 Stop local commands, preserve runs/ privately and switch back to stability-pipeline. No remote rollback is needed. If ever integrated, disable the research flag first, retain workflow indices and all historical outputs, and restore the last verified Worker deployment if required. Reconfirm the then-current version before any rollback.
+
+## Test the OAS review locally
+
+On branch `codex/oas-calibration` with the existing shorts dependencies and Node 26, run the following from shorts/research.
+
+~~~sh
+node --test *.test.mjs
+node preview.mjs
+node calibration.mjs OAS-109
+~~~
+
+Open the newly printed review.html path. Toggle both topics and expand evidence. The proposals are hand-authored comparisons with the founder's guidance in docs/prompts/source/24P_02_Script_and_Stability_Handoff.md sections on the OAS examples and the actual Amazon paper rehearsal. Neither is a new approved script. The frozen briefs determine focus. The earlier finish/date method and package contents example remain available independently.
+
+For a custom comparison run `node calibration.mjs OAS-801 my-hook.json` with a local file containing `{"narrator":"Do you sell on Amazon?","founder":"This will increase sales by 30%."}`. This deliberate negative control reproduces a Worker blind spot. The extra local pass checks the founder line using the existing single-line result detector. It flags the unsupported number while retaining the exact text. These checks cannot judge truth, spoken quality or audience resonance. No evidence IDs are authorized. The tutorial requires review and the long format lacks an exact case. No writer, network or database call occurs.
+
+Return to the prior phase with `git switch codex/research-desk` from shorts. Generated previews remain private under runs/. No production rollback is needed.

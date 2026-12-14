@@ -16,14 +16,15 @@ import methods from './methods.json' with {type:'json'}
 async function existingBuilder(){
   const dir=await mkdtemp(join(tmpdir(),'research-pattern-'))
   try{
-    const result=await build({entryPoints:[fileURLToPath(new URL('../src/pattern.ts',import.meta.url))],
+    const result=await build({stdin:{contents:"export {cleanPattern} from './pattern'; export {cleanHooks} from './hooks'",
+        resolveDir:fileURLToPath(new URL('../src/',import.meta.url)),loader:'ts'},
       platform:'node',bundle:true,format:'cjs',loader:{'.md':'text'},write:false})
     const path=join(dir,'pattern.cjs')
     await writeFile(path,result.outputFiles[0].contents,{flag:'wx'})
-    return (await import(pathToFileURL(path))).default.cleanPattern
+    return (await import(pathToFileURL(path))).default
   }finally{await rm(dir,{recursive:true,force:true})}
 }
-const cleanPattern=await existingBuilder()
+export const {cleanPattern,cleanHooks}=await existingBuilder()
 
 export function propose(id,scenario={},m=methods[id]){
   const brief=pilots.find(p=>p.episode===id)
