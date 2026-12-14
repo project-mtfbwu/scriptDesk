@@ -2050,6 +2050,7 @@ document.addEventListener("change", ev => {
    A channel-level screen (its own tab), independent of any episode run. Five modes run here; Finalize is the Packaging
    step of a Stability episode. Every candidate carries its intelligence record; the code gate's results show on the card.
    Airtable is read only here. The one write is "Write to Airtable…", behind a confirm, and it adds a NEW row. */
+const USAGE = {}; let usageApi = null; // V2 P9: ai_usage rows per episode, loaded on the Final tab
 const HL_DATA = {}, HL_UI = {}, FINALIZE = {}; let hlApi = null; // live: {load, record, run, update, develop, airtable}
 const HL_MODES = [["improve","Improve","Your headline stays first. Stronger alternatives for the same message."],["discover","Discover","New episode ideas from an ICP sheet's gaps and missing patterns."],["expand","Expand","One broad topic, split into separate episodes, each its own pattern."],["investigate","Investigate","Searches what the audience is asking now (Serper), then proposes titles. Results are leads, not facts."],["season","Season Builder","A sequenced journey for one ICP and subject: one gap per episode."],["finalize","Finalize","Packaging for a finished Stability script: titles that match what it delivers."]];
 const HL_STATUS = {discovered:["","Discovered"], research_required:["warn","Research required"], researched:["info","Researched"], founder_approved:["ok","Founder approved"], script_production:["acc","Script production"]};
@@ -4363,6 +4364,68 @@ function sourcesMD(){
   });
   return "# Sources cited\n\n" + lines.join("\n") + "\n";
 }
+/* ---------- V2 P9: "Where this came from" (Final tab, Stability mode only, read-only). Nothing here calls a model: every line is
+   read from what the desks saved (the hook set, the evidence register, the approved pattern, the saved draft) and from ai_usage. ---------- */
+const WF_STOP = new Set("that this with from your have they them what when then than will would about into over only also each more most some such just like very make made does done their there where which while these those been being were could should because before after".split(" "));
+const wfWords = t => (String(t || "").toLowerCase().replace(/\[[^\]]*\]/g, " ").match(/[a-z]{4,}/g) || []).filter(w => !WF_STOP.has(w));
+/* The pattern step a block tells, matched by shared evidence ids and by wording specific to that step. Said as "closest match". */
+function wfStep(P, md){
+  const steps = (P && P.steps) || []; if (!steps.length) return null;
+  const sw = steps.map(s => new Set(wfWords([s.what, s.how, s.measure, s.why].join(" ")))), df = {};
+  sw.forEach(set => set.forEach(w => { df[w] = (df[w] || 0) + 1; }));
+  const bw = new Set(wfWords(md)), ids = new Set(citationIds(md));
+  let best = -1, top = 0;
+  steps.forEach((s, i) => { let sc = 0; bw.forEach(w => { if (sw[i].has(w)) sc += 1 / df[w]; }); (s.evidence || []).forEach(id => { if (ids.has(id)) sc += 1.5; }); if (sc > top) { top = sc; best = i; } });
+  return top >= 1.6 ? {i:best, step:steps[best], score:top} : null;
+}
+const wfSentences = md => String(md || "").split("\n").filter(l => !l.trim().startsWith("//")).join(" ").split(/(?<=[.!?])\s+/).map(x => x.trim()).filter(Boolean);
+const wfAnalogy = md => wfSentences(md).find(x => /\b(it'?s like|just like|think of|imagine|like a|like the|same way|the way a|as if)\b/i.test(x) && !/\[illustration\]/i.test(x));
+const WF_STAGES = [
+  ["Brief and premise", /^(brief|brief writer|what why how|premise.*|ICP.*)$/i],
+  ["Research", /^(research.*|.*scout.*|official data.*|case hunter|reference rank|input .*|parallel .*|draft → research.*|page reader)$/i],
+  ["Dossier", /^newsroom$/i],
+  ["Pattern", /^(pattern builder|angle)$/i],
+  ["Hooks and structure", /^(hook builder|structure)$/i],
+  ["Writer", /^(stability writer|writer draft|polish)$/i],
+  ["Review, packaging and checks", /^(stability review|packaging.*|gaps.*|qa|assets.*)$/i]];
+const wfStage = what => (WF_STAGES.find(([, re]) => re.test(String(what))) || ["Other"])[0];
+function wfCost(e){
+  const U = USAGE[e.key];
+  if (U === undefined && usageApi) { USAGE[e.key] = false; usageApi(e.key).then(d => { USAGE[e.key] = d; render(); }).catch(() => { USAGE[e.key] = null; render(); }); }
+  if (!U) return `<p class="note" style="margin:0">${U === null ? "The cost could not be loaded." : "Loading the cost…"}</p>`;
+  const by = {}; U.rows.forEach(r => { const k = wfStage(r.what), x = (by[k] ||= {usd:0, calls:0, models:new Set(), whats:{}}); x.usd += r.usd; x.calls += r.calls; x.models.add(String(r.model).replace(/^[^/]*\//, "")); x.whats[r.what] = (x.whats[r.what] || 0) + r.usd; });
+  const order = [...WF_STAGES.map(x => x[0]), "Other"].filter(k => by[k]);
+  return `<table class="note" style="width:100%;border-collapse:collapse"><tbody>${order.map(k => `<tr><td style="padding:2px 8px 2px 0"><b>${esc(k)}</b><br><small>${Object.entries(by[k].whats).map(([w, u]) => `${esc(w)} $${u.toFixed(4)}`).join(" · ")}</small></td><td style="white-space:nowrap">${by[k].calls} call${by[k].calls > 1 ? "s" : ""}</td><td style="white-space:nowrap">${esc([...by[k].models].join(", "))}</td><td style="text-align:right;white-space:nowrap">$${by[k].usd.toFixed(4)}</td></tr>`).join("")}<tr><td colspan="3"><b>Whole episode</b>, failed attempts included</td><td style="text-align:right"><b>$${Number(U.total).toFixed(4)}</b></td></tr></tbody></table>`;
+}
+function whereFromPanel(e){
+  const P = PATTERN[e.key], H = HOOKS[e.key], C = ES.chosenHook || {}, W = ES.writtenBlocks || {}, kept = new Set(stabKept().map(x => x.id));
+  const hookRow = H && (H.hooks || []).find(h => h.id === String(C.id || "").split(" · ")[0]);
+  const evLine1 = id => { const x = evById(id); return x ? `<li><span class="key">${esc(id)}</span> ${esc(x.source || domain(x.url) || "source")} · ${esc(x.category || x.type || "uncategorised")}${x.stance ? ` · ${esc(String(x.stance).toLowerCase())}` : ""} · ${x.status === "active" ? (kept.has(id) ? "active, kept" : "active, not kept") : esc(x.status || "gone")}</li>` : `<li><span class="key">${esc(id)}</span> <span class="note">not in this episode's register</span></li>`; };
+  const cards = ES.layout.map((n, i) => {
+    const d = def(n), md = mdOf(ES.blocks[n]), tags = d.tags || [], is = [];
+    const ids = [...new Set(citationIds(md))], ill = wfSentences(md).filter(x => /\[illustration\]/i.test(x)), an = wfAnalogy(md), edited = W[n] != null && md !== W[n], line = (k, v) => is.push(`<p style="margin:2px 0"><b>${k}</b> ${v}</p>`);
+    if (d.hookLock && tags.includes("Hook")) {
+      line("Hook route", hookRow ? `${esc(HOOK_ROUTES[hookRow.route] || hookRow.route || "unknown")} · picked as ${esc(C.label || hookRow.id)}${hookRow.mechanism ? ` · ${esc(hookRow.mechanism)}` : ""}` : `${esc(C.label || "your pick")} (route not found in the saved hook set)`);
+      const hid = (hookRow && hookRow.evidence) || []; if (hid.length) line("Hook evidence", `<ul class="flist" style="margin:2px 0">${hid.map(evLine1).join("")}</ul>`);
+      line("Said", "word for word, locked");
+    } else if (d.hookLock) line("Source", "The Hook Builder's short hook for this part, locked.");
+    else if (d.illus) line("Example numbers", "The approved pattern's illustration, shown on screen only, labelled illustrative; never spoken as fact.");
+    else if (d.stabCta || tags.includes("CTA")) line("Source", d.stabCta ? `The comment-keyword CTA, placed by the app from the pattern's free resource${stabResource().ready ? "" : " (pending: not ready to send)"}.` : "A CTA rung picked on the Story tab.");
+    else {
+      const m = wfStep(P, md);
+      line("Pattern step", m ? `Step ${m.i + 1}: ${esc(m.step.what)} <small class="note">(closest match by wording)</small>` : `${esc(tags[0] || "Story")} <small class="note">(no single step matched: framing, bridge or story)</small>`);
+      line("Evidence", ids.length ? `<ul class="flist" style="margin:2px 0">${ids.map(evLine1).join("")}</ul>` : `<span class="note">none cited</span>`);
+      if (ill.length) line("Illustration", `${ill.length} sentence${ill.length > 1 ? "s" : ""} tagged [illustration]: “${esc(ill[0].replace(/\s*\[[^\]]*\]/g, "").slice(0, 120))}${ill[0].length > 120 ? "…" : ""}”`);
+      if (an) line("Analogy", `“${esc(an.replace(/\s*\[[^\]]*\]/g, "").slice(0, 140))}${an.length > 140 ? "…" : ""}” <small class="note">(spotted by wording, not evidence)</small>`);
+    }
+    if (edited) line("Your edit", "You changed this after the Writer saved it.");
+    return `<div class="check" style="display:block"><b>${i + 1} · ${esc(d.name)}</b>${is.join("")}</div>`;
+  }).join("");
+  return `<div class="panel" style="grid-column:1/-1"><div class="panel-h"><h2 class="grow">Where this came from</h2><span class="note">Read-only · from saved desk outputs and the cost log · no model calls</span></div><div class="panel-b">
+    <p class="note" style="margin:0 0 8px">Pattern: ${P ? esc(P.pattern_name || "approved pattern") : "none saved"} · ${(P && P.steps || []).length} step${(P && P.steps || []).length === 1 ? "" : "s"} · hook set: ${H && (H.hooks || []).length ? `${H.hooks.length} hooks` : "none saved"} · evidence register: ${evItems().length} item${evItems().length === 1 ? "" : "s"}</p>
+    ${cards || `<p class="note">No script yet.</p>`}
+    <h3 class="s-h" style="margin:12px 0 4px">Cost per stage</h3>${wfCost(e)}</div></div>`;
+}
 function tabFinal(){
   const e = EPISODES.find(x => x.key === state.ep), A = chosenAssets(), refs = live("refs").filter(x => selOf("refs", x.id) === "use"), G = gapList(), st = ES.gapState || {};
   const busy = APPROVING.has(e.key), edition = e.production, ready = e.progress >= deskIdx("you2") && packMatches(e);
@@ -4377,6 +4440,7 @@ function tabFinal(){
     <details class="inp-how" style="margin:0 16px 14px"><summary>What's in the ZIP</summary><p class="note">script.md, script-with-notes.md, sources.md, references.md, assets.md and assets.csv. Files you still have to shoot or make are listed, not included. Final folder: R2 final/${esc(CHANNEL.key)}/${esc(e.key)}/.</p></details></div>
     <div class="gates" style="margin-top:14px">
       <div class="panel" style="grid-column:1/-1"><div class="panel-h"><h2 class="grow">Script</h2><button class="linkish" data-phase="script">Edit</button></div><div class="panel-b"><div class="read md">${ES.layout.map((n, i) => `<p class="mdh">${i + 1} · ${esc(def(n).name)}</p>${renderMD(mdOf(ES.blocks[n]), true)}`).join("")}</div></div></div>
+      ${e.stability ? whereFromPanel(e) : ""}
       <div class="panel"><div class="panel-h"><h2 class="grow">Assets</h2><span class="note">${A.length} chosen</span></div><div class="panel-b">${A.length ? `<ul class="flist">${A.map(a => `<li><span aria-hidden="true">${KIND_ICON[a.kind]}</span><span>${a.src ? `<a href="${esc(a.src)}" target="_blank" rel="noopener">${esc(a.title)}</a>` : esc(a.title)}<small>${esc(a.status)} · ${esc(a.for)}</small></span></li>`).join("")}</ul>` : `<p class="note" style="margin:0">None chosen yet. <button class="linkish" data-phase="assets">Open the Assets lab</button></p>`}</div></div>
       <div class="panel"><div class="panel-h"><h2 class="grow">Reference folders</h2><span class="note">${refs.length}</span></div><div class="panel-b">${refs.map(x => `<div class="ref-f"><div class="rc-top"><span class="key">${esc(x.id)}</span><b>${esc(x.name)}</b></div>${folderHTML(x.id)}</div>`).join("") || `<p class="note" style="margin:0">None.</p>`}</div></div>
       <div style="grid-column:1/-1"><h2 class="s-h" style="margin-top:4px">Title package</h2>${tabPackage()}</div>

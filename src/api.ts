@@ -144,6 +144,12 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
       return json({ progress: e.progress, run_status: status, run_note: e.run_note, live: (e.meta as any).live ?? null, events: results, cost: await costOf(env, key), outputs: Object.fromEntries(done.results.map((r) => [r.desk, r.updated_at])) });
     }
 
+    // V2 P9: what each step of this episode cost, read from ai_usage (grouped by the step's own label). Read-only, no model calls.
+    if (sub === "usage" && m === "GET") {
+      const { results } = await env.DB.prepare("SELECT what, model, COUNT(*) AS calls, SUM(input_tokens) AS input, SUM(output_tokens) AS output, ROUND(SUM(usd), 4) AS usd FROM ai_usage WHERE episode = ? GROUP BY what, model ORDER BY MIN(id)").bind(key).all();
+      return json({ episode: key, total: await costOf(env, key), rows: results });
+    }
+
     if (sub === "history" && m === "GET") { const o = await env.FILES.get(histKey(key)); return json(o ? { ...await o.json<Record<string,unknown>>(), revision:o.etag } : null); }
     if (sub === "history" && m === "PUT") {
       const b = await body<{ HIST?: unknown[]; cur?: number; progress?: number; revision?: string | null; meta?: Record<string, unknown> }>(req);

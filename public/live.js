@@ -633,6 +633,7 @@
     setFresh: (months) => api("/channel", { method: "PUT", body: { profile: { freshMonths: months } } }),
   };
   /* Stability pipeline (phase 5): the Headline Intelligence Desk. Airtable is read only; "airtable" is the founder's button. */
+  usageApi = (key) => api("/episodes/" + key + "/usage"); // V2 P9: the Final tab's cost per stage
   hlApi = {
     load: () => api("/headlines"),
     record: (rec) => api(`/headlines/record?rec=${encodeURIComponent(rec)}`),
