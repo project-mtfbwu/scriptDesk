@@ -1,0 +1,426 @@
+[
+  {
+    "episode": "OAS-109",
+    "objective": "Find a named furniture retailer that tested moving delivery information alone above price on mobile and reported order completion.",
+    "leads": 45,
+    "at": "2026-12-14T13:34:50.183Z",
+    "ms": 4336,
+    "pages": [
+      {
+        "hostname": "www.vendry.io",
+        "status": "unreadable"
+      },
+      {
+        "hostname": "www.vendry.io",
+        "status": "unreadable"
+      },
+      {
+        "hostname": "www.abtasty.com",
+        "status": "unreadable"
+      },
+      {
+        "hostname": "mentorele.com",
+        "status": "lead",
+        "hash": "89c7a2725955a0af5b6f1697af8bc0f705bb91ba661322caccec6975d40a4f82",
+        "offset": 900
+      },
+      {
+        "hostname": "zerotasklabs.com",
+        "status": "unreadable"
+      },
+      {
+        "hostname": "www.btng.studio",
+        "status": "lead",
+        "hash": "742aa6af256552bcbcb74c8f201e9b0f9ed25c65d6c4d1871533eb97afed0c05",
+        "offset": 1620
+      },
+      {
+        "hostname": "www.dispatchtrack.com",
+        "status": "unreadable"
+      },
+      {
+        "hostname": "www.annchsv.com",
+        "status": "lead",
+        "hash": "5dc2bad424df5020c84c05106f4a67ae1f69406b00dfffa1f34cc13103537819",
+        "offset": 1080
+      },
+      {
+        "hostname": "baymard.com",
+        "status": "lead",
+        "hash": "32c46a86b9cbe9f207ed81854262fad8f7ad59f956b970c724b0374c43b5b824",
+        "offset": 1800
+      },
+      {
+        "hostname": "www.bigcommerce.com",
+        "status": "unreadable"
+      }
+    ],
+    "order": [
+      1,
+      0
+    ],
+    "arms": [
+      {
+        "inputs": 2,
+        "ms": 7586,
+        "bills": [
+          [
+            "2026-12-14T13:36:07.395Z",
+            "openai/gpt-6-luna",
+            293,
+            544,
+            0.0003013
+          ],
+          [
+            "2026-12-14T13:36:12.554Z",
+            "anthropic/claude-haiku-5.5",
+            612,
+            278,
+            0.0002002
+          ]
+        ],
+        "facts": [
+          {
+            "url": "https://baymard.com/research-articles/furniture-and-home-decor-ux-research",
+            "claim": "The excerpt says shoppers may seek delivery and pickup information early.",
+            "quote": "seeking out delivery and pickup options earlier than they might for general ecommerce products"
+          },
+          {
+            "url": "https://convertica.org/ecommerce-case-study-12-7-increase-in-revenue/",
+            "claim": "The excerpt says the mobile result was not significant; it does not identify the retailer or intervention.",
+            "quote": "Confidence 96% on desktop; mobile not significant"
+          }
+        ],
+        "gap": "The excerpts do not establish that a named furniture retailer moved delivery information alone above price on mobile or reported order completion.",
+        "action": "Run a mobile randomized test changing only the position of delivery information; measure order completion.",
+        "guardrail": "Check whether the test shows a reliable completion lift; no lift or inconclusive results would disconfirm the proposed benefit.",
+        "review": {
+          "support": 2,
+          "relevance": 2,
+          "discovery": 1,
+          "action": 3,
+          "exact": false,
+          "reason": "Strengths: the Baymard quote supports that shoppers look for delivery and pickup options earlier for furniture, which is relevant context. The action is concrete, testing only the position of delivery information on mobile against order completion, and the guardrail sensibly treats no lift or inconclusive results as disconfirming. Shortcomings: neither source names a furniture retailer or reports an intervention that moved delivery information above price, so the core objective is unmet. The Convertica quote is a non-significant mobile result from an unnamed case, adding nothing. The discovery is only the generic observation that delivery matters, and the action is a proposed test rather than evidence of a causal effect. Guidance is separated from causal evidence, and no causal evidence is established."
+        }
+      },
+      {
+        "inputs": 6,
+        "ms": 16245,
+        "bills": [
+          [
+            "2026-12-14T13:35:52.531Z",
+            "openai/gpt-6-luna",
+            759,
+            975,
+            0.0005633999999999999
+          ],
+          [
+            "2026-12-14T13:36:04.556Z",
+            "anthropic/claude-haiku-5.5",
+            713,
+            221,
+            0.0001818
+          ]
+        ],
+        "facts": [
+          {
+            "url": "https://baymard.com/research-articles/furniture-and-home-decor-ux-research",
+            "claim": "Baymard says shoppers may seek delivery options early in furniture-related purchase decisions.",
+            "quote": "seeking out delivery and pickup options earlier than they might for general ecommerce products"
+          },
+          {
+            "url": "https://convertica.org/ecommerce-case-study-12-7-increase-in-revenue/",
+            "claim": "The Convertica excerpt reports mobile results were not significant; it does not identify the retailer here.",
+            "quote": "Confidence 96% on desktop; mobile not significant"
+          },
+          {
+            "url": "https://www.annchsv.com/work/hygg-furniture-ecommerce",
+            "claim": "The HYGG project description says delivery is among details shoppers need to understand.",
+            "quote": "People need to understand material, scale, style fit, delivery, payment and support"
+          }
+        ],
+        "gap": "The excerpts do not establish that a named furniture retailer tested moving delivery information alone above price on mobile or reported order completion.",
+        "action": "Run a mobile-only randomized test of delivery information above versus below price, holding other elements constant; measure order completion.",
+        "guardrail": "Treat no reliable improvement, or worse order completion, as disconfirming; check results by device and test duration.",
+        "review": {
+          "support": 1,
+          "relevance": 1,
+          "discovery": 1,
+          "action": 4,
+          "exact": false,
+          "reason": "Facts give generic support that shoppers seek delivery information early (Baymard quote) and that delivery is a key detail (HYGG quote), but none names a retailer that tested delivery info above price on mobile or reported order completion. The Convertica quote shows mobile results were not significant and does not match the objective. Relevance is weak; the causal test is absent. Strength: the proposed mobile-only randomized test with a clear disconfirming guardrail is well designed and actionable. Shortcoming: the guidance is not causal evidence, and the gap statement is correct."
+        }
+      }
+    ],
+    "approved": false
+  },
+  {
+    "episode": "OAS-801",
+    "objective": "Find a named Amazon India brand testing one secondary size image with measured sales.",
+    "leads": 77,
+    "at": "2026-12-14T13:35:03.658Z",
+    "ms": 13473,
+    "pages": [
+      {
+        "hostname": "www.waltsco.ca",
+        "status": "unreadable"
+      },
+      {
+        "hostname": "www.vendry.io",
+        "status": "unreadable"
+      },
+      {
+        "hostname": "www.reddit.com",
+        "status": "unreadable"
+      },
+      {
+        "hostname": "www.reddit.com",
+        "status": "unreadable"
+      },
+      {
+        "hostname": "www.aboutamazon.in",
+        "status": "lead",
+        "hash": "7b6feef7083595fb86984986dd8135b3cb549946cd65a9a93526efb85c619226",
+        "offset": 1800
+      },
+      {
+        "hostname": "www.buymarg.com",
+        "status": "lead",
+        "hash": "2546a7af456d54fd039a1ee940252b71c64775f02105d08227f0218f7faf15a9",
+        "offset": 2340
+      },
+      {
+        "hostname": "www.directtoconsumer.co",
+        "status": "lead",
+        "hash": "906cdcd295257715170dc4bdfd7960e9b91cbaa44ea2496764008bfcd075e93b",
+        "offset": 1800
+      },
+      {
+        "hostname": "ppcgrowthexpert.com",
+        "status": "lead",
+        "hash": "f6d87d4e150aca2613429174d265857806747991fcf1f580a43700ddf7d6ddee",
+        "offset": 3240
+      },
+      {
+        "hostname": "sell.amazon.in",
+        "status": "lead",
+        "hash": "259f45cedffbd65d7f5ae7408d3a9ab6bde337414dc428db4e2921c9cdc5a8ce",
+        "offset": 2160
+      },
+      {
+        "hostname": "www.amzonestep.com",
+        "status": "unreadable"
+      }
+    ],
+    "order": [
+      1,
+      0
+    ],
+    "arms": [
+      {
+        "inputs": 1,
+        "ms": 4893,
+        "bills": [
+          [
+            "2026-12-14T13:36:26.677Z",
+            "openai/gpt-6-luna",
+            243,
+            218,
+            0.00013330000000000001
+          ],
+          [
+            "2026-12-14T13:36:29.424Z",
+            "anthropic/claude-haiku-5.5",
+            433,
+            262,
+            0.0001743
+          ]
+        ],
+        "facts": [],
+        "gap": "The excerpt does not identify an Amazon India brand or show a test of one secondary size image with measured sales.",
+        "action": "For one named brand and product, randomly test the current image against a version differing only in its secondary size image; compare sales per eligible listing visit over a prespecified period.",
+        "guardrail": "Check that assignment and traffic mix are comparable; treat no sales lift or a lift within uncertainty as disconfirming evidence.",
+        "review": {
+          "support": 0,
+          "relevance": 0,
+          "discovery": 0,
+          "action": 2,
+          "exact": false,
+          "reason": "The facts array is empty, so support, relevance, and discovery score zero. The provided gap statement itself concedes that no Amazon India brand or single-secondary-image test with measured sales is identified. The action gives a concrete, testable design: randomized comparison of listings differing only in the secondary size image, measured as sales per eligible visit over a prespecified window. It is specific, but it is a proposed study rather than evidence, and it is generic in the sense that it is standard A/B-testing practice. The guardrail is sound: check assignment balance and traffic mix, and treat null or within-uncertainty results as disconfirming. Guidance is separated from causal evidence here, and no causal claim is made."
+        }
+      },
+      {
+        "inputs": 6,
+        "ms": 11681,
+        "bills": [
+          [
+            "2026-12-14T13:36:15.000Z",
+            "openai/gpt-6-luna",
+            839,
+            1175,
+            0.0006714000000000001
+          ],
+          [
+            "2026-12-14T13:36:24.520Z",
+            "anthropic/claude-haiku-5.5",
+            609,
+            216,
+            0.0001689
+          ]
+        ],
+        "facts": [
+          {
+            "url": "https://www.aboutamazon.in/news/small-business/how-to-start-selling-on-amazon",
+            "claim": "Amazon seller guidance recommends secondary images for product details, including size charts.",
+            "quote": "Use secondary images to showcase angles, close-ups, lifestyle shots, and size charts."
+          },
+          {
+            "url": "https://www.directtoconsumer.co/newsletter/amazon-listing-a-b-testing-corneacare-case-study",
+            "claim": "The Corneacare case-study excerpt describes image testing as a way to assess branding.",
+            "quote": "test new branding strategies and ensure they resonate with customers"
+          }
+        ],
+        "gap": "No excerpt documents a named Amazon India brand testing one secondary size image and measuring sales.",
+        "action": "Run a controlled test of one secondary size image against the current image; measure sales over the same period.",
+        "guardrail": "Treat no clear sales lift versus the control as disconfirming; check that traffic and test conditions were comparable.",
+        "review": {
+          "support": 1,
+          "relevance": 1,
+          "discovery": 1,
+          "action": 2,
+          "exact": false,
+          "reason": "Strengths: Quotes are verbatim and the Amazon guidance supports that secondary size images are recommended in principle. Shortcomings: The first source gives generic advice, not evidence of testing or sales. The second quote concerns branding strategy in general and does not mention size images or sales measurement, so it fails relevance. No source names an Amazon India brand or reports measured sales from a single secondary size image test, so exact is false. The proposed controlled test is sound and the guardrail on comparable traffic is practical, but neither supplies causal evidence."
+        }
+      }
+    ],
+    "approved": false
+  },
+  {
+    "episode": "PGS-101",
+    "objective": "Find a named Indian Oxford MSc Advanced Computer Science applicant who used official course and scholarship pages to decide whether to apply.",
+    "leads": 91,
+    "at": "2026-12-14T13:35:08.889Z",
+    "ms": 5231,
+    "pages": [
+      {
+        "hostname": "www.reddit.com",
+        "status": "unreadable"
+      },
+      {
+        "hostname": "www.reddit.com",
+        "status": "unreadable"
+      },
+      {
+        "hostname": "www.ox.ac.uk",
+        "status": "unreadable"
+      },
+      {
+        "hostname": "www.maths.ox.ac.uk",
+        "status": "unreadable"
+      },
+      {
+        "hostname": "www.ox.ac.uk",
+        "status": "unreadable"
+      },
+      {
+        "hostname": "www.linkedin.com",
+        "status": "lead",
+        "hash": "f6328589617c330f77af196ac9f67c7b52f952ff5723559e7eac19c468696289",
+        "offset": 360
+      },
+      {
+        "hostname": "www.some.ox.ac.uk",
+        "status": "lead",
+        "hash": "8dfcf996320158e5434f89362b77e493b36469c2a176839c0867b6a8734a0a1c",
+        "offset": 0
+      },
+      {
+        "hostname": "www.csae.ox.ac.uk",
+        "status": "lead",
+        "hash": "a630517694ed2cbce1e184be333aa83850fecceff7a54060e51da5b425b0e32e",
+        "offset": 900
+      },
+      {
+        "hostname": "www.tropicalmedicine.ox.ac.uk",
+        "status": "unreadable"
+      },
+      {
+        "hostname": "www.balliol.ox.ac.uk",
+        "status": "lead",
+        "hash": "51d6f25f66f2094c7dd20572c5380606e60722c69d5adcb6c53d7dc0635ea20a",
+        "offset": 360
+      }
+    ],
+    "order": [
+      1,
+      0
+    ],
+    "arms": [
+      {
+        "inputs": 0,
+        "ms": 4385,
+        "bills": [
+          [
+            "2026-12-14T13:36:38.849Z",
+            "openai/gpt-6-luna",
+            153,
+            222,
+            0.0001263
+          ],
+          [
+            "2026-12-14T13:36:41.415Z",
+            "anthropic/claude-haiku-5.5",
+            435,
+            204,
+            0.0001455
+          ]
+        ],
+        "facts": [],
+        "gap": "No supplied excerpts establish a named Indian applicant, use of official Oxford course or scholarship pages, or an application decision.",
+        "action": "Review the official course and scholarship pages, then record whether their eligibility and funding details change a documented apply-or-not decision.",
+        "guardrail": "Check whether the decision would have been the same without those pages; if so, their influence is unproven.",
+        "review": {
+          "support": 0,
+          "relevance": 0,
+          "discovery": 0,
+          "action": 1,
+          "exact": false,
+          "reason": "No facts were supplied, so support and relevance score zero and nothing establishes a named Indian MSc Advanced Computer Science applicant or their use of official Oxford course or scholarship pages. The action is a generic step (review pages and record the decision), though it sensibly ties guidance to a documented apply-or-not outcome. The guardrail is useful: it separates the pages' influence from a decision that would have happened anyway, distinguishing guidance from causal evidence. Exact is false because no source is supplied at all."
+        }
+      },
+      {
+        "inputs": 3,
+        "ms": 7291,
+        "bills": [
+          [
+            "2026-12-14T13:36:31.572Z",
+            "openai/gpt-6-luna",
+            469,
+            549,
+            0.0003214
+          ],
+          [
+            "2026-12-14T13:36:36.852Z",
+            "anthropic/claude-haiku-5.5",
+            458,
+            193,
+            0.0001423
+          ]
+        ],
+        "facts": [],
+        "gap": "The excerpts identify no applicant and do not establish that an Indian MSc Advanced Computer Science applicant used official course and scholarship pages to decide whether to apply.",
+        "action": "Interview a consenting applicant and ask them to show how the official course and scholarship pages informed their apply-or-not decision.",
+        "guardrail": "Treat the claim as unproven unless the applicant’s account or contemporaneous records connect both page types to that decision.",
+        "review": {
+          "support": 0,
+          "relevance": 0,
+          "discovery": 0,
+          "action": 3,
+          "exact": false,
+          "reason": "The facts array is empty, so support, relevance, and discovery score zero; the stated gap correctly notes that no applicant is identified and no link between official pages and an apply decision is shown. The action is practical and specific, asking a consenting applicant to show how both page types informed the decision, and the guardrail properly keeps the claim unproven without the applicant's account or contemporaneous records. It is adequate but not strong because it is a single generic research step, not a discovery route beyond the obvious."
+        }
+      }
+    ],
+    "approved": false
+  }
+]
