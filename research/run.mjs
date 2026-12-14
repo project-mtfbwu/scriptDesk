@@ -1,3 +1,4 @@
+import {followup} from './followup.mjs'
 import {dossier} from './dossier.mjs'
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'
 import {randomUUID} from 'node:crypto'
@@ -19,6 +20,10 @@ if(file && paid && !briefs[0].publicQuestion) throw Error('Provide publicQuestio
 briefs.forEach(context)
 mkdirSync('runs',{recursive:true,mode:0o700})
 const id=randomUUID()
+const prior=process.env.REVIEW_FILE
+if(prior&&(!paid||file||!process.env.ONLY_EPISODE)) throw Error('Select one built-in pilot for follow-up')
+const retry=prior?followup(JSON.parse(readFileSync(prior,'utf8')),process.env.ONLY_EPISODE):null
+if(retry&&!retry.question) throw Error('Already awaiting founder review')
 let proxy, reserved=0
 try {
   if(paid) {
@@ -34,9 +39,9 @@ try {
       writeFileSync('runs/'+id+'-attempt-'+reserved+'.json',JSON.stringify({mode,start:Date.now()}),{flag:'wx'})
       return native(proxy.env.AI,...providers[mode],input)
     }
-    const result=paid?await investigate(b,file?b.publicQuestion:questions[i],search):await replay(b)
+    const result=paid?await investigate(b,retry?.question??(file?b.publicQuestion:questions[i]),search):await replay(b)
     const path='runs/'+id+'-'+i+'.json'
-    const report={id,mode,at:new Date().toISOString(),ms:Date.now()-start,...result}
+    const report={id,mode,parentReview:retry?.parent,at:new Date().toISOString(),ms:Date.now()-start,...result}
     writeFileSync(path,JSON.stringify(report,null,2),{flag:'wx',mode:0o600})
     writeFileSync(path+'.txt',dossier(report),{flag:'wx',mode:0o600})
     console.log(path,b.episode,report.ms,result.stop,result.ledger.map(e=>e.status),

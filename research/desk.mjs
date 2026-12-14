@@ -84,7 +84,15 @@ export async function investigate(brief, publicQuestion, search, read, signal=Ab
       if(typeof x.next!=='string'||x.next.length>320||/https?:|@|[\r\n]/i.test(x.next)){
         stop='no_safe_followup';break
       }
-      question=x.next
+      // Route round two using the local reader's checks, not the search model's confidence.
+      const current=ledger.filter(e=>e.round===round)
+      const gaps=current.flatMap(e=>e.unsupportedNumbers??[])
+      const route=!evidence.length?'Find an accessible original with a direct passage.':
+        gaps.length?'Find the original result and comparison for these unverified figures: '+[...new Set(gaps)].slice(0,6).join(', '):
+        'Seek an independent test or a contrary finding. Check what else changed.'
+      parent.gap=route
+      if(questions.has(normalize(x.next).toLowerCase())){stop='no_new_question';break}
+      question=[publicQuestion,route,x.next].join(' ')
     } catch(e){entry.error=e.name;stop='provider_or_format_error';break}
   }
   return {card,log,ledger,stop,status:'needs_review',approved:false,caseStatus:'case_missing'}

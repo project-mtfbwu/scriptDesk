@@ -1,0 +1,680 @@
+{
+  "gatewayColumns": [
+    "utc",
+    "model",
+    "input",
+    "output",
+    "usd"
+  ],
+  "gateway": [
+    [
+      "2026-12-14T04:49:02.295Z",
+      "openai/gpt-6-luna",
+      533,
+      1453,
+      0.0007798000000000001
+    ],
+    [
+      "2026-12-14T04:48:59.026Z",
+      "anthropic/claude-haiku-5.5",
+      993,
+      301,
+      0.0002498
+    ],
+    [
+      "2026-12-14T04:47:39.398Z",
+      "openai/gpt-6-luna",
+      370,
+      1161,
+      0.0006175
+    ],
+    [
+      "2026-12-14T04:47:37.837Z",
+      "anthropic/claude-haiku-5.5",
+      1817,
+      176,
+      0.0002697
+    ],
+    [
+      "2026-12-14T04:47:08.999Z",
+      "openai/gpt-6-luna",
+      13072,
+      958,
+      0.011405145
+    ],
+    [
+      "2026-12-14T04:46:58.526Z",
+      "openai/gpt-6-luna",
+      13067,
+      1084,
+      0.011466545
+    ],
+    [
+      "2026-12-14T04:46:13.382Z",
+      "openai/gpt-6-luna",
+      1024,
+      1367,
+      0.0007859
+    ],
+    [
+      "2026-12-14T04:46:09.755Z",
+      "anthropic/claude-haiku-5.5",
+      2913,
+      798,
+      0.0006903
+    ],
+    [
+      "2026-12-14T04:45:17.690Z",
+      "anthropic/claude-haiku-5.5",
+      2915,
+      3200,
+      0.0018915
+    ]
+  ],
+  "usd": 0.02815619,
+  "trial": {
+    "rows": [
+      {
+        "url": "https://www.english.ox.ac.uk/admissions-process-graduate",
+        "ref": [
+          "PGS-101",
+          "claude",
+          "E1"
+        ],
+        "original": "The University of Oxford English graduate pages set a January 2027 deadline (5 January 2027) and tie funding consideration to applications received by it.",
+        "scope": "Oxford MSc Advanced Computer Science funding deadline for 2027 entry",
+        "items": [],
+        "accessed": "2026-12-14T04:45:12.794Z",
+        "hash": "cb36bd7c0e7cf1b6896978b446bf83219a2f4cccaa4e6dd5d66cbb4b23bcec91",
+        "changed": false
+      },
+      {
+        "url": "https://convertica.org/ecommerce-case-study-12-7-increase-in-revenue/",
+        "ref": [
+          "OAS-109",
+          "openai",
+          "E1"
+        ],
+        "original": "Convertica reports that Australian furniture and homewares retailer Factory to Home A/B-tested product-page FAQs on desktop and mobile. Order completion rose 18.1% combined; desktop reached 96% confidence, while mobile did not reach significance.",
+        "scope": "Furniture shoppers, effect of moving delivery information alone before the price on mobile order completion",
+        "items": [],
+        "accessed": "2026-12-14T04:45:14.225Z",
+        "hash": "da1d6e737ab9034147ca34a85bcc9dfbbe91be0030ae69501bbe3dd28e09cca9",
+        "changed": false
+      },
+      {
+        "url": "https://sell.amazon.com/blog/manage-your-experiments",
+        "ref": [
+          "OAS-801",
+          "openai",
+          "E2"
+        ],
+        "original": "Amazon lists these as metrics sellers can compare in MYE results.",
+        "scope": "Amazon India, measured sales effect of changing a single supporting image to show size",
+        "items": [],
+        "accessed": "2026-12-14T04:45:14.387Z",
+        "hash": "1bed2ee7bf751f575ccf5c10ec0065bc67b53edb8851c86f410b6764cb84e652",
+        "changed": false
+      },
+      {
+        "url": "https://convertica.org/ecommerce-case-study-12-7-increase-in-revenue/",
+        "ref": [
+          "OAS-109",
+          "claude",
+          "E1"
+        ],
+        "original": "A third-party case study reports that Factory to Home, an Australian furniture and homewares store, A/B tested product-page shipping and delivery FAQs, and that the desktop result reached significance at 96% confidence.",
+        "scope": "Furniture shoppers, effect of moving delivery information alone before the price on mobile order completion",
+        "items": [],
+        "accessed": "2026-12-14T04:45:16.599Z",
+        "hash": "da1d6e737ab9034147ca34a85bcc9dfbbe91be0030ae69501bbe3dd28e09cca9",
+        "changed": false
+      }
+    ],
+    "calls": [
+      {
+        "stage": "split",
+        "usage": {
+          "input_tokens": 2915,
+          "output_tokens": 3200,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "speed": "standard",
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens_details": {
+            "thinking_tokens": 2946
+          },
+          "service_tier": "standard",
+          "inference_geo": "global"
+        },
+        "model": "claude-haiku-5.5"
+      }
+    ],
+    "ms": 18770,
+    "error": "SyntaxError",
+    "status": "blocked",
+    "approved": false
+  },
+  "pilot": {
+    "rows": [
+      {
+        "url": "https://www.english.ox.ac.uk/admissions-process-graduate",
+        "ref": [
+          "PGS-101",
+          "claude",
+          "E1"
+        ],
+        "original": "The University of Oxford English graduate pages set a January 2027 deadline (5 January 2027) and tie funding consideration to applications received by it.",
+        "scope": "Oxford MSc Advanced Computer Science funding deadline for 2027 entry",
+        "items": [
+          {
+            "claim": "The University of Oxford English graduate programmes use an early January deadline.",
+            "offset": 624,
+            "missing": [],
+            "review": {
+              "id": 0,
+              "support": "direct",
+              "fit": "different",
+              "reason": "The excerpt states that English graduate programmes use the early January deadline. It gives no evidence about the MSc Advanced Computer Science funding deadline; English is a different department."
+            },
+            "direct": true,
+            "decision": "context_only"
+          },
+          {
+            "claim": "The January 2027 deadline is 5 January 2027.",
+            "offset": 624,
+            "missing": [],
+            "review": {
+              "id": 1,
+              "support": "direct",
+              "fit": "different",
+              "reason": "The excerpt gives 5 January 2027 as the English graduate programmes' deadline. It does not establish the MSc Advanced Computer Science funding deadline; English is a different department."
+            },
+            "direct": true,
+            "decision": "context_only"
+          },
+          {
+            "claim": "Applications received by the January deadline will be considered for funding.",
+            "offset": 727,
+            "missing": [],
+            "review": {
+              "id": 2,
+              "support": "direct",
+              "fit": "different",
+              "reason": "The excerpt says English graduate applications received by the January deadline are considered for funding. It gives no evidence about funding consideration for MSc Advanced Computer Science; English is a different department."
+            },
+            "direct": true,
+            "decision": "context_only"
+          }
+        ],
+        "accessed": "2026-12-14T04:46:06.165Z",
+        "hash": "cb36bd7c0e7cf1b6896978b446bf83219a2f4cccaa4e6dd5d66cbb4b23bcec91",
+        "changed": false
+      },
+      {
+        "url": "https://convertica.org/ecommerce-case-study-12-7-increase-in-revenue/",
+        "ref": [
+          "OAS-109",
+          "openai",
+          "E1"
+        ],
+        "original": "Convertica reports that Australian furniture and homewares retailer Factory to Home A/B-tested product-page FAQs on desktop and mobile. Order completion rose 18.1% combined; desktop reached 96% confidence, while mobile did not reach significance.",
+        "scope": "Furniture shoppers, effect of moving delivery information alone before the price on mobile order completion",
+        "items": [
+          {
+            "claim": "Convertica reports that Factory to Home A/B-tested product-page FAQs on desktop and mobile.",
+            "offset": 3781,
+            "missing": [],
+            "review": {
+              "id": 3,
+              "support": "direct",
+              "fit": "related",
+              "reason": "The excerpt says the FAQ section was A/B tested on desktop and mobile. It does not show that delivery information alone was moved before the price or report the mobile order-completion effect; the FAQs are a broader intervention."
+            },
+            "direct": true,
+            "decision": "context_only"
+          },
+          {
+            "claim": "Order completion rose 18.1% across desktop and mobile combined.",
+            "offset": 493,
+            "missing": [],
+            "review": {
+              "id": 4,
+              "support": "direct",
+              "fit": "related",
+              "reason": "The excerpt reports an 18.1% rise in order completion across desktop and mobile. It does not isolate mobile results or the effect of moving delivery information alone before the price."
+            },
+            "direct": true,
+            "decision": "context_only"
+          },
+          {
+            "claim": "The desktop result reached 96% confidence.",
+            "offset": 4645,
+            "missing": [],
+            "review": {
+              "id": 5,
+              "support": "direct",
+              "fit": "related",
+              "reason": "The excerpt reports 96% confidence for the desktop change. It does not provide the mobile result or isolate moving delivery information alone before the price."
+            },
+            "direct": true,
+            "decision": "context_only"
+          },
+          {
+            "claim": "The mobile result did not reach statistical significance.",
+            "offset": 4724,
+            "missing": [],
+            "review": {
+              "id": 6,
+              "support": "direct",
+              "fit": "related",
+              "reason": "The excerpt says the mobile result did not reach significance. It does not establish the result for moving delivery information alone before the price; the tested FAQ change was broader."
+            },
+            "direct": true,
+            "decision": "context_only"
+          }
+        ],
+        "accessed": "2026-12-14T04:46:06.959Z",
+        "hash": "da1d6e737ab9034147ca34a85bcc9dfbbe91be0030ae69501bbe3dd28e09cca9",
+        "changed": false
+      },
+      {
+        "url": "https://sell.amazon.com/blog/manage-your-experiments",
+        "ref": [
+          "OAS-801",
+          "openai",
+          "E2"
+        ],
+        "original": "Amazon lists these as metrics sellers can compare in MYE results.",
+        "scope": "Amazon India, measured sales effect of changing a single supporting image to show size",
+        "items": [
+          {
+            "claim": "Amazon lists units sold per unique visitor, conversion, units sold, sales, and sample size as metrics sellers can compare in Manage Your Experiments results.",
+            "offset": 6644,
+            "missing": [],
+            "review": {
+              "id": 7,
+              "support": "direct",
+              "fit": "different",
+              "reason": "The excerpt lists the metrics sellers can compare in Amazon Manage Your Experiments. It gives no evidence about Amazon India or the sales effect of changing a single supporting image; this is a different marketplace and intervention."
+            },
+            "direct": true,
+            "decision": "context_only"
+          }
+        ],
+        "accessed": "2026-12-14T04:46:07.118Z",
+        "hash": "91aed00f6212c179873e0310bc58502ea4d830fddbe910379dfe972707452d42",
+        "changed": true
+      },
+      {
+        "url": "https://convertica.org/ecommerce-case-study-12-7-increase-in-revenue/",
+        "ref": [
+          "OAS-109",
+          "claude",
+          "E1"
+        ],
+        "original": "A third-party case study reports that Factory to Home, an Australian furniture and homewares store, A/B tested product-page shipping and delivery FAQs, and that the desktop result reached significance at 96% confidence.",
+        "scope": "Furniture shoppers, effect of moving delivery information alone before the price on mobile order completion",
+        "items": [
+          {
+            "claim": "A third-party case study reports that Factory to Home is an Australian furniture and homewares store.",
+            "offset": 798,
+            "missing": [],
+            "review": {
+              "id": 8,
+              "support": "direct",
+              "fit": "related",
+              "reason": "The excerpt describes Factory to Home as an Australian-owned and managed furniture and homewares store. It does not establish the effect of moving delivery information before the price on mobile order completion."
+            },
+            "direct": true,
+            "decision": "context_only"
+          },
+          {
+            "claim": "The case study reports Factory to Home A/B tested shipping, warranty and payment FAQs on the product page.",
+            "offset": 966,
+            "missing": [],
+            "review": {
+              "id": 9,
+              "support": "partial",
+              "fit": "related",
+              "reason": "The excerpt supports that shipping, warranty and payment FAQs appeared below the product description in a pop-up, but does not say those FAQs were A/B tested. It also does not show delivery information alone moved before the price or a mobile order-completion effect."
+            },
+            "direct": false,
+            "decision": "hold"
+          },
+          {
+            "claim": "The desktop result reached significance at 96% confidence.",
+            "offset": 4645,
+            "missing": [],
+            "review": {
+              "id": 10,
+              "support": "direct",
+              "fit": "related",
+              "reason": "The excerpt reports 96% confidence for the desktop change. It does not provide the mobile result or isolate moving delivery information alone before the price."
+            },
+            "direct": true,
+            "decision": "context_only"
+          }
+        ],
+        "accessed": "2026-12-14T04:46:09.459Z",
+        "hash": "da1d6e737ab9034147ca34a85bcc9dfbbe91be0030ae69501bbe3dd28e09cca9",
+        "changed": false
+      }
+    ],
+    "calls": [
+      {
+        "stage": "split",
+        "usage": {
+          "input_tokens": 2913,
+          "output_tokens": 798,
+          "cache_creation_input_tokens": 0,
+          "cache_read_input_tokens": 0,
+          "speed": "standard",
+          "cache_creation": {
+            "ephemeral_5m_input_tokens": 0,
+            "ephemeral_1h_input_tokens": 0
+          },
+          "output_tokens_details": {
+            "thinking_tokens": 0
+          },
+          "service_tier": "standard",
+          "inference_geo": "global"
+        },
+        "model": "claude-haiku-5.5"
+      },
+      {
+        "stage": "critic",
+        "usage": {
+          "input_tokens": 1024,
+          "input_tokens_details": {
+            "cache_write_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 0
+            },
+            "cached_tokens": 0
+          },
+          "output_tokens": 1367,
+          "output_tokens_details": {
+            "reasoning_tokens": 793
+          },
+          "total_tokens": 2391
+        },
+        "model": "gpt-6-luna"
+      }
+    ],
+    "ms": 15179,
+    "status": "needs_review",
+    "approved": false
+  },
+  "followup": {
+    "questions": [
+      "Furniture shoppers, effect of moving delivery information alone before the price on mobile order completion. Find a named controlled comparison isolating this one change. Exclude bundled redesigns. Look for null and adverse outcomes too. If no match exists, report the gap.",
+      "Furniture shoppers, effect of moving delivery information alone before the price on mobile order completion. Find a named controlled comparison isolating this one change. Exclude bundled redesigns. Look for null and adverse outcomes too. If no match exists, report the gap. Seek an independent test or a contrary finding. Check what else changed. Has a furniture retailer run a mobile-only randomized test that moved otherwise identical delivery information above the price, and what were order-completion results by arm?"
+    ],
+    "sources": [
+      {
+        "url": "https://baymard.com/research-articles/furniture-and-home-decor-ux-research",
+        "status": "passages_located"
+      },
+      {
+        "url": "https://convertica.org/ecommerce-case-study-12-7-increase-in-revenue/",
+        "status": "passages_located"
+      },
+      {
+        "url": "https://info.sitespect.com/hubfs/Case%20Studies/Wayfair%20x%20SiteSpect%20Case%20Study.pdf",
+        "status": "inaccessible"
+      }
+    ],
+    "review": {
+      "rows": [
+        {
+          "url": "https://baymard.com/research-articles/furniture-and-home-decor-ux-research",
+          "ref": [
+            "OAS-109",
+            "--paid-openai",
+            "E1"
+          ],
+          "original": "Baymard’s furniture usability research reports participants wanted delivery costs before deciding; it does not test placing delivery information before price.",
+          "scope": "Furniture shoppers, effect of moving delivery information alone before the price on mobile order completion",
+          "items": [
+            {
+              "claim": "Baymard's furniture usability research reports participants wanted delivery costs before deciding",
+              "offset": 23535,
+              "missing": [],
+              "review": {
+                "id": 0,
+                "support": "direct",
+                "fit": "related",
+                "reason": "The excerpt says participants often withheld a final purchase decision until they could factor in delivery costs and logistics. It does not show that delivery information was moved alone before the price or measure mobile order completion."
+              },
+              "direct": true,
+              "decision": "context_only"
+            },
+            {
+              "claim": "Many test sites failed to present delivery and pickup options",
+              "offset": 23784,
+              "missing": [],
+              "review": {
+                "id": 1,
+                "support": "partial",
+                "fit": "related",
+                "reason": "The excerpt says many test sites failed to present delivery and pickup “opt…” but is truncated before confirming the full detail. It also does not establish the effect of moving delivery information alone before the price on mobile order completion."
+              },
+              "direct": false,
+              "decision": "hold"
+            },
+            {
+              "claim": "The research does not test placing delivery information before price",
+              "offset": -1,
+              "missing": [],
+              "review": {
+                "id": 2,
+                "support": "none",
+                "fit": "related",
+                "reason": "The excerpt is only “missing,” so there is no evidence that the research did not test this placement. The URL indicates furniture and home-decor research, but there is no evidence here about the tested intervention or outcome."
+              },
+              "direct": false,
+              "decision": "quote_missing"
+            }
+          ],
+          "accessed": "2026-12-14T04:47:36.925Z",
+          "hash": "4bd836a0b7d62bff68884273bd9ccc762355b35c58e660671c270bee4c8f685e",
+          "changed": false
+        },
+        {
+          "url": "https://convertica.org/ecommerce-case-study-12-7-increase-in-revenue/",
+          "ref": [
+            "OAS-109",
+            "--paid-openai",
+            "E2"
+          ],
+          "original": "Factory to Home’s case study reports an 18.1% combined order-completion increase for a variant adding shipping, warranty, and payment FAQ pop-ups below the product description.",
+          "scope": "Furniture shoppers, effect of moving delivery information alone before the price on mobile order completion",
+          "items": [],
+          "accessed": "2026-12-14T04:47:37.391Z",
+          "hash": "da1d6e737ab9034147ca34a85bcc9dfbbe91be0030ae69501bbe3dd28e09cca9",
+          "changed": false,
+          "error": "no_decomposition"
+        }
+      ],
+      "calls": [
+        {
+          "stage": "split",
+          "usage": {
+            "input_tokens": 1817,
+            "output_tokens": 176,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "speed": "standard",
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "service_tier": "standard",
+            "inference_geo": "global"
+          },
+          "model": "claude-haiku-5.5"
+        },
+        {
+          "stage": "critic",
+          "usage": {
+            "input_tokens": 370,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 1161,
+            "output_tokens_details": {
+              "reasoning_tokens": 981
+            },
+            "total_tokens": 1531
+          },
+          "model": "gpt-6-luna"
+        }
+      ],
+      "ms": 9462,
+      "status": "needs_review",
+      "approved": false
+    },
+    "omittedSourceRecheck": {
+      "rows": [
+        {
+          "url": "https://convertica.org/ecommerce-case-study-12-7-increase-in-revenue/",
+          "ref": [
+            "OAS-109",
+            "--paid-openai",
+            "E2"
+          ],
+          "original": "Factory to Home’s case study reports an 18.1% combined order-completion increase for a variant adding shipping, warranty, and payment FAQ pop-ups below the product description.",
+          "scope": "Furniture shoppers, effect of moving delivery information alone before the price on mobile order completion",
+          "items": [
+            {
+              "claim": "Case study reports an 18.1% increase in rate of order completion for the FAQ pop-up variant, desktop and mobile combined",
+              "offset": 520,
+              "missing": [],
+              "review": {
+                "id": 0,
+                "support": "partial",
+                "fit": "different",
+                "reason": "The excerpt reports an 18.1% rise in order completion, but does not establish that this was the FAQ pop-up variant or that the result combines desktop and mobile. It concerns a FAQ pop-up, not moving delivery information alone before the price; a match to furniture shoppers is also not established."
+              },
+              "direct": false,
+              "decision": "hold"
+            },
+            {
+              "claim": "Case study reports a 12.7% increase in revenue per visitor, desktop and mobile combined",
+              "offset": 1226,
+              "missing": [],
+              "review": {
+                "id": 1,
+                "support": "partial",
+                "fit": "different",
+                "reason": "The excerpt supports a 12.7% increase in revenue per visitor, but does not establish that this is a desktop-and-mobile combined result. It concerns a FAQ pop-up, not moving delivery information alone before the price; a match to furniture shoppers is also not established."
+              },
+              "direct": false,
+              "decision": "quote_missing"
+            },
+            {
+              "claim": "The desktop result reached statistical significance at a 96% confidence level",
+              "offset": 4645,
+              "missing": [],
+              "review": {
+                "id": 2,
+                "support": "direct",
+                "fit": "different",
+                "reason": "The excerpt directly states that the desktop change reached statistical significance at a 96% confidence level. The intervention is a FAQ pop-up rather than moving delivery information alone before the price, and a match to furniture shoppers is not established."
+              },
+              "direct": true,
+              "decision": "context_only"
+            },
+            {
+              "claim": "The mobile result did not reach statistical significance",
+              "offset": 4724,
+              "missing": [],
+              "review": {
+                "id": 3,
+                "support": "direct",
+                "fit": "different",
+                "reason": "The excerpt directly states that the mobile result did not reach significance. The intervention is a FAQ pop-up rather than moving delivery information alone before the price, and a match to furniture shoppers is not established."
+              },
+              "direct": true,
+              "decision": "context_only"
+            },
+            {
+              "claim": "The test length was not published",
+              "offset": 1090,
+              "missing": [],
+              "review": {
+                "id": 4,
+                "support": "direct",
+                "fit": "different",
+                "reason": "The excerpt directly states that the test length was not published. The intervention is a FAQ pop-up rather than moving delivery information alone before the price, and a match to furniture shoppers is not established."
+              },
+              "direct": false,
+              "decision": "quote_missing"
+            }
+          ],
+          "accessed": "2026-12-14T04:48:58.608Z",
+          "hash": "da1d6e737ab9034147ca34a85bcc9dfbbe91be0030ae69501bbe3dd28e09cca9",
+          "changed": false
+        }
+      ],
+      "calls": [
+        {
+          "stage": "split",
+          "usage": {
+            "input_tokens": 993,
+            "output_tokens": 301,
+            "cache_creation_input_tokens": 0,
+            "cache_read_input_tokens": 0,
+            "speed": "standard",
+            "cache_creation": {
+              "ephemeral_5m_input_tokens": 0,
+              "ephemeral_1h_input_tokens": 0
+            },
+            "output_tokens_details": {
+              "thinking_tokens": 0
+            },
+            "service_tier": "standard",
+            "inference_geo": "global"
+          },
+          "model": "claude-haiku-5.5"
+        },
+        {
+          "stage": "critic",
+          "usage": {
+            "input_tokens": 533,
+            "input_tokens_details": {
+              "cache_write_tokens": 0,
+              "cache_write_tokens_details": {
+                "ttl_12h_tokens": 0,
+                "ttl_30m_tokens": 0
+              },
+              "cached_tokens": 0
+            },
+            "output_tokens": 1453,
+            "output_tokens_details": {
+              "reasoning_tokens": 1129
+            },
+            "total_tokens": 1986
+          },
+          "model": "gpt-6-luna"
+        }
+      ],
+      "ms": 12163,
+      "status": "needs_review",
+      "approved": false
+    }
+  }
+}

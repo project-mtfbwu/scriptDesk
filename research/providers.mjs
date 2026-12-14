@@ -24,7 +24,7 @@ export async function native(ai,provider,model,input,search=true) {
     return parseOpenAI(await res.json())
   }
   if(provider!=='anthropic') throw Error('unsupported provider')
-  const r=await ai.run('anthropic/'+model,{max_tokens:3200,messages:[{role:'user',content:input}],
+  const r=await ai.run('anthropic/'+model,{max_tokens:3200,...(!search&&model==='claude-haiku-5.5'?{thinking:{type:'disabled'}}:{}),messages:[{role:'user',content:input}],
     ...(search?{tools:[{type:'web_search_20250305',name:'web_search',max_uses:1}]}:{})},
     {gateway:{id:'default',retries:{maxAttempts:1}}})
   return parseClaude(r)
