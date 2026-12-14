@@ -1,17 +1,21 @@
 // Plain text export, safe to read without executing links or rendering provider HTML.
 export function dossier(run) {
-  const {card,log,ledger}=run
+  const {card,log,ledger,audience}=run
   const {brief:b,sheet,profile}=card
   const field=k=>sheet.fields[k]?.value??'Unknown'
   const output=[
     b.headline,run.status+' · '+run.caseStatus+' · no publication approval',
-    '', 'DECISION', b.objective, profile.northStar, profile.logline,
+    '', 'DECISION', audience?.publicQuestion??b.objective, profile.northStar, profile.logline,
     '', 'PROVISIONAL AUDIENCE',field('sub_niche'), b.region+' · '+b.language,
-    'Decision maker — '+b.decisionMaker,'Payer — '+(b.payer??'Unknown'),'Beneficiary — '+b.beneficiary,
+    'Decision maker — '+b.decisionMaker,'Payer — '+((audience?audience.roles.payer:b.payer)??'Unknown'),'Beneficiary — '+b.beneficiary,
     'Existing strengths — '+field('current_stability'),'Already knows — '+field('existing_knowledge'),
-    'Desire — '+field('human_desires'),'Next stability — '+field('higher_stability'),
-    'Possible journey — '+(b.journey??[]).join(' → '),
-    'Barrier to check — '+(b.barrier??'Unknown'),...(b.subBarriers??[]),
+    'Desire — '+field('human_desires'),'Next stability — '+(audience?.future?.value??field('higher_stability')),
+    'Possible journey — '+(audience?audience.journey.map(s=>s.stage):b.journey??[]).join(' → '),
+    'Barrier to check — '+((audience?audience.pain?.barrier:b.barrier)??'Unknown'),...((audience?audience.pain?.connected:b.subBarriers)??[]),
+    ...(audience?['','DECISION JOURNEY · hypotheses',audience.pillar,
+      ...audience.journey.map(s=>s.stage+' — '+s.question+' '+s.action+' '+(s.check??'')),
+      'Next check — '+audience.next,
+      ...audience.sources.map(s=>'Reference only · refresh before use — '+s.scope+' · '+s.url)]:[]),
     '', 'RESEARCH LOG'
   ]
   for(const q of log) {
@@ -26,7 +30,10 @@ export function dossier(run) {
       e.limit??'')
     if(e.unsupportedNumbers?.length) output.push('Figures outside excerpt — '+e.unsupportedNumbers.join(', '))
   }
-  output.push('', 'PROPOSED EXPERIMENT · founder review pending',b.solution,b.test,
+  if(audience) output.push('', 'PROVISIONAL DECISION',audience.next,
+    audience.hypotheses?.action,audience.hypotheses?.metric,audience.alternative,
+    'No offer selected. Confirm intent and constraints first.')
+  else output.push('', 'PROPOSED EXPERIMENT · founder review pending',b.solution,b.test,
     'Alternative — '+b.alternative,'Optional fit, verify availability — '+(card.commercialFit??'None'),
     'Open checks — confirm actual desire, audience wording, prior attempts, budget and decision authority before offering anything.')
   return output.join('\n').replace(/[\x00-\x09\x0b-\x1f\x7f]/g,'')+'\n'
