@@ -1,0 +1,16 @@
+# Phase 8 · Practical usefulness · 14 December 2026
+
+In research run `node quality-preview.mjs` to regenerate the local QC page without paying for a model. Run `node --test *.test.mjs` for tests. Use `node quality.mjs` for a fresh public-page check in a new private directory. It does not inherit the manual Oxford evidence. Missing evidence blocks writer readiness. Scripts, existing decisions and approvals are unchanged.
+
+## Plan and outcome
+
+1. Keep the original target and the practical question fixed. The previous reviewer repeatedly explained low usefulness by pointing to missing proof for a different question, a named outcome case.
+2. Inspect real behavior, exceptions and counterexamples. Write one falsifiable decision test for each pilot. The plans and source selection were curated. They do not demonstrate autonomous generalization. Seven excerpts were located on public pages. Four Oxford passages were checked manually after the reader received no usable text. Those hashes cover excerpts only. The three official sources are the [course](https://www.ox.ac.uk/admissions/graduate/courses/msc-advanced-computer-science), [Clarendon](https://www.ox.ac.uk/admissions/graduate/fees-and-funding/funding/clarendon/applicants) and [Optiver](https://www.ox.ac.uk/admissions/graduate/fees-and-funding/fees-funding-and-scholarship-search/optiver-foundation-scholarships). Recheck before using for a later intake.
+3. Independently compare previous and revised material for the same decision using both providers and both presentation orders. Each pair used one call. Only public text was sent. Four ratings per topic. All 12 preferred the revised plan. Average 2.50 to 4.17. Furniture and Amazon each 2.75 to 4.25. Oxford 2.00 to 4.00. The earlier 2/5 used a different prompt. Neither rating measures the complete nine-factor benchmark. The intervention combines different evidence and new instructions. No attribution to a single change. These correlated model judgments are not founder approval.
+4. Address the strongest remaining objection with a separate readiness calculator. The [Penn State two-proportion method](https://online.stat.psu.edu/stat509/Lesson08) estimates visitors per arm under the assumptions in the preview. The illustration uses made-up business inputs, one independent binary observation per visitor and no sequential testing. It does not estimate the effect of an image or guarantee statistical significance. Both calculators were added after grading.
+
+## Scope and rollback
+
+The 12 calls cost $0.00506765 in Gateway logs. quality-grades.json includes UTC, model, input tokens, output tokens and USD. Paid rerun only with budget via `node quality-run.mjs --paid`. No exact case was established, and no full score or approval was supplied. Production and writer remain unchanged. Before integration the pilot still needs independent case evidence or an approved alternative where applicable, representative new topics, the full benchmark, and founder QC.
+
+Added quality.mjs, quality-results.json, quality-review.mjs, quality-review.test.mjs, quality-run.mjs, quality-grades.json, quality-preview.mjs, readiness.mjs, quality.test.mjs and this note. Switch to codex/decision-evidence at b6e72fa to return to the previous checkpoint.

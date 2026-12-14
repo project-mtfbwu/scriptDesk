@@ -1,0 +1,266 @@
+[
+  {
+    "episode": "OAS-109",
+    "model": "anthropic/claude-haiku-5.5",
+    "reverse": false,
+    "before": {
+      "score": 3,
+      "reason": "Gives a concrete, feasible test: same product and postcode across two addresses with different lift access, asking shoppers for handover point and price and comparing against dispatch. Includes a guardrail that a correct price with wrong handover counts as failure, and separates completed orders from cancellations. Evidence is quoted with limits noted, and the inconclusive mobile result is acknowledged.",
+      "weakness": "It does not say what to do for materially different results beyond fixing the promise, and it gives no disconfirming result for the working explanation or cost of acting on the mechanism."
+    },
+    "after": {
+      "score": 4,
+      "reason": "Provides a stepwise procedure that first isolates the quote error from the placement issue, then tests the hidden-answer hypothesis only if the quote is right. Specifies branches for each outcome, a measurable guardrail (correct pairs per attempt, completed orders per session, contribution after cancellations), a caution that falling cart additions may mean fewer lookups, and a rule to skip the redesign if answers are already clear. Evidence is quoted and limited appropriately.",
+      "weakness": "The study design lacks sample size or duration guidance and does not quantify the cost of running the randomized test or the threshold at which contribution loss justifies keeping the control."
+    },
+    "meter": [
+      "2026-12-14T15:40:06.491Z",
+      "anthropic/claude-haiku-5.5",
+      1690,
+      424,
+      0.000381
+    ]
+  },
+  {
+    "episode": "OAS-109",
+    "model": "anthropic/claude-haiku-5.5",
+    "reverse": true,
+    "before": {
+      "score": 3,
+      "reason": "Offers a workable test design: same sofa and postcode across a working-lift address and a fifth-floor walk-up, asking shoppers for handover point and price and comparing with dispatch. Sensibly treats a correct price with a wrong handover point as a failed quote and separates completed orders from cancellations. Evidence is quoted with limits noted.",
+      "weakness": "It lacks a clear decision rule for materially different results, no disconfirming result is named, the cost or downside of acting is absent, and it gives no measurable threshold or duration for the guardrail."
+    },
+    "after": {
+      "score": 4,
+      "reason": "Gives a concrete, feasible procedure: hold product, postcode and floor constant, vary only lift access, compare quoted delivered total and handover point against dispatch, and specify what to do if the quote is wrong versus right but hidden. Includes a measurable guardrail (correct pairs per attempt, randomized mobile sessions, contribution after delivery and cancellations, keep control if margin falls) and cautions that cart additions alone can mislead. Evidence is quoted and its limits are respected, including the inconclusive mobile result.",
+      "weakness": "Sample size, test duration and a threshold for 'inconclusive' are not specified, so the team cannot yet tell how long to run the randomized test before deciding."
+    },
+    "meter": [
+      "2026-12-14T15:40:16.428Z",
+      "anthropic/claude-haiku-5.5",
+      1690,
+      443,
+      0.0003905
+    ]
+  },
+  {
+    "episode": "OAS-801",
+    "model": "anthropic/claude-haiku-5.5",
+    "reverse": false,
+    "before": {
+      "score": 3,
+      "reason": "Gives a concrete, feasible procedure: a shelf-width fit check, a diagnostic split by whether the error is in reading the dimension or in judging scale, and a guardrail to compare fit decisions first and track units per visitor and returns. The Baymard quote supports the mechanism that shoppers infer size from images, and the limits are stated.",
+      "weakness": "It does not say what to do if the test is inconclusive or what cost of a shoot or secondary image to weigh, and it lacks a specific disconfirming result for the working explanation."
+    },
+    "after": {
+      "score": 4,
+      "reason": "A stronger plan: it checks the maximum outside dimension before paying for a shoot, uses a worked example with close openings to separate edge-reading errors from scale judgment, and sets explicit rules (reject a mock that raises false fits, keep the original if there is no reliable gain, track net contribution after production cost). Limits on the evidence are stated.",
+      "weakness": "The Burke Decor observation is a single outside usability case, and the example assumes no extra clearance and fixed other dimensions, so it does not settle how the test generalizes to a real listing with variable inventory and eligibility constraints."
+    },
+    "meter": [
+      "2026-12-14T15:40:11.203Z",
+      "anthropic/claude-haiku-5.5",
+      1485,
+      398,
+      0.0003475
+    ]
+  },
+  {
+    "episode": "OAS-801",
+    "model": "anthropic/claude-haiku-5.5",
+    "reverse": true,
+    "before": {
+      "score": 2,
+      "reason": "Offers a short, actionable comprehension check (ask for fit decision, then the dimension used) and a basic rule to compare correct fit decisions before a one-image listing test, with the same supporting quotes and their limits noted.",
+      "weakness": "Lacks defined branches for materially different results beyond a brief note, no explicit false-fit measurement or disconfirmation threshold, and a thinner business guardrail with no net-contribution or keep-original rule."
+    },
+    "after": {
+      "score": 4,
+      "reason": "Gives a concrete, feasible comprehension test with a specific fit-decision protocol (width-edge labeling, both-correct and false-fit counts), a clear branch for each outcome (skip the shoot, label the edge, add a familiar-object comparison), a measurable business guardrail (units per visitor, returns, net contribution after production cost, keep original if no reliable gain), and quotes that are explicitly limited in scope.",
+      "weakness": "The proposed mechanism that a size-cue image changes purchases rests on general usability research outside Amazon, and the plan never sets a numeric threshold for what counts as a reliable gain or how many shoppers or listings are needed."
+    },
+    "meter": [
+      "2026-12-14T15:40:19.232Z",
+      "anthropic/claude-haiku-5.5",
+      1485,
+      396,
+      0.0003465
+    ]
+  },
+  {
+    "episode": "PGS-101",
+    "model": "anthropic/claude-haiku-5.5",
+    "reverse": false,
+    "before": {
+      "score": 2,
+      "reason": "Gives a concrete tracking procedure (per-award record of deadline, checkbox, invitation, extra form, receipt) and a sound guardrail that an invitation is not an award and only confirmed funds count. It cites quotes showing the Optiver checkbox and additional-form rules and the no-separate-application point for most OICSD scholarships.",
+      "weakness": "It never names the specific course, deadline, or intake, and gives no branch for what to do if the checkbox is missing, the follow-up form never arrives, or confirmed funds fall short of the first payment."
+    },
+    "after": {
+      "score": 4,
+      "reason": "Gives an actionable plan tied to the specific course, the 6 January 2027 noon UK deadline and the October 2027 intake. It separates the Clarendon route (no separate form) from the Optiver route (check eligibility, verify the box, track the follow-up), and its guardrail says to ask Oxford before the deadline if the box is unclear and to keep a fallback before paying a nonrefundable deposit. Each claim is backed by a quote with its limit noted.",
+      "weakness": "It does not say what to do if the Optiver form is never requested or what the cost of missing a follow-up step is, and it leaves the first-payment shortfall decision threshold unquantified."
+    },
+    "meter": [
+      "2026-12-14T15:40:13.675Z",
+      "anthropic/claude-haiku-5.5",
+      1698,
+      429,
+      0.0003843
+    ]
+  },
+  {
+    "episode": "PGS-101",
+    "model": "anthropic/claude-haiku-5.5",
+    "reverse": true,
+    "before": {
+      "score": 2,
+      "reason": "Offers a record-keeping procedure and a sensible guardrail that invitations are not awards and only confirmed funds count, with quoted evidence on the Optiver checkbox and follow-up form. However, it gives no course deadline, no concrete step for distinguishing award routes, and no action for materially different outcomes.",
+      "weakness": "The action is generic ('check the relevant rules') and never names the deadline, the Clarendon route, or what to do if the checkbox is missing or the follow-up request never arrives, so it lacks an actionable procedure."
+    },
+    "after": {
+      "score": 4,
+      "reason": "Gives a concrete deadline, a receipt-saving step, a route comparison (Clarendon needs no separate form; Optiver needs the checkbox plus a follow-up form), and a guardrail covering unclear boxes, invitations not counting as funding, and a fallback before paying a nonrefundable deposit. Findings are quoted and carry honest limits.",
+      "weakness": "The Clarendon 'consideration' route is not tied to a specific check of whether the applicant is in scope, and no explicit disconfirming result is stated for the working explanation that funding is still open; the fallback amount and decision threshold are left vague."
+    },
+    "meter": [
+      "2026-12-14T15:40:22.067Z",
+      "anthropic/claude-haiku-5.5",
+      1698,
+      411,
+      0.0003753
+    ]
+  },
+  {
+    "episode": "OAS-109",
+    "model": "openai/gpt-6-luna",
+    "reverse": false,
+    "before": {
+      "score": 3,
+      "reason": "It proposes a feasible comparison of two delivery situations and checks both price and handover point against dispatch, with a clear rule that a wrong handover point fails the quote. It also tracks orders and cancellations.",
+      "weakness": "It does not say what to do if shoppers answer both questions correctly, or explicitly test whether changing how the information is displayed helps; the supporting evidence is limited and does not establish an effect on sales."
+    },
+    "after": {
+      "score": 4,
+      "reason": "It separates an incorrect delivery rule from information that is correct but hard to find, gives a response for each result, and tests placement only when needed. It also names measurable order and contribution outcomes, accounts for cancellations, and keeps the control if results are poor or inconclusive.",
+      "weakness": "The usability evidence is an observation about checking pickup availability, not direct evidence that sofa handover or cost information is hidden; the proposed test also lacks a specified sample size or stopping threshold."
+    },
+    "meter": [
+      "2026-12-14T15:40:24.766Z",
+      "openai/gpt-6-luna",
+      1027,
+      854,
+      0.0005553
+    ]
+  },
+  {
+    "episode": "OAS-109",
+    "model": "openai/gpt-6-luna",
+    "reverse": true,
+    "before": {
+      "score": 2,
+      "reason": "Comparing two addresses with dispatch is a concrete way to check whether price and handover information are correct, and it counts a wrong handover point as a failed quote.",
+      "weakness": "It does not say what to do if quotes are accurate but hard to find, define a disconfirming result, or assess the downside of changing the display; its evidence does not establish that placement causes lost orders."
+    },
+    "after": {
+      "score": 5,
+      "reason": "It first checks quote accuracy against dispatch, then tests placement only if the answers are accurate but hard to find. It specifies different actions for those outcomes, a mobile randomized comparison, and order and contribution guardrails; it also says to skip redesign if both answers are already clear. The quoted cart observation supports a possible lookup problem, with its limits stated.",
+      "weakness": "The supporting usability quote concerns pickup availability, not delivery price or handover accuracy, so it offers only limited evidence for this specific mechanism."
+    },
+    "meter": [
+      "2026-12-14T15:40:49.180Z",
+      "openai/gpt-6-luna",
+      1027,
+      721,
+      0.0004888
+    ]
+  },
+  {
+    "episode": "OAS-801",
+    "model": "openai/gpt-6-luna",
+    "reverse": false,
+    "before": {
+      "score": 3,
+      "reason": "It offers a workable fit-and-dimension check and a sensible response to misreading versus poor scale judgment; it also cautions that comprehension does not prove a sales lift.",
+      "weakness": "It lacks a clear cost or stop rule, and its guardrail gives no threshold for deciding whether the image helps."
+    },
+    "after": {
+      "score": 5,
+      "reason": "It specifies a feasible randomized comparison, separates false fits from correct decisions, gives actions for different results, and includes a stop rule plus a listing test that accounts for production cost. Its quoted usability observation is explicitly limited to one participant outside Amazon.",
+      "weakness": "The 31 cm example may not reflect the product’s actual fit risks, so the test dimensions should be adapted to the item."
+    },
+    "meter": [
+      "2026-12-14T15:40:35.522Z",
+      "openai/gpt-6-luna",
+      888,
+      538,
+      0.0003578
+    ]
+  },
+  {
+    "episode": "OAS-801",
+    "model": "openai/gpt-6-luna",
+    "reverse": true,
+    "before": {
+      "score": 3,
+      "reason": "B offers a workable fit question and a way to distinguish dimension-reading problems from scale judgment, then proposes testing one secondary image against sales and returns. Its evidence is appropriately limited to general usability research and platform guidance.",
+      "weakness": "It lacks a false-fit safeguard and does not account for production cost or say when to skip the image change."
+    },
+    "after": {
+      "score": 4,
+      "reason": "A gives a practical fit test, separates edge-reading errors from scale errors, and sets measurable false-fit and business guardrails. It also says to skip the shoot if shoppers already understand the scale; the quoted lamp observation supports the concern, with its limits acknowledged.",
+      "weakness": "It does not specify a sample size or what counts as a reliable gain."
+    },
+    "meter": [
+      "2026-12-14T15:40:55.653Z",
+      "openai/gpt-6-luna",
+      888,
+      896,
+      0.0005368
+    ]
+  },
+  {
+    "episode": "PGS-101",
+    "model": "openai/gpt-6-luna",
+    "reverse": false,
+    "before": {
+      "score": 2,
+      "reason": "The award-by-award checklist is a feasible way to spot missing steps, and the quotes support checking whether an award has a separate application.",
+      "weakness": "It does not say what to do for each outcome beyond marking steps inapplicable, so it may not resolve which step remains open."
+    },
+    "after": {
+      "score": 4,
+      "reason": "It distinguishes Clarendon’s no-form route from Optiver’s checkbox and possible follow-up form, gives a way to resolve uncertainty, and guards against relying on unconfirmed funds or risking a nonrefundable deposit.",
+      "weakness": "It assumes the applicant is applying to the specified course and intake, and leaves Optiver eligibility to be checked rather than determining whether that route applies."
+    },
+    "meter": [
+      "2026-12-14T15:40:41.538Z",
+      "openai/gpt-6-luna",
+      1028,
+      822,
+      0.0005394250000000001
+    ]
+  },
+  {
+    "episode": "PGS-101",
+    "model": "openai/gpt-6-luna",
+    "reverse": true,
+    "before": {
+      "score": 2,
+      "reason": "Suggests checking and recording award-specific steps, and quotes evidence for an Optiver checkbox and possible extra form.",
+      "weakness": "It does not identify which step remains open for the applicant, or give a concrete response to different outcomes or a cost-of-delay safeguard."
+    },
+    "after": {
+      "score": 4,
+      "reason": "Separates Clarendon’s no-form route from Optiver’s checkbox and possible follow-up form, with quoted evidence, a confirmation step, and a safeguard against relying on unconfirmed funding.",
+      "weakness": "It does not say what result would disconfirm the assumption that an Optiver follow-up is still pending."
+    },
+    "meter": [
+      "2026-12-14T15:41:03.460Z",
+      "openai/gpt-6-luna",
+      1028,
+      472,
+      0.00036442500000000004
+    ]
+  }
+]

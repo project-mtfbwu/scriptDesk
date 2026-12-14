@@ -1,0 +1,165 @@
+[
+  {
+    "episode": "OAS-109",
+    "revision": "01b134d157bffcf68d14b8289aa4ad79ea1f6494f37b7b178ea7bb4b9405bf27",
+    "objective": "Find a named furniture retailer that tested moving delivery information alone above price on mobile and reported order completion.",
+    "question": "Can a buyer tell both where the sofa will be handed over and what it will cost?",
+    "findings": [
+      {
+        "id": "E001",
+        "url": "https://baymard.com/research-articles/furniture-and-home-decor-ux-research",
+        "quote": "She added the item to her cart to check if pick-up was available",
+        "claim": "A participant used the cart to check pickup availability.",
+        "limit": "One CB2 usability observation. No prevalence or sales estimate.",
+        "kind": "context",
+        "hash": "4bd836a0b7d62bff68884273bd9ccc762355b35c58e660671c270bee4c8f685e",
+        "offset": 23364,
+        "provenance": "reader"
+      },
+      {
+        "id": "E002",
+        "url": "https://www.ikea.com/in/en/customer-service/terms-conditions/ikea-india-delivery-service-terms-and-conditions-pubc7928a40/",
+        "quote": "In the case of an elevator, the customer has to ensure prior necessary approvals",
+        "claim": "IKEA India requires the customer to arrange lift approvals.",
+        "limit": "Confirm your own carrier’s rules.",
+        "kind": "context",
+        "hash": "02dd2b000ee17b20332c6b621fc004457fd7948e896e44de4cc4214438372e69",
+        "offset": 741,
+        "provenance": "reader"
+      },
+      {
+        "id": "E003",
+        "url": "https://www.ikea.com/in/en/customer-service/terms-conditions/ikea-india-delivery-service-terms-and-conditions-pubc7928a40/",
+        "quote": "In case of no elevator, our transport provider can deliver the articles till the 4th floor only",
+        "claim": "IKEA India limits upstairs delivery without an elevator.",
+        "limit": "Security or reception handover is another possible outcome.",
+        "kind": "context",
+        "hash": "02dd2b000ee17b20332c6b621fc004457fd7948e896e44de4cc4214438372e69",
+        "offset": 861,
+        "provenance": "reader"
+      },
+      {
+        "id": "E004",
+        "url": "https://convertica.org/ecommerce-case-study-12-7-increase-in-revenue/",
+        "quote": "Confidence 96% on desktop; mobile not significant",
+        "claim": "The agency reported an inconclusive mobile result.",
+        "limit": "Multiple FAQs changed together. This cannot isolate placement.",
+        "kind": "context",
+        "hash": "da1d6e737ab9034147ca34a85bcc9dfbbe91be0030ae69501bbe3dd28e09cca9",
+        "offset": 1253,
+        "provenance": "reader"
+      }
+    ],
+    "missing": [],
+    "action": "Before redesigning, give mobile shoppers the same sofa, postcode and floor. Change only lift access. Ask for the delivered total and where the sofa stops before adding it to the cart. Compare both with dispatch. If the quote is wrong, fix the rule. If the quote is right but hidden, test the identical answer above price against its current position.",
+    "guardrail": "Record correct pairs per attempt and why shoppers opened the cart. If both answers are already clear, skip the redesign. Randomize eligible mobile sessions and compare completed orders per session and contribution after delivery and cancellations. A fall in cart additions alone can mean fewer lookups. Keep the control if margin falls or results are inconclusive.",
+    "exact": false,
+    "approved": false,
+    "insight": "A cart addition can be a delivery enquiry. Fewer cart additions can coexist with better buying decisions."
+  },
+  {
+    "episode": "OAS-801",
+    "revision": "f5965a4717793e532d97a54b5c110ffe9598e9728cb13552bd4e3bcfdb436894",
+    "objective": "Find a named Amazon India brand testing one secondary size image with measured sales.",
+    "question": "Does a buyer understand real-world scale, or can they already tell whether the item fits?",
+    "findings": [
+      {
+        "id": "E001",
+        "url": "https://baymard.com/research-articles/current-state-ecommerce-product-page-ux",
+        "quote": "This participant at Burke Decor was unable to determine the height of the lamp from the pictures",
+        "claim": "A Burke Decor participant could not establish lamp height from pictures.",
+        "limit": "One usability observation outside Amazon.",
+        "kind": "context",
+        "hash": "3431f39f60ef74eabdf80b0fcb955ab547f1ddb6e1b23d43a942afbf2df1e88c",
+        "offset": 6003,
+        "provenance": "reader"
+      },
+      {
+        "id": "E002",
+        "url": "https://www.aboutamazon.in/news/small-business/how-to-start-selling-on-amazon",
+        "quote": "Use secondary images to showcase angles, close-ups, lifestyle shots, and size charts.",
+        "claim": "Amazon India suggests size charts in secondary images.",
+        "limit": "Guidance only.",
+        "kind": "context",
+        "hash": "7b6feef7083595fb86984986dd8135b3cb549946cd65a9a93526efb85c619226",
+        "offset": 2038,
+        "provenance": "reader"
+      },
+      {
+        "id": "E003",
+        "url": "https://sell.amazon.in/brand-registry",
+        "quote": "Run A/B tests on your product titles, descriptions, main or secondary images",
+        "claim": "Amazon India lists secondary images for A/B testing.",
+        "limit": "Confirm eligibility in the seller account. No guaranteed lift.",
+        "kind": "context",
+        "hash": "32474dd40c0fb4ba4461e1da740cbc1160ed67a27a998dd50fe58b5ff77c1eaf",
+        "offset": 7650,
+        "provenance": "reader"
+      }
+    ],
+    "missing": [],
+    "action": "Before paying for a shoot, verify maximum outside width, including handles. Example with no extra clearance needed and other dimensions fixed: show a 31 cm box against 30 cm and 32 cm openings in random order. Ask for both fit decisions and the edge used. Wrong edge? Label it. Correct edge but poor scale judgment? Try a familiar object beside the product.",
+    "guardrail": "Use separate uncoached shoppers for original and mock images. Count both-correct pairs and false fits separately. Reject a mock that increases false fits. If both are already clear, skip the shoot. For eligible listings isolate one secondary image, hold price and inventory steady and check units per visitor, returns and net contribution after production cost. No reliable gain, keep the original.",
+    "exact": false,
+    "approved": false,
+    "insight": "A shopper can say “yes” to every fit question and appear correct if every example fits. Include a near miss."
+  },
+  {
+    "episode": "PGS-101",
+    "revision": "dbf75ff590b8a48bfebd62220e56acb81b1c12ac890704bbdf8423d35449ca81",
+    "objective": "Find a named Indian Oxford MSc Advanced Computer Science applicant who used official course and scholarship pages to decide whether to apply.",
+    "question": "Which funding step is still open after submitting the course application?",
+    "findings": [
+      {
+        "id": "E001",
+        "url": "https://www.ox.ac.uk/admissions/graduate/courses/msc-advanced-computer-science",
+        "quote": "12:00 midday UK time on Wednesday 6 January 2027",
+        "claim": "The course lists a noon UK deadline on 6 January 2027.",
+        "limit": "Recheck intake and course before relying on the date.",
+        "kind": "context",
+        "hash": "a138fe78bb30090cdb7f0b866cf993aac5820b6fe964205b9f30919f2b2a3fe2",
+        "offset": null,
+        "provenance": "manual"
+      },
+      {
+        "id": "E002",
+        "url": "https://www.ox.ac.uk/admissions/graduate/fees-and-funding/funding/clarendon/applicants",
+        "quote": "there are no separate scholarship application forms for Clarendon",
+        "claim": "Clarendon requires no separate scholarship application form.",
+        "limit": "Apply by the relevant funding deadline. Consideration is not an award.",
+        "kind": "context",
+        "hash": "8f5d58abca1acb849e8708ba95aaae770346f07026f5fac14d77dcc30d9a2af6",
+        "offset": null,
+        "provenance": "manual"
+      },
+      {
+        "id": "E003",
+        "url": "https://www.ox.ac.uk/admissions/graduate/fees-and-funding/fees-funding-and-scholarship-search/optiver-foundation-scholarships",
+        "quote": "tick the relevant box on the graduate application form",
+        "claim": "The Optiver route requires ticking the relevant box.",
+        "limit": "Check current eligibility, including course, residence and applicant criteria.",
+        "kind": "context",
+        "hash": "3d9161caae6908ab0f1d3b64dd92342def08daeef4e4a09331223f5873a3b98f",
+        "offset": null,
+        "provenance": "manual"
+      },
+      {
+        "id": "E004",
+        "url": "https://www.ox.ac.uk/admissions/graduate/fees-and-funding/fees-funding-and-scholarship-search/optiver-foundation-scholarships",
+        "quote": "we will ask you to complete an additional scholarship application form",
+        "claim": "Oxford requests an additional Optiver form from candidates meeting its criteria.",
+        "limit": "A request does not confirm an award.",
+        "kind": "context",
+        "hash": "e6ac1cfa5f23ab022b7f5ebe8a2880c41b569c4f1ee3be50071e3cab06592134",
+        "offset": null,
+        "provenance": "manual"
+      }
+    ],
+    "missing": [],
+    "action": "For Oxford MSc Advanced Computer Science starting October 2027, check the course page for the 6 January 2027 noon UK deadline. Save the complete application receipt. Compare two routes. For timely Clarendon consideration, no separate form is required. For Optiver, check eligibility first, verify the funding box on the submitted form and track the requested follow-up separately.",
+    "guardrail": "If the box is unclear or an expected request is absent, ask Oxford to confirm the next step before the relevant deadline. Save each submission receipt. Do not mark an invitation as funding. Record unresolved steps per award and compare confirmed funds available by the first payment with the amount due. If short, keep a fallback before paying a nonrefundable deposit.",
+    "exact": false,
+    "approved": false,
+    "insight": "One course submission can leave two scholarships in different states. An empty inbox has no single meaning."
+  }
+]
