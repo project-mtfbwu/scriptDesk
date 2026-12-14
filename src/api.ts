@@ -13,7 +13,7 @@ import { buildAngle, type BuildIn } from "./anglebuild";
 import { listBlocks, listRefs, saveBlock, saveRef } from "./library";
 import { scriptText, snapOf, type Snap } from "./desks2";
 import { runInputRead } from "./inputread";
-import { runBriefWrite } from "./briefwrite";
+import { CardGateError, runBriefWrite } from "./briefwrite";
 import { runWww } from "./www";
 import { runAttention } from "./attention";
 import { draftChannel } from "./chdraft";
@@ -258,7 +258,8 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
     if (sub === "attention" && m === "POST") return json({ attention: await runAttention(env, key) });
     if (sub === "briefwrite" && m === "POST") {
       if (e.progress < DESK_IDS.indexOf("youbrief")) return json({ error: "Finish the assumption check before writing the brief." }, 409);
-      return json({ brief: await runBriefWrite(env, key) });
+      try { return json({ brief: await runBriefWrite(env, key) }); }
+      catch (x) { if (x instanceof CardGateError) return json({ error: x.message }, 409); throw x; }
     }
 
     if (sub === "rescout" && m === "POST") {

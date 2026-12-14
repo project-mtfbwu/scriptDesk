@@ -17,6 +17,7 @@ Truth: never invent premises, statistics, testimonials, quotes, cases, brands, r
 Label every claim with what it is: official requirement · platform documentation · independent research (study, usability research) · observed behaviour (reviews, forums, comments) · brand's own account · press report · vendor or agency claim · founder observation · our strategic conclusion · hypothesis.
 Know what a source proves. A brand's policy page proves what the brand says, not that saying it increases sales. A case proves one business did something; only a controlled comparison suggests the effect. A vendor claim is never proof on its own.
 Never assume the audience is ignorant, failing or unhappy without evidence. Agree with what they do right before you expand it.
+Desire before pain: a condition is a pain point only when it blocks something they actively want. Open from what they already know and have achieved, then what they want next. Never write "are you struggling" or open on their pain.
 The audience is the protagonist. Never say credentials or years of experience on screen.
 Optimistic stance: open on a real opportunity or a real gap they can close. A threat is a reason to act, never a scare.
 Plain American English that a shop owner (OAS) or a student and parent (PGS) gets on first hearing. Explain the why. Never cut context only to make it shorter.
@@ -175,13 +176,16 @@ export const CARD_FIELDS: [key: string, label: string][] = [
   ["current_existence", "Current existence"], ["current_stability", "Current stability"], ["desired_stability", "Desired stability"],
   ["objective", "Objective"], ["fomo", "FOMO"], ["existing_pattern", "Existing pattern"], ["valid_part", "Valid part"],
   ["knowledge_gap", "Knowledge gap"], ["candidate_pattern", "Candidate pattern"], ["desire", "Desire"], ["higher_stability", "Higher stability"],
+  // V2 (P3): the channel pillar this episode serves, the 3-5 thoughts of the sheet's decision journey that matter here,
+  // and where the script starts: from the headline, or solution-first (what an offer makes possible, and for whom).
+  ["pillar", "Pillar"], ["journey", "Journey (this episode)"], ["start", "Start from"],
 ];
 /** The sheet fields each card field may take its status from. Citing any other field gives "hypothesis". */
 const CARD_FROM: Record<string, string[]> = {
   current_existence: ["current_existence"], current_stability: ["current_stability", "stability_dependency"],
   desired_stability: ["desired_stability"], objective: ["objective"], fomo: ["stability_fomo", "opportunity_fomo"],
   existing_pattern: ["existing_patterns", "existing_beliefs"], knowledge_gap: ["knowledge_gaps", "missing_patterns"],
-  desire: ["human_desires"], higher_stability: ["higher_stability", "achievement"],
+  desire: ["human_desires"], higher_stability: ["higher_stability", "achievement"], pillar: ["pillar"], journey: ["decision_journey"],
 };
 export type CardRow = { id: string; key: string; value: string; status: IcpStatus | "conclusion"; from: string };
 export type IcpCard = { sheetId: number | null; sheetName: string; rows: CardRow[]; split: string; none: string; failed?: boolean; at: number };
@@ -210,6 +214,9 @@ ${chosen ? "The founder picked the ICP sheet below. If it truly doesn't fit this
 - candidate_pattern: the method the headline points to (a candidate only; the Pattern Builder develops and tests it later)
 - desire: the ONE human desire that makes the gain matter
 - higher_stability: what opens up after
+- pillar: the ONE desire pillar of the channel (listed in the channel text) this episode serves; if the sheet has a "pillar" line, narrow it
+- journey: the 3-5 thoughts from the sheet's decision_journey that this episode meets, in order, one per line. Open with what they already know and have achieved, never their pain. If the sheet has no decision_journey, say "no journey on the sheet yet" and cite no field
+- start: "headline" (the usual) or "solution-first: what <offer from the channel's offer catalog> makes possible, and for whom". Choose solution-first only when the headline or the founder's context points at an offer; never invent an offer
 One ICP, one sub-niche, one gap, one method. If the headline needs two, say so in "split" and suggest the split.
 Use only what the sheet says. For every field give "from": the sheet field key the value comes from (for example "existing_patterns"). Narrow the sheet line; never add to it. If you add anything the sheet doesn't say, cite no field. Keep each value to one or two plain lines.
 Return JSON {"sheet": the sheet id number or null, "none": "" or why no sheet fits, "fields": {field: {"value": "...", "from": "sheet field key"}}, "split": ""}.`,

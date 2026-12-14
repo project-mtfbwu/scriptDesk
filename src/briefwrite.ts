@@ -16,11 +16,15 @@ import { EVIDENCE_TYPES, QUESTIONS_HEADING, researchQuestions } from "./stabilit
 // as stuck) and the old "What research must find" list.
 const STAB_HEADINGS = ["Where they stand", "What they already know and do", "The gap we think exists", QUESTIONS_HEADING];
 const STAB_SECTIONS = `## Where they stand: current existence · current stability · desired stability · objective, from the approved ICP Reality card, with each line's status.
-## What they already know and do: the existing pattern and its valid part. Agree with the valid part; never call them wrong or failing.
+## What they already know and do: the existing pattern and its valid part, then the steps of their journey they have already taken (the card's Journey and Pillar lines, if kept). Agree with the valid part; start from what they know and have achieved, never "are you struggling"; never call them wrong or failing.
 ## The gap we think exists: the knowledge gap, marked "(hypothesis)" unless the card says observed or verified. Name the candidate pattern only as a candidate research must test. Never answer it here.
 ## ${QUESTIONS_HEADING}: 5–8 questions research must answer before anything is taught, one per line, written exactly as "- the question → the evidence type that can answer it" (one or two types from: ${EVIDENCE_TYPES.filter((t) => t !== "illustration" && t !== "hypothesis").join(" · ")}). Cover: is the existing pattern real for this sub-niche (observed behaviour) · does the gap matter to the decision{{customers}} (independent research / observed behaviour) · why could the candidate method work (independent research / platform documentation) · who has done it, and with what measured result (platform case / brand's own account / press report) · how can they test it themselves (platform documentation) · when does it not work (counter-evidence). Add the founder's verification requests as questions too. Never answer these questions in the brief, and keep every hypothesis label.`;
 /** 5–8 questions, each tagged with an evidence type: the brief isn't complete without them. */
 const questionsOk = (md: string) => { const n = researchQuestions(md).length; return n >= 5 && n <= 8; };
+
+/** Thrown when Stability mode has no approved ICP Reality card. The route turns it into a 409 with this message. */
+export class CardGateError extends Error {}
+export const CARD_GATE_MSG = "Approve the ICP Reality card first. In Stability mode the Brief writer needs it: make the card on the Brief tab (pick an ICP sheet if none fits), mark at least one line Use, then write the brief.";
 
 export async function writeBrief(c: Ctx) {
   const [b, p, s] = await Promise.all([c.get<{ rows?: [string, string][]; icp?: IcpCard }>("brief"), c.get<{ rows?: [string, string, string][] }>("premise"), snapOf(c)]);
@@ -42,6 +46,9 @@ export async function writeBrief(c: Ctx) {
   const card = (stab ? b?.icp?.rows ?? [] : []).filter((x) => used("icp", x.id))
     .map((x) => { const e = edit[`icp:${x.id}`]?.value; return `- ${x.id} [${e != null && e !== x.value ? "founder" : x.status}]: ${e ?? x.value}${e != null && e !== x.value ? " [edited by the founder]" : ""}`; })
     .filter(line => !excludesContent(s,line));
+  // V2 (P3): in Stability mode the card is not optional. No card, or no line kept, stops here instead of silently
+  // writing a brief without the audience reality. Other episodes are unaffected.
+  if (stab && !(b?.icp?.rows ?? []).some((x) => used("icp", x.id))) throw new CardGateError(CARD_GATE_MSG);
   const knowledge = omitExcluded(s,founderKnowledge(s));
   if (!rows.length && !card.length && !prem.length && !knowledge && !(await wwwOf(c))) return { histAt: s._at, md: "", note: "Nothing marked Use yet. Mark the brief fields and assumptions you want, then write the brief." };
   const dir = omitExcluded(s,wwwLines(await wwwOf(c)));

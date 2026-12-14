@@ -136,7 +136,7 @@ const PROMPT = (channel: string) => `24P: Hook Builder (Stability mode).
 ${stabilityRules(channel)}
 ${TRUTH} ${PLAIN}
 
-Write 5 hooks for this episode, each a different route into the SAME approved gap and pattern. Routes, one each, in this order: "pattern" (their existing pattern), "shift" (the market shift, FOMO as opportunity cost, never fear), "case" (the real case's surprising detail), "mechanism" (the counter-intuitive mechanism), "day" (a moment from their day). Use the ICP's own language.
+Write 5 hooks for this episode, each a different route into the SAME approved gap and pattern. Routes, one each, in this order: "pattern" (their existing pattern), "shift" (the market shift, FOMO as opportunity cost, never fear), "case" (the real case's surprising detail), "mechanism" (the counter-intuitive mechanism), "day" (a moment from their day). Use the ICP's own language. At least one hook acknowledges what they already know or have achieved (the card's Journey and Existing pattern lines) before the open question, for example "You already know ads, content and your website matter. Which one deserves your next rupee?" Never "are you struggling".
 For each hook pick the mechanism that fits this pattern from: ${MECHANISMS.join(" · ")}. Pick by fit, never by rotation.
 The founder's hook rules:
 - The hook comes first. No hook means the reel fails.
@@ -158,7 +158,7 @@ ${TRUTH} ${PLAIN}
 
 ${PGS_SPINE}
 
-Write 5 hooks for this episode, each a different route into the SAME approved gap and pattern. Routes, one each, in this order: "question" (the question about their aspiration, in their world), "pattern" (what most of us usually do), "reverse" (the reverse question: start from where they want to end up and work backward), "discovery" (the surprising thing the worked example uncovers), "day" (a moment from their day). Use the student's own language.
+Write 5 hooks for this episode, each a different route into the SAME approved gap and pattern. Routes, one each, in this order: "question" (the question about their aspiration, in their world), "pattern" (what most of us usually do), "reverse" (the reverse question: start from where they want to end up and work backward), "discovery" (the surprising thing the worked example uncovers), "day" (a moment from their day). Use the student's own language. At least one hook acknowledges what they already know or have achieved (the card's Journey and Existing pattern lines) before the open question. Never "are you struggling".
 For each hook pick the mechanism that fits this pattern from: ${MECHANISMS.join(" · ")}. Pick by fit, never by rotation.
 The founder's hook rules:
 - The hook comes first. No hook means the reel fails.

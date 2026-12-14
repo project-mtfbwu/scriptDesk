@@ -1,3 +1,4 @@
+import { planText } from "./channelplan";
 import { draftToResearch1 } from "./research1-handoff";
 import { requireCurrentHandoff, internshipScope, researchOnlyInternship } from "./brief-scope";
 import { storyConnectionText } from "./story-connection";
@@ -355,7 +356,7 @@ ${L.brief.filter(([, h]) => h).map(([k, h]) => `- ${k}: ${h}`).join("\n")}`,
 /** The ICP Reality card for a Stability-mode episode. A card that fails never stops the Brief: it says why instead,
  *  and the founder can make it again from the Brief tab. */
 export function stabilityCard(c: Ctx): Promise<IcpCard> {
-  return icpCard(c.env, { episode: c.ep.key, channel: c.ep.channel, chText: channelText(c.ch), epText: [episodeText(c), intelText(c.ep.meta)].filter(Boolean).join("\n\n"), pick: (c.ep.meta as any).icp ?? null })
+  return icpCard(c.env, { episode: c.ep.key, channel: c.ep.channel, chText: `${channelText(c.ch)}\n${planText(c.ch)}`, epText: [episodeText(c), intelText(c.ep.meta)].filter(Boolean).join("\n\n"), pick: (c.ep.meta as any).icp ?? null })
     .catch((e) => ({ sheetId: null, sheetName: "", rows: [], split: "", none: `The ICP Reality card didn't come back (${String(e?.message ?? e).slice(0, 160)}). Make it again from the Brief tab.`, failed: true, at: Date.now() }));
 }
 
