@@ -1,0 +1,80 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>24P · Find the problem</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f3ec;color:#193c39;font:16px/1.55 system-ui}header{background:#113532;color:white;padding:26px 5vw}h1,h2{font:normal clamp(26px,3vw,42px)/1.14 Georgia;margin:12px 0}h2{font-size:29px}small,b,summary{font-weight:650;color:#116d61}header small{color:#ace2c6;letter-spacing:2px}main{max-width:1400px;margin:auto;padding:20px 4vw}nav{display:flex;flex-wrap:wrap;gap:8px}select,input,button{font:inherit;color:inherit;max-width:100%;border:1px solid #ced8ce;background:white;padding:10px;border-radius:8px}input,select{flex:1;min-width:min(225px,100%)}button,summary{cursor:pointer}section{display:grid;grid-template-columns:32% 1fr;gap:20px}aside{max-height:75vh;overflow:auto}aside button{width:100%;text-align:left;margin-bottom:6px}button.active{background:#cde9d6;border-color:#18785b}article,details{background:white;border-radius:12px;padding:18px;overflow-wrap:anywhere}details{margin:10px 0;background:#f4f7f5}p{white-space:pre-line;margin:6px 0 15px}#person{border-left:5px solid #cf9327;margin:16px 0}a{color:#126956}#load{display:block;padding-top:10px}header input{color:#143732}textarea{width:100%;height:310px;padding:12px;font:inherit} @media(max-width:750px){section{display:block}aside{max-height:220px;margin-bottom:12px}}
+</style>
+<header><small>24P　 /　 RESEARCH DESK　 •　 BRANCH QC</small><h1>Find the customer’s decision</h1>
+<div id="counts">Open your bank.json file to explore the V2 records. The file stays in this browser.</div>
+<label id="load">Local file　<input type="file" accept=".json" id="file"></label></header>
+<main hidden><nav><select aria-label="Channel" id="channel"><option>OAS</option><option>PGS</option></select>
+<select aria-label="Audience" id="icp"></select><select id="status" aria-label="Evidence"></select>
+<input type="search" id="query" placeholder="Search pain, offer, KPI…"></nav>
+<article id="person" hidden></article><p id="total"></p><section><aside></aside><article id="card"></article></section></main>
+<script>
+/*BRIEF*/
+let data=/*DATA*/null
+const $=s=>document.querySelector(s), ch=$('#channel'), icp=$('#icp'), statusBox=$('#status'), q=$('#query')
+function add(parent,tag,value){
+ const el=document.createElement(tag);el.textContent=value;parent.append(el);return el
+}
+function line(el,label,value){
+ if(!value)return
+ add(el,'b',label);add(el,'p',value)
+}
+function group(el,label){
+ const d=add(el,'details','');add(d,'summary',label);return d
+}
+function start(){
+ $('main').hidden=false
+ $('#counts').textContent=data.cards.filter(c=>!c.master).length+' pain records　 ·　 '+data.cards.filter(c=>c.master).length+' master headlines　 ·　 '+data.profiles.length+' priority audiences　 /　 Read only'
+ switchChannel()
+}
+function category(c){return c.master?'Master headline':(c.status||'Unclassified').split(/[:—]/)[0].trim()}
+function switchChannel(){
+ icp.replaceChildren(new Option('All V2 audiences',''))
+ statusBox.replaceChildren(new Option('All source labels',''))
+ for(const p of data.profiles.filter(p=>p.ch===ch.value))icp.add(new Option(p.name+' ('+p.ids.length+')',p.name))
+ for(const s of new Set(data.cards.filter(c=>c.ch===ch.value).map(category)))statusBox.add(new Option(s,s))
+ q.value='';render()
+}
+function render(){
+ const p=data.profiles.find(p=>p.name===icp.value && p.ch===ch.value)
+ const person=$('#person');person.replaceChildren();person.hidden=!p
+ if(p){
+ add(person,'small','PRIORITY AUDIENCE　 /　 '+p.ids.length+' suggested links · fit needs review')
+ add(person,'h2',p.name);line(person,'What they want and why',p.want+' '+p.why)
+ line(person,'Customer account · '+p.account.fit,p.account.quote)
+ const d=group(person,'Check evidence, stability and the next test')
+ line(d,p.account.role,p.account.limit)
+ if(/^https:\/\//.test(p.account.url)){const a=add(d,'a','Open account ↗');a.href=p.account.url;a.target='_blank';a.rel='noreferrer'}
+ for(const k of ['stable','trigger','venue','gap','action','stop','measure'])line(d,k,p[k])
+ line(d,'What to ask',p.account.probe)
+ }
+ const list=data.cards.filter(c=>c.ch===ch.value && (!p||p.ids.includes(c.id)) && (!statusBox.value||category(c)===statusBox.value) && Object.values(c).join(' ').toLowerCase().includes(q.value.trim().toLowerCase()))
+ $('#total').textContent=list.length+' records · Source labels are inherited. Reconstructed scenarios are hypotheses.'
+ const menu=$('aside'),el=$('#card');menu.replaceChildren();el.replaceChildren()
+ if(!list.length)add(el,'h2',p&&!p.ids.length?'No matching V2 problem yet. Start with the customer account.':'No records match these filters.')
+ for(const c of list){
+ const btn=add(menu,'button','');add(btn,'small',c.id+' · '+category(c));add(btn,'div',c.title)
+ btn.onclick=()=>{
+ menu.querySelector('.active')?.classList.remove('active');btn.className='active';el.replaceChildren()
+ add(el,'small',c.id+'　 /　 '+(c.master?'MASTER HEADLINE':'ORIGINAL V2 RECORD'));add(el,'h2',c.title)
+ line(el,'Original audience',c.who);line(el,'Decision and barrier',c.analysis)
+ line(el,'Lesson',c.method);line(el,'Offer direction · confirm before use',c.offer);line(el,'Measure',c.measure)
+ line(el,'Evidence status in Airtable',c.status)
+ const d=group(el,'Sources and original context');line(d,'Sources',c.sources||'Missing');line(d,'Original context',c.context);line(d,'Airtable ID',c.record)
+ const h=group(el,'Headline variations and episode references');line(h,'Variations',c.variants);line(h,'References',c.linked)
+ if(c.sample)line(el,"New sample · QC only · illustrative scenario",c.sample)
+ const area=add(group(el,'Select the research brief for Script Desk'),'textarea',brief(c,p));area.readOnly=true;area.onclick=()=>area.select()
+ }
+ }
+ menu.firstChild?.click()
+}
+ch.onchange=switchChannel;icp.onchange=()=>{q.value='';statusBox.value='';render()};statusBox.onchange=render;q.oninput=render
+$('#file').onchange=async e=>{
+ try{const next=JSON.parse(await e.target.files[0].text());if(!Array.isArray(next.cards)||!Array.isArray(next.profiles))throw Error();data=next;start()}
+ catch{alert('Select a Research Desk bank.json file.')}
+}
+if(data)start()
+</script></html>
