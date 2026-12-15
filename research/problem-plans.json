@@ -1,0 +1,180 @@
+{
+  "OAS-109": {
+    "decision": "Should a sofa showroom change its mobile page, its delivery quote, or neither when shoppers cannot predict the final charge and where the sofa will be left?",
+    "discovery": "A free delivery radius and a paid climb can both be true. Make the checkout answer two questions together. What will I pay, and where will the crew stop?",
+    "audience": "Showroom owner considering a redesign. E001/E005 show shoppers using checkout to answer fulfilment questions. Icon offers a pre-order lift check. These are observed frictions and a merchant response, not local abandonment rates.",
+    "paths": [
+      [
+        "E001 → Does a posted fee settle the whole question?",
+        "India sofa delivery free stairs lift extra per floor charge furniture India stairs policy floor lift website delivery",
+        "Icon Furniture · Ahmedabad",
+        "https://icon-furnitures.com/sofas-in-ahmedabad",
+        [
+          "free to the ground floor",
+          "Carrying a sofa up by stairs costs ₹300 per floor",
+          "refitting",
+          "we quote any extra first"
+        ],
+        "Icon lists a stair charge and separately prices access work. Within its stated free area, three charged floors imply ₹900 for carrying alone. Refitting remains unknown. This is one shop’s rule, with no evidence of a conversion gain."
+      ],
+      [
+        "Contrast Icon with a handover limit",
+        "IKEA India delivery terms no elevator",
+        "IKEA India · handover",
+        "E003",
+        [
+          "building security/reception"
+        ],
+        "E003 allows a reception handover. Applying Icon’s arithmetic here would promise a service the policy does not establish."
+      ],
+      [
+        "Would a more attractive promise always help?",
+        "experiment delivery promise speed slower sales returns e commerce field experiment overpromise orders retailers evidence",
+        "Collage.com study · published abstract",
+        "https://ideas.repec.org/a/inm/ormsom/v26y2024i1p233-251.html",
+        [
+          "keeping the physical delivery speed unchanged",
+          "faster promise increases sales and profits",
+          "increases product returns and reduces customer retention"
+        ],
+        "US photo goods, difference-in-differences. Faster stated delivery with fulfilment held fixed increased sales but also returns. This motivates tracking kept orders, without estimating an Indian sofa effect."
+      ]
+    ],
+    "test": [
+      "Get written dispatch answers for the same postcode, sofa and floor with usable lift, stairs only and unknown access. Ask shoppers to predict charge and handover before cart. Score an explicit quote-required answer as correct where dispatch cannot yet price it.",
+      "If dispatch and site disagree, correct the rule first. If both agree but shoppers miss it, compare identical wording in two positions. If shoppers understand and still decline, ask whether the service itself fails their need. Do not pay for a redesign on that signal.",
+      "Illustrative stress test. A fifth-floor customer expects free room delivery. A reception-only result fails even when the fee is correct. Keep unknown charges visibly pending. Count accurate pairs per attempt and paid orders still kept after the same cancellation window."
+    ]
+  },
+  "OAS-801": {
+    "decision": "Should an Amazon.in seller pay for a new size image, fix an inventory mismatch or leave the listing alone when shoppers report wrong sizes?",
+    "discovery": "Start with the returned item. A correct size printed beside the wrong warehouse code can make a photography problem look convincing.",
+    "audience": "A seller paying for returns and deciding whether to buy photography. Two separate seller posts document competing accounts. They establish a diagnostic question, not prevalence or a verified India transaction.",
+    "paths": [
+      [
+        "Does a wrong-size reason prove poor scale communication?",
+        "site:sellercentral.amazon.in seller returns size mismatch dimensions product customers size image issue wrong size",
+        "Seller dispatch account",
+        "https://sellercentral.amazon.in/seller-forums/discussions/t/a1ebe4db-5a00-469c-922f-549925149dae",
+        [
+          "we dispatch exactly the same size that they selected"
+        ],
+        "One seller says the dispatched size matched the selection despite complaints. That assertion cannot prove what arrived."
+      ],
+      [
+        "What can go wrong even if the title is right?",
+        "Incorrect Labels · check inventory variation and investigation in the seller thread",
+        "Seller inventory account",
+        "https://sellercentral.amazon.in/seller-forums/discussions/t/01d48d46-1cad-459d-b2e2-57e751fcb044",
+        [
+          "wrong SKU & ASIN",
+          "printed with the incorrect FNSKU",
+          "temporarily close the affected listings"
+        ],
+        "Another seller reports mismatched fulfilment labels and temporarily closing listings. No independent warehouse audit, final outcome or marketplace confirmation."
+      ],
+      [
+        "If fulfilment checks out, when is a reference useful?",
+        "product size scale visual reference image product dimensions estimation consumers experiment scale accuracy ecommerce research",
+        "Dang et al. · review photos",
+        "https://onlinelibrary.wiley.com/doi/full/10.1002/cb.2281",
+        [
+          "size referents are more helpful when consumers have limited experience with the product and the size referent is familiar"
+        ],
+        "The reported endpoint was review helpfulness. A familiar object is worth testing for novices. It does not establish dimensional accuracy or sales.",
+        "manual"
+      ]
+    ],
+    "test": [
+      "For each size complaint compare the ordered variant, listing dimensions, warehouse label and measured item. Separate verified mismatches, correct item with misunderstood fit, and unknowns. A missing return photo stays unknown. Calculate confirmed mismatch count per inspected return and show missing records separately.",
+      "If identifiers conflict, trace affected inventory and ask fulfilment support to verify it before buying creative. If the correct item arrived, run the paired opening test below. Correct reading but poor scale judgment warrants a familiar object. A wrong edge warrants a dimension arrow. Never change both in the same trial.",
+      "Illustrative falsifier. An image that gets more yes answers on both wide and narrow openings has increased false fits. Reject it. Test with new shoppers and check the live variant actually displays the new image. Evaluate retained contribution per visitor only if experiment reporting supports it."
+    ]
+  },
+  "PGS-101": {
+    "decision": "For an applicant in India considering Oxford’s MSc Advanced Computer Science for October 2027, which course, reference and funding steps could still block a viable application even after submission?",
+    "discovery": "A course receipt, readiness for assessment and an award are three different events. A student can have a receipt and still need a referee or a funding form.",
+    "audience": "An applicant deciding whether a funding-dependent plan remains viable. One course-specific forum question shows confusion about an email. Nationality and eligibility are unknown. Use official rules for the decision.",
+    "paths": [
+      [
+        "What signal did an applicant struggle to interpret?",
+        "site:thestudentroom.co.uk Oxford advanced computer science scholarship email funding Oxford deadline references worried graduate",
+        "2025 ACS discussion",
+        "https://www.thestudentroom.co.uk/showthread.php?page=6&t=7556926",
+        [
+          "part of an automatic mailing list",
+          "Graduate Admissions & Recruitment newsletter"
+        ],
+        "One question, repeated in replies. A poster described a newsletter. It cannot establish award status.",
+        "manual"
+      ],
+      [
+        "What if the course form has been submitted?",
+        "site:ox.ac.uk graduate application referee deadline two references scholarships Oxford missed deadline",
+        "Course requirements · referees",
+        "E001",
+        [
+          "must register three referees",
+          "two of the three references are submitted by the course deadline",
+          "otherwise complete"
+        ],
+        "Oxford may begin assessment with two timely references if otherwise complete. Register three and track the third as it may still be required.",
+        "manual"
+      ],
+      [
+        "Where can the applicant check?",
+        "site:ox.ac.uk graduate change scholarship selection after submission application form tick box self service Oxford scholarship missed deadline",
+        "Oxford Self-Service",
+        "https://www.ox.ac.uk/admissions/graduate/after-you-apply/applicant-self-service-guide/access-and-application-status",
+        [
+          "not processed yet, incomplete, or ready for assessment",
+          "status of your references"
+        ],
+        "Check the portal and reference statuses separately. Pending processing alone cannot establish a missing document.",
+        "manual"
+      ],
+      [
+        "What if one referee declines?",
+        "Tracking your referees · unable to provide reference",
+        "Oxford referee guidance",
+        "https://www.ox.ac.uk/admissions/graduate/application-guide/references/tracking-your-referees",
+        [
+          "approach another suitable referee as quickly as possible",
+          "adding another referee after you have submitted your application"
+        ],
+        "Arrange a suitable replacement promptly via the applicable registration route. No extension assumed.",
+        "manual"
+      ],
+      [
+        "Could a timely course application still need a form?",
+        "Optiver eligibility lists and assessment conditions versus Clarendon",
+        "Oxford Optiver requirements",
+        "E003",
+        [
+          "India",
+          "MSc Advanced Computer Science",
+          "receive an offer from an eligible course"
+        ],
+        "Lists include India and this MSc. Residence and applicant rules still apply. Assessment also requires an eligible course offer and completion of the additional form. E002 is a different route.",
+        "manual"
+      ],
+      [
+        "Can an admissions email settle funding?",
+        "Oxford decision timeline · funding and scholarships",
+        "Oxford decision timeline",
+        "https://www.ox.ac.uk/admissions/graduate/after-you-apply/decision-timeline",
+        [
+          "or separately at any time afterwards",
+          "only notifies successful scholarship applicants"
+        ],
+        "An admission offer alone does not establish funding. Count only confirmed usable amounts by each payment date.",
+        "manual"
+      ]
+    ],
+    "test": [
+      "Before spending on applications, record the course cutoff, referee commitments and each award’s extra steps. Verify a feasible fallback if funding does not arrive. For each row record the next owner, due time and receipt. Unknown status stays open.",
+      "Worked example. Three registered, one received, form submitted. Chase the second reference before the course cutoff. With two received and the rest complete, check readiness and keep the third available. Clarendon has no separate form. An eligible Optiver applicant must still check the box and complete the requested form.",
+      "If the portal says pending processing, confirm missing items before resubmitting anything. If the checkbox is uncertain, seek written guidance before the cutoff. Never assume a post-deadline correction. Track unresolved requirements separately from confirmed funding and the first cash gap."
+    ]
+  }
+}

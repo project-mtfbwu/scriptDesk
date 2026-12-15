@@ -1,0 +1,1775 @@
+[
+  {
+    "episode": "OAS-109",
+    "checked": "2026-12-15T02:37:12.116Z",
+    "previous": 2.65,
+    "checks": [
+      {
+        "id": "E001",
+        "url": "https://baymard.com/research-articles/furniture-and-home-decor-ux-research",
+        "offsets": [
+          23367
+        ],
+        "digest": "1a344621b4cfdaa2c74b3aa73c2d0fbf8d864466256053a9f717a5653f8be832"
+      },
+      {
+        "id": "E002",
+        "url": "https://www.ikea.com/in/en/customer-service/terms-conditions/ikea-india-delivery-service-terms-and-conditions-pubc7928a40/",
+        "offsets": [
+          741
+        ],
+        "digest": "02dd2b000ee17b20332c6b621fc004457fd7948e896e44de4cc4214438372e69"
+      },
+      {
+        "id": "E003",
+        "url": "https://www.ikea.com/in/en/customer-service/terms-conditions/ikea-india-delivery-service-terms-and-conditions-pubc7928a40/",
+        "offsets": [
+          861
+        ],
+        "digest": "02dd2b000ee17b20332c6b621fc004457fd7948e896e44de4cc4214438372e69"
+      },
+      {
+        "id": "E004",
+        "url": "https://convertica.org/ecommerce-case-study-12-7-increase-in-revenue/",
+        "offsets": [
+          1253
+        ],
+        "digest": "da1d6e737ab9034147ca34a85bcc9dfbbe91be0030ae69501bbe3dd28e09cca9"
+      },
+      {
+        "id": "E005",
+        "url": "https://baymard.com/research-articles/furniture-and-home-decor-ux-research",
+        "offsets": [
+          22795
+        ],
+        "digest": "1a344621b4cfdaa2c74b3aa73c2d0fbf8d864466256053a9f717a5653f8be832"
+      },
+      {
+        "id": "Icon Furniture · Ahmedabad",
+        "url": "https://icon-furnitures.com/sofas-in-ahmedabad",
+        "offsets": [
+          5778,
+          5889,
+          5963,
+          6174
+        ],
+        "digest": "c5b7f0ef3368f80e02a4e81b67ed4f8403b079fcfbccdf7411eb503f4d24ffab"
+      },
+      {
+        "id": "IKEA India · handover",
+        "url": "https://www.ikea.com/in/en/customer-service/terms-conditions/ikea-india-delivery-service-terms-and-conditions-pubc7928a40/",
+        "offsets": [
+          989
+        ],
+        "digest": "02dd2b000ee17b20332c6b621fc004457fd7948e896e44de4cc4214438372e69"
+      },
+      {
+        "id": "Collage.com study · published abstract",
+        "url": "https://ideas.repec.org/a/inm/ormsom/v26y2024i1p233-251.html",
+        "offsets": [
+          2186,
+          2309,
+          2365
+        ],
+        "digest": "dab8bbd3d5f75a005d68c27e53b4e2315ce6aff59f3aa76702fd3c5379802a34"
+      }
+    ],
+    "additionalCheck": {
+      "url": "https://icon-furnitures.com/sofas-in-ahmedabad",
+      "offsets": [
+        6115,
+        6177
+      ],
+      "digest": "c5b7f0ef3368f80e02a4e81b67ed4f8403b079fcfbccdf7411eb503f4d24ffab"
+    },
+    "problem": {
+      "decision": "Should a sofa showroom change its mobile page, its delivery quote, or neither when shoppers cannot predict the final charge and where the sofa will be left?",
+      "discovery": "A free delivery radius and a paid climb can both be true. Make the checkout answer two questions together. What will I pay, and where will the crew stop?",
+      "audience": "Showroom owner considering a redesign. E001/E005 show shoppers using checkout to answer fulfilment questions. Icon offers a pre-order lift check. These are observed frictions and a merchant response, not local abandonment rates.",
+      "test": [
+        "Get written dispatch answers for the same postcode, sofa and floor with usable lift, stairs only and unknown access. Ask shoppers to predict charge and handover before cart. Score an explicit quote-required answer as correct where dispatch cannot yet price it.",
+        "If dispatch and site disagree, correct the rule first. If both agree but shoppers miss it, compare identical wording in two positions. If shoppers understand and still decline, ask whether the service itself fails their need. Do not pay for a redesign on that signal.",
+        "Illustrative stress test. A fifth-floor customer expects free room delivery. A reception-only result fails even when the fee is correct. Keep unknown charges visibly pending. Count accurate pairs per attempt and paid orders still kept after the same cancellation window."
+      ],
+      "evidence": [
+        {
+          "branch": "E001 → Does a posted fee settle the whole question?",
+          "trace": "India sofa delivery free stairs lift extra per floor charge furniture India stairs policy floor lift website delivery",
+          "label": "Icon Furniture · Ahmedabad",
+          "url": "https://icon-furnitures.com/sofas-in-ahmedabad",
+          "anchors": [
+            "free to the ground floor",
+            "Carrying a sofa up by stairs costs ₹300 per floor",
+            "refitting",
+            "we quote any extra first"
+          ],
+          "finding": "Icon lists a stair charge and separately prices access work. Within its stated free area, three charged floors imply ₹900 for carrying alone. Refitting remains unknown. This is one shop’s rule, with no evidence of a conversion gain.",
+          "mode": "reader"
+        },
+        {
+          "branch": "Contrast Icon with a handover limit",
+          "trace": "IKEA India delivery terms no elevator",
+          "label": "IKEA India · handover",
+          "url": "https://www.ikea.com/in/en/customer-service/terms-conditions/ikea-india-delivery-service-terms-and-conditions-pubc7928a40/",
+          "anchors": [
+            "building security/reception"
+          ],
+          "finding": "E003 allows a reception handover. Applying Icon’s arithmetic here would promise a service the policy does not establish.",
+          "mode": "reader"
+        },
+        {
+          "branch": "Would a more attractive promise always help?",
+          "trace": "experiment delivery promise speed slower sales returns e commerce field experiment overpromise orders retailers evidence",
+          "label": "Collage.com study · published abstract",
+          "url": "https://ideas.repec.org/a/inm/ormsom/v26y2024i1p233-251.html",
+          "anchors": [
+            "keeping the physical delivery speed unchanged",
+            "faster promise increases sales and profits",
+            "increases product returns and reduces customer retention"
+          ],
+          "finding": "US photo goods, difference-in-differences. Faster stated delivery with fulfilment held fixed increased sales but also returns. This motivates tracking kept orders, without estimating an Indian sofa effect.",
+          "mode": "reader"
+        }
+      ],
+      "method": "Manual searches and within-source follow-ups, 15 December 2026. Reader matches locate text only. Manual sources checked in web viewer. Tests and examples are proposals, no private records supplied."
+    },
+    "metric": {
+      "name": "Completed-order rate",
+      "numerator": "Eligible mobile visitors with a completed order",
+      "denominator": "Unique eligible mobile visitors assigned to that version",
+      "source": "Experiment assignment log joined to completed orders by visitor ID. Confirm the order window before launch.",
+      "baseline": "Current location versus identical copy above price. Use the same attribution window and one assignment per visitor.",
+      "diagnostic": "Attempts with both the total and handover point correct divided by all attempts. Record cart lookups separately.",
+      "guardrail": "Cancellation rate per order and contribution per assigned visitor after delivery, refunds and rollout cost.",
+      "rule": "Keep the original if the fixed-horizon result is inconclusive or incremental contribution is nonpositive. If dispatch disagrees with the displayed promise, fix accuracy first."
+    },
+    "passages": [
+      {
+        "id": "E001",
+        "claim": "A participant used the cart to check pickup availability.",
+        "url": "https://baymard.com/research-articles/furniture-and-home-decor-ux-research",
+        "quote": "She added the item to her cart to check if pick-up was available",
+        "limit": "One CB2 usability observation. No prevalence or sales estimate.",
+        "provenance": "reader"
+      },
+      {
+        "id": "E002",
+        "claim": "IKEA India requires the customer to arrange lift approvals.",
+        "url": "https://www.ikea.com/in/en/customer-service/terms-conditions/ikea-india-delivery-service-terms-and-conditions-pubc7928a40/",
+        "quote": "In the case of an elevator, the customer has to ensure prior necessary approvals",
+        "limit": "Confirm your own carrier’s rules.",
+        "provenance": "reader"
+      },
+      {
+        "id": "E003",
+        "claim": "IKEA India limits upstairs delivery without an elevator.",
+        "url": "https://www.ikea.com/in/en/customer-service/terms-conditions/ikea-india-delivery-service-terms-and-conditions-pubc7928a40/",
+        "quote": "In case of no elevator, our transport provider can deliver the articles till the 4th floor only",
+        "limit": "Security or reception handover is another possible outcome.",
+        "provenance": "reader"
+      },
+      {
+        "id": "E004",
+        "claim": "The agency reported an inconclusive mobile result.",
+        "url": "https://convertica.org/ecommerce-case-study-12-7-increase-in-revenue/",
+        "quote": "Confidence 96% on desktop; mobile not significant",
+        "limit": "Multiple FAQs changed together. This cannot isolate placement.",
+        "provenance": "reader"
+      },
+      {
+        "id": "E005",
+        "claim": "A furniture shopper had to progress through checkout to find fulfillment options.",
+        "url": "https://baymard.com/research-articles/furniture-and-home-decor-ux-research",
+        "quote": "ultimately had to add the table to her cart and progress through checkout to see the available fulfillment options",
+        "limit": "An observed lookup does not establish a sales effect.",
+        "provenance": "reader"
+      }
+    ],
+    "reviews": {
+      "original": {
+        "episode": "OAS-109",
+        "revision": "01b134d157bffcf68d14b8289aa4ad79ea1f6494f37b7b178ea7bb4b9405bf27",
+        "decisionHash": "a193acc52036ff12c011f6af24c6132976e4b5610b1e889a8021e0bad6ad8dd1",
+        "score": 2.425,
+        "criticalFlags": [
+          "The statement that Icon Furniture offers a pre-order lift check is not supported by the supplied anchors. ",
+          "Icon Furniture's 'free to the ground floor' and ₹300-per-floor stair charge are presented as a stated policy supporting the decision framing; the page was a single reader-matched excerpt.",
+          "The Flex Commerce 22% add-to-cart gain is cited as relevant evidence, though it names no furniture retailer and does not isolate price-versus-delivery placement.",
+          "The Collage.com returns finding is extended to a warning about Indian sofa delivery without any evidence on that market."
+        ],
+        "full": false,
+        "approved": false,
+        "reviewers": [
+          {
+            "scores": [
+              [
+                4,
+                "The quoted passages support the stated frictions, and the answer separates observations from sales effects; the retailer case itself is not verified."
+              ],
+              [
+                3,
+                "Searches use several tactics and follow-up leads, but no exact case was found and manual-search coverage is incomplete."
+              ],
+              [
+                3,
+                "Retailer terms and usability research fit the problem; agency reports and a study from another product category offer limited direct evidence."
+              ],
+              [
+                1,
+                "A showroom owner is only hypothesized; the supplied evidence does not show a decision maker seeking this change."
+              ],
+              [
+                3,
+                "The traces show follow-up questions and source contrasts, though the investigation does not uncover a matching test."
+              ],
+              [
+                4,
+                "Separating quote accuracy from quote visibility, and fee from handover point, gives a useful diagnostic."
+              ],
+              [
+                4,
+                "The answer notes the combined-change and cross-category limits, and uses the returns finding to temper a faster-promise claim."
+              ],
+              [
+                4,
+                "The staged test, outcome definition, and guardrails are concrete; the proposed intervention remains unvalidated for sofas."
+              ],
+              [
+                2,
+                "The reported cost is low, but manual search effort is unmetered and the documented search yielded no exact case."
+              ]
+            ],
+            "critical": [
+              "The statement that Icon Furniture offers a pre-order lift check is not supported by the supplied anchors. "
+            ],
+            "exact": false,
+            "next": "Seek a named furniture retailer’s mobile-only experiment records: identical delivery wording and offer, placement as the sole change, assignment method, and completed orders by arm.",
+            "total": 3.15
+          },
+          {
+            "scores": [
+              [
+                1,
+                "No named furniture retailer with a mobile-only test moving delivery info above price and reporting order completion; closest matches are a CB2 observation and unnamed agency case."
+              ],
+              [
+                2,
+                "Searches were several and tactically varied, but exactly one related lead surfaced per tactic and the core case was never found; no discovery of the target."
+              ],
+              [
+                2,
+                "Baymard and Convertica are credible but the Convertica result is inconclusive and multi-change; Icon, IKEA India and Flex are retailer or agency self-reports with no isolated test."
+              ],
+              [
+                1,
+                "No target audience decision-maker evidence beyond a hypothesized showroom owner; desire is inferred from a single usability observation."
+              ],
+              [
+                2,
+                "Searches were reformulated and pursued leads (Icon, Flex, Fabric, Collage), but follow-ups did not converge on a matching case or confirmed exact result."
+              ],
+              [
+                2,
+                "The sample-size arithmetic and measurement plan are useful, but the case-specific insight rests on proposals rather than documented outcomes."
+              ],
+              [
+                2,
+                "Limitations are noted for most sources (inconclusive mobile result, combined changes, no arm counts) but counter-evidence to the proposed mechanism is thin."
+              ],
+              [
+                2,
+                "Provides a usable diagnostic sequence and stop rules, yet the recommended test rests on untested hypotheses and an unverified decision framing."
+              ],
+              [
+                2,
+                "Discovery cost of $0.047 and 46s is low, but yield is zero exact matches and efficiency excludes editing and evaluation so the score is partial."
+              ]
+            ],
+            "critical": [
+              "Icon Furniture's 'free to the ground floor' and ₹300-per-floor stair charge are presented as a stated policy supporting the decision framing; the page was a single reader-matched excerpt.",
+              "The Flex Commerce 22% add-to-cart gain is cited as relevant evidence, though it names no furniture retailer and does not isolate price-versus-delivery placement.",
+              "The Collage.com returns finding is extended to a warning about Indian sofa delivery without any evidence on that market."
+            ],
+            "exact": false,
+            "next": "A named furniture retailer's mobile-only experiment with identical delivery wording moved above price, reporting visitor and completed-order counts per arm, assignment method and dates.",
+            "total": 1.7
+          }
+        ],
+        "inputHash": "85c8afce4603ef3ef8ec34b34f97392c6089a18a0cee233583db1a5a90b55ef6",
+        "usage": [
+          [
+            "openai",
+            "gpt-6-luna",
+            2644,
+            1337
+          ],
+          [
+            "anthropic",
+            "claude-haiku-5.5",
+            4538,
+            737
+          ]
+        ],
+        "meters": [
+          [
+            "2026-12-15T02:37:21.282Z",
+            "openai/gpt-6-luna",
+            2644,
+            1337,
+            0.0009989250000000001,
+            200
+          ],
+          [
+            "2026-12-15T02:37:21.322Z",
+            "anthropic/claude-haiku-5.5",
+            4538,
+            737,
+            0.0008223,
+            200
+          ]
+        ]
+      },
+      "decision": {
+        "episode": "OAS-109",
+        "revision": "01b134d157bffcf68d14b8289aa4ad79ea1f6494f37b7b178ea7bb4b9405bf27",
+        "decisionHash": "a193acc52036ff12c011f6af24c6132976e4b5610b1e889a8021e0bad6ad8dd1",
+        "score": 2.825,
+        "criticalFlags": [
+          "Claim that 400 eligible daily visitors make 70 days feasible is an assumed input, not supported by the supplied evidence.",
+          "Icon's per-floor arithmetic implying ₹900 for three floors is an inference from one shop's terms, presented as a comparison point.",
+          "Implied conclusion that shoppers' handover confusion is a current friction rests on E001 and E005, which show lookups, not abandonment."
+        ],
+        "full": false,
+        "approved": false,
+        "reviewers": [
+          {
+            "scores": [
+              [
+                4,
+                "Claims are paired with quoted evidence and explicit limits; no outcome is presented as proven."
+              ],
+              [
+                4,
+                "Searches switch sources and challenge the hypothesis, though they yield no exact case."
+              ],
+              [
+                3,
+                "Evidence is relevant but spans a single usability observation, retailer policies, and non-sofa studies."
+              ],
+              [
+                1,
+                "The showroom owner is hypothetical; no visible evidence shows a decision maker’s desire."
+              ],
+              [
+                4,
+                "Search traces show source-switching, challenge searches, and follow-up branches."
+              ],
+              [
+                4,
+                "Separating quote accuracy, visibility, and service fit gives the test a useful diagnostic structure."
+              ],
+              [
+                3,
+                "The response considers service mismatch and returns, but contrary evidence is sparse and indirect."
+              ],
+              [
+                4,
+                "The conditional test, outcome metric, guardrails, and stop rules could change a real redesign decision."
+              ],
+              [
+                2,
+                "Cost is reported, but manual-search costs are unmetered and the stated yield is limited."
+              ]
+            ],
+            "critical": [],
+            "exact": false,
+            "next": "Seek a mobile-only furniture retailer experiment isolating delivery-information placement, with assignment method and completed-order counts by arm.",
+            "total": 3.4
+          },
+          {
+            "scores": [
+              [
+                2,
+                "Core claims rest on a few secondary excerpts; measurement plan is sound but no verified case or direct evidence of the mobile decision."
+              ],
+              [
+                2,
+                "Searches were mostly primary and challenge queries; discovery found related but non-matching cases, with limited depth into the target category."
+              ],
+              [
+                2,
+                "Baymard and Icon/IKEA policies are relevant and credible but do not show a conversion effect; Convertica and Fabric are confounded."
+              ],
+              [
+                2,
+                "Visible desire and a showroom operator decision-maker are inferred from the brief, not from direct evidence of shopper demand."
+              ],
+              [
+                3,
+                "Search traces show a primary, switch, challenge, and exclusion sequence, with refinements after each step."
+              ],
+              [
+                2,
+                "The proposed diagnostic (correct total and handover pair, kept orders) is useful, but mostly restates the brief's design."
+              ],
+              [
+                3,
+                "Counterevidence is explicit: Flex lesson on cart adds versus conversion, Collage returns, and the stop rule if shoppers already understand."
+              ],
+              [
+                3,
+                "The actions are concrete and conditional (fix dispatch rule first, randomize wording, stop if clear), though sample-size assumptions need recalculation."
+              ],
+              [
+                3,
+                "Cost of about $0.05 for discovery, but efficiency is partial and editing or evaluation costs are excluded per the rules."
+              ]
+            ],
+            "critical": [
+              "Claim that 400 eligible daily visitors make 70 days feasible is an assumed input, not supported by the supplied evidence.",
+              "Icon's per-floor arithmetic implying ₹900 for three floors is an inference from one shop's terms, presented as a comparison point.",
+              "Implied conclusion that shoppers' handover confusion is a current friction rests on E001 and E005, which show lookups, not abandonment."
+            ],
+            "exact": false,
+            "next": "A named furniture retailer's mobile-only A/B test with identical delivery wording moved above price, reporting visitor and completed-order counts per arm.",
+            "total": 2.25
+          }
+        ],
+        "inputHash": "35ad526edef39ee3c446802890d09ef165e600daaef0a38e332dd258b7173717",
+        "usage": [
+          [
+            "openai",
+            "gpt-6-luna",
+            2685,
+            1181
+          ],
+          [
+            "anthropic",
+            "claude-haiku-5.5",
+            4615,
+            636
+          ]
+        ],
+        "meters": [
+          [
+            "2026-12-15T02:37:21.342Z",
+            "openai/gpt-6-luna",
+            2685,
+            1181,
+            0.00092605,
+            200
+          ],
+          [
+            "2026-12-15T02:37:21.269Z",
+            "anthropic/claude-haiku-5.5",
+            4615,
+            636,
+            0.0007795,
+            200
+          ]
+        ]
+      },
+      "focused": {
+        "episode": "OAS-109",
+        "revision": "01b134d157bffcf68d14b8289aa4ad79ea1f6494f37b7b178ea7bb4b9405bf27",
+        "decisionHash": "a193acc52036ff12c011f6af24c6132976e4b5610b1e889a8021e0bad6ad8dd1",
+        "score": 3.025,
+        "criticalFlags": [
+          "Icon's ₹900 example for three charged floors is presented as a shopper expectation, but it is a hypothetical calculation from one shop's rule, not an observed price a customer pays.",
+          "The Collage.com returns finding is applied as motivation for a guardrail, but the source is a US photo-goods study with no bearing on Indian sofa delivery.",
+          "'Shoppers cannot predict the final charge' is treated as the decision premise, but only one CB2 observation and one IKEA term support it; no local abandonment or confusion evidence is supplied."
+        ],
+        "full": false,
+        "approved": false,
+        "reviewers": [
+          {
+            "scores": [
+              [
+                3,
+                "Quotes support narrow fulfillment observations, but none verifies local shopper prevalence or sales impact."
+              ],
+              [
+                3,
+                "Search traces cover policy contrast, merchant pricing, and a relevant experiment, but the evidence base is small."
+              ],
+              [
+                3,
+                "Sources are relevant and limitations are stated; the usability observations and foreign-market study transfer only indirectly."
+              ],
+              [
+                3,
+                "A showroom owner considering redesign is visible, but no stronger evidence of audience demand is supplied."
+              ],
+              [
+                3,
+                "Traces show several follow-up branches, though they are curated and do not establish exhaustive discovery."
+              ],
+              [
+                4,
+                "Pairing total charge with handover point usefully separates price uncertainty from service-fit failure."
+              ],
+              [
+                4,
+                "The response includes stopping conditions and a contrary study, while correctly limiting their generalizability."
+              ],
+              [
+                4,
+                "It proposes checking dispatch accuracy before testing page placement and tracks kept orders and contribution."
+              ],
+              [
+                3,
+                "Reported search spend is low and yielded useful findings, but manual discovery time and cost are unknown."
+              ]
+            ],
+            "critical": [],
+            "exact": false,
+            "next": "Collect local evidence linking shoppers’ predicted all-in charge and handover point to dispatch-confirmed outcomes, then determine whether mismatch or service limits actually deter completed, retained orders.",
+            "total": 3.2
+          },
+          {
+            "scores": [
+              [
+                3,
+                "Quotes locate text and the core claims trace to sources, but the workflow is manual and fulfilment-cost claims rest on one shop's rule."
+              ],
+              [
+                3,
+                "Three reader branches and a few sources; no broad coverage of Indian sofa retailers or delivery practices."
+              ],
+              [
+                3,
+                "Icon and IKEA India are primary policy pages, useful for mechanism; the CB2 and Collage sources are indirect for this market."
+              ],
+              [
+                2,
+                "Shopper-side evidence is a single usability observation; no decision maker's desire or local demand is visible beyond the merchant's own framing."
+              ],
+              [
+                3,
+                "Traces show follow-up within sources, including the contrast with IKEA and the Collage returns branch, but no independent iterative search for counterevidence."
+              ],
+              [
+                3,
+                "The contrast between posted fees and the unknown access cost, and the fulfilment-check gate, is a useful framing for the decision."
+              ],
+              [
+                2,
+                "The contrary-result rule is sensible but the arithmetic (₹900) and experiment design are proposed, not validated against any local records."
+              ],
+              [
+                3,
+                "Diagnostic, measurement, guardrail and keep/revert rules are concrete and would change a decision."
+              ],
+              [
+                3,
+                "Prior spend is small, but discovery yield is modest and extra manual cost is unrecorded."
+              ]
+            ],
+            "critical": [
+              "Icon's ₹900 example for three charged floors is presented as a shopper expectation, but it is a hypothetical calculation from one shop's rule, not an observed price a customer pays.",
+              "The Collage.com returns finding is applied as motivation for a guardrail, but the source is a US photo-goods study with no bearing on Indian sofa delivery.",
+              "'Shoppers cannot predict the final charge' is treated as the decision premise, but only one CB2 observation and one IKEA term support it; no local abandonment or confusion evidence is supplied."
+            ],
+            "exact": false,
+            "next": "Local evidence of how often Indian sofa shoppers abandon or cancel when the final delivery charge or handover point is unclear, ideally from the showroom's own assignment and cancellation logs.",
+            "total": 2.85
+          }
+        ],
+        "inputHash": "db113b831362962d3b4824a3bb1c912a558872ee59679c0c4eaf7b8be454d1dd",
+        "usage": [
+          [
+            "openai",
+            "gpt-6-luna",
+            1679,
+            1069
+          ],
+          [
+            "anthropic",
+            "claude-haiku-5.5",
+            2850,
+            675
+          ]
+        ],
+        "meters": [
+          [
+            "2026-12-15T02:38:37.629Z",
+            "openai/gpt-6-luna",
+            1679,
+            1069,
+            0.0007443,
+            200
+          ],
+          [
+            "2026-12-15T02:38:37.631Z",
+            "anthropic/claude-haiku-5.5",
+            2850,
+            675,
+            0.0006225,
+            200
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "episode": "OAS-801",
+    "checked": "2026-12-15T02:37:15.218Z",
+    "previous": 2.825,
+    "checks": [
+      {
+        "id": "E001",
+        "url": "https://baymard.com/research-articles/current-state-ecommerce-product-page-ux",
+        "offsets": [
+          6006
+        ],
+        "digest": "ee9e7b753bba2378ef1c7a9282a67913d6f97004a7c7f694deed6b5617d5e3a7"
+      },
+      {
+        "id": "E002",
+        "url": "https://www.aboutamazon.in/news/small-business/how-to-start-selling-on-amazon",
+        "offsets": [
+          2038
+        ],
+        "digest": "7b6feef7083595fb86984986dd8135b3cb549946cd65a9a93526efb85c619226"
+      },
+      {
+        "id": "E003",
+        "url": "https://sell.amazon.in/brand-registry",
+        "offsets": [
+          7650
+        ],
+        "digest": "32474dd40c0fb4ba4461e1da740cbc1160ed67a27a998dd50fe58b5ff77c1eaf"
+      },
+      {
+        "id": "Seller dispatch account",
+        "url": "https://sellercentral.amazon.in/seller-forums/discussions/t/a1ebe4db-5a00-469c-922f-549925149dae",
+        "offsets": [
+          764
+        ],
+        "digest": "0faae0702e25e82ccc3c98ca6400b3be14c644ee1d1162b624fc1184270abe1e"
+      },
+      {
+        "id": "Seller inventory account",
+        "url": "https://sellercentral.amazon.in/seller-forums/discussions/t/01d48d46-1cad-459d-b2e2-57e751fcb044",
+        "offsets": [
+          942,
+          1147,
+          1436
+        ],
+        "digest": "a9f53fc4d9eccec1b4c2e89482176fec4d90f189edf9b71d03f82b20fea18e45"
+      }
+    ],
+    "additionalCheck": {
+      "url": "https://sellercentral.amazon.in/seller-forums/discussions/t/01d48d46-1cad-459d-b2e2-57e751fcb044",
+      "offsets": [
+        1311,
+        1368
+      ],
+      "digest": "a9f53fc4d9eccec1b4c2e89482176fec4d90f189edf9b71d03f82b20fea18e45"
+    },
+    "problem": {
+      "decision": "Should an Amazon.in seller pay for a new size image, fix an inventory mismatch or leave the listing alone when shoppers report wrong sizes?",
+      "discovery": "Start with the returned item. A correct size printed beside the wrong warehouse code can make a photography problem look convincing.",
+      "audience": "A seller paying for returns and deciding whether to buy photography. Two separate seller posts document competing accounts. They establish a diagnostic question, not prevalence or a verified India transaction.",
+      "test": [
+        "For each size complaint compare the ordered variant, listing dimensions, warehouse label and measured item. Separate verified mismatches, correct item with misunderstood fit, and unknowns. A missing return photo stays unknown. Calculate confirmed mismatch count per inspected return and show missing records separately.",
+        "If identifiers conflict, trace affected inventory and ask fulfilment support to verify it before buying creative. If the correct item arrived, run the paired opening test below. Correct reading but poor scale judgment warrants a familiar object. A wrong edge warrants a dimension arrow. Never change both in the same trial.",
+        "Illustrative falsifier. An image that gets more yes answers on both wide and narrow openings has increased false fits. Reject it. Test with new shoppers and check the live variant actually displays the new image. Evaluate retained contribution per visitor only if experiment reporting supports it."
+      ],
+      "evidence": [
+        {
+          "branch": "Does a wrong-size reason prove poor scale communication?",
+          "trace": "site:sellercentral.amazon.in seller returns size mismatch dimensions product customers size image issue wrong size",
+          "label": "Seller dispatch account",
+          "url": "https://sellercentral.amazon.in/seller-forums/discussions/t/a1ebe4db-5a00-469c-922f-549925149dae",
+          "anchors": [
+            "we dispatch exactly the same size that they selected"
+          ],
+          "finding": "One seller says the dispatched size matched the selection despite complaints. That assertion cannot prove what arrived.",
+          "mode": "reader"
+        },
+        {
+          "branch": "What can go wrong even if the title is right?",
+          "trace": "Incorrect Labels · check inventory variation and investigation in the seller thread",
+          "label": "Seller inventory account",
+          "url": "https://sellercentral.amazon.in/seller-forums/discussions/t/01d48d46-1cad-459d-b2e2-57e751fcb044",
+          "anchors": [
+            "wrong SKU & ASIN",
+            "printed with the incorrect FNSKU",
+            "temporarily close the affected listings"
+          ],
+          "finding": "Another seller reports mismatched fulfilment labels and temporarily closing listings. No independent warehouse audit, final outcome or marketplace confirmation.",
+          "mode": "reader"
+        },
+        {
+          "branch": "If fulfilment checks out, when is a reference useful?",
+          "trace": "product size scale visual reference image product dimensions estimation consumers experiment scale accuracy ecommerce research",
+          "label": "Dang et al. · review photos",
+          "url": "https://onlinelibrary.wiley.com/doi/full/10.1002/cb.2281",
+          "anchors": [
+            "size referents are more helpful when consumers have limited experience with the product and the size referent is familiar"
+          ],
+          "finding": "The reported endpoint was review helpfulness. A familiar object is worth testing for novices. It does not establish dimensional accuracy or sales.",
+          "mode": "manual"
+        }
+      ],
+      "method": "Manual searches and within-source follow-ups, 15 December 2026. Reader matches locate text only. Manual sources checked in web viewer. Tests and examples are proposals, no private records supplied."
+    },
+    "metric": {
+      "name": "Units per unique visitor",
+      "numerator": "Units sold for the tested listing in each assigned version",
+      "denominator": "Unique visitors in that version as defined by the experiment report",
+      "source": "Use the eligible listing’s own experiment results. Confirm available metrics in the India account before launch. The US guide is a reference only.",
+      "baseline": "Original image versus one new supporting image. Hold price, title and stock stable through the platform’s prescribed run.",
+      "diagnostic": "Both fit judgments correct per participant. Also count incorrect yes answers on the opening that is too narrow.",
+      "guardrail": "Returns per unit after the same return window and contribution after photography and return costs.",
+      "rule": "Reject a mock if false fits increase. Without a reliable sales test report comprehension only. Keep the original if the gain fails to cover costs."
+    },
+    "passages": [
+      {
+        "id": "E001",
+        "claim": "A Burke Decor participant could not establish lamp height from pictures.",
+        "url": "https://baymard.com/research-articles/current-state-ecommerce-product-page-ux",
+        "quote": "This participant at Burke Decor was unable to determine the height of the lamp from the pictures",
+        "limit": "One usability observation outside Amazon.",
+        "provenance": "reader"
+      },
+      {
+        "id": "E002",
+        "claim": "Amazon India suggests size charts in secondary images.",
+        "url": "https://www.aboutamazon.in/news/small-business/how-to-start-selling-on-amazon",
+        "quote": "Use secondary images to showcase angles, close-ups, lifestyle shots, and size charts.",
+        "limit": "Guidance only.",
+        "provenance": "reader"
+      },
+      {
+        "id": "E003",
+        "claim": "Amazon India lists secondary images for A/B testing.",
+        "url": "https://sell.amazon.in/brand-registry",
+        "quote": "Run A/B tests on your product titles, descriptions, main or secondary images",
+        "limit": "Confirm eligibility in the seller account. No guaranteed lift.",
+        "provenance": "reader"
+      }
+    ],
+    "reviews": {
+      "original": {
+        "episode": "OAS-801",
+        "revision": "f5965a4717793e532d97a54b5c110ffe9598e9728cb13552bd4e3bcfdb436894",
+        "decisionHash": "9843021ce1a05d4b9c2ac4ad26dd1cab64d5c860c11cca8ba383540390227f02",
+        "score": 2.275,
+        "criticalFlags": [
+          "The US HelixBoost result (22/18,948 vs 26/19,005) is presented as a lesson on conversion but is a single undisclosed-brand seller report and cannot support any India conversion inference.",
+          "The Burke Decor passage is cited as evidence of scale confusion, but it is a single usability observation outside Amazon and is not tied to the Amazon.in listing question.",
+          "The 13,809 per-arm and 70-day figures are binary-model calculations for an illustrative 2% baseline and are not applicable to units-per-visitor metrics."
+        ],
+        "full": false,
+        "approved": false,
+        "reviewers": [
+          {
+            "scores": [
+              [
+                3,
+                "Key claims have quoted anchors and explicit limits; the sample-size example is reproducible, but source verification is not independently available."
+              ],
+              [
+                3,
+                "Searches switch sources and challenge the hypothesis, but no matching case was found."
+              ],
+              [
+                2,
+                "Amazon guidance fits the intervention; seller posts and review-helpfulness research do not establish its sales effect."
+              ],
+              [
+                2,
+                "Seller complaints show a relevant problem, but not clearly a photography-buying decision or desire for this solution."
+              ],
+              [
+                3,
+                "The trace shows follow-up searches and source switching, though the curated excerpts limit what can be inferred about recursion."
+              ],
+              [
+                4,
+                "Separating inventory mismatch from scale confusion gives a useful diagnostic before commissioning images."
+              ],
+              [
+                3,
+                "It includes alternative causes, caveats, and a falsifier, but no direct contrary test of the image intervention."
+              ],
+              [
+                4,
+                "The staged fit test, sales guardrails, and stop rules make the proposal practical, with platform eligibility still to confirm."
+              ],
+              [
+                2,
+                "Reported cost is low, but manual work is unmetered and the exact-case yield is zero."
+              ]
+            ],
+            "critical": [],
+            "exact": false,
+            "next": "Seek a seller-approved Amazon.in experiment export for a named ASIN, isolating one secondary size image and reporting visitors, sales, and returns.",
+            "total": 2.85
+          },
+          {
+            "scores": [
+              [
+                1,
+                "Core claims rest on guidance pages and a US case; no Amazon.in case matching the primary question was found."
+              ],
+              [
+                2,
+                "Searches tried several angles but found no named Amazon.in single-image size test; related sources are off-target."
+              ],
+              [
+                2,
+                "Amazon guidance and a seller forum are usable; the Burke Decor usability note and US case are weak or off-market."
+              ],
+              [
+                1,
+                "Visible evidence of a seller decision maker and desire is thin; the audience is a hypothesis from exactly one seller framing."
+              ],
+              [
+                2,
+                "Some follow-up queries and exclusion searches exist, but no traced branch confirms an exact match and recursion is shallow."
+              ],
+              [
+                2,
+                "The paired-opening test and mismatch-first diagnostic are useful, but the framework is untested against real sales."
+              ],
+              [
+                2,
+                "Seller forum posts give a conflicting account, and the proposal names counterevidence but does not weigh it against data."
+              ],
+              [
+                2,
+                "The plan gives concrete steps and a stop rule, but the decision logic depends on unverified platform metrics."
+              ],
+              [
+                2,
+                "About $0.05 in metered search, but efficiency is partial and yield is zero exact matches."
+              ]
+            ],
+            "critical": [
+              "The US HelixBoost result (22/18,948 vs 26/19,005) is presented as a lesson on conversion but is a single undisclosed-brand seller report and cannot support any India conversion inference.",
+              "The Burke Decor passage is cited as evidence of scale confusion, but it is a single usability observation outside Amazon and is not tied to the Amazon.in listing question.",
+              "The 13,809 per-arm and 70-day figures are binary-model calculations for an illustrative 2% baseline and are not applicable to units-per-visitor metrics."
+            ],
+            "exact": false,
+            "next": "A seller-approved Amazon.in experiment export for a named ASIN showing an image-only change, original and revised images, visitor counts, units, and return-window data.",
+            "total": 1.7
+          }
+        ],
+        "inputHash": "b0ba34053c1abdccc1d606ab35e873da0f1e9ce3c31473566a90e4ca7bb3e23b",
+        "usage": [
+          [
+            "openai",
+            "gpt-6-luna",
+            2448,
+            1297
+          ],
+          [
+            "anthropic",
+            "claude-haiku-5.5",
+            4222,
+            620
+          ]
+        ],
+        "meters": [
+          [
+            "2026-12-15T02:37:32.834Z",
+            "openai/gpt-6-luna",
+            2448,
+            1297,
+            0.0009544250000000001,
+            200
+          ],
+          [
+            "2026-12-15T02:37:27.469Z",
+            "anthropic/claude-haiku-5.5",
+            4222,
+            620,
+            0.0007322,
+            200
+          ]
+        ]
+      },
+      "decision": {
+        "episode": "OAS-801",
+        "revision": "f5965a4717793e532d97a54b5c110ffe9598e9728cb13552bd4e3bcfdb436894",
+        "decisionHash": "9843021ce1a05d4b9c2ac4ad26dd1cab64d5c860c11cca8ba383540390227f02",
+        "score": 2.625,
+        "criticalFlags": [
+          "The HelixBoost lesson that units per thousand visitors (1.16 vs 1.37) reflects the secondary-image effect is not supported; that report changed the whole gallery and the brand is undisclosed.",
+          "The statement that a Burke Decor participant failing to judge lamp height generalises to Amazon.in shoppers' size confusion is unsupported and only hypothetical.",
+          "The claim that a seller's correct-dispatch assertion or wrong-label account establishes any Indian mismatch rate is unsupported; both are unverified seller posts.",
+          "The power calculation example (about 13,809 per arm, 70 days) is a binary-model illustration, not evidence about this listing's baseline or lift."
+        ],
+        "full": false,
+        "approved": false,
+        "reviewers": [
+          {
+            "scores": [
+              [
+                4,
+                "The sample-size arithmetic and break-even example are traceable and qualified; supplied excerpts are not independently verified."
+              ],
+              [
+                3,
+                "Searches switch sources and challenge explanations, but the exact case was not found and excerpts are curated."
+              ],
+              [
+                3,
+                "Amazon guidance supports testing feasibility; seller posts are unverified, and the other research has limited transfer to Amazon.in."
+              ],
+              [
+                2,
+                "Seller posts suggest a relevant decision context, but no visible evidence shows sellers want or will pay for this intervention."
+              ],
+              [
+                3,
+                "Search traces show source switching and follow-up, but manual searches are partly unmetered and excerpts are curated."
+              ],
+              [
+                4,
+                "Checking variant and fulfilment mismatches before commissioning photography is a useful, decision-relevant diagnostic."
+              ],
+              [
+                4,
+                "It considers inventory errors and false fits, while clearly noting the seller accounts do not establish what happened."
+              ],
+              [
+                4,
+                "The branching diagnosis, falsifier, and holdout rules are concrete; platform eligibility and measurement still need confirmation."
+              ],
+              [
+                2,
+                "Reported search cost is low, but manual discovery is unmetered and no exact-case yield was achieved."
+              ]
+            ],
+            "critical": [],
+            "exact": false,
+            "next": "Seek a seller-approved Amazon.in experiment export for a named ASIN, with an isolated secondary size-image change, visitor and sales counts, and return-window results.",
+            "total": 3.25
+          },
+          {
+            "scores": [
+              [
+                2,
+                "Core Amazon.in claim lacks any documented sales-level case; cited passages are guidance or outside-Amazon usability observations."
+              ],
+              [
+                2,
+                "Searches were narrow and mostly repeated the same tactic; exact case not found and no Amazon.in experiment export located."
+              ],
+              [
+                2,
+                "Source mix is mostly Amazon marketing and seller forums; the two related case studies are non-matching (US, multipack)."
+              ],
+              [
+                1,
+                "Audience is inferred from seller posts; no visible decision-maker evidence for Amazon.in sellers deciding on photography spend."
+              ],
+              [
+                2,
+                "Two exclusion-adjusted searches were run, but no follow-up traces resolved the missing sales-level evidence."
+              ],
+              [
+                2,
+                "Useful lesson on separating fit confusion from packaging clarity and on the paired-opening test design, but largely derivative."
+              ],
+              [
+                2,
+                "Contrary cases (seller claiming correct dispatch, Dang et al. limits) are noted, but no evidence that the image change lifts sales was tested or rejected."
+              ],
+              [
+                3,
+                "Proposed actions are concrete, staged and reversible (measure, check inventory, paired mock), though not validated against a real decision."
+              ],
+              [
+                3,
+                "Partial cost data given (searchMs, discovery cost, metered exclusion search); editing and evaluation excluded as instructed, so efficiency is only partly measurable."
+              ]
+            ],
+            "critical": [
+              "The HelixBoost lesson that units per thousand visitors (1.16 vs 1.37) reflects the secondary-image effect is not supported; that report changed the whole gallery and the brand is undisclosed.",
+              "The statement that a Burke Decor participant failing to judge lamp height generalises to Amazon.in shoppers' size confusion is unsupported and only hypothetical.",
+              "The claim that a seller's correct-dispatch assertion or wrong-label account establishes any Indian mismatch rate is unsupported; both are unverified seller posts.",
+              "The power calculation example (about 13,809 per arm, 70 days) is a binary-model illustration, not evidence about this listing's baseline or lift."
+            ],
+            "exact": false,
+            "next": "A seller-approved Amazon.in experiment export for a named ASIN showing an image-only change, with original and revised images, visitor counts, units and return-window data.",
+            "total": 2
+          }
+        ],
+        "inputHash": "f3c504b4053675b7ef7d6b468214dec96fb6f8bc9f933a6cacb807d2e4f18b19",
+        "usage": [
+          [
+            "openai",
+            "gpt-6-luna",
+            2486,
+            1304
+          ],
+          [
+            "anthropic",
+            "claude-haiku-5.5",
+            4299,
+            741
+          ]
+        ],
+        "meters": [
+          [
+            "2026-12-15T02:37:32.154Z",
+            "openai/gpt-6-luna",
+            2486,
+            1304,
+            0.0009626750000000001,
+            200
+          ],
+          [
+            "2026-12-15T02:37:26.798Z",
+            "anthropic/claude-haiku-5.5",
+            4299,
+            741,
+            0.0008004,
+            200
+          ]
+        ]
+      },
+      "focused": {
+        "episode": "OAS-801",
+        "revision": "f5965a4717793e532d97a54b5c110ffe9598e9728cb13552bd4e3bcfdb436894",
+        "decisionHash": "9843021ce1a05d4b9c2ac4ad26dd1cab64d5c860c11cca8ba383540390227f02",
+        "score": 2.9,
+        "criticalFlags": [
+          "Calling the reported lamp-height observation a 'Burke Decor' finding generalizes an outside-Amazon single participant.",
+          "Amazon India's guidance that secondary images can show size charts is read as endorsement of a specific fix without evidence it reduces size complaints.",
+          "The assertion that a missing return photo leaves a case unknown is methodological, but the rule that false fits increase rejects a mock is presented without any sample or variance basis."
+        ],
+        "full": false,
+        "approved": false,
+        "reviewers": [
+          {
+            "scores": [
+              [
+                3,
+                "Claims are carefully bounded and quotes support narrow points, but seller reports are unverified and no affected listing or returns were audited."
+              ],
+              [
+                3,
+                "Search traces cover fulfillment, image comprehension, and scale references, but provide few independent sources and limited yield."
+              ],
+              [
+                3,
+                "Official guidance and a research review fit parts of the intervention; forum anecdotes do not verify inventory errors or their frequency."
+              ],
+              [
+                2,
+                "The seller decision is clearly framed, but no visible evidence establishes an actual seller’s demand or willingness to pay."
+              ],
+              [
+                3,
+                "Traces show distinct branches and within-source checks, but little follow-up to verify outcomes or resolve competing accounts."
+              ],
+              [
+                4,
+                "Separating fulfillment mismatches from misunderstood fit, then testing for false fits, is a useful diagnostic framing."
+              ],
+              [
+                4,
+                "The answer preserves competing explanations, states source limitations, and specifies a contrary result that would argue against new imagery."
+              ],
+              [
+                4,
+                "The return audit and image test could change the purchase decision, though sampling details and local experiment eligibility remain unresolved."
+              ],
+              [
+                3,
+                "Reported search spend is low for the modest source yield, but manual time and other web costs are unknown."
+              ]
+            ],
+            "critical": [],
+            "exact": false,
+            "next": "Audit actual returned units for the affected listing: match ordered variant and fulfillment label to the measured item, then establish whether shoppers who received the correct item misread its size.",
+            "total": 3.1
+          },
+          {
+            "scores": [
+              [
+                2,
+                "Diagnostic steps are sound, but no return records or prevalence data are supplied; the mismatch explanation is untested."
+              ],
+              [
+                3,
+                "Three distinct sources cover label mismatch, image guidance and comprehension, but India-specific evidence is thin."
+              ],
+              [
+                3,
+                "Seller forum posts are anecdotal; Baymard is an outside-Amazon observation; Dang et al. is a relevant academic source with a review-helpfulness endpoint."
+              ],
+              [
+                2,
+                "Audience desire is only indirectly implied by seller complaints; no decision-maker sales or photography-buying evidence is visible."
+              ],
+              [
+                3,
+                "Trace shows a branch from wrong-size causes to fulfilment labels to image reference, though no search reveals an India sales test."
+              ],
+              [
+                3,
+                "Separating fit-judgment failure from fulfilment error and proposing a paired opening test with false-fit counts is a useful, non-obvious framing."
+              ],
+              [
+                3,
+                "Contrary result (correct item, confused variant) is stated and the falsifier is concrete, but no counterevidence on image effectiveness is sought."
+              ],
+              [
+                3,
+                "Procedures, measurement definitions and rejection rules are actionable, though contingent on account eligibility and unverified metrics."
+              ],
+              [
+                3,
+                "Search spend is low, but the inspected source count is small and additional manual time is unknown."
+              ]
+            ],
+            "critical": [
+              "Calling the reported lamp-height observation a 'Burke Decor' finding generalizes an outside-Amazon single participant.",
+              "Amazon India's guidance that secondary images can show size charts is read as endorsement of a specific fix without evidence it reduces size complaints.",
+              "The assertion that a missing return photo leaves a case unknown is methodological, but the rule that false fits increase rejects a mock is presented without any sample or variance basis."
+            ],
+            "exact": false,
+            "next": "Inspect a sample of actual returned items with ordered variant, listing dimensions, warehouse label and measured size, plus the seller's own experiment results on units per unique visitor.",
+            "total": 2.7
+          }
+        ],
+        "inputHash": "0a6148433c416f70b500f31b235391cf8aa9c8ea93e75e143b8ac0c0516e7162",
+        "usage": [
+          [
+            "openai",
+            "gpt-6-luna",
+            1547,
+            1507
+          ],
+          [
+            "anthropic",
+            "claude-haiku-5.5",
+            2679,
+            647
+          ]
+        ],
+        "meters": [
+          [
+            "2026-12-15T02:38:47.226Z",
+            "openai/gpt-6-luna",
+            1547,
+            1507,
+            0.0009468,
+            200
+          ],
+          [
+            "2026-12-15T02:38:42.324Z",
+            "anthropic/claude-haiku-5.5",
+            2679,
+            647,
+            0.0005914,
+            200
+          ]
+        ]
+      }
+    }
+  },
+  {
+    "episode": "PGS-101",
+    "checked": "2026-12-15T02:37:08.290Z",
+    "previous": 2.525,
+    "checks": [],
+    "additionalCheck": {
+      "mode": "manual",
+      "url": "https://www.ox.ac.uk/admissions/graduate/fees-and-funding/fees-funding-and-scholarship-search/optiver-foundation-scholarships",
+      "terms": [
+        "eligible course",
+        "additional application form"
+      ]
+    },
+    "problem": {
+      "decision": "For an applicant in India considering Oxford’s MSc Advanced Computer Science for October 2027, which course, reference and funding steps could still block a viable application even after submission?",
+      "discovery": "A course receipt, readiness for assessment and an award are three different events. A student can have a receipt and still need a referee or a funding form.",
+      "audience": "An applicant deciding whether a funding-dependent plan remains viable. One course-specific forum question shows confusion about an email. Nationality and eligibility are unknown. Use official rules for the decision.",
+      "test": [
+        "Before spending on applications, record the course cutoff, referee commitments and each award’s extra steps. Verify a feasible fallback if funding does not arrive. For each row record the next owner, due time and receipt. Unknown status stays open.",
+        "Worked example. Three registered, one received, form submitted. Chase the second reference before the course cutoff. With two received and the rest complete, check readiness and keep the third available. Clarendon has no separate form. An eligible Optiver applicant must still check the box and complete the requested form.",
+        "If the portal says pending processing, confirm missing items before resubmitting anything. If the checkbox is uncertain, seek written guidance before the cutoff. Never assume a post-deadline correction. Track unresolved requirements separately from confirmed funding and the first cash gap."
+      ],
+      "evidence": [
+        {
+          "branch": "What signal did an applicant struggle to interpret?",
+          "trace": "site:thestudentroom.co.uk Oxford advanced computer science scholarship email funding Oxford deadline references worried graduate",
+          "label": "2025 ACS discussion",
+          "url": "https://www.thestudentroom.co.uk/showthread.php?page=6&t=7556926",
+          "anchors": [
+            "part of an automatic mailing list",
+            "Graduate Admissions & Recruitment newsletter"
+          ],
+          "finding": "One question, repeated in replies. A poster described a newsletter. It cannot establish award status.",
+          "mode": "manual"
+        },
+        {
+          "branch": "What if the course form has been submitted?",
+          "trace": "site:ox.ac.uk graduate application referee deadline two references scholarships Oxford missed deadline",
+          "label": "Course requirements · referees",
+          "url": "https://www.ox.ac.uk/admissions/graduate/courses/msc-advanced-computer-science",
+          "anchors": [
+            "must register three referees",
+            "two of the three references are submitted by the course deadline",
+            "otherwise complete"
+          ],
+          "finding": "Oxford may begin assessment with two timely references if otherwise complete. Register three and track the third as it may still be required.",
+          "mode": "manual"
+        },
+        {
+          "branch": "Where can the applicant check?",
+          "trace": "site:ox.ac.uk graduate change scholarship selection after submission application form tick box self service Oxford scholarship missed deadline",
+          "label": "Oxford Self-Service",
+          "url": "https://www.ox.ac.uk/admissions/graduate/after-you-apply/applicant-self-service-guide/access-and-application-status",
+          "anchors": [
+            "not processed yet, incomplete, or ready for assessment",
+            "status of your references"
+          ],
+          "finding": "Check the portal and reference statuses separately. Pending processing alone cannot establish a missing document.",
+          "mode": "manual"
+        },
+        {
+          "branch": "What if one referee declines?",
+          "trace": "Tracking your referees · unable to provide reference",
+          "label": "Oxford referee guidance",
+          "url": "https://www.ox.ac.uk/admissions/graduate/application-guide/references/tracking-your-referees",
+          "anchors": [
+            "approach another suitable referee as quickly as possible",
+            "adding another referee after you have submitted your application"
+          ],
+          "finding": "Arrange a suitable replacement promptly via the applicable registration route. No extension assumed.",
+          "mode": "manual"
+        },
+        {
+          "branch": "Could a timely course application still need a form?",
+          "trace": "Optiver eligibility lists and assessment conditions versus Clarendon",
+          "label": "Oxford Optiver requirements",
+          "url": "https://www.ox.ac.uk/admissions/graduate/fees-and-funding/fees-funding-and-scholarship-search/optiver-foundation-scholarships",
+          "anchors": [
+            "India",
+            "MSc Advanced Computer Science",
+            "receive an offer from an eligible course"
+          ],
+          "finding": "Lists include India and this MSc. Residence and applicant rules still apply. Assessment also requires an eligible course offer and completion of the additional form. E002 is a different route.",
+          "mode": "manual"
+        },
+        {
+          "branch": "Can an admissions email settle funding?",
+          "trace": "Oxford decision timeline · funding and scholarships",
+          "label": "Oxford decision timeline",
+          "url": "https://www.ox.ac.uk/admissions/graduate/after-you-apply/decision-timeline",
+          "anchors": [
+            "or separately at any time afterwards",
+            "only notifies successful scholarship applicants"
+          ],
+          "finding": "An admission offer alone does not establish funding. Count only confirmed usable amounts by each payment date.",
+          "mode": "manual"
+        }
+      ],
+      "method": "Manual searches and within-source follow-ups, 15 December 2026. Reader matches locate text only. Manual sources checked in web viewer. Tests and examples are proposals, no private records supplied."
+    },
+    "metric": {
+      "name": "Open funding requirements",
+      "numerator": "Required steps without submission proof or written clearance",
+      "denominator": "Track as a count per award. List total applicable steps alongside it and flag unknown requirements separately.",
+      "source": "Course and award terms, applicant portal, dated receipts and written correspondence. Use redacted records only.",
+      "baseline": "Snapshot every award at course submission, then check again after each request and before the relevant deadline.",
+      "diagnostic": "Count pending forms and unresolved eligibility questions separately from funding awarded.",
+      "guardrail": "First-payment gap equals amount due minus usable funds by that date, floored at zero. An invitation contributes nothing.",
+      "rule": "Resolve every open or unknown requirement. If the cash gap remains positive, confirm a deferral or preserve a fallback before any nonrefundable commitment."
+    },
+    "passages": [
+      {
+        "id": "E001",
+        "claim": "The course lists a noon UK deadline on 6 January 2027.",
+        "url": "https://www.ox.ac.uk/admissions/graduate/courses/msc-advanced-computer-science",
+        "quote": "12:00 midday UK time on Wednesday 6 January 2027",
+        "limit": "Recheck intake and course before relying on the date.",
+        "provenance": "manual"
+      },
+      {
+        "id": "E002",
+        "claim": "Clarendon requires no separate scholarship application form.",
+        "url": "https://www.ox.ac.uk/admissions/graduate/fees-and-funding/funding/clarendon/applicants",
+        "quote": "there are no separate scholarship application forms for Clarendon",
+        "limit": "Apply by the relevant funding deadline. Consideration is not an award.",
+        "provenance": "manual"
+      },
+      {
+        "id": "E003",
+        "claim": "The Optiver route requires ticking the relevant box.",
+        "url": "https://www.ox.ac.uk/admissions/graduate/fees-and-funding/fees-funding-and-scholarship-search/optiver-foundation-scholarships",
+        "quote": "tick the relevant box on the graduate application form",
+        "limit": "Check current eligibility, including course, residence and applicant criteria.",
+        "provenance": "manual"
+      },
+      {
+        "id": "E004",
+        "claim": "Oxford requests an additional Optiver form from candidates meeting its criteria.",
+        "url": "https://www.ox.ac.uk/admissions/graduate/fees-and-funding/fees-funding-and-scholarship-search/optiver-foundation-scholarships",
+        "quote": "we will ask you to complete an additional scholarship application form",
+        "limit": "A request does not confirm an award.",
+        "provenance": "manual"
+      },
+      {
+        "id": "E005",
+        "claim": "Current Oxford students are excluded from Optiver.",
+        "url": "https://www.ox.ac.uk/admissions/graduate/fees-and-funding/fees-funding-and-scholarship-search/optiver-foundation-scholarships",
+        "quote": "Students currently at Oxford are not eligible to apply.",
+        "limit": "Check current eligibility, including course, residence and applicant criteria.",
+        "provenance": "manual"
+      },
+      {
+        "id": "E006",
+        "claim": "Check both applicant and residence conditions for Optiver.",
+        "url": "https://www.ox.ac.uk/admissions/graduate/fees-and-funding/fees-funding-and-scholarship-search/optiver-foundation-scholarships",
+        "quote": "female students who are ordinarily resident in an eligible country",
+        "limit": "Check current eligibility, including course, residence and applicant criteria.",
+        "provenance": "manual"
+      }
+    ],
+    "reviews": {
+      "original": {
+        "episode": "PGS-101",
+        "revision": "dbf75ff590b8a48bfebd62220e56acb81b1c12ac890704bbdf8423d35449ca81",
+        "decisionHash": "fd0c2cd56b5494efa0016b2fc749a25e1da25dd2e1703c6568b662b24703c61d",
+        "score": 2.55,
+        "criticalFlags": [
+          "Optiver eligibility for India and this course is stated from manual checks, but the supplied excerpts do not quote those list entries.",
+          "The deferral recommendation has no supplied evidence that deferral is available or feasible.",
+          "Timely Clarendon consideration requires no extra form, stated as operative guidance despite no verified Clarendon deadline or eligibility check in the evidence.",
+          "Recommended actions assume a noon UK 6 January 2027 deadline applies to the funding decision, not only the course application.",
+          "Example figures (£4,000 due, £2,500 usable) are hypothetical and must not be read as applicant data."
+        ],
+        "full": false,
+        "approved": false,
+        "reviewers": [
+          {
+            "scores": [
+              [
+                3,
+                "Official Oxford excerpts support several rules, but no documented applicant verifies the central decision claim."
+              ],
+              [
+                3,
+                "Searches switch sources and challenge leads, but find no exact case and report only one related lead."
+              ],
+              [
+                4,
+                "Official Oxford pages are credible and inform the proposed funding checks; some eligibility details lack quoted support."
+              ],
+              [
+                2,
+                "A forum question suggests confusion, but visible evidence of an applicant’s desire to decide is limited."
+              ],
+              [
+                4,
+                "Traces show source switching, follow-up branches, and searches to challenge possible matches."
+              ],
+              [
+                4,
+                "Separating application receipt, assessment readiness, and confirmed funding yields a useful operational distinction."
+              ],
+              [
+                4,
+                "The answer considers contrary signals about references, admissions emails, and different scholarship routes."
+              ],
+              [
+                4,
+                "It gives concrete checks and closure criteria, though the advice does not answer the primary case question."
+              ],
+              [
+                2,
+                "Metered cost is low, but manual work is unmetered and the search yields no matching case."
+              ]
+            ],
+            "critical": [
+              "Optiver eligibility for India and this course is stated from manual checks, but the supplied excerpts do not quote those list entries.",
+              "The deferral recommendation has no supplied evidence that deferral is available or feasible."
+            ],
+            "exact": false,
+            "next": "Find a permissioned account from a named Indian applicant, with dated evidence that official course and scholarship pages informed the decision to apply.",
+            "total": 3.3
+          },
+          {
+            "scores": [
+              [
+                2,
+                "Core page quotes are present and dated, but the proposal asserts 'timely Clarendon consideration requires no extra form' and a 'noon UK' deadline tied to funding without verifying the Clarendon deadline itself; the audit also lists unresolved referee and form requirements as open."
+              ],
+              [
+                1,
+                "Discovery found zero exact matching applicants; the only related applicant post is a different scholarship with no Indian confirmation or official-page use, and the forum search yielded one unclear question."
+              ],
+              [
+                2,
+                "Official Oxford pages are used and credible, but the exact-case search failed and the nearest evidence is a single forum thread and a self-reported LinkedIn post with no established fit to the decision."
+              ],
+              [
+                1,
+                "Audience is inferred from one forum question and a hypothesis; no visible decision maker with desire to apply has been shown beyond a generic applicant in India."
+              ],
+              [
+                3,
+                "Multiple reformulated searches, a switch to ox.ac.uk, and follow-ups on referees and self-service were run, though search tactics were repetitive around the same exact-case query."
+              ],
+              [
+                2,
+                "The worked funding-gap example and open-step tracking rule are useful, but mostly generic and built on hypothetical amounts rather than insight from a documented case."
+              ],
+              [
+                2,
+                "Counterevidence on the Optiver residence and applicant criteria and on the fact that an admission offer does not establish funding is noted, yet the proposal's Clarendon claim is not reconciled against those limits."
+              ],
+              [
+                2,
+                "The guidance is concrete (save receipt, confirm box, track open steps), but the recommended actions depend on unverified deadline and eligibility assumptions for an unnamed applicant."
+              ],
+              [
+                2,
+                "Discovery cost of about $0.045 and 27s is low, but yield was zero exact matches and only partial costing was reported."
+              ]
+            ],
+            "critical": [
+              "Timely Clarendon consideration requires no extra form, stated as operative guidance despite no verified Clarendon deadline or eligibility check in the evidence.",
+              "Recommended actions assume a noon UK 6 January 2027 deadline applies to the funding decision, not only the course application.",
+              "Example figures (£4,000 due, £2,500 usable) are hypothetical and must not be read as applicant data."
+            ],
+            "exact": false,
+            "next": "A permissioned, dated account from a named Indian applicant showing which official course and Optiver pages informed their application decision, plus verification that the Clarendon deadline and no-form claim match the current Oxford funding page for October 2027 intake.",
+            "total": 1.8
+          }
+        ],
+        "inputHash": "eef431f1453ab07444401ffe78102eca1c87ec40cf870f5de379ebbda4185126",
+        "usage": [
+          [
+            "openai",
+            "gpt-6-luna",
+            2896,
+            1475
+          ],
+          [
+            "anthropic",
+            "claude-haiku-5.5",
+            5030,
+            811
+          ]
+        ],
+        "meters": [
+          [
+            "2026-12-15T02:37:43.322Z",
+            "openai/gpt-6-luna",
+            2896,
+            1475,
+            0.001099425,
+            200
+          ],
+          [
+            "2026-12-15T02:37:31.622Z",
+            "anthropic/claude-haiku-5.5",
+            5030,
+            811,
+            0.0009085,
+            200
+          ]
+        ]
+      },
+      "decision": {
+        "episode": "PGS-101",
+        "revision": "dbf75ff590b8a48bfebd62220e56acb81b1c12ac890704bbdf8423d35449ca81",
+        "decisionHash": "fd0c2cd56b5494efa0016b2fc749a25e1da25dd2e1703c6568b662b24703c61d",
+        "score": 2.75,
+        "criticalFlags": [
+          "The packet does not establish that the 6 January course deadline is the relevant Clarendon funding deadline; avoid implying submission by then ensures consideration.",
+          "Deferral is suggested as a response to a funding gap, but its availability is not established.",
+          "Optiver eligibility is described as applying to 'applicant criteria' and residence without verified current wording beyond the excerpt.",
+          "Clarendon 'automatically considered' status is asserted from a partial quote without the full funding terms.",
+          "Claim that the Nikhil Khatri LinkedIn post supports an Indian applicant's decision is unverified and self-reported."
+        ],
+        "full": false,
+        "approved": false,
+        "reviewers": [
+          {
+            "scores": [
+              [
+                3,
+                "Official quotations support the main rules, but the Clarendon funding deadline is not established as 6 January."
+              ],
+              [
+                3,
+                "Several search tactics and follow-up branches are shown, but the search yield is limited and excerpts are curated."
+              ],
+              [
+                4,
+                "Oxford pages are a good fit for procedural claims; the forum and LinkedIn material are appropriately limited."
+              ],
+              [
+                2,
+                "A forum question shows possible confusion, not clear evidence of a decision maker’s desire for this solution."
+              ],
+              [
+                3,
+                "Searches switch sources and test alternatives, but no exact applicant case or strong recursive trail is documented."
+              ],
+              [
+                4,
+                "Separating application completeness, funding consideration, and usable cash yields a useful decision framework."
+              ],
+              [
+                3,
+                "The packet cautions against treating emails or consideration as awards, but offers little evidence of contrary outcomes."
+              ],
+              [
+                4,
+                "The checklist and closure rules are actionable, though the broad primary question’s reference steps are less prominent in the proposal."
+              ],
+              [
+                3,
+                "Reported discovery cost is low, but cost coverage is partial and the yield is modest."
+              ]
+            ],
+            "critical": [
+              "The packet does not establish that the 6 January course deadline is the relevant Clarendon funding deadline; avoid implying submission by then ensures consideration.",
+              "Deferral is suggested as a response to a funding gap, but its availability is not established."
+            ],
+            "exact": false,
+            "next": "Verify the applicable Clarendon deadline for this intake and obtain a permissioned, dated account from a named Indian applicant showing which official course and scholarship pages informed the decision to apply.",
+            "total": 3.2
+          },
+          {
+            "scores": [
+              [
+                2,
+                "Key dated facts are quoted, but several proposed claims (Optiver residence, box-ticking) rest on partial excerpts and manual checks not fully traced."
+              ],
+              [
+                2,
+                "Searches surfaced one forum thread and official pages; no independent applicant evidence beyond a single self-report."
+              ],
+              [
+                3,
+                "Official Oxford pages are highly credible and fit the intervention, but the forum and LinkedIn sources are weak for decision support."
+              ],
+              [
+                2,
+                "Audience is a hypothesis from one forum question; no visible decision maker or prevalence evidence."
+              ],
+              [
+                2,
+                "Searches reformulate similar queries; little branching beyond the initial tactics, though follow-ups were checked."
+              ],
+              [
+                3,
+                "The distinction between receipt, references and funding confirmation is a useful reframing grounded in official text."
+              ],
+              [
+                2,
+                "Limitations are noted, but counterevidence such as Optiver's separate form requirement is only partly weighed against the proposal."
+              ],
+              [
+                3,
+                "The worked gap example and the guardrail to check funding before deposits are concrete and would change a real decision."
+              ],
+              [
+                2,
+                "Cost is low, but yield is one forum thread and the case objective is unmet, so efficiency is partial."
+              ]
+            ],
+            "critical": [
+              "Optiver eligibility is described as applying to 'applicant criteria' and residence without verified current wording beyond the excerpt.",
+              "Clarendon 'automatically considered' status is asserted from a partial quote without the full funding terms.",
+              "Claim that the Nikhil Khatri LinkedIn post supports an Indian applicant's decision is unverified and self-reported."
+            ],
+            "exact": false,
+            "next": "A permissioned, dated Indian applicant account citing the specific official pages used to decide whether to apply, plus the current full Optiver eligibility text.",
+            "total": 2.3
+          }
+        ],
+        "inputHash": "1dca57422f01a91737b32847a1f8846fb8a47c7ebf3ce19b6d8b31031f1af702",
+        "usage": [
+          [
+            "openai",
+            "gpt-6-luna",
+            2942,
+            1689
+          ],
+          [
+            "anthropic",
+            "claude-haiku-5.5",
+            5112,
+            570
+          ]
+        ],
+        "meters": [
+          [
+            "2026-12-15T02:37:45.020Z",
+            "openai/gpt-6-luna",
+            2942,
+            1689,
+            0.001212175,
+            200
+          ],
+          [
+            "2026-12-15T02:37:31.563Z",
+            "anthropic/claude-haiku-5.5",
+            5112,
+            570,
+            0.0007962,
+            200
+          ]
+        ]
+      },
+      "focused": {
+        "episode": "PGS-101",
+        "revision": "dbf75ff590b8a48bfebd62220e56acb81b1c12ac890704bbdf8423d35449ca81",
+        "decisionHash": "fd0c2cd56b5494efa0016b2fc749a25e1da25dd2e1703c6568b662b24703c61d",
+        "score": 3.35,
+        "criticalFlags": [
+          "The referee rule (three registered, two submitted by the deadline if otherwise complete) and the India/MSc Optiver eligibility and offer conditions are consequential, but the supplied excerpts provide anchors/findings rather than direct supporting quotes.",
+          "Clarendon 'automatically considered' by the applicable deadline is quoted only in the method text, not tied to a supporting passage ID.",
+          "Optiver eligibility for an applicant in India is inferred from a country list without confirming residence or applicant status.",
+          "The worked example implies two-of-three references suffices for assessment; this depends on current course rules not re-verified here."
+        ],
+        "full": false,
+        "approved": false,
+        "reviewers": [
+          {
+            "scores": [
+              [
+                3,
+                "Official sources and dates are traceable, but key referee and Optiver eligibility details are shown as anchors or findings rather than quoted passages."
+              ],
+              [
+                4,
+                "Search traces cover course, referees, portal status, funding routes and decision timing, though the excerpts are curated."
+              ],
+              [
+                4,
+                "The main evidence is from relevant Oxford sources; the forum anecdote is appropriately treated as weak and non-generalizable."
+              ],
+              [
+                2,
+                "One forum question shows confusion about an email, but little visible evidence of a decision maker’s funding-dependent intent."
+              ],
+              [
+                4,
+                "The traces follow distinct unresolved issues and check how portal status, references and award steps interact."
+              ],
+              [
+                4,
+                "Separating submission receipt, assessment readiness, award and usable cash yields a useful decision framework."
+              ],
+              [
+                3,
+                "The response distinguishes a newsletter from award status and notes that a receipt or silence does not establish an award, but tests few broader alternatives."
+              ],
+              [
+                4,
+                "The tracker, conditional follow-ups and first-payment-gap rule connect evidence to real application and commitment decisions."
+              ],
+              [
+                3,
+                "Reported search spend is low and yielded relevant sources, but manual time and total discovery cost are unknown."
+              ]
+            ],
+            "critical": [
+              "The referee rule (three registered, two submitted by the deadline if otherwise complete) and the India/MSc Optiver eligibility and offer conditions are consequential, but the supplied excerpts provide anchors/findings rather than direct supporting quotes."
+            ],
+            "exact": false,
+            "next": "Verify the applicant’s Optiver eligibility and actual referee, portal and form status, then establish confirmed usable funds by the first payment date and whether any gap makes the plan unviable.",
+            "total": 3.5
+          },
+          {
+            "scores": [
+              [
+                3,
+                "Official sources verified key dates and rules; some claims rely on secondary forum evidence and unverified residence/eligibility details."
+              ],
+              [
+                3,
+                "Several relevant branches (references, Optiver, Clarendon, portal status) examined, but eligibility and latest-cycle changes were not verified."
+              ],
+              [
+                4,
+                "Official Oxford pages and dated guidance dominate; forum use is appropriately limited to showing confusion."
+              ],
+              [
+                2,
+                "Audience desire is visible from the forum question, but no decision-maker confirmation or applicant-specific eligibility is supplied."
+              ],
+              [
+                4,
+                "Branches follow from findings (receipt vs. readiness, Optiver form, decline pathway) with traceable queries and anchors."
+              ],
+              [
+                3,
+                "Useful framing separating receipt, assessment readiness and award; the cash-gap guardrail is a practical addition."
+              ],
+              [
+                3,
+                "Notes Oxford may assess with two timely references and that admission alone doesn't confirm funding; contrary cases are limited."
+              ],
+              [
+                4,
+                "Concrete steps with owners, deadlines and receipts, plus a worked example and a clear rule for positive cash gaps."
+              ],
+              [
+                3,
+                "Cheap manual discovery with a stated prior spend, but total cost and yield per finding are not quantified."
+              ]
+            ],
+            "critical": [
+              "Clarendon 'automatically considered' by the applicable deadline is quoted only in the method text, not tied to a supporting passage ID.",
+              "Optiver eligibility for an applicant in India is inferred from a country list without confirming residence or applicant status.",
+              "The worked example implies two-of-three references suffices for assessment; this depends on current course rules not re-verified here."
+            ],
+            "exact": false,
+            "next": "The applicant's nationality, residence and gender status, plus the current Oxford course page confirming the reference rule and the Optiver residence criteria for India.",
+            "total": 3.2
+          }
+        ],
+        "inputHash": "bd9f48ea8a8eff863983a580b9817a02a2dc4255d564ac893581e2854d58cab2",
+        "usage": [
+          [
+            "openai",
+            "gpt-6-luna",
+            2138,
+            2397
+          ],
+          [
+            "anthropic",
+            "claude-haiku-5.5",
+            3667,
+            591
+          ]
+        ],
+        "meters": [
+          [
+            "2026-12-15T02:39:03.056Z",
+            "openai/gpt-6-luna",
+            2138,
+            2397,
+            0.001465675,
+            200
+          ],
+          [
+            "2026-12-15T02:38:46.472Z",
+            "anthropic/claude-haiku-5.5",
+            3667,
+            591,
+            0.0006622,
+            200
+          ]
+        ]
+      }
+    }
+  }
+]
