@@ -76,7 +76,7 @@ try {
         if(starter) audience.customerReview.decisionHypothesis=starter
         if(audience.route==='unknown'){
           audience.conditionalNext=audience.next
-          audience.next=audience.customerReview.probe.ask
+          audience.next=starter?.account.probe??audience.customerReview.probe.ask
         }
       }
       audience.version=createHash('sha256').update(JSON.stringify(audience)).digest('hex')

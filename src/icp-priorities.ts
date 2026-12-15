@@ -1,3 +1,226 @@
+const accounts = {
+  "Amazon brand owner dependent on ads": {
+    "role": "Seller on Amazon India forum",
+    "url": "https://sellercentral.amazon.in/seller-forums/discussions/t/d9541d62-ea53-471f-886a-96495872203d",
+    "quote": "Drive consistent sales without being entirely dependent on ads",
+    "reason": "The seller reports a profitability squeeze and no orders for days after pausing campaigns. Predictable sales matter because buying every order puts margin under pressure.",
+    "limit": "The cause is unknown. Ranking penalties, review effects and a cash shortage are unproven.",
+    "probe": "Would you reduce ad spend if it also reduced total contribution?",
+    "action": "Check buyability, then follow one query through clicks and kept orders. Compare contribution at similar stock and price levels.",
+    "fit": "Direct",
+    "checked": "2026-12-15"
+  },
+  "Family furniture showroom owner": {
+    "role": "Furniture showroom operator",
+    "url": "https://www.reddit.com/r/indianstartups/comments/1lejoes/expanding_furniture_business_tier_3_town_to/",
+    "quote": "I now want to scale 10x. Starting with expanding to nearby states, going pan-India, and eventually entering the international market",
+    "reason": "A profitable showroom wants to reach buyers outside its existing radius. Some out-of-state customers already come back.",
+    "limit": "Family ownership is unclear. The earlier stay-or-leave question came from another manufacturer.",
+    "probe": "Which distant customer bought again, and could you fulfil ten similar orders profitably?",
+    "action": "Map repeat orders by distance. Pilot one territory with delivered pricing before a wider campaign.",
+    "fit": "Direct",
+    "checked": "2026-12-15"
+  },
+  "D2C founder with rising acquisition costs": {
+    "role": "Home goods brand operator",
+    "url": "https://www.reddit.com/r/advertising/comments/1skxnse/my_cac_has_almost_doubled_in_8_months_and_i/",
+    "quote": "how do you actually diagnose a conversion problem when everything looks fine on the surface?",
+    "reason": "Acquisition cost climbed while conversion fell. The owner wants to distinguish a fixable execution issue from a market shift.",
+    "limit": "The operator reports product-page exits. Refunds and ad fatigue are unproven causes.",
+    "probe": "Which traffic source lost add-to-carts on the same bestsellers first?",
+    "action": "Compare product-to-cart rates by source and SKU before changing creative. If all sources fell, check the offer and checkout.",
+    "fit": "Direct",
+    "checked": "2026-12-15"
+  },
+  "Manufacturer seeking qualified distributors": {
+    "role": "Bihar manufacturer",
+    "url": "https://www.reddit.com/r/indianstartups/comments/1s0imcx/scaled_my_late_fathers_cleaning_chemical_business/",
+    "quote": "I want to dominate the Bihar market and expand into Jharkhand and West Bengal.",
+    "reason": "The manufacturer wants new territory without tying up cash with a dealer who cannot move stock or pay reliably.",
+    "limit": "No evidence that a lead form or more enquiries would solve the credit concern.",
+    "probe": "What evidence of sell-through and payment would justify a second shipment?",
+    "action": "Ask retailers for references and compare one trial territory with the existing market before seeking more leads.",
+    "fit": "Direct",
+    "checked": "2026-12-15"
+  },
+  "Established local service firm": {
+    "role": "Cleaning operator",
+    "url": "https://www.reddit.com/r/sweatystartup/comments/1pvo4dn/for_anyone_with_a_cleaning_business_what_is_the/",
+    "quote": "I have been wanted to market out there for once and see if I can get more higher income clients",
+    "reason": "A profitable distant job also supplied portfolio images for a higher-income area. The operator values entry into a new neighbourhood.",
+    "limit": "The account does not establish team size or spare capacity. One profitable trip may not repeat.",
+    "probe": "Would this trip still be worth taking without the photos or a second local job?",
+    "action": "Separate job contribution from the value of opening a territory. Test clustered appointments before ruling out distance.",
+    "fit": "Direct",
+    "checked": "2026-12-15"
+  },
+  "Apparel brand losing margin to returns": {
+    "role": "Apparel brand founder",
+    "url": "https://www.reddit.com/r/EcommerceIndia/comments/1upsjc9/what_is_a_normal_returnexchange_rate_for_a/",
+    "quote": "our return and size-exchange rates are absolutely destroying our cash flow.",
+    "reason": "Two-way shipping consumes margin even when customers like the design. The founder already has a size chart.",
+    "limit": "Buying two sizes deliberately is the founder’s suspicion. No unit inspection or shopper confirmation.",
+    "probe": "Which cuts generate exchanges even when the garment matches its measurements?",
+    "action": "Separate exchanges from refunds. Check picked size and actual fit before testing a cut-specific image.",
+    "fit": "Direct",
+    "checked": "2026-12-15"
+  },
+  "Interior studio booking low-fit consultations": {
+    "role": "Interior designer",
+    "url": "https://www.reddit.com/r/InteriorDesignAdvice/comments/1q5qosx/low_budget_clients/",
+    "quote": "when they get to know the price of the design they like, they dont even want to pay the average price",
+    "reason": "Clients like the concept but reject its cost after design effort has already gone in. Earlier budget alignment could protect that effort.",
+    "limit": "The post does not establish that the work was unpaid or how many proposals fail.",
+    "probe": "When did the client first see what each material choice would cost?",
+    "action": "Compare an early scope and materials range with the current consultation. Track design hours before a budget decision.",
+    "fit": "Direct",
+    "checked": "2026-12-15"
+  },
+  "Packaged food founder expanding beyond retail": {
+    "role": "Packaged food founder",
+    "url": "https://www.reddit.com/r/marketing/comments/1eo8buy",
+    "quote": "Is this normal, or do I have a larger problem with product-market fit?",
+    "reason": "Retail listings and positive feedback have not translated into sales. The founder wants to know whether trial or the product itself is the issue.",
+    "limit": "Repeat purchase, expiry and packaging failures are unmeasured.",
+    "probe": "After a tasting, how many try it once and how many seek it out again?",
+    "action": "Compare sampling in similar outlets with stable availability. Track trial separately from repeat purchase before changing packs.",
+    "fit": "Direct",
+    "checked": "2026-12-15"
+  },
+  "B2B software founder with stalled demos": {
+    "role": "Enterprise software seller",
+    "url": "https://www.reddit.com/r/SaaS/comments/1njeyp6/enterprise_buyers_keep_ghosting_after_demo_please/",
+    "quote": "Please tell me how you handle these long sale cycles and how to keep things warm without being pathetic?",
+    "reason": "Enterprise prospects stop responding after enthusiastic demos. The seller wants to maintain momentum without chasing.",
+    "limit": "The speaker’s founder status and the reason buyers stop responding are unknown.",
+    "probe": "What next decision did the buyer agree to during the demo?",
+    "action": "Ask for one buyer-owned next step. Offer a shareable explainer only if internal approval is the obstacle.",
+    "fit": "Direct",
+    "checked": "2026-12-15"
+  },
+  "Multi-location retailer protecting local demand": {
+    "role": "Retail operator with multiple pickup locations",
+    "url": "https://www.reddit.com/r/shopify/comments/1uj3el7/pickup_orders_and_transfers_issue/",
+    "quote": "I am trying to allow customers to make a pickup order from multiple locations",
+    "reason": "The retailer wants transfers without misleading shoppers. People arrive at a branch expecting products that are elsewhere.",
+    "limit": "One retailer’s experience. Platform defaults and the impact of advertising are unverified.",
+    "probe": "Can a shopper distinguish available here today from transferable to this branch later?",
+    "action": "Test a transfer on one SKU. Show pickup readiness separately from inventory elsewhere. Track wasted trips and completed pickups.",
+    "fit": "Direct",
+    "checked": "2026-12-15"
+  },
+  "Master’s applicant choosing between offers": {
+    "role": "Indian applicant with Oxford and ETH offers",
+    "url": "https://www.reddit.com/r/gradadmissions/comments/mafp7l/international_applicant_from_india_received/",
+    "quote": "I am interested in Quantum Computing and want to work in Industry after my master's.",
+    "reason": "The applicant wants a route into industry and asks to set estimated cost aside. Course duration differs.",
+    "limit": "Historical offer decision. Actual costs and project eligibility are unverified.",
+    "probe": "If both universities cost the same, which would let you demonstrate the skill sooner?",
+    "action": "Confirm access to one relevant project per course. If equally useful, compare time to practical experience.",
+    "fit": "Direct",
+    "checked": "2026-12-15"
+  },
+  "Parent funding a first overseas degree": {
+    "role": "Parent comparing Scotland with US offers",
+    "url": "https://talk.collegeconfidential.com/t/st-andrews-vs-top-but-non-ivy-us-colleges/1993128",
+    "quote": "we will be full pay no matter where she goes not counting a couple of small merit scholarships",
+    "reason": "The family weighs full cost alongside programme fit, travel and the campus experience their daughter wants.",
+    "limit": "US family in 2018. No claim of distress, actual savings or a universal preference.",
+    "probe": "If the costs were equal, which parts of the student experience would still decide it?",
+    "action": "Compare all-in cost alongside student-ranked priorities. Investigate cash timing only if a payment is a constraint.",
+    "fit": "Direct",
+    "checked": "2026-12-15"
+  },
+  "Graduate dependent on a scholarship": {
+    "role": "MSc offer holder",
+    "url": "https://www.reddit.com/r/Imperial/comments/1t81c33/deposit/",
+    "quote": "I’m still waiting to try and get part funding for my MSc",
+    "reason": "The applicant wants to keep the place open while learning whether London is affordable without support.",
+    "limit": "Funding source unspecified. No deposit or withdrawal rule is established.",
+    "probe": "What amount would be at risk before you hear back?",
+    "action": "Get the deposit, extension and withdrawal conditions in writing. Keep a fallback until the funding decision.",
+    "fit": "Direct",
+    "checked": "2026-12-15"
+  },
+  "School leaver choosing a subject abroad": {
+    "role": "School leaver considering an overseas degree",
+    "url": "https://www.reddit.com/r/Indians_StudyAbroad/comments/1x0260f/would_like_some_advice_on_deciding_what_i_want_to/",
+    "quote": "I’m interested in having a career that combines both research and teaching.",
+    "reason": "The student knows the kind of work they want but wants to keep several scientific subjects open.",
+    "limit": "A preference for research and teaching is not evidence of fit with a particular subject.",
+    "probe": "Which experiment would you enjoy enough to explain to another student?",
+    "action": "Try a task from two disciplines and teach back the result. Check when each course requires specialisation.",
+    "fit": "Direct",
+    "checked": "2026-12-15"
+  },
+  "Working professional considering a career switch": {
+    "role": "Employed packaging engineer",
+    "url": "https://www.reddit.com/r/Indians_StudyAbroad/comments/1q0cozr/24f_masters_abroad_advice_how_and_where_for/",
+    "quote": "I enjoy the designing aspect a lot, but couldn’t fully switch careers due to constraints",
+    "reason": "The engineer wants more design work and the option to live abroad while continuing to meet family commitments.",
+    "limit": "A career change and a move abroad are distinct goals. No programme guarantees either.",
+    "probe": "Would you still leave if a local design role opened tomorrow?",
+    "action": "Compare a portfolio-based switch at home with the actual project access and time away from income in each course.",
+    "fit": "Direct",
+    "checked": "2026-12-15"
+  },
+  "Applicant deciding between countries": {
+    "role": "Indian data science applicant",
+    "url": "https://www.reddit.com/r/Indians_StudyAbroad/comments/1e0j9ee",
+    "quote": "But Germany could be cost effective and for UK I should go for a loan.",
+    "reason": "Starting sooner competes with the perceived cost advantage of waiting. The applicant cares about jobs and time to completion.",
+    "limit": "This is a 2024 comparison by one applicant. It cannot establish current country costs or processing times.",
+    "probe": "What would you earn or learn during the extra year, and what would starting sooner cost?",
+    "action": "Put both timelines on one page, verify each intake and compare a work year with the earlier start.",
+    "fit": "Direct",
+    "checked": "2026-12-15"
+  },
+  "Applicant with uneven grades or backlogs": {
+    "role": "Indian applicant with backlogs",
+    "url": "https://www.reddit.com/r/Indians_StudyAbroad/comments/1gjcusk/which_country_to_pick_for_ms_abroad_with_low_cgpa/",
+    "quote": "I dont know what to do ,which country to pick",
+    "reason": "A cost concern shifted the initial destination choice. Outstanding subjects and little preparation time now narrow feasible options.",
+    "limit": "No evidence of rejection, a grade threshold or a general country rule.",
+    "probe": "Which unresolved subject or document could rule out your preferred intake?",
+    "action": "Record clearance dates and ask each programme about assessment of the actual transcript before paying fees.",
+    "fit": "Direct",
+    "checked": "2026-12-15"
+  },
+  "Student choosing research or industry": {
+    "role": "Mechanical engineering offer holder",
+    "url": "https://www.reddit.com/r/gradadmissions/comments/1wz6fkk/ms_decision_and_advice/",
+    "quote": "My goal is to go to industry after MS, so should I prioritize reputation, ranking, etc?",
+    "reason": "The student can fund both paths and is comparing a thesis offer with taught alternatives for industry work.",
+    "limit": "Ability to self-fund is specific to this account. Employment advantages are unknown.",
+    "probe": "Which route produces a work sample for a real target job?",
+    "action": "Compare project access, technical depth and opportunities to show completed work before considering reputation.",
+    "fit": "Direct",
+    "checked": "2026-12-15"
+  },
+  "Parent concerned about independent living": {
+    "role": "Parent of a prospective overseas student",
+    "url": "https://talk.collegeconfidential.com/t/study-abroad-safety-security-risks/1740107",
+    "quote": "we are not sure how best to prepare her and give ourselves peace of mind while she’s gone.",
+    "reason": "The parent wants to respect the student’s choice while understanding unfamiliar local risks and how to prepare.",
+    "limit": "2015 parent account. It does not describe current local conditions or a first move.",
+    "probe": "Which situation would your student want help preparing for?",
+    "action": "Let the student choose one scenario, confirm current campus contacts and agree how to ask for help.",
+    "fit": "Direct",
+    "checked": "2026-12-15"
+  },
+  "Applicant deciding whether to defer": {
+    "role": "Australian intake applicant",
+    "url": "https://www.reddit.com/r/Indians_StudyAbroad/comments/1r0qnok/did_you_defer_your_intake_to_july_26_for_aus/",
+    "quote": "im confused as I don't want to defer. Are you going through same experience?",
+    "reason": "The applicant wants to start on time. A payment record delay is blocking enrolment confirmation and a counsellor suggests deferral.",
+    "limit": "The intake references conflict. This is a reported dependency, not an official deadline or visa prediction.",
+    "probe": "Is payment missing, unmatched or still processing, and who can confirm it?",
+    "action": "Ask the institution for written payment status and the latest start date. Compare deferral only after clarifying those constraints.",
+    "fit": "Direct",
+    "checked": "2026-12-15"
+  }
+}
+type Account = (typeof accounts)[keyof typeof accounts]
 // Editorial priorities for investigation. None of these starters are customer records.
 export type Priority = {
   name: string; now: string; want: string; why: string; stable: string
@@ -33,20 +256,30 @@ const PGS: Entry[] = [
  ['Parent concerned about independent living','A student plans to leave home for the first time.','Support independence while knowing help is reachable.','Distance changes how the family can respond when plans fail.','The student can handle routine setbacks without constant supervision.','The student decides what support feels useful and acceptable.','University support and accommodation teams define actual coverage.','Housing choices may precede travel plans.','Overprotection could rule out a campus the student likes.','Brochure assurances lack a concrete plan for the first week.','Parent webinars and student housing groups','Walk through a delayed arrival after the accommodation office closes.','What should your child be able to resolve without calling you?','Have the student verify check-in arrangements and prepare a backup contact plan.','Respect the student’s privacy and skip services they can manage independently.','Student can demonstrate a verified first-week plan and fallback.'],
  ['Applicant deciding whether to defer','An offer exists but one major dependency remains unresolved.','Choose between starting now and using another intake deliberately.','Rushing can waste an offer while an unplanned gap loses momentum.','A start date the student can actually sustain.','A payer, employer or referee may own one missing action.','The institution determines whether the offer and award carry forward.','A response or deposit date approaches.','Waiting could forfeit a place or create time for a stronger project.','The student assumes deferral preserves every term.','Offer-holder communities and admissions offices','Compare two calendars after removing one assumption.','What would be demonstrably better by the next intake?','Confirm deferral and award terms separately and plan a dated alternative.','If the dependency clears, revisit the current intake with the student.','Written conditions, next milestone and a fallback if deferral fails.']
 ]
-export function priorities(channel:string):Priority[]{
- return (channel==='OAS'?OAS:channel==='PGS'?PGS:[]).map(profile)
+export function priorities(channel:string):Array<Priority & {account:Account}>{
+ return (channel==='OAS'?OAS:channel==='PGS'?PGS:[]).map(entry=>{
+  const key=entry[0] as keyof typeof accounts
+  if(!accounts[key]) throw Error("Unmatched audience "+key)
+  return {...profile(entry),account:accounts[key]}
+ })
 }
 export function starterSheets(channel:string){
  return priorities(channel).map((p,i)=>{
+  const a=p.account
+  // When the public example changes the decision, do not transfer the earlier motive.
+  const expansion=p.pilot==='OAS-109'
   const fields = {
-   icp:p.name, current_existence:p.now, desired_stability:p.want, human_desires:p.why, higher_stability:p.stable,
+   icp:p.name, current_existence:a.role+" — "+a.quote, desired_stability:expansion?"Repeatable demand outside the current radius.":p.stable, human_desires:a.reason, higher_stability:expansion?"Expand without losing the economics of local sales.":p.stable,
    decides:channel==='OAS'?'Owner leads. Confirm spending authority and vetoes.':'Student leads the study decision. Confirm payment authority separately.',
-   achievement:p.measure, objective:p.want, influences:p.system, stability_fomo:p.trigger,
-   opportunity_fomo:p.missed, knowledge_gaps:p.gap+" "+p.ask, distribution:p.venue+' · Test format — '+p.hook,
-   missing_patterns:p.action, execution_barriers:p.stop,
+   achievement:expansion?"Contribution and repeat orders by distance.":p.measure, objective:expansion?"Test expansion to one nearby market.":p.want, influences:p.system, stability_fomo:expansion?"A distant order could consume local capacity.":p.trigger,
+   opportunity_fomo:p.missed, knowledge_gaps:a.limit+" "+a.probe, distribution:p.venue+' · Test format — '+p.hook,
+   missing_patterns:a.action, execution_barriers:expansion?"Stop expanding if delivery erodes contribution.":p.stop, audience_language:a.quote,
    ...(channel==='OAS'?{their_customers:p.other}:{influences:p.other+' '+p.system})
   }
-  return {rank:i+1,name:p.name,questions:[p.ask],fields:Object.fromEntries(Object.entries(fields).map(([key,value])=>[key,{value,status:'hypothesis'}]))}
+  return {rank:i+1,name:p.name,questions:[a.probe],account:a,
+   fields:Object.fromEntries(Object.entries(fields).map(([key,value])=>[key,{value,status:'hypothesis',
+    ...(key==='audience_language'?{evidence:[{url:a.url,quote:a.quote,who:a.role,platform:new URL(a.url).hostname,group:'A',date:'',kind:'audience'}]}:{})
+   }]))}
  })
 }
 

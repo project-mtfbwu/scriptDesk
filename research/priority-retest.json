@@ -1,0 +1,262 @@
+[
+  {
+    "id": "OAS1",
+    "baseHash": "7d9902c9972e8bbc140b1f170bed3a504eb89229d5de8202ef9560dd9b1c375c",
+    "hash": "c63e619349d5cc2bd71b78c013c220c42e2db3d3d8be8aa802c435ae109cac32",
+    "score": 5,
+    "checks": {
+      "role": true,
+      "current": true,
+      "change": true,
+      "evidence": true,
+      "goal": true
+    }
+  },
+  {
+    "id": "OAS2",
+    "baseHash": "9df744bcc8ab545cc5da4cdf843497c16df396951a025407edb8beb580b8efde",
+    "hash": "317d039ec414642be9d1f9cb3e1f94009ae330798ec9445cb919b9595733539f",
+    "score": 4,
+    "checks": {
+      "role": true,
+      "current": true,
+      "change": true,
+      "evidence": false,
+      "goal": true
+    }
+  },
+  {
+    "id": "OAS3",
+    "baseHash": "efa7438e612ecdf675f9539e419b73dc034a9ab25a57eb8e79f492010adaa503",
+    "hash": "feabb938d09bedb6edf46702816ff3828301bf6c9474c6f07a23fc6e65b7e165",
+    "checks": {
+      "role": true,
+      "current": true,
+      "change": true,
+      "evidence": true,
+      "goal": true
+    },
+    "score": 5
+  },
+  {
+    "id": "OAS4",
+    "baseHash": "535c9bf7e59f9ab5a47df4b3b7cf57496eb7a691a3894370cae17705c53ffcb8",
+    "hash": "7504d9eca70f80e90e5bd24a1819ec130a209145990732a550ad6586bd0d1a10",
+    "score": 5,
+    "checks": {
+      "role": true,
+      "current": true,
+      "change": true,
+      "evidence": true,
+      "goal": true
+    }
+  },
+  {
+    "id": "OAS5",
+    "baseHash": "af4e44d16e3d40d91059ccdbd5c10c3e59c8e8dbe907b82f3e9ecf54802b0e6f",
+    "hash": "8ae3133166feaa451b6d33720adfdd4d418ef9fae7cd433a06100fbf5c4d58d6",
+    "score": 5,
+    "checks": {
+      "role": true,
+      "current": true,
+      "change": true,
+      "evidence": true,
+      "goal": true
+    }
+  },
+  {
+    "id": "OAS6",
+    "baseHash": "232a57642b7975a0afb4ce4776ed705915556e434b88b0cb5e4c425454b91a0e",
+    "hash": "b67649864378f3eab316a1e5b5c0cfe05abc67344649696d2b9a2c8a7534110d",
+    "score": 5,
+    "checks": {
+      "role": true,
+      "current": true,
+      "change": true,
+      "evidence": true,
+      "goal": true
+    }
+  },
+  {
+    "id": "OAS7",
+    "baseHash": "183645e4b5e3f0a55f9550fed455ea67413bef4e05ff8f59e3ed3187495fbdde",
+    "hash": "c9e472e96f6636f94c9c8a106eccb29e36e89706643c55a5248e6af250d5213f",
+    "score": 4,
+    "checks": {
+      "role": true,
+      "current": true,
+      "change": true,
+      "evidence": false,
+      "goal": true
+    }
+  },
+  {
+    "id": "OAS8",
+    "baseHash": "47d6eb2ecd3665bcb88da1a61c24df79e08f76f7a8a5ac640b7c158e8960504f",
+    "hash": "6ba1a49172efdfedbdef86a69d44b7d9c4929447a9eb0c8506a6d5304f5dd7ac",
+    "checks": {
+      "role": true,
+      "current": true,
+      "change": true,
+      "evidence": true,
+      "goal": true
+    },
+    "score": 5
+  },
+  {
+    "id": "OAS9",
+    "baseHash": "77478d6372cb94305d9faae29fe5a68423302774a53a55f2ee966117cb3e21d3",
+    "hash": "7b94d2fbdcf2e69f1aace55a6c39efa36b9bb968216bc312d9270ed8ef47afaa",
+    "checks": {
+      "role": true,
+      "current": true,
+      "change": true,
+      "evidence": false,
+      "goal": true
+    },
+    "score": 4
+  },
+  {
+    "id": "OAS10",
+    "baseHash": "7402708280125152dc7efae304c6c0c58a298cfd7febc82749a1bfda8935fec1",
+    "hash": "e95dec165e2156cb21c51e959caf269124a99530d2c9486eeb4b492039cf32c7",
+    "checks": {
+      "role": true,
+      "current": true,
+      "change": true,
+      "evidence": true,
+      "goal": true
+    },
+    "score": 5
+  },
+  {
+    "id": "PGS1",
+    "baseHash": "74692bb689478339a21019f9f042b485c4586daa32666f1250e61a7688dc54f4",
+    "hash": "e1098b6d11b8c326f14b4195013f2cbcc8be1e6ebf89cb9c1796bf2bda979e04",
+    "checks": {
+      "role": true,
+      "current": true,
+      "change": true,
+      "evidence": true,
+      "goal": true
+    },
+    "score": 5
+  },
+  {
+    "id": "PGS2",
+    "baseHash": "9b16ec6fe8c64a0df2aebf4d6580844517cdac9224ed5ad4d4f09c94e2b48278",
+    "hash": "abe3ed9c5e1d4acbb9306c125cebf33599fc03c0bd5de710ff8dd6c5e71f4bf3",
+    "checks": {
+      "role": true,
+      "current": true,
+      "change": true,
+      "evidence": false,
+      "goal": true
+    },
+    "score": 4
+  },
+  {
+    "id": "PGS3",
+    "baseHash": "7decca229443ca2812fa5f8ce0f7f49fac417cefbc4eb1b9c05e57d843f1b603",
+    "hash": "16fc0cbc46402039fc6ecabd1255316ac1645a2a9f7c6f5e1a21a2bd2b294f44",
+    "checks": {
+      "role": true,
+      "current": true,
+      "change": true,
+      "evidence": true,
+      "goal": true
+    },
+    "score": 5
+  },
+  {
+    "id": "PGS4",
+    "baseHash": "1db4b305b3d57ffa4600463323ff38d176d0ef3fab82c1ae20f987cb8e507ea0",
+    "hash": "e755bc36d89ebf430716df4f67ce0fc8597965d3d233dc68de5b6efabc31c8c7",
+    "score": 5,
+    "checks": {
+      "role": true,
+      "current": true,
+      "change": true,
+      "evidence": true,
+      "goal": true
+    }
+  },
+  {
+    "id": "PGS5",
+    "baseHash": "2ab0596099f61cca10c44764923184ccf4a4ffabd495ef6e9f63ed77784e530c",
+    "hash": "6cded10002e634ad4b1fa0c264b96bb85d6d83c460bbcabcdb0ab988a4fee5fe",
+    "checks": {
+      "role": true,
+      "current": true,
+      "change": true,
+      "evidence": true,
+      "goal": true
+    },
+    "score": 5
+  },
+  {
+    "id": "PGS6",
+    "baseHash": "f1111cd808ff53ed7a47d7ef79c87a66d3c1924bdf259264a2bda7028ff16088",
+    "hash": "2655fdfec7efefa3b6be6f6a505f4177689611632355acf9bcfd85614fe1dca2",
+    "score": 5,
+    "checks": {
+      "role": true,
+      "current": true,
+      "change": true,
+      "evidence": true,
+      "goal": true
+    }
+  },
+  {
+    "id": "PGS7",
+    "baseHash": "0464ef8db4e15e7fc6070109e21d8c6920b42575b4d9602350ff3646a1016d9e",
+    "hash": "c753a1bb2c516f0857cf006c1c3acf2a9e6fb012c12665d50802a129658f2c20",
+    "checks": {
+      "role": true,
+      "current": true,
+      "change": true,
+      "evidence": true,
+      "goal": true
+    },
+    "score": 5
+  },
+  {
+    "id": "PGS8",
+    "baseHash": "31ea77a3117f0be83055c3f5620a1af8acd30d089a540f3b81b5021e0e67fdc6",
+    "hash": "e6e37121047b7d12efb02e31b7704074c83ad71155ca51ea10377f423299f8af",
+    "score": 5,
+    "checks": {
+      "role": true,
+      "current": true,
+      "change": true,
+      "evidence": true,
+      "goal": true
+    }
+  },
+  {
+    "id": "PGS9",
+    "baseHash": "87b38332d28fda184e8baff93a96aa600fb5868ba33c829ae25456753f04fda2",
+    "hash": "d04461669a0131bd75343eb2353689219ef5e4f38e073f74ecebaa0a95c812e1",
+    "checks": {
+      "role": true,
+      "current": true,
+      "change": true,
+      "evidence": false,
+      "goal": true
+    },
+    "score": 4
+  },
+  {
+    "id": "PGS10",
+    "baseHash": "7165596c9b02ddb8e56ee2582fcd8ff9192a89b0fd1bda009263d58d7b987831",
+    "hash": "f9e6f795534e20f32ef37aa6bce4c7f38d0dd359ee846078d5b6be0d6541d92e",
+    "score": 4,
+    "checks": {
+      "role": true,
+      "current": true,
+      "change": true,
+      "evidence": false,
+      "goal": true
+    }
+  }
+]

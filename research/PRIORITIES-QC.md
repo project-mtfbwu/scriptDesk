@@ -16,3 +16,17 @@ Local testing should use the checked-in public assets directly with `npx wrangle
 - No new model benchmark or paid calls. These checks measure workflow behavior only.
 
 Changes cover src/icp-priorities.ts, src/api.ts, src/icp.ts, src/icpresearch.ts, public/live.js and the research preview, runner, tests and this note. Return to codex/amazon-seller-desire at 9fbd967 to roll back. No migrations or deployment.
+
+## Evidence review · 15 December 2026
+
+The new report is runs/priority-xkLSvk/index.html. Run node priority-review.mjs to regenerate. Twenty primary accounts are mapped by profile name in src/icp-priorities.ts. Each excerpt was checked on its public page. The six 4/5 profiles also have a second account in priority-comparisons.json for human review after scoring. These are separate people, including buyers and operators. Identity, geography, motive and willingness to pay are only supported as far as the accounts state. The source check date is distinct from the publication date. Historical examples do not establish current policy.
+
+| Audience | Original | First pass | Retest | Full marks |
+|---|---:|---:|---:|---:|
+| OAS | 4.00 | 4.50 | 4.70 | 7/10 |
+| PGS | 4.00 | 4.70 | 4.70 | 7/10 |
+| Combined | 4.00 | 4.60 | 4.70 | 14/20 |
+
+One greedy Apple Foundation Models pass per arm using the unchanged icp-check.swift executable. Each input retains all original fields. The first pass adds priority-first-accounts.json. The retest uses the current account, with two replacements and five excerpt refinements. The score covers role, situation, goal, direct evidence and action. All losses were on direct evidence. The result is in-sample, sensitive to wording and uncalibrated for motive strength. It does not score the whole research system or establish customer demand. The profile-specific questions, service recommendations and KPIs require customer testing.
+
+Run node priority-benchmark.mjs with baseline, updated or retest followed by the compiled checker path in a fresh output directory containing priority-first-accounts.json and the frozen priority-baseline.json for the two later arms. The runner refuses to overwrite scores. Tests check exact input hashes. No paid calls. The previous page build warning still applies. Revert to 40756b1 to undo this branch. No remote writes.

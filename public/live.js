@@ -617,7 +617,15 @@
   icpApi = {
     list: () => api("/icp").then((d) => { ICP_LIB[state.ch] = d; return d; }),
     draft: (b) => api("/icp/draft", { method: "POST", body: b }).then((d) => d.draft),
-    save: (b) => api("/icp", { method: "PUT", body: b }).then((d) => d.sheet),
+    save: (b) => {
+      // Only attach the original source to the unchanged starter excerpt.
+      const origin = document.querySelector("#icp-priority")?.sourceField;
+      const field = b.fields?.audience_language;
+      if (!b.id && origin && field?.value === origin.value && !field.evidence?.length) {
+        field.evidence = origin.evidence;
+      }
+      return api("/icp", { method: "PUT", body: b }).then((d) => d.sheet);
+    },
     del: (id) => api(`/icp/${id}`, { method: "DELETE" }),
     setMode: (key, b) => api(`/episodes/${key}/stability`, { method: "PUT", body: b }),
     card: (key) => flush(key).then(() => api(`/episodes/${key}/icpcard`, { method: "POST" })).then((d) => d.icp),
@@ -682,6 +690,15 @@
         }
       }
       questions.value = [...item.questions,...prompts].join("\n");
+      select.sourceField = item.fields.audience_language;
+      const link = document.createElement("a");
+      link.href = item.account.url;
+      link.target = "_blank";
+      link.rel = "noreferrer";
+      link.textContent = item.account.role + " · Read public account ↗";
+      const limit = document.createElement("p");
+      limit.textContent = item.account.limit;
+      guide.append(link,limit);
       select.disabled = true;
       guide.open = true;
     };
