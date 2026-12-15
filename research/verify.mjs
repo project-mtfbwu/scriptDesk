@@ -31,16 +31,33 @@ export function packet(source,page) {
     windows:spans.map(({start,end})=>({start,text:text.slice(start,end)}))}
 }
 
+// Conservative holds for claims that look stronger than their own passage.
+// Reviewers still decide meaning. An exact substring is never automatic approval.
+export function qualificationGaps(claim,quote){
+  const gaps=[]
+  for(const [label,re] of [
+    ['condition',/\b(if|unless|subject to|only when|provided that|as long as)\b/i],
+    ['uncertainty',/\b(may|might|could|can|possibly|estimated|up to)\b/i],
+    ['negative',/\b(no|never|not|without|neither|inconclusive)\b|n't\b/i]
+  ])if(re.test(quote)&&!re.test(claim))gaps.push(label)
+  if(/\b(caused|causes|proves|guarantees|ensures)\b/i.test(claim)&&! /\b(caused|causes|proves|guarantees|ensures)\b/i.test(quote))gaps.push('causality')
+  const quantities=s=>normalize(s).match(/[₹$£€−+-]\s*\d[\d,.]*%?|\d+(?:[.,]\d+)*\s*(?:%|percent(?:age points?)?\b|days?\b|hours?\b|months?\b|years?\b|cm\b|mm\b|kg\b|USD\b|INR\b)/gi)??[]
+  const units=s=>quantities(s).map(x=>x.replace(/\s/g,'').replace(/[.,]$/,'').toLowerCase())
+  if(units(claim).some(x=>!units(quote).includes(x)))gaps.push('unit or sign')
+  return gaps
+}
+
 export function decide(atom,review,capture) {
   const quote=normalize(atom.quote)
   const window=capture.windows.find(w=>w.text.includes(quote))
   const offset=window?window.start+window.text.indexOf(quote):-1
   const missing=numbers(atom.claim).filter(n=>!numbers(quote).includes(n))
   const located=offset>=0&&quote.split(/\s+/).length>=5
-  const direct=located&&!missing.length&&review.support==='direct'
+  const gaps=qualificationGaps(atom.claim,quote)
+  const direct=located&&!gaps.length&&!missing.length&&review.support==='direct'
   const decision=!located?'quote_missing':missing.length?'number_missing':
     !direct?'hold':review.fit!=='exact'?'context_only':capture.changed?'source_changed':'founder_review'
-  return {claim:atom.claim,quote:located?quote:null,offset,missing,review,direct,decision}
+  return {claim:atom.claim,quote:located?quote:null,offset,missing,gaps,review,direct,decision}
 }
 
 export async function verify(sources,ask,read=openPage) {
@@ -63,6 +80,7 @@ export async function verify(sources,ask,read=openPage) {
       if(!valid(s.claim)||!valid(s.scope)||!valid(s.quotes?.[0]?.text)) throw Error('Invalid evidence')
       if(!pages.has(url)) pages.set(url,await read(url,AbortSignal.timeout(12000)).catch(()=>null))
       if(!pages.get(url)){row.error='inaccessible';continue}
+      if(!s.hash){row.error='missing_baseline';continue}
       const capture=packet(s,pages.get(url))
       if(capture.error){row.error=capture.error;continue}
       Object.assign(row,{hash:capture.hash,changed:capture.changed})
@@ -70,9 +88,10 @@ export async function verify(sources,ask,read=openPage) {
     }
     if(!jobs.length) throw Error('No usable sources')
     const atoms=await invoke('split',
-      'Return at least one row for EVERY input i. Split each original assertion into its material facts, including negative or inconclusive findings. Preserve the specific metric, time and population. No unrelated facts. Use 1 to 5 atoms per original. Each atom must have ONE short claim and ONE exact contiguous excerpt of 5–32 words from a single supplied window. If unsupported, give the claim with quote "missing". Format [{"i":0,"claim":"...","quote":"..."}].',
+      'Return at least one row for EVERY input i. Split each original assertion into its material facts, including negative or inconclusive findings. Keep negations, qualifications, deadline conditions, currencies and units in both claim and excerpt. Preserve the specific metric, time and population. No unrelated facts. Use 1 to 5 atoms per original. Each atom must have ONE short claim and ONE exact contiguous excerpt of 5–32 words from a single supplied window. If unsupported, give the claim with quote "missing". Format [{"i":0,"claim":"...","quote":"..."}].',
       jobs.map(({i,capture})=>({i,original:rows[i].original,windows:capture.windows.map(w=>w.text)})))
     if(!atoms.length||atoms.length>30) throw Error('Invalid decomposition')
+    if(jobs.some(j=>atoms.filter(a=>a.i===j.i).length>5))throw Error('Claim limit')
     const checked=atoms.map((a,id)=>{
       const job=jobs.find(j=>j.i===a.i)
       if(!job||!valid(a.claim)||!valid(a.quote)) throw Error('Invalid atom')

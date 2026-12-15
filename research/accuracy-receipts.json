@@ -1,0 +1,228 @@
+{
+  "F1": {
+    "record": "4c2f6d41654bb4fd067647b97ba2d044407e446d4f597f948afeef659cadc738",
+    "checked": "2026-12-15T12:01:15.479Z",
+    "mode": "web",
+    "readerError": "unreadable HTTP 403"
+  },
+  "F2": {
+    "record": "6741823c902a4cab2765ff945aa8746799c95fa86b7d9ba0713d47138b416582",
+    "checked": "2026-12-15T12:01:15.486Z",
+    "mode": "reader",
+    "digest": "c5b7f0ef3368f80e02a4e81b67ed4f8403b079fcfbccdf7411eb503f4d24ffab",
+    "offsets": [
+      5778,
+      5889,
+      5963,
+      6013
+    ]
+  },
+  "F3": {
+    "record": "25a06769ca9efb22efa34908e050d5c84b1ecacf49a473e43bc03c46c5298e13",
+    "checked": "2026-12-15T12:01:15.487Z",
+    "mode": "reader",
+    "digest": "4887f005717296a73215d85993a5f9eff23ed018ee832abe30d332abf57ca079",
+    "offsets": [
+      953,
+      1025,
+      1081
+    ]
+  },
+  "F4": {
+    "record": "c8319bd50920a8c1982ad88affea8f2f0ef7598b7f9a6c9c33a9ed3decbc81ba",
+    "checked": "2026-12-15T12:01:15.487Z",
+    "mode": "web",
+    "readerError": "unreadable HTTP 500"
+  },
+  "F5": {
+    "record": "eb2abb05768bedb37be244dbfe3b0ddf1ba861c628b922dca34a0a1a301527ac",
+    "checked": "2026-12-15T12:01:15.697Z",
+    "mode": "reader",
+    "digest": "1a344621b4cfdaa2c74b3aa73c2d0fbf8d864466256053a9f717a5653f8be832",
+    "offsets": [
+      23367
+    ]
+  },
+  "F6": {
+    "record": "e2b60eaabead4d3208712305fffce0610a5901993b5c757abd61c65894866a06",
+    "checked": "2026-12-15T12:01:15.775Z",
+    "mode": "reader",
+    "digest": "dab8bbd3d5f75a005d68c27e53b4e2315ce6aff59f3aa76702fd3c5379802a34",
+    "offsets": [
+      2198,
+      2307
+    ]
+  },
+  "F7": {
+    "record": "264aa051060a35d1fe7414d5456ab17b868a9367862b3a73147e93024348c15d",
+    "checked": "2026-12-15T12:01:15.934Z",
+    "mode": "reader",
+    "digest": "7769c2e256c255c9053b5cc1e42fb08b91d92f4463c8ce6f355e53729f9029b0",
+    "offsets": [
+      1767,
+      1970
+    ]
+  },
+  "F8": {
+    "record": "8e76642ec2fba020be7ec409ae1b0170743a8ac5e3702a2af44c1e3b6ef1d45a",
+    "checked": "2026-12-15T12:01:16.136Z",
+    "mode": "web",
+    "readerError": "unreadable HTTP 403"
+  },
+  "A1": {
+    "record": "9aa2155eb5e977cc1dd8113685674f515cffca18bd50337e0d20e265f15eb077",
+    "checked": "2026-12-15T12:01:16.164Z",
+    "mode": "reader",
+    "digest": "0faae0702e25e82ccc3c98ca6400b3be14c644ee1d1162b624fc1184270abe1e",
+    "offsets": [
+      764
+    ]
+  },
+  "A2": {
+    "record": "19d75e443cf7b4c8447b72ca3dcb056647feeec67dd26e1c6f27788358760114",
+    "checked": "2026-12-15T12:01:16.234Z",
+    "mode": "reader",
+    "digest": "a9f53fc4d9eccec1b4c2e89482176fec4d90f189edf9b71d03f82b20fea18e45",
+    "offsets": [
+      1307
+    ]
+  },
+  "A3": {
+    "record": "327bd550a7da22b97f584bb1c3091b47968dbd55440c89784e6e9c41315eba6e",
+    "checked": "2026-12-15T12:01:16.259Z",
+    "mode": "reader",
+    "digest": "686eca9a2bb4abbb4b5c9f4817f8d57e2ce1b0450ce5177cbaab6f685b9745f0",
+    "offsets": [
+      1493
+    ]
+  },
+  "A4": {
+    "record": "bebcc34ccfb2fa1cb227299e44f5e095c039e6be9f1ca07b026cfc383a48058a",
+    "checked": "2026-12-15T12:01:17.095Z",
+    "mode": "reader",
+    "digest": "32474dd40c0fb4ba4461e1da740cbc1160ed67a27a998dd50fe58b5ff77c1eaf",
+    "offsets": [
+      7650
+    ]
+  },
+  "A5": {
+    "record": "4b79276e39a12d8abc30f8019c41bbb9d5a2f076fc6db9aff6c121b5f169a156",
+    "checked": "2026-12-15T12:01:17.232Z",
+    "mode": "web",
+    "readerError": "unreadable HTTP 403"
+  },
+  "A6": {
+    "record": "4bd4fcc1d36523ef59e7ba4ab7ebb2a17a6a9b3fcda315b7b399ce4e9f6bb167",
+    "checked": "2026-12-15T12:01:17.246Z",
+    "mode": "reader",
+    "digest": "ee9e7b753bba2378ef1c7a9282a67913d6f97004a7c7f694deed6b5617d5e3a7",
+    "offsets": [
+      6042
+    ]
+  },
+  "A7": {
+    "record": "58d0508a6767c369348cef9569c8d156dbda0c1aa3c6fe271d547858622eebea",
+    "checked": "2026-12-15T12:01:17.312Z",
+    "mode": "web",
+    "readerError": "unreadable HTTP 403"
+  },
+  "A8": {
+    "record": "6726ceaad2ec25b52089945a29b1217a9c6bd890f88e8e77f791fdc04f6c0d08",
+    "checked": "2026-12-15T12:01:17.326Z",
+    "mode": "web",
+    "readerError": "unreadable HTTP 403"
+  },
+  "A9": {
+    "record": "21d5578b5de60fe8cab15fb286c7c00303b6f1aabab38cc40bd3ea0da7780917",
+    "checked": "2026-12-15T12:01:17.364Z",
+    "mode": "reader",
+    "digest": "568feacb7c0cbd675742b0da1c6e6796e7f95a7e3c1fac999ccf61df83b37631",
+    "offsets": [
+      2200
+    ]
+  },
+  "P1": {
+    "record": "78966da1d40a91dec310f994b85f5bdf7a0520dce4cb2466e5e0ba5da929cc25",
+    "checked": "2026-12-15T12:01:17.372Z",
+    "mode": "web",
+    "readerError": "unreadable HTTP 403"
+  },
+  "P2": {
+    "record": "b2817ec4ed18b7637afcba1e6ac787ff390d8dd6716446201e5dfac8d185b9c1",
+    "checked": "2026-12-15T12:01:17.694Z",
+    "mode": "web",
+    "readerError": "unreadable HTTP 403"
+  },
+  "P3": {
+    "record": "7151ebe131eff91f551a6374c0a5e6f990936078e75ebdc6a571c34454044b1a",
+    "checked": "2026-12-15T12:01:17.872Z",
+    "mode": "web",
+    "readerError": "unreadable HTTP 403"
+  },
+  "P4": {
+    "record": "95051509e0324ee4b2b9ad19b70b363ea173788e309e8af6321a53b317f1abf5",
+    "checked": "2026-12-15T12:01:17.872Z",
+    "mode": "web",
+    "readerError": "unreadable HTTP 403"
+  },
+  "P5": {
+    "record": "7350cab99eec2239b7f16631b44f6676112229e6e9fd85ae5c2078c527605201",
+    "checked": "2026-12-15T12:01:17.950Z",
+    "mode": "web",
+    "readerError": "unreadable HTTP 403"
+  },
+  "P6": {
+    "record": "2566aab0684448c5c855b719468612748f21e5758ff633e78545b60c696ecc51",
+    "checked": "2026-12-15T12:01:18.137Z",
+    "mode": "web",
+    "readerError": "unreadable HTTP 403"
+  },
+  "P7": {
+    "record": "2602b866c972463ec1522cdc82d41832de983326f67ffddd0403007c79590378",
+    "checked": "2026-12-15T12:01:18.137Z",
+    "mode": "web",
+    "readerError": "unreadable HTTP 403"
+  },
+  "P8": {
+    "record": "7aac79daeb11b130de5cdedd8cdf127a636a872934337b41c63ecf6af7e2044b",
+    "checked": "2026-12-15T12:01:18.324Z",
+    "mode": "web",
+    "readerError": "unreadable HTTP 403"
+  },
+  "P9": {
+    "record": "a8a9241b9e1911b8cd8459856ecdef4e1b1c73c218bdd1d875debe6da26af712",
+    "checked": "2026-12-15T12:01:18.324Z",
+    "mode": "web",
+    "readerError": "unreadable HTTP 403"
+  },
+  "P10": {
+    "record": "ec65e5c0d46fb570eebe7d52443934827234563ca4a60533abe62866e25d2138",
+    "checked": "2026-12-15T12:01:18.324Z",
+    "mode": "web",
+    "readerError": "unreadable HTTP 403"
+  },
+  "P11": {
+    "record": "a95049bedf4c9ed6692c035c83f326e41ea8beb10ddc303b234ad2edd38fcf3d",
+    "checked": "2026-12-15T12:01:18.423Z",
+    "mode": "web",
+    "readerError": "unreadable HTTP 403"
+  },
+  "P12": {
+    "record": "4645a63693d9fe44de8e17f53d8bc3867d68508ed5d366de37dc9bb9dec5452d",
+    "checked": "2026-12-15T12:01:18.459Z",
+    "mode": "web",
+    "readerError": "unreadable HTTP 403"
+  },
+  "P13": {
+    "record": "cd268ae2290f3f27fa47e590487572b8df9c829f23dc880d6357cb9fded7cae4",
+    "checked": "2026-12-15T12:01:18.518Z",
+    "mode": "web",
+    "readerError": "unreadable HTTP 403"
+  },
+  "P14": {
+    "record": "557b9824c9c16c808c40a7da07a5c83e3f5eb15ecb3f90739ca3f3d6abbcddf2",
+    "checked": "2026-12-15T12:01:18.612Z",
+    "mode": "web",
+    "readerError": "unreadable HTTP 403"
+  }
+}

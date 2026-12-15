@@ -1,0 +1,412 @@
+[
+  {
+    "id": "F1",
+    "kind": "complaint",
+    "claim": "One complainant recounts a delivery dispute about a first-floor charge.",
+    "anchors": [
+      "said first floor and lift is there",
+      "why didn't he charge for 1st floor"
+    ],
+    "limit": "No receipt or confirmed charge.",
+    "lines": [
+      336
+    ]
+  },
+  {
+    "id": "F2",
+    "kind": "merchant",
+    "claim": "Icon describes ground-floor delivery as free in the listed areas and stair carrying at ₹300 per floor. Refitting can cost extra.",
+    "anchors": [
+      "free to the ground floor",
+      "Carrying a sofa up by stairs costs ₹300 per floor",
+      "refitting",
+      "is charged extra"
+    ],
+    "limit": "Narol showroom coverage only. Do not import this tariff.",
+    "lines": [
+      222
+    ]
+  },
+  {
+    "id": "F3",
+    "kind": "merchant",
+    "claim": "Without an elevator IKEA India describes alternatives of carrying up to the fourth floor or handover at security or reception.",
+    "anchors": [
+      "In case of no elevator",
+      "till the 4th floor only or",
+      "building security/reception"
+    ],
+    "limit": "No guaranteed door delivery.",
+    "lines": [
+      13
+    ]
+  },
+  {
+    "id": "F4",
+    "kind": "merchant",
+    "claim": "Durian asks a customer with a small elevator to contact it before delivery.",
+    "anchors": [
+      "small elevator",
+      "get in touch with us prior to your delivery"
+    ],
+    "limit": "No promised charge or outcome.",
+    "lines": [
+      315,
+      317
+    ]
+  },
+  {
+    "id": "F5",
+    "kind": "observation",
+    "claim": "Baymard observed one participant opening the cart to check pickup availability.",
+    "anchors": [
+      "She added the item to her cart to check if pick-up was available"
+    ],
+    "limit": "Pickup question only. No abandonment measured here.",
+    "lines": [
+      305
+    ]
+  },
+  {
+    "id": "F6",
+    "kind": "study",
+    "claim": "In a US photo-products study faster delivery promises increased sales and returns, according to the authors.",
+    "anchors": [
+      "physical delivery speed unchanged",
+      "a faster promise increases sales and profits, but it also increases product returns"
+    ],
+    "limit": "Study of promises, not sofa fees. No transferred effect size.",
+    "lines": [
+      26
+    ]
+  },
+  {
+    "id": "F7",
+    "kind": "conflict",
+    "claim": "The vendor reports 593 calls taken and 594 analysed.",
+    "anchors": [
+      "have taken 593 inbound calls",
+      "Across 594 analysed inbound calls"
+    ],
+    "limit": "Different populations possible. Exclude all rates and totals from decisions.",
+    "lines": [
+      64,
+      65
+    ]
+  },
+  {
+    "id": "F8",
+    "kind": "merchant",
+    "claim": "We Interiors separates room delivery from unpacking.",
+    "anchors": [
+      "carry the furniture into your chosen room. Unpacking is not included"
+    ],
+    "limit": "UK example only.",
+    "lines": [
+      101
+    ]
+  },
+  {
+    "id": "A1",
+    "kind": "seller",
+    "claim": "A seller says dispatch matches the selected size.",
+    "anchors": [
+      "we dispatch exactly the same size that they selected"
+    ],
+    "limit": "No returned unit checked.",
+    "lines": [
+      66
+    ]
+  },
+  {
+    "id": "A2",
+    "kind": "seller",
+    "claim": "A second seller reports a size title that looked right despite an incorrect FNSKU.",
+    "anchors": [
+      "the size is listed correctly in the product's title, but the FNSKU is incorrect"
+    ],
+    "limit": "One report, not warehouse records.",
+    "lines": [
+      36
+    ]
+  },
+  {
+    "id": "A3",
+    "kind": "platform post",
+    "claim": "An announcement describes Key phrases as including customer service sessions and buyer-seller messaging.",
+    "anchors": [
+      "Key phrases feature expands customer feedback from just reviews to include feedback from customer service sessions, buyer-seller messaging"
+    ],
+    "limit": "Confirm visibility in the actual seller account.",
+    "lines": [
+      58,
+      66
+    ]
+  },
+  {
+    "id": "A4",
+    "kind": "platform",
+    "claim": "Amazon India lists secondary images as a possible A/B test.",
+    "anchors": [
+      "Run A/B tests on your product titles, descriptions, main or secondary images"
+    ],
+    "limit": "Listing access, traffic and eligibility unknown.",
+    "lines": [
+      374
+    ]
+  },
+  {
+    "id": "A5",
+    "kind": "study",
+    "claim": "In a study of photo reviews, familiar size references helped inexperienced consumers more.",
+    "anchors": [
+      "size referents are more helpful when consumers have limited experience with the product and the size referent is familiar"
+    ],
+    "limit": "Review helpfulness only. No listing sales or returns result.",
+    "lines": [
+      104
+    ]
+  },
+  {
+    "id": "A6",
+    "kind": "observation",
+    "claim": "One participant could not determine lamp height from pictures.",
+    "anchors": [
+      "unable to determine the height of the lamp from the pictures"
+    ],
+    "limit": "Different site and product.",
+    "lines": [
+      187
+    ]
+  },
+  {
+    "id": "A7",
+    "kind": "seller",
+    "claim": "One poster reports moving from DIY images to paid photography.",
+    "anchors": [
+      "Shot my own listing images",
+      "finally paid for professional photography on my best-selling SKU"
+    ],
+    "limit": "No controlled effect established.",
+    "lines": [
+      21
+    ]
+  },
+  {
+    "id": "A8",
+    "kind": "seller",
+    "claim": "A different seller considered hiring a photographer over time and quality concerns.",
+    "anchors": [
+      "more worried about time and quality",
+      "hire someone to take our product photos"
+    ],
+    "limit": "Intent only.",
+    "lines": [
+      18,
+      19
+    ]
+  },
+  {
+    "id": "A9",
+    "kind": "platform forum",
+    "claim": "A reply from Bryce_Amazon says sizes need distinct FNSKUs.",
+    "anchors": [
+      "each assortment type, such as size or color, must have a different FNSKU"
+    ],
+    "limit": "Forum guidance. Check the applicable barcode workflow before relabelling.",
+    "lines": [
+      108,
+      134
+    ]
+  },
+  {
+    "id": "P1",
+    "kind": "applicant",
+    "claim": "A poster says one reference was missing a day before their deadline.",
+    "anchors": [
+      "One of my professors has not sent in my reference yet despite my deadline being tomorrow"
+    ],
+    "limit": "Historical account, no proof of rejection.",
+    "lines": [
+      251
+    ]
+  },
+  {
+    "id": "P2",
+    "kind": "applicant",
+    "claim": "A poster questions whether a scholarship email was automated.",
+    "anchors": [
+      "received an email about scholarships",
+      "part of an automatic mailing list"
+    ],
+    "limit": "No funding decision established.",
+    "lines": [
+      249
+    ]
+  },
+  {
+    "id": "P3",
+    "kind": "course",
+    "claim": "Oxford lists 6 January 2027 at noon UK time for the 2027–28 cycle.",
+    "anchors": [
+      "2027-28 entry",
+      "12:00 midday UK time on Wednesday 6 January 2027"
+    ],
+    "limit": "Full-time Advanced Computer Science. Recheck when applying.",
+    "lines": [
+      22,
+      23
+    ]
+  },
+  {
+    "id": "P4",
+    "kind": "course",
+    "claim": "The course may still require the third reference.",
+    "anchors": [
+      "may still be required to ensure your third referee"
+    ],
+    "limit": "Read together with the central readiness rule.",
+    "lines": [
+      484
+    ]
+  },
+  {
+    "id": "P5",
+    "kind": "award",
+    "claim": "Felix excludes prior study at the same level.",
+    "anchors": [
+      "You must not have previously studied a course at the same level as the course to which you are applying"
+    ],
+    "limit": "Check the full rules including financial need.",
+    "lines": [
+      49
+    ]
+  },
+  {
+    "id": "P6",
+    "kind": "award",
+    "claim": "Clarendon explicitly discusses a second master’s among new courses.",
+    "anchors": [
+      "applying for a second Master's course"
+    ],
+    "limit": "Example relates to current Oxford master’s students applying anew. No automatic award.",
+    "lines": [
+      70
+    ]
+  },
+  {
+    "id": "P7",
+    "kind": "award",
+    "claim": "Clarendon consideration is automatic on timely application by the relevant graduate deadline.",
+    "anchors": [
+      "automatically be considered",
+      "must apply by the December or January admissions deadline"
+    ],
+    "limit": "Separate from Felix. Deferred offers require checking exclusions.",
+    "lines": [
+      36
+    ]
+  },
+  {
+    "id": "P8",
+    "kind": "award",
+    "claim": "Optiver lists MSc Advanced Computer Science and India in its eligible lists.",
+    "anchors": [
+      "Courses",
+      "MSc Advanced Computer Science",
+      "Eligible Countries",
+      "India"
+    ],
+    "limit": "Country and course alone do not qualify an applicant.",
+    "lines": [
+      53,
+      56,
+      66,
+      118
+    ]
+  },
+  {
+    "id": "P9",
+    "kind": "award",
+    "claim": "Optiver includes sex and ordinary residence conditions and excludes current Oxford students.",
+    "anchors": [
+      "female students",
+      "ordinarily resident",
+      "currently at Oxford",
+      "not eligible"
+    ],
+    "limit": "Read identity criteria and deferred-offer exclusion before deciding.",
+    "lines": [
+      42,
+      43,
+      45,
+      46
+    ]
+  },
+  {
+    "id": "P10",
+    "kind": "award",
+    "claim": "Optiver requires a box on the application and a further form if eligible.",
+    "anchors": [
+      "tick the relevant box",
+      "additional scholarship application form"
+    ],
+    "limit": "Meet the course deadline. Check invitation and follow its instructions.",
+    "lines": [
+      201,
+      203
+    ]
+  },
+  {
+    "id": "P11",
+    "kind": "portal",
+    "claim": "Self-Service distinguishes processing, incomplete and ready statuses.",
+    "anchors": [
+      "not processed yet, incomplete, or ready for assessment"
+    ],
+    "limit": "Check missing actions at source. Submission alone cannot confirm readiness.",
+    "lines": [
+      61,
+      66
+    ]
+  },
+  {
+    "id": "P12",
+    "kind": "guidance",
+    "claim": "Oxford says a funding offer can arrive separately after the academic offer.",
+    "anchors": [
+      "An offer of funding can be made",
+      "or separately at any time afterwards"
+    ],
+    "limit": "No assurance of funding.",
+    "lines": [
+      66
+    ]
+  },
+  {
+    "id": "P13",
+    "kind": "alumnus",
+    "claim": "A recipient credits Felix with making attendance possible.",
+    "anchors": [
+      "Without the Felix Scholarship I wouldn't have been able to attend a university like Oxford"
+    ],
+    "limit": "Different programme and historical award.",
+    "lines": [
+      42
+    ]
+  },
+  {
+    "id": "P14",
+    "kind": "guidance",
+    "claim": "Register three referees. Two timely references can suffice for readiness if everything else is complete.",
+    "anchors": [
+      "register three referees",
+      "two references submitted in time for the application deadline",
+      "as long as your application is otherwise complete"
+    ],
+    "limit": "Readiness is distinct from admission.",
+    "lines": [
+      40
+    ]
+  }
+]

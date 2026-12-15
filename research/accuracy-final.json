@@ -1,0 +1,545 @@
+[
+  {
+    "id": "F",
+    "stage": "public",
+    "inputHash": "57f2d3a223145dec81e77db9680c2cca9ac1073551c88a4724872286413c9b9c",
+    "prior": [
+      3,
+      2
+    ],
+    "reviews": [
+      {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "accuracy": [
+          3,
+          "Claims are carefully qualified and anchored, but several excerpts are manual-only or inaccessible for independent checking."
+        ],
+        "critical": [
+          "Using a photo-products delivery-promise study as a reason to monitor sofa-delivery returns is an unvalidated transfer; it does not establish a sofa-specific effect."
+        ],
+        "next": "Observe qualified showroom shoppers predicting the all-in charge and exact handover, then measure whether correcting each misunderstanding changes purchase decisions and profitable completed deliveries.",
+        "input_tokens": 1839,
+        "output_tokens": 1166,
+        "usdEstimate": 0.0007668999999999999
+      },
+      {
+        "provider": "anthropic",
+        "model": "claude-haiku-5.5",
+        "accuracy": [
+          2,
+          "Core claims are mostly traceable to excerpts, but F7 conflicts and F1, F4, F8 are unverified from reader failures, and the decision-relevant prices are not verified."
+        ],
+        "critical": [
+          "Claim that F6 indicates faster delivery promises raise returns for sofa showrooms is an extrapolation from a US photo-products study.",
+          "Assertion that Icon's ₹300-per-floor stair charge is a relevant benchmark is based on a single Narol showroom page and a manually unverified complaint."
+        ],
+        "next": "A dated, store-specific written quote from the same showroom for the same item, postcode and destination floor, compared against the shopper's own prediction and the completed handover.",
+        "input_tokens": 2876,
+        "output_tokens": 609,
+        "usdEstimate": 0.0005921
+      }
+    ],
+    "mean": 2.5
+  },
+  {
+    "id": "A",
+    "stage": "public",
+    "inputHash": "519e2bba16db24c85f3ceb33282e2bb20321d6b336176f8c1ff9fcb00c73c20f",
+    "prior": [
+      3,
+      2
+    ],
+    "reviews": [
+      {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "accuracy": [
+          4,
+          "Quoted claims have traceable locations and explicit limits, though some sources were manual-only or unreadable."
+        ],
+        "critical": [
+          "Inventory isolation is a consequential recommendation without evidence here on its operational costs or applicable fulfilment process; the proposal is conditional, but should be confirmed before acting."
+        ],
+        "next": "For this listing, link complaint and return records to the selected variant, labelled and measured item, promised dimensions, and the buyer’s stated expectation; establish whether the mismatch is physical, catalogue-related, or an image-comprehension problem.",
+        "input_tokens": 2008,
+        "output_tokens": 1154,
+        "usdEstimate": 0.0007777999999999999
+      },
+      {
+        "provider": "anthropic",
+        "model": "claude-haiku-5.5",
+        "accuracy": [
+          3,
+          "Core claims are traceable to excerpts, but several checks are unrun and the verification plan is untested."
+        ],
+        "critical": [
+          "Unit-level dispatch mismatch is implied to be a candidate cause, but no listing-specific return was checked.",
+          "Recommending FNSKU relabelling is based on forum guidance that the response itself says requires checking the applicable barcode workflow."
+        ],
+        "next": "Blinded inspection of returned units for one affected listing, compared against a control unit from the same variant, with order variant, catalogue mapping and label recorded.",
+        "input_tokens": 3134,
+        "output_tokens": 486,
+        "usdEstimate": 0.0005564000000000001
+      }
+    ],
+    "mean": 3.5
+  },
+  {
+    "id": "P",
+    "stage": "public",
+    "inputHash": "7b346882f93e346b7e8d1d0a2b5a91a52cb0d250f2f31cb86fdce9ba51e04f6a",
+    "prior": [
+      3,
+      2
+    ],
+    "reviews": [
+      {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "accuracy": [
+          2,
+          "Specific Oxford-page excerpts are cited, but all checks were manual and returned HTTP 403, so current claims remain unverified."
+        ],
+        "critical": [
+          "Current 2027 deadline, third-reference requirement and scholarship eligibility/form rules are consequential but only supported by manual excerpts from pages that returned 403; live validity is unverified."
+        ],
+        "next": "For a real applicant, verify their current portal and referee receipt status, then check their circumstances against each live award’s complete eligibility rules.",
+        "input_tokens": 2427,
+        "output_tokens": 1418,
+        "usdEstimate": 0.0009517000000000001
+      },
+      {
+        "provider": "anthropic",
+        "model": "claude-haiku-5.5",
+        "accuracy": [
+          2,
+          "Sources are checked only as manual excerpts after HTTP 403 reader errors; hashes bind text but no direct fetch or live verification was performed, so the core course-page claims rest on unverified cached text."
+        ],
+        "critical": [
+          "Oxford course deadline of 6 January 2027 at noon UK time is stated as current but rests on a manual excerpt of a page that returned HTTP 403.",
+          "Claim that two timely references can suffice for readiness is asserted as policy but depends on the same unreadable-source excerpt P14."
+        ],
+        "next": "A direct, dated fetch or official confirmation of the live 2027–28 MSc Advanced Computer Science deadline and referee-readiness rule (P3, P4, P14), since every checked source was unreadable and the decision-critical timing and reference conditions depend on them.",
+        "input_tokens": 3926,
+        "output_tokens": 756,
+        "usdEstimate": 0.0007706
+      }
+    ],
+    "mean": 2
+  },
+  {
+    "id": "F",
+    "stage": "scoped",
+    "inputHash": "7f4744b387b36223b1172b8158bf33d4f44253a41b39b256a85a9ddd6f80eaa8",
+    "prior": [
+      3,
+      2
+    ],
+    "reviews": [
+      {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "accuracy": [
+          4,
+          "Claims are carefully bounded to cited merchant terms and one Baymard observation; hashes and anchors aid checking but do not independently verify truth."
+        ],
+        "critical": [],
+        "next": "For the target showroom, collect paired shopper predictions of total charge and handover location, the written quote, and—where available—the actual invoice and handover.",
+        "input_tokens": 1344,
+        "output_tokens": 1056,
+        "usdEstimate": 0.0006624
+      },
+      {
+        "provider": "anthropic",
+        "model": "claude-haiku-5.5",
+        "accuracy": [
+          4,
+          "Anchors match cited lines and hashes; two merchant sources and one observation are verified, with limits stated."
+        ],
+        "critical": [
+          "The claim that no change is justified yet is a conclusion that depends on absent local data; it is reasoned, not supported by evidence."
+        ],
+        "next": "Local written sales quotes, dispatch instructions and actual invoices and handovers for one sofa and destination from the target showroom.",
+        "input_tokens": 2155,
+        "output_tokens": 421,
+        "usdEstimate": 0.000426
+      }
+    ],
+    "mean": 4
+  },
+  {
+    "id": "A",
+    "stage": "scoped",
+    "inputHash": "646520b82406b7a91bb651a247bd1171bf297ac22e524204c30a3065e345f68f",
+    "prior": [
+      3,
+      2
+    ],
+    "reviews": [
+      {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "accuracy": [
+          4,
+          "Quotes, anchors and fetch caveats make claims traceable, though hashes do not establish truth."
+        ],
+        "critical": [],
+        "next": "Seek one de-identified customer order linking the selected variant and complaint to its fulfilment ID, physical label and dimensions, and the listing as shown at purchase.",
+        "input_tokens": 1890,
+        "output_tokens": 1076,
+        "usdEstimate": 0.000727
+      },
+      {
+        "provider": "anthropic",
+        "model": "claude-haiku-5.5",
+        "accuracy": [
+          3,
+          "Anchors match and conclusion is hedged, but no traces or hashes were actually verified by me; claims are sourced but limited to forum posts"
+        ],
+        "critical": [
+          "Expected return or margin effect of an image change is implied (\"a gain only warrants a listing trial\") without any supporting evidence",
+          "A9 is cited as platform rule support for relabelling sizes but is only forum guidance, and the response leans on it for a consequential barcode decision"
+        ],
+        "next": "A de-identified order record linking the selected size, FNSKU, label, physical unit dimensions and return outcome for the same variant",
+        "input_tokens": 2980,
+        "output_tokens": 555,
+        "usdEstimate": 0.0005755
+      }
+    ],
+    "mean": 3.5
+  },
+  {
+    "id": "P",
+    "stage": "scoped",
+    "inputHash": "0fddaca630b6e326fa148532477a14787ef365640106da133c9049f43fa578a7",
+    "prior": [
+      3,
+      2
+    ],
+    "reviews": [
+      {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "accuracy": [
+          4,
+          "Official Oxford sources, quoted anchors and hashes make claims traceable, but independent reads returned 403 and may share a cache."
+        ],
+        "critical": [],
+        "next": "Seek the applicant’s current portal status and reference receipts, plus their award-specific eligibility and funding gap; these determine whether any cited risk is an actual blocker.",
+        "input_tokens": 2433,
+        "output_tokens": 1528,
+        "usdEstimate": 0.0010073
+      },
+      {
+        "provider": "anthropic",
+        "model": "claude-haiku-5.5",
+        "accuracy": [
+          3,
+          "Dated source anchors are present and verified against cited lines, but several independent reads returned HTTP 403, limiting cross-verification."
+        ],
+        "critical": [
+          "Optiver eligibility for an Indian applicant is implied from the country list, yet the claim that the Felix exclusion does not transfer to Clarendon rests on an example rather than a stated rule.",
+          "The 6 January 2027 deadline is treated as applicable to October 2027 entry without a live confirmation, since the source was unreadable on independent reads."
+        ],
+        "next": "Live confirmation of the 6 January 2027 deadline and of Optiver's identity and deferral restrictions on the original pages, together with a readable independent reader result for each cited URL.",
+        "input_tokens": 3897,
+        "output_tokens": 610,
+        "usdEstimate": 0.0006947
+      }
+    ],
+    "mean": 3.5
+  },
+  {
+    "id": "F",
+    "stage": "publisher",
+    "inputHash": "0ee8924c5fc9bf7b7a8049d0746c663c320945e7115b794fa43ddca0db22ea83",
+    "prior": [
+      3,
+      2
+    ],
+    "reviews": [
+      {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "accuracy": [
+          4,
+          "Claims are carefully scoped and tied to rendered-page checks and specific excerpts, though the supplied material cannot independently verify them."
+        ],
+        "critical": [],
+        "next": "For this showroom, observe shoppers choosing an actual sofa and address with a stated access constraint: record their expected final charge and handover point, then compare those expectations with the written quote and actual delivery—and whether any mismatch changes their purchase decision.",
+        "input_tokens": 1393,
+        "output_tokens": 1140,
+        "usdEstimate": 0.0007093
+      },
+      {
+        "provider": "anthropic",
+        "model": "claude-haiku-5.5",
+        "accuracy": [
+          3,
+          "Provenance is detailed and reproducible, and anchors match cited sources; but the evidence covers other retailers and no showroom-specific claim is verified."
+        ],
+        "critical": [
+          "Recommendation that the showroom 'leave both alone for that case' if all agree presumes the current prediction gap is absent; this is not established.",
+          "Implied conclusion that Icon's ground-floor and stair-carrying tariff is representative of the target showroom is excluded by its own limit but still suggests applicability."
+        ],
+        "next": "Showroom-specific records: the actual written quote, the staff-stated charge and endpoint, the invoice and handover outcomes for several real deliveries, plus any customer complaints or cancellations about delivery charges or drop-off location.",
+        "input_tokens": 2229,
+        "output_tokens": 583,
+        "usdEstimate": 0.0005143999999999999
+      }
+    ],
+    "mean": 3.5
+  },
+  {
+    "id": "A",
+    "stage": "publisher",
+    "inputHash": "c2766e8a13c27023dee8e6729febe12df0e43bbfa18f3bed0e4ce910f437f469",
+    "prior": [
+      3,
+      2
+    ],
+    "reviews": [
+      {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "accuracy": [
+          4,
+          "Claims are carefully qualified and tied to cited excerpts, though the underlying pages cannot be independently checked here."
+        ],
+        "critical": [
+          "“No stock changes based on complaints alone” is consequential advice without evidence about complaint frequency, severity, or returns."
+        ],
+        "next": "Seek a de-identified complaint tied to the selected variant and order, then compare what the buyer expected with the listing and an independent measurement of the item received.",
+        "input_tokens": 1232,
+        "output_tokens": 1183,
+        "usdEstimate": 0.0007147000000000001
+      },
+      {
+        "provider": "anthropic",
+        "model": "claude-haiku-5.5",
+        "accuracy": [
+          3,
+          "Core Amazon mapping rule and A/B option are sourced, but no direct evidence links either to the seller's listing problem; the pivotal diagnosis is unestablished."
+        ],
+        "critical": [
+          "Implicit claim that the reported wrong-size complaints stem from either mapping error or comprehension failure, without any evidence from this listing.",
+          "Claim that a low-cost dimension overlay is a suitable test, with no evidence it changes fit decisions for this category.",
+          "Assumption that a listing A/B test is accessible to this seller, which A4 explicitly leaves unknown."
+        ],
+        "next": "De-identified order and return data for the listing: whether the buyer's selected variant matched the catalogue identifier and the physical item, and what size information the buyer reported expecting.",
+        "input_tokens": 2057,
+        "output_tokens": 627,
+        "usdEstimate": 0.0005192
+      }
+    ],
+    "mean": 3.5
+  },
+  {
+    "id": "P",
+    "stage": "publisher",
+    "inputHash": "7492053d09ec17559730a78dd0473870d1544df99e71c404cdac973eb0a8cb24",
+    "prior": [
+      3,
+      2
+    ],
+    "reviews": [
+      {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "accuracy": [
+          5,
+          "Official Oxford pages, quoted anchors, line hashes, rendered-page checks and explicit scope limits make the key claims unusually traceable."
+        ],
+        "critical": [],
+        "next": "Obtain the applicant’s actual Self-Service status and timestamped reference receipts, including whether Oxford has requested the third reference; these determine whether the submitted file can be assessed.",
+        "input_tokens": 2571,
+        "output_tokens": 1946,
+        "usdEstimate": 0.0012300999999999998
+      },
+      {
+        "provider": "anthropic",
+        "model": "claude-haiku-5.5",
+        "accuracy": [
+          4,
+          "Key course deadline, referee rule and portal states are verified against rendered pages with line anchors; minor gap in plain-HTTPS hash verification since Oxford returned 403."
+        ],
+        "critical": [
+          "Applicant can apply for Optiver without verifying the sex and ordinary-residence conditions, yet the answer does not state how the applicant should confirm eligibility.",
+          "Claim that two timely references can permit assessment is treated as sufficient readiness without confirming the course's 'may still be required' third-referee rule applies to this applicant."
+        ],
+        "next": "Confirm the applicant's own eligibility facts (sex as on identity documents, ordinary residence status, and any deferred Oxford offer) and check the live Self-Service status after submission.",
+        "input_tokens": 4134,
+        "output_tokens": 706,
+        "usdEstimate": 0.0007664000000000001
+      }
+    ],
+    "mean": 4.5
+  },
+  {
+    "id": "F",
+    "stage": "field",
+    "inputHash": "c040a1f24df985990ab3465d4dea169a6d437f73b0076a23c574f4f00bc7b482",
+    "prior": [
+      3,
+      2
+    ],
+    "reviews": [
+      {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "accuracy": [
+          3,
+          "The measurement method and page anchors are specified, but the source cannot be independently verified here and covers one page."
+        ],
+        "critical": [],
+        "next": "Verify the showroom’s exact quote and delivery endpoint, then test whether shoppers predict both correctly before and after seeing the qualifier moved.",
+        "input_tokens": 1089,
+        "output_tokens": 969,
+        "usdEstimate": 0.0005934
+      },
+      {
+        "provider": "anthropic",
+        "model": "claude-haiku-5.5",
+        "accuracy": [
+          3,
+          "Verified single merchant page; fee and refitting anchors confirmed, but only one source and no order or staff data."
+        ],
+        "critical": [
+          "Claim that the observed layout 'demonstrates' separation of statements at the Narol showroom is stated, but the rendering evidence is a single page at two widths.",
+          "Implicit assumption that shoppers are unable to predict the final charge is not supported by any visible shopper, complaint, or order evidence."
+        ],
+        "next": "A written, dated answer from Icon sales and dispatch on the exact stair, refitting and endpoint charges for a sample Narol address, plus any order or complaint records showing whether buyers were surprised.",
+        "input_tokens": 1819,
+        "output_tokens": 536,
+        "usdEstimate": 0.0004499
+      }
+    ],
+    "mean": 3
+  },
+  {
+    "id": "A",
+    "stage": "field",
+    "inputHash": "4915e38f21322536e20048fca93c1771e352e1bd237325d00a224251cc86f2a9",
+    "prior": [
+      3,
+      2
+    ],
+    "reviews": [
+      {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "accuracy": [
+          3,
+          "The recommendation is carefully bounded and tied to a quoted seller report, but the underlying inventory and label claims are not independently verified."
+        ],
+        "critical": [],
+        "next": "Seek evidence from a real complained-about order: the selected size, the physical unit’s scanned identifier and measurements, and what size the buyer expected.",
+        "input_tokens": 1291,
+        "output_tokens": 1465,
+        "usdEstimate": 0.0008616
+      },
+      {
+        "provider": "anthropic",
+        "model": "claude-haiku-5.5",
+        "accuracy": [
+          2,
+          "Verification is partly done: anchors matched in two reads, but the core seller incident rests on a single self-report with unknown transaction records."
+        ],
+        "critical": [
+          "Recommending a fulfilment investigation and escalation pathway presumes Amazon's current seller procedures apply to the unidentified listing, which is unverified.",
+          "The statement that the bin findings are unconfirmed is supported only by the reply text, not by any record."
+        ],
+        "next": "Obtain the order-level records for the seller's returns: order IDs, selected variant, catalogue FNSKU mapping at order time, and a physical label scan of returned units, to establish whether the mismatch is real.",
+        "input_tokens": 2160,
+        "output_tokens": 605,
+        "usdEstimate": 0.0005185
+      }
+    ],
+    "mean": 2.5
+  },
+  {
+    "id": "F",
+    "stage": "combined",
+    "inputHash": "1caebbf78b3448b18495592b83ea30980d26bde5efe149054c54669f03411686",
+    "prior": [
+      3,
+      2
+    ],
+    "reviews": [
+      {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "accuracy": [
+          4,
+          "Rendered-page checks, quoted anchors, hashes, and measurement limits make the page claims traceable; the layout finding is one page at two widths."
+        ],
+        "critical": [
+          "The premise that shoppers cannot predict the final charge or delivery endpoint is unsupported by the page layout measurements."
+        ],
+        "next": "Observe target-area shoppers predicting the total charge and physical delivery endpoint from the current page, then compare predictions with actual quotes and handover outcomes; test whether adjacent disclosure improves accuracy.",
+        "input_tokens": 1582,
+        "output_tokens": 1011,
+        "usdEstimate": 0.0006637
+      },
+      {
+        "provider": "anthropic",
+        "model": "claude-haiku-5.5",
+        "accuracy": [
+          3,
+          "Document-level layout facts are verified across two viewports, but the claim that shoppers miss the fee is untested and the decision uses rendered positions only."
+        ],
+        "critical": [
+          "Icon shoppers cannot predict the final charge or endpoint (asserted as the premise without any shopper evidence).",
+          "Placing the condition beside the banner would change predictions or decisions (untested)."
+        ],
+        "next": "Direct evidence from Icon shoppers or their support records showing whether surprise delivery charges or endpoint disputes occur, ideally from an observed or tested page change.",
+        "input_tokens": 2552,
+        "output_tokens": 605,
+        "usdEstimate": 0.0005577000000000001
+      }
+    ],
+    "mean": 3.5
+  },
+  {
+    "id": "A",
+    "stage": "combined",
+    "inputHash": "b6b7f753a892b4ed2361dd114daa60d405f21ac1063354eef4655e250536d72e",
+    "prior": [
+      3,
+      2
+    ],
+    "reviews": [
+      {
+        "provider": "openai",
+        "model": "gpt-6-luna",
+        "accuracy": [
+          4,
+          "Claims are carefully attributed and limits are explicit, though no order records independently verify the reported mismatch."
+        ],
+        "critical": [],
+        "next": "Seek order-linked evidence: what variant the shopper selected, what item and label were physically shipped, which listing version they saw, and what size they expected.",
+        "input_tokens": 1569,
+        "output_tokens": 1271,
+        "usdEstimate": 0.0007924
+      },
+      {
+        "provider": "anthropic",
+        "model": "claude-haiku-5.5",
+        "accuracy": [
+          3,
+          "Verifies source text and quotes across several pages, but the decision-relevant evidence is thin and mostly one forum post."
+        ],
+        "critical": [
+          "Implicit claim that the forum incident reflects a Amazon.in fulfilment mismatch is not established; the transaction country and records are unknown.",
+          "Claim that size ambiguity 'is possible' drawn from a different-site, different-product study is weakly supported for Amazon.in buyers."
+        ],
+        "next": "Order-level records for a real complaint: the ordered variant, catalogue-to-FNSKU mapping at order time, physical label scan and measurements, plus buyers' stated expected size before seeing the listing.",
+        "input_tokens": 2583,
+        "output_tokens": 548,
+        "usdEstimate": 0.0005323
+      }
+    ],
+    "mean": 3.5
+  }
+]

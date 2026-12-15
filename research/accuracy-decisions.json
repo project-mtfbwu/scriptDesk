@@ -1,0 +1,20 @@
+{
+ "F": {
+  "question":"Should a sofa showroom change its mobile page, its delivery quote, or neither when shoppers cannot predict the final charge and where the sofa will be left?",
+  "finding":"Unresolved for any individual showroom. Price, handover and unpacking are different promises. F2, F3, F4 and F8 describe different businesses. Never combine their terms. F1 is a complaint and F5 a pickup observation. Neither measures lost orders. F6 is a reason to monitor returns, not a prediction. F7 is excluded.",
+  "verification":"Before spending, have sales and dispatch separately quote the same item, postcode, lift access and destination floor. Ask the shopper to predict the all-in charge and exact handover before seeing either answer. Compare all three against a written quote and a completed delivery, with permission.",
+  "decision":"If staff disagree, reconcile the quote workflow first. If staff agree but the page leads to a different prediction, test that specific page sentence. If all agree, investigate stock and price instead. If actual handover differs, correct fulfilment. Count prediction errors and completed profitable deliveries separately, with denominators. No fee estimate without the store’s own dated terms."
+ },
+ "A": {
+  "question":"Should an Amazon.in seller pay for a new size image, fix an inventory mismatch or leave the listing alone when shoppers report wrong sizes?",
+  "finding":"No listing-specific cause established. A1 and A2 describe different sellers. A9 gives a check to perform, not proof of a defect. A3 may identify reports for inspection. A5 concerns review helpfulness and A6 concerns a lamp. A7 and A8 describe purchasing decisions only.",
+  "verification":"Blind the inspector to the complaint first. For one return compare order variant, catalogue mapping, unit label, actual measured item and promised dimensions. Match with a control unit from the same variant. Keep missing units unknown. Then compare the stated expectation and return reason.",
+  "decision":"If identifier or physical item disagrees, isolate affected inventory and confirm mapping with fulfilment support before any shoot. If correct, test whether buyers can select a fit and reject a near miss using existing images. If they can, leave images alone. Otherwise prototype a single dimension callout and retest. A4 is conditional on account access. Measure false fits and kept contribution separately. No sales inference from comprehension."
+ },
+ "P": {
+  "question":"For an applicant in India considering Oxford’s MSc Advanced Computer Science for October 2027, which course, reference and funding steps could still block a viable application even after submission?",
+  "finding":"Recheck P3 on the live course page before acting. P14 is the general readiness condition, P4 is the course-specific caveat. Register three, pursue all three and check actual status in P11. Do not interpret submission or an unanswered reference as an admission outcome. P1 and P2 are historical questions only.",
+  "verification":"Record the intake, deadline in UK time, referee registration and receipt status, missing documents and portal state separately. If incomplete, identify the outstanding action immediately. If processing, verify receipt before duplicating an upload. No applicant file has been inspected.",
+  "decision":"Apply award rules independently. A previous master’s can exclude Felix for another master’s under P5 without excluding the specific new-course example in P6. Clarendon automatic consideration under P7 is not an award. For Optiver verify the eligible lists, ordinary residence, applicant status and full current criteria on P8–P10. Complete the box and any requested follow-up form. Check deferred status separately. Where funding is essential, preserve a fallback until written funding is usable. P12 permits separate notification. P13 is not evidence of individual eligibility."
+ }
+}

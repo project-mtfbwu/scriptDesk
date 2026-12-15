@@ -1,0 +1,443 @@
+{
+  "F1": {
+    "record": "4c2f6d41654bb4fd067647b97ba2d044407e446d4f597f948afeef659cadc738",
+    "method": "web viewer, normalized lines",
+    "checked": "2026-12-15T12:04:15.347Z",
+    "lines": [
+      336
+    ],
+    "offsets": [
+      43,
+      205
+    ],
+    "digest": "2d830b51975791595e18964c9576ac04626bfe927ec6fb67dc5789b1afba2cdf",
+    "bothMatched": true
+  },
+  "F2": {
+    "record": "6741823c902a4cab2765ff945aa8746799c95fa86b7d9ba0713d47138b416582",
+    "method": "web viewer, normalized lines",
+    "checked": "2026-12-15T12:04:15.347Z",
+    "lines": [
+      222
+    ],
+    "offsets": [
+      77,
+      188,
+      262,
+      312
+    ],
+    "digest": "e9f412669691809e638c259eb387552c98056608447d86df9f4c5a90ece9bf97",
+    "bothMatched": true
+  },
+  "F3": {
+    "record": "25a06769ca9efb22efa34908e050d5c84b1ecacf49a473e43bc03c46c5298e13",
+    "method": "web viewer, normalized lines",
+    "checked": "2026-12-15T12:04:15.347Z",
+    "lines": [
+      13
+    ],
+    "offsets": [
+      2,
+      74,
+      130
+    ],
+    "digest": "195833dad3d4c59d36fb1d71647fd6ae4027c5341b20454225c0e2f1e72739e6",
+    "bothMatched": true
+  },
+  "F4": {
+    "record": "c8319bd50920a8c1982ad88affea8f2f0ef7598b7f9a6c9c33a9ed3decbc81ba",
+    "method": "web viewer, normalized lines",
+    "checked": "2026-12-15T12:04:15.347Z",
+    "lines": [
+      315,
+      317
+    ],
+    "offsets": [
+      44,
+      245
+    ],
+    "digest": "a5879aa6b867168674dbec57cdae0aacd28e313b7df5ba0afb4f50e71c2849c9",
+    "bothMatched": true
+  },
+  "F5": {
+    "record": "eb2abb05768bedb37be244dbfe3b0ddf1ba861c628b922dca34a0a1a301527ac",
+    "method": "web viewer, normalized lines",
+    "checked": "2026-12-15T12:04:15.347Z",
+    "lines": [
+      305
+    ],
+    "offsets": [
+      299
+    ],
+    "digest": "8b233c58cdb12e48a039e965b5c2b2a5c7ab21af6140ef2334c47bedecb583ed",
+    "bothMatched": true
+  },
+  "F6": {
+    "record": "e2b60eaabead4d3208712305fffce0610a5901993b5c757abd61c65894866a06",
+    "method": "web viewer, normalized lines",
+    "checked": "2026-12-15T12:04:15.347Z",
+    "lines": [
+      26
+    ],
+    "offsets": [
+      223,
+      332
+    ],
+    "digest": "109bac6f5d27e828d2002cec1cee88638553cb65e34786e176a4c21056645e0f",
+    "bothMatched": true
+  },
+  "F7": {
+    "record": "264aa051060a35d1fe7414d5456ab17b868a9367862b3a73147e93024348c15d",
+    "method": "web viewer, normalized lines",
+    "checked": "2026-12-15T12:04:15.347Z",
+    "lines": [
+      64,
+      65
+    ],
+    "offsets": [
+      157,
+      360
+    ],
+    "digest": "f0cae85f10f70748ede2232baee72481c2908fc876e5a48e75da7c3d6fa83a37",
+    "bothMatched": true
+  },
+  "F8": {
+    "record": "8e76642ec2fba020be7ec409ae1b0170743a8ac5e3702a2af44c1e3b6ef1d45a",
+    "method": "web viewer, normalized lines",
+    "checked": "2026-12-15T12:04:15.347Z",
+    "lines": [
+      101
+    ],
+    "offsets": [
+      82
+    ],
+    "digest": "11c033d4d1a20d6aed67610519887e23dca953810889c8cbd1b299d29abb7ece",
+    "bothMatched": true
+  },
+  "A1": {
+    "record": "9aa2155eb5e977cc1dd8113685674f515cffca18bd50337e0d20e265f15eb077",
+    "method": "web viewer, normalized lines",
+    "checked": "2026-12-15T12:04:15.347Z",
+    "lines": [
+      66
+    ],
+    "offsets": [
+      35
+    ],
+    "digest": "af63c8800519952b8606f666131bcde3da875cff98495a9230b39a54f1da8d8d",
+    "bothMatched": true
+  },
+  "A2": {
+    "record": "19d75e443cf7b4c8447b72ca3dcb056647feeec67dd26e1c6f27788358760114",
+    "method": "web viewer, normalized lines",
+    "checked": "2026-12-15T12:04:15.347Z",
+    "lines": [
+      36
+    ],
+    "offsets": [
+      312
+    ],
+    "digest": "10e2e97d12130ad30da5f58ef6cc4c379cdde6bb7d2dc49fe057e59f85ec4f72",
+    "bothMatched": true
+  },
+  "A3": {
+    "record": "327bd550a7da22b97f584bb1c3091b47968dbd55440c89784e6e9c41315eba6e",
+    "method": "web viewer, normalized lines",
+    "checked": "2026-12-15T12:04:15.347Z",
+    "lines": [
+      58,
+      66
+    ],
+    "offsets": [
+      113
+    ],
+    "digest": "deb6e12f83ea14ccde2fdecd0002d81112297980fc674b4d75ed3938e8628cfe",
+    "bothMatched": true
+  },
+  "A4": {
+    "record": "bebcc34ccfb2fa1cb227299e44f5e095c039e6be9f1ca07b026cfc383a48058a",
+    "method": "web viewer, normalized lines",
+    "checked": "2026-12-15T12:04:15.347Z",
+    "lines": [
+      374
+    ],
+    "offsets": [
+      0
+    ],
+    "digest": "8561f45da4cf881a60e0f66aabfcbdac27f1b35e98434e6086fa22f90aa223e3",
+    "bothMatched": true
+  },
+  "A5": {
+    "record": "4b79276e39a12d8abc30f8019c41bbb9d5a2f076fc6db9aff6c121b5f169a156",
+    "method": "web viewer, normalized lines",
+    "checked": "2026-12-15T12:04:15.347Z",
+    "lines": [
+      104
+    ],
+    "offsets": [
+      342
+    ],
+    "digest": "1d0369180351af92253086ff8e44e6d9bccd87148bfdd3fc16dbe6f1edf231b9",
+    "bothMatched": true
+  },
+  "A6": {
+    "record": "4bd4fcc1d36523ef59e7ba4ab7ebb2a17a6a9b3fcda315b7b399ce4e9f6bb167",
+    "method": "web viewer, normalized lines",
+    "checked": "2026-12-15T12:04:15.347Z",
+    "lines": [
+      187
+    ],
+    "offsets": [
+      234
+    ],
+    "digest": "79a043fd084b098de42077126659837ae1902bc1150b4adaf2b7746bfeaf5694",
+    "bothMatched": true
+  },
+  "A7": {
+    "record": "58d0508a6767c369348cef9569c8d156dbda0c1aa3c6fe271d547858622eebea",
+    "method": "web viewer, normalized lines",
+    "checked": "2026-12-15T12:04:15.347Z",
+    "lines": [
+      21
+    ],
+    "offsets": [
+      0,
+      85
+    ],
+    "digest": "348fdfbd278e081c66d36d2cfc3440f742b51b6eb9fa810487a8a963ae7ea166",
+    "bothMatched": true
+  },
+  "A8": {
+    "record": "6726ceaad2ec25b52089945a29b1217a9c6bd890f88e8e77f791fdc04f6c0d08",
+    "method": "web viewer, normalized lines",
+    "checked": "2026-12-15T12:04:15.347Z",
+    "lines": [
+      18,
+      19
+    ],
+    "offsets": [
+      381,
+      452
+    ],
+    "digest": "1c27ba459450e353738366dd8a4d398db9d73fa06d8c0655e9cd8b785ce5ff42",
+    "bothMatched": true
+  },
+  "A9": {
+    "record": "21d5578b5de60fe8cab15fb286c7c00303b6f1aabab38cc40bd3ea0da7780917",
+    "method": "web viewer, normalized lines",
+    "checked": "2026-12-15T12:04:15.347Z",
+    "lines": [
+      108,
+      134
+    ],
+    "offsets": [
+      120
+    ],
+    "digest": "cf16223cfac570fc08810a1a9c2d8a01726efec4189dd369a452bb33ca52d23b",
+    "bothMatched": true
+  },
+  "P1": {
+    "record": "78966da1d40a91dec310f994b85f5bdf7a0520dce4cb2466e5e0ba5da929cc25",
+    "method": "web viewer, normalized lines",
+    "checked": "2026-12-15T12:04:15.347Z",
+    "lines": [
+      251
+    ],
+    "offsets": [
+      9
+    ],
+    "digest": "e85a9fd95e58ad57ce1ea4cdcb4ab7fa6cbff1ca999d265c902828bc23a1f660",
+    "bothMatched": true
+  },
+  "P2": {
+    "record": "b2817ec4ed18b7637afcba1e6ac787ff390d8dd6716446201e5dfac8d185b9c1",
+    "method": "web viewer, normalized lines",
+    "checked": "2026-12-15T12:04:15.347Z",
+    "lines": [
+      249
+    ],
+    "offsets": [
+      12,
+      111
+    ],
+    "digest": "633c56059292e1951a00d564f8b7a8ded6b1c078c0e4aff58cf017a26caa95bb",
+    "bothMatched": true
+  },
+  "P3": {
+    "record": "7151ebe131eff91f551a6374c0a5e6f990936078e75ebdc6a571c34454044b1a",
+    "method": "web viewer, normalized lines",
+    "checked": "2026-12-15T12:04:15.347Z",
+    "lines": [
+      22,
+      23
+    ],
+    "offsets": [
+      34,
+      49
+    ],
+    "digest": "b964e7ef941c7d13f7f4b13f155c3eab57a34d2270e25152f9defc866964e36e",
+    "bothMatched": true
+  },
+  "P4": {
+    "record": "95051509e0324ee4b2b9ad19b70b363ea173788e309e8af6321a53b317f1abf5",
+    "method": "web viewer, normalized lines",
+    "checked": "2026-12-15T12:04:15.347Z",
+    "lines": [
+      484
+    ],
+    "offsets": [
+      234
+    ],
+    "digest": "e3276ee487a55ad364f911245ad749afa721a0ab152e45a10fca0859c0b9c5df",
+    "bothMatched": true
+  },
+  "P5": {
+    "record": "7350cab99eec2239b7f16631b44f6676112229e6e9fd85ae5c2078c527605201",
+    "method": "web viewer, normalized lines",
+    "checked": "2026-12-15T12:04:15.347Z",
+    "lines": [
+      49
+    ],
+    "offsets": [
+      166
+    ],
+    "digest": "0db021576298e7d817c0d7edb5a8c38a8cbbef07b6f186bd01d29cd18d8e7e5b",
+    "bothMatched": true
+  },
+  "P6": {
+    "record": "2566aab0684448c5c855b719468612748f21e5758ff633e78545b60c696ecc51",
+    "method": "web viewer, normalized lines",
+    "checked": "2026-12-15T12:04:15.348Z",
+    "lines": [
+      70
+    ],
+    "offsets": [
+      209
+    ],
+    "digest": "5b1c7fcb063a5ba712ca03fec7cf422e486723affa1cbea1bf688572dd1d5b9c",
+    "bothMatched": true
+  },
+  "P7": {
+    "record": "2602b866c972463ec1522cdc82d41832de983326f67ffddd0403007c79590378",
+    "method": "web viewer, normalized lines",
+    "checked": "2026-12-15T12:04:15.348Z",
+    "lines": [
+      36
+    ],
+    "offsets": [
+      40,
+      223
+    ],
+    "digest": "4103753573920788adb904c7faf3197bd886d09382671deb046c7104bef67b38",
+    "bothMatched": true
+  },
+  "P8": {
+    "record": "7aac79daeb11b130de5cdedd8cdf127a636a872934337b41c63ecf6af7e2044b",
+    "method": "web viewer, normalized lines",
+    "checked": "2026-12-15T12:04:15.348Z",
+    "lines": [
+      53,
+      56,
+      66,
+      118
+    ],
+    "offsets": [
+      13,
+      23,
+      57,
+      78
+    ],
+    "digest": "585f6cd1e874c0128f186a5f706d130ee900b08523f403e993e2f352cd7a45ba",
+    "bothMatched": true
+  },
+  "P9": {
+    "record": "a8a9241b9e1911b8cd8459856ecdef4e1b1c73c218bdd1d875debe6da26af712",
+    "method": "web viewer, normalized lines",
+    "checked": "2026-12-15T12:04:15.348Z",
+    "lines": [
+      42,
+      43,
+      45,
+      46
+    ],
+    "offsets": [
+      40,
+      64,
+      612,
+      636
+    ],
+    "digest": "18ba19edbec89d39e6197869b5247a25899e1518a36d571c86c25105d34db21c",
+    "bothMatched": true
+  },
+  "P10": {
+    "record": "ec65e5c0d46fb570eebe7d52443934827234563ca4a60533abe62866e25d2138",
+    "method": "web viewer, normalized lines",
+    "checked": "2026-12-15T12:04:15.348Z",
+    "lines": [
+      201,
+      203
+    ],
+    "offsets": [
+      159,
+      295
+    ],
+    "digest": "325610f29203b207dd64392271ff861521f3f2841f803c2495a632472d01b0b8",
+    "bothMatched": true
+  },
+  "P11": {
+    "record": "a95049bedf4c9ed6692c035c83f326e41ea8beb10ddc303b234ad2edd38fcf3d",
+    "method": "web viewer, normalized lines",
+    "checked": "2026-12-15T12:04:15.348Z",
+    "lines": [
+      61,
+      66
+    ],
+    "offsets": [
+      42
+    ],
+    "digest": "abf7c12c7b6c0f5444c48ae5dd6c051e91f04994a8fb324d5b8109c446ad3bc6",
+    "bothMatched": true
+  },
+  "P12": {
+    "record": "4645a63693d9fe44de8e17f53d8bc3867d68508ed5d366de37dc9bb9dec5452d",
+    "method": "web viewer, normalized lines",
+    "checked": "2026-12-15T12:04:15.348Z",
+    "lines": [
+      66
+    ],
+    "offsets": [
+      0,
+      79
+    ],
+    "digest": "647192ae3c1531e4b5a35e400dd3df9d2e935ed3944acf80c56956ff1d0e2081",
+    "bothMatched": true
+  },
+  "P13": {
+    "record": "cd268ae2290f3f27fa47e590487572b8df9c829f23dc880d6357cb9fded7cae4",
+    "method": "web viewer, normalized lines",
+    "checked": "2026-12-15T12:04:15.348Z",
+    "lines": [
+      42
+    ],
+    "offsets": [
+      0
+    ],
+    "digest": "b9692488f56f1493934bccaeb9745a93ee169a179becbe572d496e535563b2c9",
+    "bothMatched": true
+  },
+  "P14": {
+    "record": "557b9824c9c16c808c40a7da07a5c83e3f5eb15ecb3f90739ca3f3d6abbcddf2",
+    "method": "web viewer, normalized lines",
+    "checked": "2026-12-15T12:04:15.348Z",
+    "lines": [
+      40
+    ],
+    "offsets": [
+      9,
+      94,
+      195
+    ],
+    "digest": "f85cef181f1754d5e2f6494f03706db327f2e13d081de0e43861a9378f1bcc8d",
+    "bothMatched": true
+  }
+}
