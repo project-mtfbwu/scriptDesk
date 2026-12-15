@@ -1,6 +1,6 @@
 # Your Website Needs to Sell, Not Just Look Good
 
-OAS-109 · Sample voiceover for review · About 60 seconds
+OAS-109 · Sample voiceover for review · About 65–75 seconds
 
 **Hook**
 
@@ -24,7 +24,7 @@ The part about carrying a sofa upstairs? Three hundred rupees per floor. On both
 
 **Test**
 
-Try this today. Give a shopper and your delivery team the same sofa, address and floor.
+Try this today. Give a shopper, a salesperson and your delivery team the same sofa, address and floor.
 
 Ask them separately, “What’s the final bill? And where does the sofa get left?”
 
