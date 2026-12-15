@@ -17,7 +17,14 @@ for(const episode of Object.keys(voices))test(episode+' isolates a single lead a
  assert.equal(fields[0].note,lead.quote)
  assert.equal(fields[0].status,'unknown')
  assert.ok(probe.ask.includes('?'))
- assert.equal(p.routes.length,4)
+ assert.equal(p.routes.length,episode==='OAS-801'?5:4)
+ if(episode==='OAS-801'){
+  assert.equal(lead.id,'A4')
+  assert.match(person.verbatim.join(' '),/dependent on ads/)
+  assert.doesNotMatch(person.verbatim.join(' '),/designer|review/i)
+  assert.equal(decisionReview(card,'unknown').marketplace.length,6)
+  assert.ok(p.routes.every(r=>r.length===4&&r.every(Boolean)))
+ }
  assert.throws(()=>applyEvidence({...original,slots:[]}),/Stale/)
 })
 test('reject duplicate accounts and unattributed references',()=>{

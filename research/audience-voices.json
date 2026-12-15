@@ -79,14 +79,14 @@
     ]
   },
   "OAS-801": {
-    "desire": "Make existing traffic pay for itself and know which image is worth buying again.",
-    "conflict": "A live listing can create urgency even when the seller has no proof of a size problem. Separate time saved, launch readiness and incremental sales before deciding what to buy.",
-    "urgency": "One Indian operator needed fast turnaround on a live listing [A1]. The stated ₹8,000–15,000 covered images and A+ together. Neither purchase nor a market rate was established.",
-    "risk": "Risk to stability · spending twice on visuals while stock or labels remain wrong. Missed opportunity · a buyer with a genuine fit question leaves despite an accurate listing.",
-    "test": "Pick one returned unit. Match the selected variant, label, measured item and expected fit. If wrong, fix inventory. If correct, show the existing photo and two openings just narrower and wider than required. Commission only the missing answer. With low traffic measure comprehension, not sales.",
-    "attention": "A fit challenge. Hide the handles on a box, let viewers choose an opening, then reveal the extra width and ask them to vote again.",
-    "distribute": "Compare a two-image quiz with a narrated teardown. Invite the listing manager to forward the result to the photographer. Track correct paired answers and false fits.",
-    "ask": "If a designer could finish only one image today, which customer question must it answer before you would approve it?",
+    "desire": "More profitable orders from relevant searches with less dependence on paid traffic.",
+    "conflict": "Two sellers want lower ad dependence [A4] [A5]. A different brand wants a designer quickly [A1]. One shopper checks critical reviews [A6]. Each describes a separate decision.",
+    "urgency": "Orders reportedly disappeared within days of pausing campaigns [A4]. Ask when the next stock payment falls due. No deadline established.",
+    "risk": "Fear of paying for every sale versus missing shoppers who choose a clearer competing offer. Test both explanations.",
+    "test": "For one in-stock variant compare matched periods and follow relevant searches through impressions, clicks, orders, returns and contribution. Record spend, price, promotions and delivery changes.",
+    "attention": "Which seller can afford to reorder? Reveal revenue, ad spend, returns and net contribution one line at a time.",
+    "distribute": "Test a seller teardown against a margin worksheet. Count completed SKU audits. Forum posts establish where people asked for help, not viewing habits.",
+    "ask": "If sales rose next month but you had less cash to restock after ads and returns, would you call that growth?",
     "sources": [
       [
         "A1",
@@ -115,41 +115,118 @@
         "finally paid for professional photography on my best-selling SKU to see if it actually mattered.",
         "The poster describes 14 months of DIY photos before paying for a set.",
         "Different marketplace possible. Changing the set across time cannot isolate one image."
+      ],
+      [
+        "A4",
+        "Seller · Amazon India Seller Forums",
+        "https://sellercentral.amazon.in/seller-forums/discussions/t/d9541d62-ea53-471f-886a-96495872203d",
+        "Drive consistent sales without being entirely dependent on ads",
+        "The seller reported orders while campaigns ran, none for days after pausing, and pressure on profitability. They explicitly sought search visibility.",
+        "No account data or proof of algorithmic suppression. Actual marketplace and category unconfirmed.",
+        [
+          "This creates a heavy dependence on paid campaigns and significantly affects our profitability."
+        ]
+      ],
+      [
+        "A5",
+        "Second seller · Amazon India Seller Forums",
+        "https://sellercentral.amazon.in/seller-forums/discussions/t/0ccda13e-382f-4458-a733-cbce76202f8c",
+        "I’m looking for effective strategies to increase organic sales on Amazon without relying too much on ads.",
+        "They asked about both search position and conversion.",
+        "No cost or sales figures."
+      ],
+      [
+        "A6",
+        "Shopper comment · r/india",
+        "https://www.reddit.com/r/india/comments/15psmf2",
+        "I usually read what 2-3 star rated reviewers are saying or what people are saying about a product on reddit.",
+        "One commenter checks mixed reviews and outside discussion.",
+        "2023 anecdote. No demonstrated link to either seller."
       ]
     ],
-    "lead": "A1",
-    "headline": "Can I get the listing ready without paying twice?",
-    "reality": "An Indian pet brand had three live products with variants, a listing waiting and a defined combined budget. It asked for work samples and speed. A different apparel seller wanted conversion without overspending [A2].",
-    "why": "For the first operator, the next decision is whom to trust with work that is already waiting. A portfolio reduces selection uncertainty. One sample built on the hardest variant could also reveal how much rework the rest of the range will need.",
-    "deeper": "Control over launch time, quality and spend. Do not assume the urgent buyer is trying to reduce returns. Ask whether a delay or a poor buying decision costs more today.",
-    "desired": "One approved, accurate visual answer that the team can reuse across variants, with a way to tell whether it saved time or improved profitable sales.",
-    "lag": "A beautiful portfolio answers whether someone can design. It does not show whether a customer can choose the right variant from their work.",
-    "disprove": "If the bottleneck is launch capacity, measure time and revisions. If the wrong SKU ships, photography cannot fix it. If the original already answers the question, skip the reshoot.",
-    "signal": "For production speed compare days and revisions to approval. For comprehension count correct decisions and false fits. Only use retained contribution per visitor if the listing supports a credible sales test.",
+    "lead": "A4",
+    "headline": "Can I keep selling profitably when I ease off ads?",
+    "reality": "The seller reported orders while campaigns ran, none for days after pausing, and pressure on profitability. They explicitly sought search visibility.",
+    "why": "Every campaign decision feels like a choice between losing orders and losing margin. The seller wants a dependable way for shoppers to find and choose the product even when spend changes.",
+    "deeper": "Enough predictable contribution after ads and returns to reorder stock confidently. Ask whether cash for the next stock cycle or a higher margin is the binding constraint.",
+    "desired": "A replenishable product line with profitable retained orders and repeat demand where the category supports it.",
+    "lag": "Orders alone cannot show whether shoppers failed to find the item, passed over it, distrusted the offer or returned it.",
+    "disprove": "If the item is unavailable or unprofitable before ads, fix supply or economics first. If extra spend increases total contribution under a controlled comparison, cutting it could hurt.",
+    "signal": "Track total contribution after ads, contribution per retained order and ad spend divided by total product revenue. Check order volume and stock availability alongside the ratios.",
     "routes": [
       [
-        "Live listing waiting",
-        "Creative brief",
-        "Give two shortlisted designers the same paid sample task on one difficult variant. Agree the answer, deadline and acceptance check before ordering the set.",
-        "Use existing work samples first if no test budget is available."
+        "Few relevant impressions",
+        "Search copy and catalogue",
+        "Check the item is buyable, then match accurate titles, attributes and variant names to real shopper queries. Track relevant impressions and clicks.",
+        "Separate paid placements. No ranking guarantee."
       ],
       [
-        "Shoppers choose the wrong variant",
-        "Explainer + copy",
-        "Label the measured edge and the included parts. Ask shoppers to reject a near miss as well as recognise a fit.",
-        "Check label and inventory mapping first."
+        "Seen but rarely clicked",
+        "Creative and offer",
+        "Compare the main image, price and delivery promise against the same search alternatives. Test one compliant image change.",
+        "If clicks rise but kept orders fall, check whether the image overpromises."
       ],
       [
-        "Correct answer, insufficient reach",
-        "Ads",
-        "Compare search intent with the listing promise and test a narrow audience only after unit economics and stock are sound.",
-        "Traffic cannot prove a photo caused a return."
+        "Clicks without confident purchases",
+        "Explainer and listing copy",
+        "Group recent mixed reviews by variant and concern. Verify each issue against the unit. Show the missing dimension, contents or use case in a secondary image.",
+        "If the unit or packaging fails, repair that first. Check returns alongside conversion."
       ],
       [
-        "Physical unit differs",
-        "No reshoot",
-        "Trace the ordered variant, label and measured unit with fulfilment support.",
-        "Reopen the creative decision only after mismatches are resolved."
+        "Orders without enough margin",
+        "Advertising and unit economics",
+        "Isolate spend on poor-fit queries. Test one bounded change with a comparison product. Track total contribution and retained volume.",
+        "Keep profitable incremental demand. Avoid switching off every campaign."
+      ],
+      [
+        "Returns or weak repeat demand",
+        "Packaging and range",
+        "Inspect damage and mismatches. Make the variant easy to identify and reorder. Test a complementary bundle only with basket evidence and adequate stock.",
+        "For durable goods assess complementary demand separately. Do not assume automatic follows or repeat purchases."
+      ]
+    ],
+    "marketplace": [
+      [
+        "Seller · stable profit",
+        "Compare one SKU over equivalent in-stock periods. Calculate net sales after refunds less product, fulfilment, platform, packaging, return and ad costs. Count each cost once."
+      ],
+      [
+        "Shopper · confidence",
+        "Can I trust this exact variant? Compare the listing promise with recent mixed reviews and a physical sample. A recurring mismatch is a product investigation before it is a copywriting task."
+      ],
+      [
+        "Marketplace · accurate fulfilment",
+        "Keep inventory, variations, quantities and package contents aligned. Check whether a shopper can actually order the promised item. Internal manager targets are unknown."
+      ],
+      [
+        "Alexa · answerability",
+        "Try asking what is included and which size fits. Compare the answer with the page and actual item. Correct missing facts. No automatic seller follow-up or recommendation assumed."
+      ],
+      [
+        "Reviews · learning loop",
+        "Tag concerns by SKU, date and issue. Fix the cause, then track recurrence per 100 delivered units and returns. Use neutral Request a Review where available. Never reward, filter or solicit positive ratings."
+      ],
+      [
+        "Repeat demand · separate signals",
+        "Where eligible, compare repeat purchase and basket data. Track voluntary followers separately from returning customers. Confirm India account access before relying on US tools."
+      ]
+    ],
+    "guides": [
+      [
+        "Amazon India · listing and variations",
+        "https://sell.amazon.in/sell-online/list-your-products"
+      ],
+      [
+        "Amazon India · Alexa for Shopping",
+        "https://sellercentral.amazon.in/help/hub/reference/external/GYYH9SLHSTHKT3CZ?locale=kn-IN"
+      ],
+      [
+        "Amazon US · Brand Analytics",
+        "https://sell.amazon.com/tools/amazon-brand-analytics"
+      ],
+      [
+        "Amazon US · reviews",
+        "https://sell.amazon.com/blog/customer-reviews-social-proof"
       ]
     ]
   },

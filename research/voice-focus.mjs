@@ -1,7 +1,7 @@
 import {perspective} from './audience-why.mjs'
 const specific={
  'OAS-109':{who:'A member of a profitable family furniture business in Saharanpur who already tried social media and online selling. The family owns the business. Investment authority is unknown.',question:'Should I keep putting time into the family business after my online attempt went nowhere?',statement:'Now I’m at a point where I don’t know whether to double down on this business or look for something completely different.',decision:'First ask whether they want to stay. If yes, choose one product and trace where prospects dropped out. If few suitable enquiries came in, test reach. If a quote broke down, examine the handover. If they want to exit, stop the marketing proposal.',boundary:'The author is weighing a personal career and family decision. No expressed request for a web redesign.'},
- 'OAS-801':{who:'The person sourcing creative work for an Indian pet brand with three live products and variants. The commissioning team is looking for samples. Buyers need to choose the right variant.',question:'How can I choose someone quickly without committing the whole listing budget to the wrong work?',statement:'Fast turnaround. We have a live listing waiting',decision:'Use the stated scope and sample requirements to shortlist by relevant work. If a sample already explains the hardest variant, reuse it as the brief. If not, try one paid example before ordering the set. If the actual item is wrong, correct stock first.',boundary:'The stated ₹8,000–15,000 covers combined listing imagery and A+ content. No evidence of an actual hire or a specific sizing complaint.'},
+ 'OAS-801':{who:'An Amazon seller running paid campaigns reports receiving orders only while the campaigns run. The seller decides ad spend. Shoppers choose whether to order.',question:'How do I keep orders coming without giving up my margin to ads?',statement:'Drive consistent sales without being entirely dependent on ads',decision:'Check availability and profit before ads first. If relevant impressions are low, audit search terms. If clicks fail to convert, compare the actual variant with shopper concerns. If ads add profitable orders, keep them.',boundary:'The seller describes a pattern. There is no evidence that pausing ads caused ranking loss or that reviews caused the sales gap.'},
  'PGS-101':{who:'An Indian applicant holding Oxford Advanced Computer Science and ETH quantum engineering offers, deciding their own next step toward industry work. No payer identified.',question:'Which offer will help me do quantum computing work in industry?',statement:'So leaving the financial factor aside, any advice on how should I make my decision?',decision:'Map one industry task to an accessible module and project for each offer. Ask the department what a student could actually build. If only one course offers access, investigate that path first. If both do, compare the extra year with industry experience. Reopen affordability only if the cost premise changes.',boundary:'This person is past application. They cannot substantiate pre-application funding anxiety or a desire to buy counselling.'}
 }
 export function focus(id){
@@ -21,13 +21,13 @@ const probes={
   trust:'What would you need to see before trying online again?', deadline:'No exit deadline reported.'
  },
  'OAS-801':{
-  want:'Choose a designer who can finish the waiting listings quickly within the combined budget.',
-  stakes:'Choosing quickly saves time only if the first delivery is usable. Redoing a whole set could consume both the deadline and the budget.',
-  ask:'Would you take a finished set on Friday or one approved product today? What happens if either slips?',
-  fork:'If speed dominates, ask for delivery slots and handoff requirements. If rework dominates, agree one acceptance example before commissioning all variants.',
-  show:'Play creative director. Two portfolios, one brief. Reveal what each price includes, the first delivery date and revision terms before the final vote.',
-  measure:'Compare elapsed time, revisions and combined cost to first usable set. Ask what delay actually cost before inferring lost revenue.',
-  trust:'Samples requested. Which detail in a sample would rule a designer out?',deadline:'Fast turnaround requested. Exact deadline unknown.'
+  want:'Keep profitable orders coming even when advertising spend changes.',
+  stakes:'If pausing ads dries up orders and keeping them running consumes margin, both choices could put the next stock purchase at risk.',
+  ask:'If sales rose next month but you had less cash to restock after ads and returns, would you call that growth?',
+  fork:'If cash is tight, compare contribution and replenishment timing first. If margin is healthy but volume is fragile, trace search visibility, clicks and buyer confidence.',
+  show:'Which seller can afford to reorder? Reveal revenue, ad spend and returns before the profit comparison.',
+  measure:'Track retained orders, contribution after ads, ad spend as a share of revenue and stockouts for the same SKU.',
+  trust:'Which recent review would make a shopper hesitate, and can you verify the concern?',deadline:'Orders reportedly stopped for days. The next stock deadline is unknown.'
  },
  'PGS-101':{
   want:'Choose the offer that will get me closer to doing quantum computing work in industry.',
@@ -60,5 +60,5 @@ export function decisionReview(card,key){
   const basis=['audience_language','distribution','existing_patterns','sub_niche','current_existence'].includes(key)||note===lead.quote?'Public account '+lead.id:note.endsWith('?')?'Ask':note.startsWith('Not applicable')?'N/A':'Interpretation'
   return {label,status,note,basis}
  })
- return {person,probe:q,fields}
+ return {person,probe:q,fields,...(p.marketplace?{marketplace:p.marketplace,guides:p.guides,routes:p.routes}:{})}
 }
