@@ -639,6 +639,54 @@
     develop: (id) => api(`/headlines/${id}/develop`, { method: "POST" }),
     airtable: (id) => api(`/headlines/${id}/airtable`, { method: "POST", body: { confirm: true } }),
   };
+  // Only the new-sheet dialog. Never select a starter automatically or replace a user's draft.
+  document.addEventListener("click", (event) => {
+    if (!event.target.closest('[data-icpedit="new"]')) return;
+    const form = document.querySelector("#icpform"), lib = ICP_LIB[state.ch];
+    if (!form || !lib?.starters?.length || form.querySelector("#icp-priority")) return;
+    const questions = form.querySelector("#icp-q");
+    const prompts = lib.decisionQuestions || [];
+    if (!questions.value) questions.value = prompts.join("\n");
+    const label = document.createElement("label");
+    label.textContent = "Start with a decision · hypotheses for review";
+    const select = document.createElement("select");
+    select.id = "icp-priority";
+    select.add(new Option("Custom ICP — start blank", ""));
+    lib.starters.forEach((s,i) => select.add(new Option(s.rank + ". " + s.name, String(i))));
+    label.append(select);
+    form.querySelector("#icp-name").closest("label").before(label);
+    const guide = document.createElement("details");
+    const title = document.createElement("summary");
+    title.textContent = "Why does this choice matter?";
+    guide.append(title);
+    for (const q of prompts) {
+      const line = document.createElement("p");
+      line.textContent = q;
+      guide.append(line);
+    }
+    label.after(guide);
+    select.onchange = () => {
+      const item = lib.starters[select.value];
+      if (!item) return;
+      if (questions.value !== prompts.join("\n") || [...form.querySelectorAll("input,textarea")].some(el => el !== questions && !["checkbox","radio"].includes(el.type) && el.value.trim())) {
+        select.value = "";
+        toast("Your draft is preserved. Start a blank sheet to use a starter.");
+        return;
+      }
+      form.querySelector("#icp-name").value = item.name;
+      for (const [key, field] of Object.entries(item.fields)) {
+        const input = form.querySelector('[data-icpv="' + key + '"]');
+        if (input) {
+          input.value = field.value;
+          form.querySelector('[data-icps="' + key + '"]').value = "hypothesis";
+        }
+      }
+      questions.value = [...item.questions,...prompts].join("\n");
+      select.disabled = true;
+      guide.open = true;
+    };
+  });
+
   const loadIcp = () => icpApi.list().then(() => render()).catch(() => { ICP_LIB[state.ch] = null; });
   loadIcp();
   wwwApi = { redraft: (key) => flush(key).then(() => api(`/episodes/${key}/www`, { method: "POST" })).then((d) => d.www) };

@@ -71,6 +71,9 @@ try {
       if(localCard.perspective){
         const {decisionReview}=await import('./voice-focus.mjs')
         audience.customerReview=decisionReview(localCard,localCard.activeDecision.key)
+        const {priorities}=await import('../src/icp-priorities.ts')
+        const starter=priorities(b.channel).find(p=>p.pilot===b.episode)
+        if(starter) audience.customerReview.decisionHypothesis=starter
         if(audience.route==='unknown'){
           audience.conditionalNext=audience.next
           audience.next=audience.customerReview.probe.ask

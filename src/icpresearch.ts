@@ -14,6 +14,7 @@
 import { complete, parseJson, PRICES, STANCE } from "./ai";
 import { serperWeb, type WebResult } from "./serper";
 import { Reader } from "./reader";
+import { decisionRules } from "./icp-priorities";
 import { ICP_FIELDS, cleanConflicts, cleanFields, stabilityRules, type IcpConflict, type IcpEvidence, type IcpField, type IcpStatus } from "./icp";
 import { RUN_CTX } from "./util";
 
@@ -156,11 +157,12 @@ export async function researchSheet(env: Env, channel: string, chText: string, s
   const run = `icp:${channel}:${sheet.id ?? "new"}:${Date.now()}`;
   return RUN_CTX.run({ episode: run, desk: "icp" }, async () => {
     const oas = channel === "OAS";
-    const rules = stabilityRules(channel);
+    const rules = [stabilityRules(channel), decisionRules(channel)].filter(Boolean).join("\n");
     const sheetLines = ICP_FIELDS.filter(([k]) => sheet.fields[k]?.value).map(([k, label]) => `- ${k} (${label}) [${sheet.fields[k].status}]: ${sheet.fields[k].value}`).join("\n");
     // 1. The search plan (Haiku): tiers in order, in the words these people use.
     const planSys = `${rules}
 
+${decisionRules(channel) ? "Prioritize firsthand accounts of the decision, including a competing explanation. Keep queries generic and exclude private identifiers." : ""}
 You plan searches for the ICP researcher of ${channel} · ${sheet.name}. Research two groups separately: A) the ICP themselves (${oas ? "the owner" : "the student and the parent"}): how they think, what they do, what they fear and want.${oas ? " B) their customers: how buyers of this kind of product decide." : ""}
 Tiers, in this order (up to 3 searches per tier, in the words these people use, not marketer words): 1 their own voice (Reddit, Quora, ${oas ? "Amazon Seller Forums, trade communities, Amazon or Google reviews and Q&A for B" : "student forums"}, YouTube comments, quotes in news stories) · 2 what they search ("People also ask" wording, autocomplete phrasing, high-view YouTube titles in this niche) · 3 independent research on their behaviour (Google Scholar, usability research, surveys by credible bodies) · 4 official facts that shape their reality (platform or regulator pages, government statistics) · 5 press interviews with people from this sub-niche.
 Aim at the hypotheses first. Return JSON {"queries": [{"group": "A"${oas ? ' | "B"' : ""}, "tier": 1-5, "q": "the search"}]}.`;

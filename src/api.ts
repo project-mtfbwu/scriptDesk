@@ -20,6 +20,7 @@ import { draftChannel } from "./chdraft";
 import { lensFor } from "./lens";
 import { DESK_IDS, RESEARCH_SCOPE, SERVER, STAGE1, approvedResearchBrief, channelText, exclusionRules, excludesContent, stabilityCard, type Ctx, type DeskId } from "./desks";
 import { channelExists, costOf, createEpisode, getChannel, getEpisode, getOutput, saveOutput, setRun } from "./store";
+import { decisionQuestions, starterSheets } from "./icp-priorities";
 import { ICP_FIELDS, ICP_STATUS, cleanConflicts, cleanFields, deleteSheet, draftSheet, getSheet, listSheets, saveSheet, stabilityRules } from "./icp";
 import { ICP_BUDGET, researchSheet } from "./icpresearch";
 import { afterApproval, decideProposal, listProposals, proposeIcpUpdates } from "./learnloop";
@@ -548,7 +549,7 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
   if (p === "/api/icp" && m === "GET") {
     // Phase 6: the learning loop's open proposals ride along only when there are any (the reply is otherwise unchanged).
     const proposals = await listProposals(env, chKey);
-    return json({ sheets: await listSheets(env, chKey), fields: ICP_FIELDS, statuses: ICP_STATUS, ...(proposals.length ? { proposals } : {}) });
+    return json({ sheets: await listSheets(env, chKey), starters: starterSheets(chKey), decisionQuestions: decisionQuestions(chKey), fields: ICP_FIELDS, statuses: ICP_STATUS, ...(proposals.length ? { proposals } : {}) });
   }
   const pm = p.match(/^\/api\/icp\/proposals\/(\d+)$/);
   if (pm && m === "POST") {

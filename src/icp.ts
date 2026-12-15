@@ -5,6 +5,7 @@
 //   when the episode is in Stability mode (meta.stability), so every other episode works exactly as before.
 // This file imports nothing from desks.ts (desks.ts imports it), so callers pass the channel and episode text in.
 
+import { decisionRules, withDecisionQuestions } from "./icp-priorities";
 import { askJson } from "./ai";
 
 /** Spec stage 0, the shared rules every Stability prompt carries, plus the channel's own rule. */
@@ -117,7 +118,7 @@ export async function saveSheet(env: Env, channel: string, b: { id?: number; nam
   // Observed or verified with no evidence is saved as a hypothesis (the editor warns first; this is the backstop).
   const fields = cleanFields(b.fields);
   for (const f of Object.values(fields)) if (NEEDS_EVIDENCE.includes(f.status) && !f.evidence?.length) f.status = "hypothesis";
-  const vals = [name, JSON.stringify(fields), JSON.stringify(strList(b.language, 40)), JSON.stringify(strList(b.questions, 12)), JSON.stringify(cleanConflicts(b.conflicts)), JSON.stringify(cleanResearch(b.research))];
+  const vals = [name, JSON.stringify(fields), JSON.stringify(strList(b.language, 40)), JSON.stringify(b.id ? strList(b.questions, 12) : withDecisionQuestions(channel, strList(b.questions, 12))), JSON.stringify(cleanConflicts(b.conflicts)), JSON.stringify(cleanResearch(b.research))];
   if (b.id) {
     const r = await env.DB.prepare("UPDATE icp_sheets SET name = ?, fields = ?, language = ?, questions = ?, conflicts = ?, research = ?, updated_at = datetime('now') WHERE channel = ? AND id = ?").bind(...vals, channel, b.id).run();
     if (!r.meta.changes) throw new Error(`No ICP sheet ${b.id} on ${channel}.`);
@@ -139,6 +140,8 @@ export async function draftSheet(env: Env, channel: string, chText: string, f: {
     episode: `icp:${channel}`, what: "ICP sheet draft", model: env.MODEL_CHECK, maxTokens: 5000,
     system: `${stabilityRules(channel)}
 
+${decisionRules(channel)}
+${decisionRules(channel) ? "Map the reason behind the goal to human_desires, the enduring outcome to higher_stability, proposed formats to distribution, the measure to achievement and a stopping condition to missing_patterns. Leave unsupported details open." : ""}
 You are the ICP sheet drafter for ${channel}. The founder described one sub-niche of their audience. Draft its ICP sheet using the founder's Stability & Existence formula. Write what the founder said as "founder". Everything you infer is "hypothesis", phrased so research can check it.
 Start from the reality this person lives in, not from what ${channel} sells.
 Fields:
@@ -158,7 +161,7 @@ Return JSON {"sheet": {field: {"value": "...", "status": "founder"|"hypothesis"}
   const fields = cleanFields(r.sheet);
   for (const v of Object.values(fields)) if (v.status !== "founder") v.status = "hypothesis";
   if (channel !== "OAS") delete fields.their_customers;
-  return { name: f.name, fields, language: [] as string[], questions: strList(r.research_questions, 8) };
+  return { name: f.name, fields, language: [] as string[], questions: withDecisionQuestions(channel, strList(r.research_questions, decisionRules(channel) ? 6 : 8)) };
 }
 
 /* ---------- 3. ICP Reality card (spec stage 3, Haiku) ---------- */
@@ -200,7 +203,7 @@ ${chosen ? "The founder picked the ICP sheet below. If it truly doesn't fit this
 - valid_part: what is genuinely right about it (the script will agree with it)
 - knowledge_gap: the ONE missing relationship or dimension
 - candidate_pattern: the method the headline points to (a candidate only; the Pattern Builder develops and tests it later)
-- desire: the ONE human desire that makes the gain matter
+- desire: the ONE human desire that makes the gain matter ${decisionRules(a.channel) ? "and why it changes this decision. Flag missing support" : ""}
 - higher_stability: what opens up after
 One ICP, one sub-niche, one gap, one method. If the headline needs two, say so in "split" and suggest the split.
 Use only what the sheet says. For every field give "from": the sheet field key the value comes from (for example "existing_patterns"). Narrow the sheet line; never add to it. If you add anything the sheet doesn't say, cite no field. Keep each value to one or two plain lines.
