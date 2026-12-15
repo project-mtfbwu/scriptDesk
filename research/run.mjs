@@ -37,7 +37,12 @@ if(fullICP){
   for(const b of selected){
     const card=profile(b,source)
     const decision=route(b,{...scenario,condition:process.env.ICP_CONDITION})
-    cards.set(b,{...card,activeDecision:decision})
+    let local=card
+    if(mode==='--audience' && decision.key!=='inactive'){
+      const {applyEvidence}=await import('./audience-why.mjs')
+      local=applyEvidence(card)
+    }
+    cards.set(b,{...local,activeDecision:decision})
   }
 }
 const plans=new Map(selected.map(b=>[b,guided?audiencePlan(context(b),scenario):null]))
@@ -63,6 +68,14 @@ try {
     if(localCard){
       const {version,...base}=audience
       audience={...base,route:localCard.activeDecision.key,next:localCard.activeDecision.next,publicQuestion:localCard.activeDecision.question,contextVersion:localCard.version}
+      if(localCard.perspective){
+        const {decisionReview}=await import('./voice-focus.mjs')
+        audience.customerReview=decisionReview(localCard,localCard.activeDecision.key)
+        if(audience.route==='unknown'){
+          audience.conditionalNext=audience.next
+          audience.next=audience.customerReview.probe.ask
+        }
+      }
       audience.version=createHash('sha256').update(JSON.stringify(audience)).digest('hex')
       writeFileSync('runs/icp-'+id+'-'+i+'.json',JSON.stringify(localCard,null,2),{flag:'wx',mode:0o600})
       console.log('Local decision',b.episode,localCard.activeDecision.key)

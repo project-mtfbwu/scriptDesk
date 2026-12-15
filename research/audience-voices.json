@@ -1,0 +1,238 @@
+{
+  "OAS-109": {
+    "desire": "Grow beyond walk-ins without losing margin or the trust earned in the shop.",
+    "conflict": "Trying online sales can mean escaping slow growth, earning more per sale or exporting. Only the local retail path calls for a doorstep quote. Ask which order the owner wants more of first.",
+    "urgency": "Slow growth prompted a family operator to reconsider staying in the business [F1]. A buying deadline for web work is unknown.",
+    "risk": "Risk to stability · a sale that costs more to deliver than the margin allows. Missed opportunity · a qualified family that never visits because the delivered price remains unclear.",
+    "test": "Give sales and dispatch the same sofa, postcode and stairs. Compare written totals and handover promises. Then ask the shopper to predict both. If the team disagrees, repair quoting. If the buyer already knows both, investigate stock or fit. If the market is export, start a separate route.",
+    "attention": "A shop-floor guessing game. Show two identical sofas going to different floors. Ask which order earns more after carrying costs, then reveal the quotes.",
+    "distribute": "Try the puzzle as a carousel versus a short explainer. Ask owners to share it with dispatch. Measure completed quote comparisons per qualified viewer, not likes.",
+    "ask": "If you could recover one lost enquiry from last week, which one would you actually want to fulfil, and why?",
+    "sources": [
+      [
+        "F1",
+        "Family operator · r/StartUpIndia",
+        "https://www.reddit.com/r/StartUpIndia/comments/1tueze8/family_has_a_wooden_carving_furniture_business_in/",
+        "I tried pushing online sales and social media but didn’t get much traction.",
+        "A member of a profitable Saharanpur furniture family was weighing reinvestment against leaving the business.",
+        "Manufacturing context. No website diagnosis or confirmed budget."
+      ],
+      [
+        "F2",
+        "Furniture successor · r/Entrepreneur",
+        "https://www.reddit.com/r/Entrepreneur/comments/10hq2f4/im_from_india_and_want_to_expand_my_father_wooden/",
+        "My father has 4 shops around the nation where the furniture is sold but I wanna take my business online because the profit is less",
+        "The poster connects going online to dissatisfaction with profit.",
+        "Successor, not necessarily the purchase approver. No margin audit."
+      ],
+      [
+        "F3",
+        "Family operator · r/Entrepreneur",
+        "https://www.reddit.com/r/Entrepreneur/comments/16kanwd/how_to_shift_offline_furniture_business_to_online/",
+        "My father owns 3 furniture stores in India.",
+        "A family member reported competitive pressure and a goal to sell abroad.",
+        "Counterexample. Export readiness differs from local conversion."
+      ],
+      [
+        "F4",
+        "WoodenStreet co-founder · TechEela interview",
+        "https://techeela.com/startups/interview-lokendra-singh-ranawat-co-founder-ceo-woodenstreet/",
+        "One of the biggest barriers for us was supply-chain management.",
+        "The co-founder described moving toward in-house delivery and installation after reliability problems.",
+        "Larger company. No evidence for page placement."
+      ]
+    ],
+    "lead": "F1",
+    "headline": "Is this business still worth my next year?",
+    "reality": "The family already makes a profit. An attempt at selling online attracted little interest. The unresolved decision is whether to keep investing effort here or look elsewhere.",
+    "why": "A slow month can be tolerated. What makes the next investment difficult is not knowing whether another month of effort will teach the family anything. A small test with a clear stopping point could make the decision reversible.",
+    "deeper": "Agency over the future of the business. Check whether the operator values time, independence or income most. The post does not tell us which.",
+    "desired": "A repeatable way to win orders the team can fulfil profitably, with enough evidence to decide where the next month of effort belongs.",
+    "lag": "No traction describes an outcome. It does not tell us whether people never saw the item, could not work out the delivered terms, or understood them and walked away.",
+    "disprove": "If the family wants export buyers, or the operator wants to exit, a local delivery-page experiment answers the wrong question.",
+    "signal": "Follow one product from qualified enquiry to quote, acceptance and contribution after delivery. Compare like enquiries over the same period. Count time spent quoting too.",
+    "routes": [
+      [
+        "No qualified local enquiries",
+        "Creative + ads",
+        "Show one real item in a real room to a defined service area. Ask about postcode and fit before counting a lead. Spend only after confirming fulfilment capacity.",
+        "Stop if reach grows while suitable enquiries do not."
+      ],
+      [
+        "Qualified families repeat the same question",
+        "Website + copy",
+        "Move the best salesperson’s answer to the product page. Say where delivery ends and when an access quote is needed.",
+        "First reconcile any disagreement with dispatch."
+      ],
+      [
+        "Families cannot picture the handover",
+        "Explainer",
+        "Walk through the same sofa entering a lift and taking the stairs. Let the family predict the handover point.",
+        "If everyone predicts correctly, check price, stock and timing."
+      ],
+      [
+        "The economics fail",
+        "No campaign",
+        "Rework delivery terms or service area. Keep the existing showroom sales process while testing one change.",
+        "Do not amplify loss-making demand."
+      ]
+    ]
+  },
+  "OAS-801": {
+    "desire": "Make existing traffic pay for itself and know which image is worth buying again.",
+    "conflict": "A live listing can create urgency even when the seller has no proof of a size problem. Separate time saved, launch readiness and incremental sales before deciding what to buy.",
+    "urgency": "One Indian operator needed fast turnaround on a live listing [A1]. The stated ₹8,000–15,000 covered images and A+ together. Neither purchase nor a market rate was established.",
+    "risk": "Risk to stability · spending twice on visuals while stock or labels remain wrong. Missed opportunity · a buyer with a genuine fit question leaves despite an accurate listing.",
+    "test": "Pick one returned unit. Match the selected variant, label, measured item and expected fit. If wrong, fix inventory. If correct, show the existing photo and two openings just narrower and wider than required. Commission only the missing answer. With low traffic measure comprehension, not sales.",
+    "attention": "A fit challenge. Hide the handles on a box, let viewers choose an opening, then reveal the extra width and ask them to vote again.",
+    "distribute": "Compare a two-image quiz with a narrated teardown. Invite the listing manager to forward the result to the photographer. Track correct paired answers and false fits.",
+    "ask": "If a designer could finish only one image today, which customer question must it answer before you would approve it?",
+    "sources": [
+      [
+        "A1",
+        "Pet brand operator · r/indianstartups",
+        "https://www.reddit.com/r/indianstartups/comments/1v95ahs/hiring_freelance_graphic_designer_for_amazon/",
+        "We run a brand for premium pet products in India. Need a designer for our Amazon listings.",
+        "The hiring brief requests portfolios, infographic and lifestyle work for three live products with variants. It states a project budget and urgency.",
+        "Request only. Marketplace domain, award, Brand Registry and ROI are unconfirmed.",
+        [
+          "Fast turnaround. We have a live listing waiting",
+          "Budget: 8-15k INR for work listing images and A+ content"
+        ]
+      ],
+      [
+        "A2",
+        "Apparel seller · r/EcommerceIndia",
+        "https://www.reddit.com/r/EcommerceIndia/comments/1vbm4ig/product_listing_images_for_amazon_flipkart_and/",
+        "I’m trying to figure out the best approach to get high-converting product photos without overspending.",
+        "The seller compares agency photography with AI for apparel on Amazon and Flipkart.",
+        "No measured conversion or verified sales volume."
+      ],
+      [
+        "A3",
+        "Seller account · r/AmazonFBAonline",
+        "https://www.reddit.com/r/AmazonFBAonline/comments/1ws5mxe/did_my_own_product_photos_for_over_a_year_finally/",
+        "finally paid for professional photography on my best-selling SKU to see if it actually mattered.",
+        "The poster describes 14 months of DIY photos before paying for a set.",
+        "Different marketplace possible. Changing the set across time cannot isolate one image."
+      ]
+    ],
+    "lead": "A1",
+    "headline": "Can I get the listing ready without paying twice?",
+    "reality": "An Indian pet brand had three live products with variants, a listing waiting and a defined combined budget. It asked for work samples and speed. A different apparel seller wanted conversion without overspending [A2].",
+    "why": "For the first operator, the next decision is whom to trust with work that is already waiting. A portfolio reduces selection uncertainty. One sample built on the hardest variant could also reveal how much rework the rest of the range will need.",
+    "deeper": "Control over launch time, quality and spend. Do not assume the urgent buyer is trying to reduce returns. Ask whether a delay or a poor buying decision costs more today.",
+    "desired": "One approved, accurate visual answer that the team can reuse across variants, with a way to tell whether it saved time or improved profitable sales.",
+    "lag": "A beautiful portfolio answers whether someone can design. It does not show whether a customer can choose the right variant from their work.",
+    "disprove": "If the bottleneck is launch capacity, measure time and revisions. If the wrong SKU ships, photography cannot fix it. If the original already answers the question, skip the reshoot.",
+    "signal": "For production speed compare days and revisions to approval. For comprehension count correct decisions and false fits. Only use retained contribution per visitor if the listing supports a credible sales test.",
+    "routes": [
+      [
+        "Live listing waiting",
+        "Creative brief",
+        "Give two shortlisted designers the same paid sample task on one difficult variant. Agree the answer, deadline and acceptance check before ordering the set.",
+        "Use existing work samples first if no test budget is available."
+      ],
+      [
+        "Shoppers choose the wrong variant",
+        "Explainer + copy",
+        "Label the measured edge and the included parts. Ask shoppers to reject a near miss as well as recognise a fit.",
+        "Check label and inventory mapping first."
+      ],
+      [
+        "Correct answer, insufficient reach",
+        "Ads",
+        "Compare search intent with the listing promise and test a narrow audience only after unit economics and stock are sound.",
+        "Traffic cannot prove a photo caused a return."
+      ],
+      [
+        "Physical unit differs",
+        "No reshoot",
+        "Trace the ordered variant, label and measured unit with fulfilment support.",
+        "Reopen the creative decision only after mismatches are resolved."
+      ]
+    ]
+  },
+  "PGS-101": {
+    "desire": "Choose a path to a specific future role without losing a viable alternative or committing money too early.",
+    "conflict": "An Indian computing applicant wanted industry work and explicitly set cost aside [P1]. A scholar on that same MSc described funding as enabling attendance and later chose research [P2]. Ask about career direction and funding dependency separately.",
+    "urgency": "An outstanding reference one day before a deadline [P4] creates real dependency. A general funding email [P3] does not establish an offer or an urgent requirement.",
+    "risk": "Risk to stability · giving up a reachable fallback before funding is usable. Missed opportunity · choosing a famous course that does not develop the intended skill. Both depend on the applicant.",
+    "test": "Write one target job or research question, one skill, one course component and proof of access. Compare the same row for a fallback. If funding is essential, add cash needed by date and unresolved award actions. If not, prioritise fit and references. Keep the applicant in control and the payer unconfirmed.",
+    "attention": "A blind shortlist. Hide two university names and reveal skills, projects and time first. Reveal the names only after the student chooses and explains why.",
+    "distribute": "Compare a blind-choice explainer with a one-page checklist. Ask the student to share one unresolved choice with a mentor. Measure completed comparisons and tasks resolved.",
+    "ask": "Imagine the first interview after graduation. What would you want to show the interviewer that you cannot show today?",
+    "sources": [
+      [
+        "P1",
+        "Indian MSc applicant · r/gradadmissions",
+        "https://www.reddit.com/r/gradadmissions/comments/mafp7l/international_applicant_from_india_received/",
+        "I am interested in Quantum Computing and want to work in Industry after my master's.",
+        "An Indian applicant reported Oxford Advanced Computer Science and ETH quantum engineering admits and asked how to decide apart from cost.",
+        "2021 offer stage. Cost equivalence was their estimate. No evidence of official-page use.",
+        [
+          "So leaving the financial factor aside, any advice on how should I make my decision?"
+        ]
+      ],
+      [
+        "P2",
+        "MSc alumna · Hertford College, Oxford",
+        "https://www.hertford.ox.ac.uk/news/celebrating-ten-years-of-google-deepmind-scholarships/",
+        "the scholarship brought me to Oxford",
+        "A 2023–24 Advanced Computer Science scholar links research exposure to staying for a healthcare data science DPhil.",
+        "Retrospective. No inference about nationality, present eligibility or guaranteed outcomes."
+      ],
+      [
+        "P3",
+        "Course discussion · The Student Room",
+        "https://www.thestudentroom.co.uk/showthread.php?page=6&t=7556926",
+        "Has any one received an email about scholarships?",
+        "One poster wondered whether the email was an automatic mailing.",
+        "Count once despite quoted replies. No evidence the author received funding."
+      ],
+      [
+        "P4",
+        "Oxford applicant · The Student Room",
+        "https://www.thestudentroom.co.uk/showthread.php?page=4&t=7403852",
+        "one of my professors has not sent in my reference yet despite my deadline being tomorrow",
+        "An applicant worried whether a late reference would block consideration.",
+        "Previous intake, course and country unknown. This question is not an admissions rule."
+      ]
+    ],
+    "lead": "P1",
+    "headline": "Which course gets me closer to the work I want?",
+    "reality": "An Indian applicant held offers from Oxford and ETH, wanted quantum computing work in industry and asked how to choose apart from cost. Another student described how funding made attending Oxford possible [P2].",
+    "why": "For the first applicant, another ranking does not resolve the trade-off. A year spent studying is also a year that could be spent gaining industry experience. A visible project they could explain to an employer makes a comparison more concrete.",
+    "deeper": "Confidence that the time invested will leave them capable of work they value. Recognition or family approval could matter, but neither was established in this account.",
+    "desired": "A defensible choice, a skill or project to take forward, a feasible cash timeline and a fallback that stays open until the choice is secure.",
+    "lag": "An offer confirms an option exists. The applicant still needs to know which learning experiences they can actually access and whether those experiences serve industry or research goals.",
+    "disprove": "When money is not a constraint, do not lead with scholarships. If research is the goal, compare supervision and project access. If attendance depends on funding, check feasibility before falling in love with the course.",
+    "signal": "Compare two routes on one target skill, an accessible project and the evidence it produces. Record every unconfirmed prerequisite and cash gap separately. Never turn a course comparison into a job promise.",
+    "routes": [
+      [
+        "Choosing between feasible courses",
+        "Educational explainer",
+        "Hide the university names. Choose one role, compare project access and the work sample each route could produce, then reveal the names.",
+        "If both work, compare time and the value of the extra year."
+      ],
+      [
+        "Funding determines attendance",
+        "Web checklist + copy",
+        "Keep the course, award and payment schedule side by side. Record who owes each action and what proves completion.",
+        "Do not count a scholarship email as cash."
+      ],
+      [
+        "A reference is missing",
+        "Guided walkthrough",
+        "Use the applicant portal to distinguish pending processing from missing action. Identify the next responsible person.",
+        "Verify current course requirements before advising."
+      ],
+      [
+        "Clear and manageable route",
+        "Independent path",
+        "Give the applicant the comparison worksheet. Offer guidance only for a specific unresolved constraint.",
+        "No paid service or advertising is necessary."
+      ]
+    ]
+  }
+}
