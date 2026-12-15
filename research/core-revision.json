@@ -1,0 +1,449 @@
+{
+  "OAS-109": {
+    "people": "A showroom owner weighing mobile development spend. The buyer wants a predictable final charge and handover. The salesperson promises service, dispatch knows access limits. The owner’s budget and frequency of complaints are unknown.",
+    "prior": "One disputed lift conversation [F1] cannot establish demand for a redesign. Ask the operator to classify enquiries as pre-order, post-order or unknown first. A large volume of tracking calls could otherwise be mistaken for a checkout problem.",
+    "discovery": "Test whether the promise survives the handoff from salesperson to dispatch before testing its location on the page.",
+    "claims": [
+      [
+        "F1",
+        "voice",
+        "https://www.consumercomplaints.in/sarvana-furniture-b103992",
+        "A shopper reports a disagreement over charging for the first floor.",
+        [
+          "said first floor and lift is there",
+          "arguing with me and promoter in shop that furniture is heavy, why didn't he charge for 1st floor"
+        ],
+        "Single unverified complaint. No proof of a paid fee or mobile abandonment.",
+        "manual"
+      ],
+      [
+        "F2",
+        "merchant",
+        "P0",
+        "The merchant lists free ground-floor delivery and a fee per floor for stair carrying.",
+        [
+          "delivery there is free to the ground floor",
+          "Carrying a sofa up by stairs costs ₹300 per floor"
+        ],
+        "Only this shop. Ask for a quote for access work."
+      ],
+      [
+        "F3",
+        "merchant",
+        "E003",
+        "IKEA India allows a handover at security or reception without an elevator.",
+        [
+          "In case of no elevator",
+          "building security/reception"
+        ],
+        "Do not assume stairs can be purchased."
+      ],
+      [
+        "F4",
+        "merchant",
+        "https://www.durian.in/shipping-delivery-policy",
+        "The retailer asks customers to contact it before delivery.",
+        [
+          "get in touch with us prior to your delivery"
+        ],
+        "No fee schedule inferred.",
+        "manual"
+      ],
+      [
+        "F5",
+        "observation",
+        "E001",
+        "A shopper used the cart to check pickup.",
+        [
+          "She added the item to her cart to check if pick-up was available"
+        ],
+        "One usability observation. Cart additions can be lookups."
+      ],
+      [
+        "F6",
+        "study",
+        "P2",
+        "Researchers report that faster promises increased sales but also returns.",
+        [
+          "a faster promise increases sales and profits, but it also increases product returns and reduces customer retention"
+        ],
+        "US photo goods. Use for choosing guardrails only."
+      ],
+      [
+        "F7",
+        "vendor",
+        "https://www.callsy.ai/case-studies/we-interiors-ai-inbound-support-furniture-ecommerce",
+        "The vendor gives different inbound call counts in adjacent passages.",
+        [
+          "have taken 593 inbound calls",
+          "Across 594 analysed inbound calls: delivery in 169 of them"
+        ],
+        "Unknown overlap and period. Do not calculate prevalence or lost revenue.",
+        "manual"
+      ],
+      [
+        "F8",
+        "merchant",
+        "https://www.weinteriors.co.uk/policies/shipping-policy",
+        "The retailer separates carrying into the room from unpacking.",
+        [
+          "Our delivery team will carry the furniture into your chosen room. Unpacking is not included."
+        ],
+        "UK policy, no Indian price inference.",
+        "manual"
+      ]
+    ],
+    "trace": [
+      [
+        "Customer complaint → could dispatch be the actual break?",
+        "furniture floor extra delivery sofa stairs lift consumercomplaints India",
+        "F1"
+      ],
+      [
+        "Compare competing ways to handle access",
+        "Indian furniture shipping stairs additional charge floor lift Durian",
+        "F2 F3 F4"
+      ],
+      [
+        "Test alternative explanations for cart behaviour and sales",
+        "Baymard furniture pickup and Sooner or Later delivery speed returns final study",
+        "F5 F6"
+      ],
+      [
+        "F1 cannot tell us whether enquiries recur. Sought merchant call logs and found conflicting totals [F7].",
+        "furniture delivery related calls retailer case study delivery quotes checkout",
+        "F7"
+      ],
+      [
+        "F7 conflates intent. Followed the named retailer to its terms. Even room delivery can exclude unpacking. Add a separate box for assembly instead of assuming arrival means ready to use.",
+        "site:weinteriors.co.uk shipping policy room delivery assembly",
+        "F8"
+      ]
+    ],
+    "method": [
+      "For one real sofa and postcode compare a usable lift, stairs only and unknown access. Have sales and dispatch independently write down total, handover and whether a quote is pending. Keep unknowns visible.",
+      "Different answers → repair the quoting rule or handoff. Same answers → ask a shopper on mobile to predict both before checkout. A correct answer followed by refusal points to service or price. Ask which before rebuilding.",
+      "If correct terms are hard to find, randomize only location by visitor. Compare completed orders per assigned eligible visitor over the same window. Track cancellations and contribution after carrying costs. Keep control on inconclusive results or nonpositive incremental contribution."
+    ],
+    "worked": "Hypothetical using F2. Three charged floors × ₹300 = ₹900 in carrying alone. A ₹0 fee with reception handover can still fail a shopper who needs room delivery. Never transfer one retailer’s tariff to another.",
+    "stop": "If both the page and dispatch are understood, stop the layout test. Ask the owner for anonymized paired quotes, paid outcomes and cancellations before estimating lost orders."
+  },
+  "OAS-801": {
+    "people": "A brand owner weighing a reshoot. The buyer needs fit, the marketplace operator handles variation setup and the warehouse ships the unit. The seller posts establish two competing explanations. Whether this specific listing has either problem is unknown.",
+    "prior": "The outsourcing motive can be time saved [A8] or incremental sales [A7]. Ask which budget the owner is defending. Compare hours saved with a fee for the first, retained contribution for the second. Neither establishes why returns occurred [A1,A2].",
+    "discovery": "The decisive comparison is ordered size versus received size versus expected fit. The same return reason can send three teams to work on different problems.",
+    "claims": [
+      [
+        "A1",
+        "voice",
+        "P0",
+        "The seller says they dispatch the selected size.",
+        [
+          "we dispatch exactly the same size that they selected"
+        ],
+        "Self-report. The item received was not independently verified."
+      ],
+      [
+        "A2",
+        "voice",
+        "P1",
+        "A seller reports a correct title size alongside an incorrect fulfilment identifier.",
+        [
+          "the size is listed correctly in the product's title, but the FNSKU is incorrect"
+        ],
+        "Single report, no independent audit or confirmed marketplace."
+      ],
+      [
+        "A3",
+        "platform",
+        "https://sellercentral.amazon.in/seller-forums/discussions/t/5bf28515-c94a-4f82-a2af-ceb7ce9025d4",
+        "Key phrases includes customer service sessions and buyer-seller messages.",
+        [
+          "The Key phrases feature expands customer feedback from just reviews to include feedback from customer service sessions, buyer-seller messaging"
+        ],
+        "Check account availability. Messages are clues, not measured causes."
+      ],
+      [
+        "A4",
+        "platform",
+        "E003",
+        "Amazon India lists secondary images among experiment options.",
+        [
+          "Run A/B tests on your product titles, descriptions, main or secondary images"
+        ],
+        "Verify account and listing eligibility before spending."
+      ],
+      [
+        "A5",
+        "study",
+        "P2",
+        "The study reports that familiar size references help people with limited product experience.",
+        [
+          "size referents are more helpful when consumers have limited experience with the product and the size referent is familiar"
+        ],
+        "Review helpfulness only. No proof of fit or Amazon sales.",
+        "manual"
+      ],
+      [
+        "A6",
+        "observation",
+        "E001",
+        "One participant could not tell lamp height from pictures.",
+        [
+          "This participant at Burke Decor was unable to determine the height of the lamp from the pictures"
+        ],
+        "Hypothesis for the buyer test only."
+      ],
+      [
+        "A7",
+        "voice",
+        "https://www.reddit.com/r/AmazonFBAonline/comments/1ws5mxe/did_my_own_product_photos_for_over_a_year_finally/",
+        "A poster describes paying for professional photography after doing their own images.",
+        [
+          "Shot my own listing images",
+          "finally paid for professional photography on my best-selling SKU"
+        ],
+        "Unverified before/after across periods, multiple images. No causal sales claim.",
+        "manual"
+      ],
+      [
+        "A8",
+        "voice",
+        "https://www.reddit.com/r/AmazonFBA/comments/1r81yxv/how_to_get_product_photos/",
+        "A new FBA seller weighs outsourcing photos because of time and quality.",
+        [
+          "I’m a new FBA seller",
+          "more worried about time and quality",
+          "hire someone to take our product photos"
+        ],
+        "First listing, not a reshoot or a verified India seller.",
+        "manual"
+      ]
+    ],
+    "trace": [
+      [
+        "Look for sellers disputing the cause",
+        "site:sellercentral.amazon.in customers size mismatch returns",
+        "A1 A2"
+      ],
+      [
+        "Check for sources beyond return codes",
+        "site:sellercentral.amazon.in returns size chart customer feedback Voice of the Customer",
+        "A3 A4"
+      ],
+      [
+        "Could a visual reference help even if the numbers are accurate?",
+        "product size reference image experiments consumer review helpfulness",
+        "A5 A6"
+      ],
+      [
+        "A2 triggered a search for physically inspected returns. Results repeated the same thread. Count once. No verified match.",
+        "Amazon seller inspected return physically measured FNSKU bin check India",
+        "A2"
+      ],
+      [
+        "What evidence actually made owners spend? Followed DIY and outsourced seller accounts and read the objections to the before/after comparison.",
+        "site:reddit.com Amazon FBA photography worth paying images conversion",
+        "A7 A8"
+      ]
+    ],
+    "method": [
+      "Use A3 if available. Deduplicate messages by order. Log the variant ordered, listing dimensions, label and measured return including handles. Count confirmed mismatches per inspected return. Show uninspected returns separately.",
+      "Wrong label or wrong physical unit → trace inventory. Correct unit but listing omits handles → fix dimensions. Correct listing and unit → ask fresh shoppers which edge matters. No unit or proof → unknown.",
+      "Test one mock change against the original with randomized shoppers. Compare paired fit accuracy and false yes answers. Only test a secondary image on an eligible listing. Compare units per unique visitor and matched-window returns. Keep control if inconclusive or retained contribution fails to cover shoot cost."
+    ],
+    "worked": "Hypothetical. A 40 cm box needs 42 cm including handles and clearance. Give each shopper 41 cm and 43 cm openings in random order with other dimensions fixed. Saying yes twice gets one answer right and one dangerous false fit. If shoppers know the edge but misjudge scale, test one familiar reference. Otherwise test the edge label.",
+    "stop": "If the existing image already produces correct paired decisions, defer the shoot. Ask for redacted return inspections and visitor counts. A small comprehension test cannot establish sales lift."
+  },
+  "PGS-101": {
+    "people": "A funding-dependent applicant in India evaluating Oxford’s MSc Advanced Computer Science. A referee controls a deadline dependency, the department controls assessment, and award administrators decide funding. Prior study, residence, applicant status and available cash remain unknown.",
+    "prior": "The funding dependency is real for at least one past applicant [P13]. Treat the current applicant’s need as an open question. If self-funded, skip the award screen. Otherwise check the rules before asking referees, then log separate course and award states [P1,P2].",
+    "discovery": "Check what can disqualify you before counting tasks. A previous master’s can remove one award without removing every route. Then separate a missing action from an outcome that is simply pending.",
+    "claims": [
+      [
+        "P1",
+        "voice",
+        "https://www.thestudentroom.co.uk/showthread.php?page=4&t=7403852",
+        "One Oxford applicant worried about a reference near the deadline.",
+        [
+          "one of my professors has not sent in my reference yet despite my deadline being tomorrow"
+        ],
+        "Historic forum question, course and nationality unknown.",
+        "manual"
+      ],
+      [
+        "P2",
+        "voice",
+        "P0",
+        "A poster asked if a message was an automatic mailing.",
+        [
+          "was wonder if it's part of an automatic mailing list"
+        ],
+        "One historical question, no evidence of an award.",
+        "manual"
+      ],
+      [
+        "P3",
+        "university",
+        "E001",
+        "Course cutoff is noon UK time on 6 January 2027.",
+        [
+          "12:00 midday UK time on Wednesday 6 January 2027"
+        ],
+        "2027 entry. Check current intake.",
+        "manual"
+      ],
+      [
+        "P4",
+        "university",
+        "E001",
+        "Register three referees. Assessment may start with two.",
+        [
+          "must register three referees",
+          "the department may start the assessment",
+          "two of the three references"
+        ],
+        "Two must arrive by the course deadline and the rest must be complete. The third may still be required.",
+        "manual"
+      ],
+      [
+        "P5",
+        "university",
+        "https://www.ox.ac.uk/admissions/graduate/fees-and-funding/fees-funding-and-scholarship-search/felix-scholarships?link=out",
+        "Previous study at the same level is excluded.",
+        [
+          "You must not have previously studied a course at the same level as the course to which you are applying"
+        ],
+        "Other criteria also apply.",
+        "manual"
+      ],
+      [
+        "P6",
+        "university",
+        "E002",
+        "The award guidance includes a second master’s example.",
+        [
+          "applying for a second Master’s course"
+        ],
+        "This example cannot establish a particular Indian applicant’s eligibility.",
+        "manual"
+      ],
+      [
+        "P7",
+        "university",
+        "E002",
+        "Automatic consideration requires meeting the relevant deadline.",
+        [
+          "automatically be considered",
+          "must apply by the December or January admissions deadline"
+        ],
+        "Consideration is not an award.",
+        "manual"
+      ],
+      [
+        "P8",
+        "university",
+        "E003",
+        "Optiver lists India and the MSc among its country and course options.",
+        [
+          "India",
+          "MSc Advanced Computer Science"
+        ],
+        "List entries alone do not determine eligibility.",
+        "manual"
+      ],
+      [
+        "P9",
+        "university",
+        "E003",
+        "Eligibility depends on ordinary residence and applicant status.",
+        [
+          "female students who are ordinarily resident",
+          "currently at Oxford are not eligible"
+        ],
+        "Nationality alone is insufficient.",
+        "manual"
+      ],
+      [
+        "P10",
+        "university",
+        "E003",
+        "The box and a further form are distinct steps.",
+        [
+          "tick the relevant box",
+          "additional scholarship application form"
+        ],
+        "Confirm all conditions and any additional deadline.",
+        "manual"
+      ],
+      [
+        "P11",
+        "university",
+        "P2",
+        "The portal distinguishes incomplete from pending processing.",
+        [
+          "not processed yet, incomplete, or ready for assessment"
+        ],
+        "Check actual status.",
+        "manual"
+      ],
+      [
+        "P12",
+        "university",
+        "P5",
+        "A funding offer can arrive separately.",
+        [
+          "or separately at any time afterwards"
+        ],
+        "An admission email alone cannot establish funding.",
+        "manual"
+      ],
+      [
+        "P13",
+        "voice",
+        "https://www.ox.ac.uk/giving/stories/scholarships-that-are-helping-to-change-the-world-8c6ed7271324",
+        "An alumnus says funding determined whether Oxford was feasible.",
+        [
+          "the most important consideration was funding",
+          "Without the Felix Scholarship I wouldn’t have been able to attend a university like Oxford"
+        ],
+        "Clinical Embryology retrospective, different course. Does not establish current eligibility.",
+        "manual"
+      ]
+    ],
+    "trace": [
+      [
+        "Find real deadline questions",
+        "Oxford references deadline worried applicant and ACS scholarship email Student Room",
+        "P1 P2"
+      ],
+      [
+        "Check readiness against the course and portal",
+        "site:ox.ac.uk register three referees two references Oxford assessment",
+        "P3 P4 P11"
+      ],
+      [
+        "Challenge blanket exclusion for previous study",
+        "site:ox.ac.uk Felix same level versus Clarendon second master’s",
+        "P5 P6 P7"
+      ],
+      [
+        "Check manual forms and notice timing",
+        "Optiver eligibility and Oxford funding decision timeline",
+        "P8 P9 P10 P12"
+      ],
+      [
+        "P5 and P6 identify different rules. Would that difference matter to a real applicant? Checked an Oxford alumnus who faced this funding dependency.",
+        "Oxford scholarship Biswanath Felix Commonwealth allowance",
+        "P13"
+      ]
+    ],
+    "method": [
+      "Before investing in the application verify prior study against P5 and P6. If funding is essential, keep only plausible routes and retain a fallback. Verify the cutoff P3 and obtain commitments from all three referees.",
+      "After submitting, check P11. One received → follow up now. Two received on time and otherwise complete → track the third, do not assume a decision. For each award record the action, owner, deadline and proof separately.",
+      "Check P7 separately from P8–P10. If unsure about a checkbox contact the funding office before the cutoff. Never assume it can be corrected later. Track outstanding applicable tasks and unknowns separately from usable money."
+    ],
+    "worked": "Hypothetical. Two timely references and an otherwise complete application can coexist with an unsubmitted Optiver form. A later award does not pay an earlier bill. If £4,000 is due and £2,500 is usable by then, the gap is £1,500. These are illustrative amounts.",
+    "stop": "If funding is unnecessary, prioritize fit and readiness. Otherwise preserve a fallback until the first-payment gap is zero or a deferral is confirmed. Use redacted receipts and a dated applicant account to verify the actual route."
+  }
+}

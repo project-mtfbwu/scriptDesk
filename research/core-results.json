@@ -1,0 +1,2330 @@
+[
+  {
+    "episode": "OAS-109",
+    "previous": 3.025,
+    "meters": [
+      [
+        "2026-12-15T02:48:02.006Z",
+        "openai/gpt-6-luna",
+        1679,
+        1111,
+        0.00057256,
+        200
+      ],
+      [
+        "2026-12-15T02:48:02.083Z",
+        "anthropic/claude-haiku-5.5",
+        2850,
+        616,
+        0.000593,
+        200
+      ],
+      [
+        "2026-12-15T02:48:37.105Z",
+        "openai/gpt-6-luna",
+        374,
+        639,
+        0.0003569,
+        200
+      ],
+      [
+        "2026-12-15T02:48:37.186Z",
+        "anthropic/claude-haiku-5.5",
+        629,
+        415,
+        0.0002704,
+        200
+      ],
+      [
+        "2026-12-15T02:48:02.122Z",
+        "openai/gpt-6-luna",
+        1409,
+        1238,
+        0.0007950499999999999,
+        200
+      ],
+      [
+        "2026-12-15T02:48:02.080Z",
+        "anthropic/claude-haiku-5.5",
+        2382,
+        703,
+        0.0005897,
+        200
+      ],
+      [
+        "2026-12-15T02:51:43.220Z",
+        "openai/gpt-6-luna",
+        443,
+        1006,
+        0.0005473,
+        200
+      ],
+      [
+        "2026-12-15T02:51:43.221Z",
+        "anthropic/claude-haiku-5.5",
+        750,
+        499,
+        0.0003245,
+        200
+      ],
+      [
+        "2026-12-15T02:51:05.553Z",
+        "openai/gpt-6-luna",
+        1651,
+        969,
+        0.0006908,
+        200
+      ],
+      [
+        "2026-12-15T02:51:05.533Z",
+        "anthropic/claude-haiku-5.5",
+        2843,
+        653,
+        0.0006108,
+        200
+      ]
+    ],
+    "control": {
+      "episode": "OAS-109",
+      "revision": "01b134d157bffcf68d14b8289aa4ad79ea1f6494f37b7b178ea7bb4b9405bf27",
+      "decisionHash": "a193acc52036ff12c011f6af24c6132976e4b5610b1e889a8021e0bad6ad8dd1",
+      "score": 3.025,
+      "criticalFlags": [
+        "The observed checkout lookup (E001/E005) is treated as evidence that shoppers cannot predict charges, which is only an anecdote from one usability study.",
+        "The Icon ₹900 calculation for three floors is presented as an implied charge, but refitting and access costs are unknown and the rule may not apply to this store.",
+        "The Collage.com returns finding is applied as motivation for tracking kept orders in India without evidence of transferability."
+      ],
+      "full": false,
+      "approved": false,
+      "reviewers": [
+        {
+          "scores": [
+            [
+              3,
+              "Claims are carefully scoped, but source excerpts and the manual checks are not independently verifiable here."
+            ],
+            [
+              3,
+              "Three relevant branches cover checkout friction, handover limits, and a contrary delivery-promise result; local evidence is thin."
+            ],
+            [
+              3,
+              "Official policy, usability observations, a merchant page, and a study abstract inform a plausible intervention, but none establishes local impact."
+            ],
+            [
+              3,
+              "A showroom owner considering redesign and intent to decide are explicit; local shoppers’ demand is unverified."
+            ],
+            [
+              3,
+              "The traces show follow-up searches and source checks, but limited branching and curated excerpts constrain assessment."
+            ],
+            [
+              4,
+              "Pairing total charge with the crew’s handover point is a useful, decision-relevant distinction."
+            ],
+            [
+              3,
+              "The response includes a stop condition and a relevant cautionary study, but no direct local counterevidence."
+            ],
+            [
+              4,
+              "Dispatch checks, shopper comprehension measures, and order-level guardrails give a practical decision path."
+            ],
+            [
+              3,
+              "Reported search spend is low and yields relevant sources, but manual time and total discovery cost are unknown."
+            ]
+          ],
+          "critical": [],
+          "exact": false,
+          "next": "For the target showroom, collect dispatch-confirmed charges and handover outcomes for common sofa, postcode, and access combinations, then test whether shoppers can predict both before checkout and whether that predicts kept orders.",
+          "total": 3.15
+        },
+        {
+          "scores": [
+            [
+              3,
+              "Quotes trace to sources and claims are mostly scoped, but the diagnosis is hypothetical and none of the stated sales effects are measured locally."
+            ],
+            [
+              3,
+              "Three public sources and three follow-up searches, but no sampled local dispatch data or other store policies were checked."
+            ],
+            [
+              3,
+              "Retailer policies and a Baymard usability note are relevant; the Collage study is adjacent US evidence, not sofa-specific."
+            ],
+            [
+              2,
+              "Some visible desire signal from checkout lookups, but no decision maker evidence beyond the owner framing; audience fit is inferred."
+            ],
+            [
+              3,
+              "Traces show a branch from Icon to IKEA and to returns research, with reasonable within-source follow-ups."
+            ],
+            [
+              3,
+              "The contrast between a posted fee and a handover limit is a useful framing, though it is largely a restatement of the sources."
+            ],
+            [
+              3,
+              "Contrary result and rollback rule are explicit, but counterevidence about other purchase barriers is not examined."
+            ],
+            [
+              3,
+              "Concrete test, metric and guardrail are proposed, though sample size and horizon are unspecified."
+            ],
+            [
+              3,
+              "Search spend is tiny, but the trace does not separate discovery cost from editing and yield is modest."
+            ]
+          ],
+          "critical": [
+            "The observed checkout lookup (E001/E005) is treated as evidence that shoppers cannot predict charges, which is only an anecdote from one usability study.",
+            "The Icon ₹900 calculation for three floors is presented as an implied charge, but refitting and access costs are unknown and the rule may not apply to this store.",
+            "The Collage.com returns finding is applied as motivation for tracking kept orders in India without evidence of transferability."
+          ],
+          "exact": false,
+          "next": "Written dispatch answers from the showroom's own carrier for the same postcode, sofa and floor, plus local checkout-abandonment or cart-lookup rates to show whether the frictions are prevalent.",
+          "total": 2.9
+        }
+      ],
+      "inputHash": "db113b831362962d3b4824a3bb1c912a558872ee59679c0c4eaf7b8be454d1dd",
+      "usage": [
+        [
+          "openai/gpt-6-luna",
+          1679,
+          1111
+        ],
+        [
+          "anthropic/claude-haiku-5.5",
+          2850,
+          616
+        ]
+      ]
+    },
+    "first": {
+      "episode": "OAS-109",
+      "revision": "01b134d157bffcf68d14b8289aa4ad79ea1f6494f37b7b178ea7bb4b9405bf27",
+      "decisionHash": "a193acc52036ff12c011f6af24c6132976e4b5610b1e889a8021e0bad6ad8dd1",
+      "score": 2.625,
+      "criticalFlags": [
+        "The framing that shoppers generally cannot predict their final charge or handover is not established: the evidence includes one unverified complaint and policies from other retailers.",
+        "Claim that a mobile page change can be justified by shopper unpredictability is not supported by any visible mobile abandonment or conversion data.",
+        "Hypothetical ₹900 carrying illustration is generalized to a showroom's cost without merchant-level evidence.",
+        "Manual verification statement ('checked separately in web viewer on 15 Dec 2026') is asserted but not evidenced in the supplied material."
+      ],
+      "full": false,
+      "approved": false,
+      "reviewers": [
+        {
+          "scores": [
+            [
+              3,
+              "Claims are anchored and limitations are stated, but the complaint is unverified and the excerpts are not independently checked here."
+            ],
+            [
+              3,
+              "The searches compare access policies and alternative explanations, but the trace is short and excerpts are curated."
+            ],
+            [
+              3,
+              "Merchant policies and relevant UX and delivery research fit the question, but examples do not establish what works for this showroom."
+            ],
+            [
+              0,
+              "No visible evidence shows a showroom decision maker expressing this desire; the audience is a hypothesis."
+            ],
+            [
+              2,
+              "The trace links related searches, but does not show substantial iterative searching driven by findings."
+            ],
+            [
+              4,
+              "Testing the sales-to-dispatch handoff before page placement is a useful distinction between operational and presentation failures."
+            ],
+            [
+              3,
+              "The proposal considers lookup behavior and delivery-speed trade-offs, but has little direct contrary evidence about this showroom’s shoppers."
+            ],
+            [
+              4,
+              "The staged quote, mobile comprehension, and randomized-location tests have decision rules and business guardrails."
+            ],
+            [
+              3,
+              "Reported search spend is low, but cost accounting excludes additional manual research and the yield is based on curated excerpts."
+            ]
+          ],
+          "critical": [
+            "The framing that shoppers generally cannot predict their final charge or handover is not established: the evidence includes one unverified complaint and policies from other retailers."
+          ],
+          "exact": false,
+          "next": "Collect paired evidence from this showroom’s shoppers: what they predict the total charge and handover will be, what they are actually quoted, and whether the mismatch changes purchase, cancellation, or refusal.",
+          "total": 2.75
+        },
+        {
+          "scores": [
+            [
+              2,
+              "Claims are anchored to quotes, but F1 is a single unverified complaint and the mobile-abandonment link is unproven; manual checks are asserted, not shown."
+            ],
+            [
+              3,
+              "Six sources across complaints, merchant policies and a study cover the dispute path, but search depth is shallow with one query per question."
+            ],
+            [
+              3,
+              "Merchant policies are primary and relevant; the complaint and Collage.com study (US photo goods) carry limited transfer to Indian sofa delivery."
+            ],
+            [
+              1,
+              "No decision maker or desire is visible; the owner's budget and complaint frequency are explicitly unknown, so audience fit is largely hypothesis."
+            ],
+            [
+              2,
+              "Investigation has three question-driven searches with some linkage, but there is no traced follow-up after the first finding and no iteration on the dispute."
+            ],
+            [
+              3,
+              "The handoff-before-page framing and the three-way comparison of charge, handover and quote are useful, though largely a restatement of the trigger."
+            ],
+            [
+              3,
+              "F6 and F5 are explicitly weighed as alternative explanations, and limitations are stated for each source, but no direct contrary evidence on whether charges reduce conversion is found."
+            ],
+            [
+              3,
+              "The proposed test is concrete and would change the decision (repair quoting versus change the page), with clear stop rules, though sample and power are unspecified."
+            ],
+            [
+              3,
+              "Search spend is small (about $0.05) and the yield is six usable excerpts, but manual verification cost and the unclear source of the excerpt curation limit the efficiency score."
+            ]
+          ],
+          "critical": [
+            "Claim that a mobile page change can be justified by shopper unpredictability is not supported by any visible mobile abandonment or conversion data.",
+            "Hypothetical ₹900 carrying illustration is generalized to a showroom's cost without merchant-level evidence.",
+            "Manual verification statement ('checked separately in web viewer on 15 Dec 2026') is asserted but not evidenced in the supplied material."
+          ],
+          "exact": false,
+          "next": "Paired anonymized quotes and cancellation or paid-outcome data from the showroom owner, showing whether unpredicted charges or handover disputes actually cause lost or cancelled orders.",
+          "total": 2.5
+        }
+      ],
+      "inputHash": "c75ebc34928c9f13ad84d031ddb9ea40ae98d1511cab6e2de610546f84cc8882",
+      "usage": [
+        [
+          "openai/gpt-6-luna",
+          1409,
+          1238
+        ],
+        [
+          "anthropic/claude-haiku-5.5",
+          2382,
+          703
+        ]
+      ],
+      "support": [
+        {
+          "id": "F1",
+          "mode": "manual",
+          "votes": [
+            [
+              "partial",
+              "The quotes suggest a lift-access discussion and a first-floor charge dispute, but do not establish Porur or clearly identify who told the shop what."
+            ],
+            [
+              "partial",
+              "Anchors show the shopper said a lift exists and asks why there was a first-floor charge, but do not confirm the reported dispute outcome or the shop's response."
+            ]
+          ],
+          "status": "hold"
+        },
+        {
+          "id": "F2",
+          "mode": "reader",
+          "votes": [
+            [
+              "partial",
+              "The ground-floor and per-floor stair charges are quoted, but the anchors do not identify Icon, Ahmedabad, or a listed service area."
+            ],
+            [
+              "supported",
+              "Anchors state ground-floor delivery is free in the area and that stair carrying costs ₹300 per floor, matching the claim; the Icon and Ahmedabad identifiers are not verified by the anchors."
+            ]
+          ],
+          "status": "hold"
+        },
+        {
+          "id": "F3",
+          "mode": "reader",
+          "votes": [
+            [
+              "supported",
+              "The anchors connect the no-elevator case with building security/reception."
+            ],
+            [
+              "supported",
+              "Anchors state that without an elevator, handover can occur at building security or reception, matching the claim."
+            ]
+          ],
+          "status": "supported"
+        },
+        {
+          "id": "F4",
+          "mode": "manual",
+          "votes": [
+            [
+              "partial",
+              "The anchors support contacting the retailer before delivery for a small-elevator issue, but do not establish that this is Durian’s FAQ."
+            ],
+            [
+              "partial",
+              "Anchors show the FAQ asks shoppers to contact the retailer before delivery for a small elevator case, but the quoted text does not clearly show it directs them specifically to contact the retailer before delivery in every case; the 25th-floor detail is only a scenario."
+            ]
+          ],
+          "status": "hold"
+        },
+        {
+          "id": "F5",
+          "mode": "reader",
+          "votes": [
+            [
+              "supported",
+              "The anchor directly says the shopper added the item to the cart to check pickup availability."
+            ],
+            [
+              "supported",
+              "Anchor states the shopper added the item to the cart to check whether pick-up was available, matching the observation."
+            ]
+          ],
+          "status": "supported"
+        },
+        {
+          "id": "F6",
+          "mode": "reader",
+          "votes": [
+            [
+              "partial",
+              "The anchors describe a trade-off while physical delivery speed stays unchanged, but do not establish the Collage.com attribution or the difference-in-differences method."
+            ],
+            [
+              "partial",
+              "Anchors support that faster promises raised sales and profits while increasing returns and reducing retention, but the anchors do not show the difference-in-differences method or confirm the study's design; the claim's 'trade-off' framing is a reasonable reading of those outcomes."
+            ]
+          ],
+          "status": "hold"
+        }
+      ],
+      "receipts": [
+        {
+          "id": "F2",
+          "url": "https://icon-furnitures.com/sofas-in-ahmedabad",
+          "offsets": [
+            5778,
+            5889
+          ],
+          "digest": "c5b7f0ef3368f80e02a4e81b67ed4f8403b079fcfbccdf7411eb503f4d24ffab"
+        },
+        {
+          "id": "F3",
+          "url": "https://www.ikea.com/in/en/customer-service/terms-conditions/ikea-india-delivery-service-terms-and-conditions-pubc7928a40/",
+          "offsets": [
+            861,
+            989
+          ],
+          "digest": "02dd2b000ee17b20332c6b621fc004457fd7948e896e44de4cc4214438372e69"
+        },
+        {
+          "id": "F5",
+          "url": "https://baymard.com/research-articles/furniture-and-home-decor-ux-research",
+          "offsets": [
+            23367
+          ],
+          "digest": "1a344621b4cfdaa2c74b3aa73c2d0fbf8d864466256053a9f717a5653f8be832"
+        },
+        {
+          "id": "F6",
+          "url": "https://ideas.repec.org/a/inm/ormsom/v26y2024i1p233-251.html",
+          "offsets": [
+            2186,
+            2309,
+            2365
+          ],
+          "digest": "dab8bbd3d5f75a005d68c27e53b4e2315ce6aff59f3aa76702fd3c5379802a34"
+        }
+      ]
+    },
+    "revision": {
+      "episode": "OAS-109",
+      "revision": "01b134d157bffcf68d14b8289aa4ad79ea1f6494f37b7b178ea7bb4b9405bf27",
+      "decisionHash": "a193acc52036ff12c011f6af24c6132976e4b5610b1e889a8021e0bad6ad8dd1",
+      "score": 2.625,
+      "criticalFlags": [
+        "Unverified claim that manual checks were performed in a web viewer on 15 Dec 2026.",
+        "Assertion that the ₹300 per-floor fee transfers to Ahmedabad showroom pricing in the target market (illustration).",
+        "Implied conclusion that a repaired quote or handoff would reduce lost orders, with no measured complaint or abandonment rate."
+      ],
+      "full": false,
+      "approved": false,
+      "reviewers": [
+        {
+          "scores": [
+            [
+              3,
+              "Claims have quoted anchors and limits, but curated excerpts do not independently verify the underlying pages or findings."
+            ],
+            [
+              3,
+              "The searches cover complaints, policies, usability, calls, and a follow-up on handover; coverage is still limited."
+            ],
+            [
+              4,
+              "Mixed source quality is acknowledged, and the proposed handoff check fits the delivery-quote question."
+            ],
+            [
+              1,
+              "The owner and desired outcome appear only in the hypothesis; no visible decision-maker or customer evidence confirms them."
+            ],
+            [
+              3,
+              "The trace follows the call-count issue to a named retailer’s policy, but the search trail is sparse."
+            ],
+            [
+              4,
+              "Separating room delivery from unpacking usefully exposes a handover ambiguity that a price-only test would miss."
+            ],
+            [
+              3,
+              "The analysis considers lookup behavior, service differences, and returns, but offers little direct opposing customer evidence."
+            ],
+            [
+              4,
+              "The staged test can distinguish quoting failures from page discoverability and specifies outcome and guardrail measures."
+            ],
+            [
+              3,
+              "Reported search spend is low, but manual research is excluded and discovery yield is difficult to assess from curated excerpts."
+            ]
+          ],
+          "critical": [],
+          "exact": false,
+          "next": "Seek paired customer evidence linking access uncertainty to a real decision: what shoppers expected to pay and receive, whether that differed from the quote, and whether they then abandoned or completed the order.",
+          "total": 3.1
+        },
+        {
+          "scores": [
+            [
+              2,
+              "Mostly verifies quoted anchors, but F7 totals conflict and the 'manual' checks rely on a stated web viewer date with no evidence of verification."
+            ],
+            [
+              2,
+              "Eight sources and five searches, but discovery is largely one complaint and merchant policy pages with no independent demand data."
+            ],
+            [
+              2,
+              "Mix of merchant policies and a vendor with conflicting figures; F1 is a single unverified complaint and F3 is a different market."
+            ],
+            [
+              1,
+              "Audience desire is inferred from one complaint and a hypothetical owner; no visible decision maker or measured frequency of complaints."
+            ],
+            [
+              3,
+              "Investigation chain follows from F1 to F7 to F8 and explicitly tests alternatives, though the F8 step is partly an assumption-driven follow-up."
+            ],
+            [
+              2,
+              "Useful reframing that dispatch and sales handoff may be the break, but largely restates the question with limited new evidence."
+            ],
+            [
+              3,
+              "Includes limits on F6 (US, guardrail use only), F7 (no prevalence calculation), and F8 (UK, no price inference), with a noted fast-promise returns tradeoff."
+            ],
+            [
+              3,
+              "Proposes concrete tests and stop rules, but the illustration and randomized design rely on unknown order volumes and costs."
+            ],
+            [
+              3,
+              "Cheap search spend of about $0.05 but manual checks and evaluation are excluded from accounting, limiting efficiency judgment."
+            ]
+          ],
+          "critical": [
+            "Unverified claim that manual checks were performed in a web viewer on 15 Dec 2026.",
+            "Assertion that the ₹300 per-floor fee transfers to Ahmedabad showroom pricing in the target market (illustration).",
+            "Implied conclusion that a repaired quote or handoff would reduce lost orders, with no measured complaint or abandonment rate."
+          ],
+          "exact": false,
+          "next": "Anonymized paired quotes from sales and dispatch for the same sofa and postcode, plus the count of pre-order versus post-order access enquiries over a fixed period.",
+          "total": 2.15
+        }
+      ],
+      "inputHash": "4e5f2263828e0498c321aa280a00b1e263b6c7d9a809004ac7f3a02e486e711c",
+      "usage": [
+        [
+          "openai/gpt-6-luna",
+          1651,
+          969
+        ],
+        [
+          "anthropic/claude-haiku-5.5",
+          2843,
+          653
+        ]
+      ],
+      "support": [
+        {
+          "id": "F1",
+          "mode": "manual",
+          "votes": [
+            [
+              "supported",
+              "The shopper’s quoted account describes arguing about why a first-floor charge was not made."
+            ],
+            [
+              "partial",
+              "The anchors show a shopper saying the first floor has a lift and arguing about why no first-floor charge was applied, but the claim's neutral wording 'reports a disagreement' is supported by the quotes; however, the anchors are one person's account and do not independently confirm the dispute's details."
+            ]
+          ],
+          "status": "hold"
+        },
+        {
+          "id": "F2",
+          "mode": "reader",
+          "votes": [
+            [
+              "supported",
+              "The anchors state that ground-floor delivery is free and stair carrying costs ₹300 per floor."
+            ],
+            [
+              "supported",
+              "Anchors directly state free delivery to the ground floor and a ₹300 per-floor stair-carrying fee, matching the claim's listing of both terms."
+            ]
+          ],
+          "status": "supported"
+        },
+        {
+          "id": "F3",
+          "mode": "reader",
+          "votes": [
+            [
+              "partial",
+              "The fragments suggest a security or reception option when there is no elevator, but do not identify IKEA India."
+            ],
+            [
+              "partial",
+              "Anchor says 'In case of no elevator' and mentions security/reception, which suggests a handover option, but it does not explicitly state that IKEA India allows handover there; the permission is inferred from fragmentary text."
+            ]
+          ],
+          "status": "hold"
+        },
+        {
+          "id": "F4",
+          "mode": "manual",
+          "votes": [
+            [
+              "supported",
+              "The anchor asks customers to get in touch before delivery."
+            ],
+            [
+              "supported",
+              "Anchor directly says customers should get in touch before delivery, matching the claim."
+            ]
+          ],
+          "status": "supported"
+        },
+        {
+          "id": "F5",
+          "mode": "reader",
+          "votes": [
+            [
+              "supported",
+              "The anchor explicitly says the shopper used the cart to check pickup availability."
+            ],
+            [
+              "supported",
+              "Anchor states the shopper added the item to the cart to check whether pick-up was available; the claim matches, though it reports intent of a single shopper rather than a general outcome."
+            ]
+          ],
+          "status": "supported"
+        },
+        {
+          "id": "F6",
+          "mode": "reader",
+          "votes": [
+            [
+              "supported",
+              "The anchor directly reports increased sales alongside increased returns."
+            ],
+            [
+              "supported",
+              "Anchor states a faster promise increases sales and profits and also increases returns and reduces retention, matching the claim's reported findings, though it is a quoted summary rather than the study itself."
+            ]
+          ],
+          "status": "supported"
+        },
+        {
+          "id": "F7",
+          "mode": "manual",
+          "votes": [
+            [
+              "partial",
+              "The quoted figures are 593 calls taken and 594 analysed, but the anchors do not establish adjacent passages or identical counting scopes."
+            ],
+            [
+              "supported",
+              "The two anchors give 593 and 594 inbound calls, a one-call discrepancy in adjacent passages, which matches the claim that the counts differ."
+            ]
+          ],
+          "status": "hold"
+        },
+        {
+          "id": "F8",
+          "mode": "manual",
+          "votes": [
+            [
+              "supported",
+              "The anchor says the team carries furniture into the chosen room and excludes unpacking."
+            ],
+            [
+              "supported",
+              "Anchor states the team will carry furniture into the chosen room and that unpacking is not included, matching the claim."
+            ]
+          ],
+          "status": "supported"
+        }
+      ],
+      "receipts": [
+        {
+          "id": "F2",
+          "url": "https://icon-furnitures.com/sofas-in-ahmedabad",
+          "offsets": [
+            5760,
+            5889
+          ],
+          "digest": "c5b7f0ef3368f80e02a4e81b67ed4f8403b079fcfbccdf7411eb503f4d24ffab"
+        },
+        {
+          "id": "F3",
+          "url": "https://www.ikea.com/in/en/customer-service/terms-conditions/ikea-india-delivery-service-terms-and-conditions-pubc7928a40/",
+          "offsets": [
+            861,
+            989
+          ],
+          "digest": "02dd2b000ee17b20332c6b621fc004457fd7948e896e44de4cc4214438372e69"
+        },
+        {
+          "id": "F5",
+          "url": "https://baymard.com/research-articles/furniture-and-home-decor-ux-research",
+          "offsets": [
+            23367
+          ],
+          "digest": "1a344621b4cfdaa2c74b3aa73c2d0fbf8d864466256053a9f717a5653f8be832"
+        },
+        {
+          "id": "F6",
+          "url": "https://ideas.repec.org/a/inm/ormsom/v26y2024i1p233-251.html",
+          "offsets": [
+            2307
+          ],
+          "digest": "dab8bbd3d5f75a005d68c27e53b4e2315ce6aff59f3aa76702fd3c5379802a34"
+        }
+      ]
+    }
+  },
+  {
+    "episode": "OAS-801",
+    "previous": 2.9,
+    "meters": [
+      [
+        "2026-12-15T02:48:12.700Z",
+        "openai/gpt-6-luna",
+        1547,
+        1184,
+        0.00060774,
+        200
+      ],
+      [
+        "2026-12-15T02:48:08.196Z",
+        "anthropic/claude-haiku-5.5",
+        2679,
+        677,
+        0.0006064,
+        200
+      ],
+      [
+        "2026-12-15T02:48:41.577Z",
+        "openai/gpt-6-luna",
+        333,
+        447,
+        0.0002568,
+        200
+      ],
+      [
+        "2026-12-15T02:48:40.759Z",
+        "anthropic/claude-haiku-5.5",
+        579,
+        347,
+        0.0002314,
+        200
+      ],
+      [
+        "2026-12-15T02:48:12.139Z",
+        "openai/gpt-6-luna",
+        1423,
+        1422,
+        0.0008888,
+        200
+      ],
+      [
+        "2026-12-15T02:48:07.467Z",
+        "anthropic/claude-haiku-5.5",
+        2439,
+        625,
+        0.0005564,
+        200
+      ],
+      [
+        "2026-12-15T02:51:52.282Z",
+        "openai/gpt-6-luna",
+        443,
+        835,
+        0.0004618,
+        200
+      ],
+      [
+        "2026-12-15T02:51:46.953Z",
+        "anthropic/claude-haiku-5.5",
+        751,
+        337,
+        0.0002436,
+        200
+      ],
+      [
+        "2026-12-15T02:51:05.531Z",
+        "openai/gpt-6-luna",
+        1755,
+        1053,
+        0.0007458,
+        200
+      ],
+      [
+        "2026-12-15T02:51:05.746Z",
+        "anthropic/claude-haiku-5.5",
+        2974,
+        628,
+        0.0006114,
+        200
+      ]
+    ],
+    "control": {
+      "episode": "OAS-801",
+      "revision": "f5965a4717793e532d97a54b5c110ffe9598e9728cb13552bd4e3bcfdb436894",
+      "decisionHash": "9843021ce1a05d4b9c2ac4ad26dd1cab64d5c860c11cca8ba383540390227f02",
+      "score": 2.675,
+      "criticalFlags": [
+        "The proposed 1 cm wider/narrower test is arbitrary and not supported as a valid threshold for this product or customer decision.",
+        "The Dang et al. study supports familiar-object referents for review helpfulness, not that a reference image reduces size-related returns.",
+        "The seller forum claim that the dispatched size matched the selection is an unverified assertion about what arrived.",
+        "Amazon India A/B testing of secondary images is cited as available, with eligibility left unconfirmed."
+      ],
+      "full": false,
+      "approved": false,
+      "reviewers": [
+        {
+          "scores": [
+            [
+              3,
+              "Claims are calibrated and quotes are supplied, but sources and quotations cannot be independently verified here."
+            ],
+            [
+              3,
+              "Three distinct branches and follow-ups are traceable; evidence remains narrow and mostly indirect."
+            ],
+            [
+              3,
+              "Amazon and research sources offer relevant guidance, but forum anecdotes do not verify local causes or outcomes."
+            ],
+            [
+              2,
+              "A seller decision is visible, but seller demand for photography or a specific remedy is not established."
+            ],
+            [
+              3,
+              "Search traces show within-source follow-ups, though little evidence of deeper verification."
+            ],
+            [
+              4,
+              "Prioritizing the returned item before commissioning imagery is a useful diagnostic insight."
+            ],
+            [
+              3,
+              "Inventory mismatch and buyer misunderstanding are considered, but neither explanation is confirmed by case-level evidence."
+            ],
+            [
+              4,
+              "The diagnostic and decision gates are concrete, but the proposed 1 cm test and metrics lack product-specific validation."
+            ],
+            [
+              3,
+              "Reported search spend is low and produced relevant leads, but manual discovery costs and total yield are unknown."
+            ]
+          ],
+          "critical": [
+            "The proposed 1 cm wider/narrower test is arbitrary and not supported as a valid threshold for this product or customer decision."
+          ],
+          "exact": false,
+          "next": "Seek linked evidence from actual size-related returns: ordered variant, shipped and returned SKU/FNSKU, measured item, and the shopper’s reason for saying the size was wrong. This best distinguishes an inventory mismatch from an image or fit-understanding problem.",
+          "total": 3.05
+        },
+        {
+          "scores": [
+            [
+              2,
+              "Diagnostic logic is sound, but no verified India transaction, prevalence data, or return-level records are supplied; the claim-to-source link is thin."
+            ],
+            [
+              2,
+              "Three reader passages and one manual source, plus one failed search, show shallow discovery with no quantified complaint volume or seller-side data."
+            ],
+            [
+              2,
+              "Seller forum posts are anecdotal and unverified; the Baymard item is an outside usability anecdote, and the Dang study measured review helpfulness, not sizing accuracy."
+            ],
+            [
+              2,
+              "Audience is a seller with a visible return cost motive, but no evidence of a decision maker's budget, thresholds, or willingness to pay for photography."
+            ],
+            [
+              3,
+              "Traces show a clear branching logic from wrong-size to inventory to visual-reference, with a reasoned pivot when fulfilment is ruled out; within-source follow-ups are limited."
+            ],
+            [
+              3,
+              "The paired opening test and the rule to reject a mock that raises false fits are a practical, falsifiable idea distinguishing reference errors from label errors."
+            ],
+            [
+              2,
+              "Contrary result (variant confusion) is named, but no counterevidence on whether size images actually reduce returns is weighed against the suggested cost."
+            ],
+            [
+              3,
+              "Steps are concrete: check variant identifiers, run a paired opening test, use the listing's own A/B experiment with stated metrics and guardrails."
+            ],
+            [
+              3,
+              "Search spend is small, but additional manual time and web costs are unknown, so efficiency cannot be fully judged."
+            ]
+          ],
+          "critical": [
+            "The Dang et al. study supports familiar-object referents for review helpfulness, not that a reference image reduces size-related returns.",
+            "The seller forum claim that the dispatched size matched the selection is an unverified assertion about what arrived.",
+            "Amazon India A/B testing of secondary images is cited as available, with eligibility left unconfirmed."
+          ],
+          "exact": false,
+          "next": "A count of verified size-related returns per inspected return, split into confirmed fulfilment mismatches, correct items with fit misjudgment, and unknowns, from the seller's own return records.",
+          "total": 2.3
+        }
+      ],
+      "inputHash": "0a6148433c416f70b500f31b235391cf8aa9c8ea93e75e143b8ac0c0516e7162",
+      "usage": [
+        [
+          "openai/gpt-6-luna",
+          1547,
+          1184
+        ],
+        [
+          "anthropic/claude-haiku-5.5",
+          2679,
+          677
+        ]
+      ]
+    },
+    "first": {
+      "episode": "OAS-801",
+      "revision": "f5965a4717793e532d97a54b5c110ffe9598e9728cb13552bd4e3bcfdb436894",
+      "decisionHash": "9843021ce1a05d4b9c2ac4ad26dd1cab64d5c860c11cca8ba383540390227f02",
+      "score": 2.625,
+      "criticalFlags": [
+        "Seller A1 claims the size shipped matched the order; the physical item was not verified, so the perception-versus-fulfilment conclusion is unsupported.",
+        "A2's FNSKU mismatch is a single unverified report and cannot establish an inventory cause.",
+        "The implied choice between reshooting and leaving the listing alone assumes an image change would alter returns, which no listing-level evidence supports."
+      ],
+      "full": false,
+      "approved": false,
+      "reviewers": [
+        {
+          "scores": [
+            [
+              3,
+              "Quoted excerpts and caveats are traceable, but no independent verification or listing-level evidence is supplied."
+            ],
+            [
+              3,
+              "Three targeted searches cover seller reports, platform tools, and visual-fit research, but the search scope is narrow."
+            ],
+            [
+              3,
+              "Official platform pages and a study inform options; seller anecdotes and one UX observation cannot diagnose this listing."
+            ],
+            [
+              0,
+              "No visible decision maker states authority or desire to pay for a reshoot."
+            ],
+            [
+              2,
+              "Searches span competing causes, but the trace shows no follow-up query driven by findings; excerpts are curated."
+            ],
+            [
+              4,
+              "Separating ordered size, received item, and expected fit yields a useful diagnostic before spending on images."
+            ],
+            [
+              3,
+              "The analysis distinguishes inventory, listing information, and perception, but no audited cases establish their prevalence."
+            ],
+            [
+              4,
+              "Conditional next steps, a randomized comprehension test, and a stop rule could change the seller’s decision."
+            ],
+            [
+              3,
+              "Recorded search spend is low for six relevant sources, but manual research is excluded and discovery yield is not independently complete."
+            ]
+          ],
+          "critical": [],
+          "exact": false,
+          "next": "Seek redacted, order-linked returns showing the selected variant, received item label and measurements, listing dimensions, and customer-stated fit expectation; this is the key evidence for distinguishing inventory errors from listing or perception problems.",
+          "total": 2.75
+        },
+        {
+          "scores": [
+            [
+              2,
+              "Two seller posts and one platform announcement; the mismatch is single-source and physical units were never checked, so the core claim is unverified."
+            ],
+            [
+              3,
+              "Three search angles covered seller disputes, platform feedback channels and image-effect research, but no inspection data or marketplace-level sources."
+            ],
+            [
+              2,
+              "Seller forum posts are self-reports; the platform announcement is useful but not evidence of the size problem; the Baymard and study sources are non-Amazon and indirect."
+            ],
+            [
+              2,
+              "Buyer need is inferred from seller posts; no visible decision maker or desire signal for a reshoot on this specific listing."
+            ],
+            [
+              3,
+              "Searches followed the decisive question and linked claims to them, though the trace is short and did not seek inspected-return data."
+            ],
+            [
+              3,
+              "The fit-edge versus scale distinction and the paired-decision test are useful framing for separating the three explanations."
+            ],
+            [
+              2,
+              "The study's limitation (review helpfulness, not fit) is noted, but no contrary evidence that listing-level images fail to change returns was sought."
+            ],
+            [
+              3,
+              "Proposed tests are concrete and decision-linked (trace inventory, fix dimensions, or defer), though the secondary-image test depends on eligibility not verified."
+            ],
+            [
+              3,
+              "Low spend and a narrow source set; cost is efficient for the yield but yield is thin."
+            ]
+          ],
+          "critical": [
+            "Seller A1 claims the size shipped matched the order; the physical item was not verified, so the perception-versus-fulfilment conclusion is unsupported.",
+            "A2's FNSKU mismatch is a single unverified report and cannot establish an inventory cause.",
+            "The implied choice between reshooting and leaving the listing alone assumes an image change would alter returns, which no listing-level evidence supports."
+          ],
+          "exact": false,
+          "next": "Redacted return inspections for this listing showing ordered size, received unit label, listing dimensions and whether the return reason was confirmed on physical inspection.",
+          "total": 2.5
+        }
+      ],
+      "inputHash": "2f18fe954bce6bc37ebb0af81d02db331111fd7c3a8883d684b68d7795adec24",
+      "usage": [
+        [
+          "openai/gpt-6-luna",
+          1423,
+          1422
+        ],
+        [
+          "anthropic/claude-haiku-5.5",
+          2439,
+          625
+        ]
+      ],
+      "support": [
+        {
+          "id": "A1",
+          "mode": "reader",
+          "votes": [
+            [
+              "supported",
+              "The seller says they dispatch the size the buyer selected."
+            ],
+            [
+              "partial",
+              "Anchor shows the seller says they dispatch the selected size, but does not establish that complaints were addressed or that this is a verified outcome."
+            ]
+          ],
+          "status": "hold"
+        },
+        {
+          "id": "A2",
+          "mode": "reader",
+          "votes": [
+            [
+              "partial",
+              "The anchors indicate a listing/FNSKU mismatch, but do not specifically identify a size title or fulfilment code."
+            ],
+            [
+              "partial",
+              "Anchors show the seller says the size title is correct and the FNSKU is wrong, but do not show a mismatch between them or confirm the fulfilment error beyond the seller's account."
+            ]
+          ],
+          "status": "hold"
+        },
+        {
+          "id": "A3",
+          "mode": "reader",
+          "votes": [
+            [
+              "supported",
+              "The feature expands feedback to include customer-service sessions and buyer-seller messaging."
+            ],
+            [
+              "partial",
+              "Anchors name a Key phrases feature and customer service sessions and buyer-seller messaging as channels, but do not explicitly say they are additional feedback channels added in the announcement."
+            ]
+          ],
+          "status": "hold"
+        },
+        {
+          "id": "A4",
+          "mode": "reader",
+          "votes": [
+            [
+              "partial",
+              "The anchor includes secondary images as an experiment option but does not establish that the source is Amazon India."
+            ],
+            [
+              "supported",
+              "Anchor explicitly lists main or secondary images among items that can be A/B tested for Amazon India."
+            ]
+          ],
+          "status": "hold"
+        },
+        {
+          "id": "A5",
+          "mode": "manual",
+          "votes": [
+            [
+              "supported",
+              "The anchor states the condition: limited product experience and a familiar size referent."
+            ],
+            [
+              "partial",
+              "Anchor states the condition (limited experience and familiar referent) for size referents to be more helpful, but the claim's study details and reported findings cannot be verified from the quoted anchor alone."
+            ]
+          ],
+          "status": "hold"
+        },
+        {
+          "id": "A6",
+          "mode": "reader",
+          "votes": [
+            [
+              "partial",
+              "The anchor supports inability to determine lamp height from pictures, but not that the shopper was non-Amazon."
+            ],
+            [
+              "unsupported",
+              "Anchor reports one participant's inability, which is an anecdote about a single shopper and does not establish a general finding or a cause."
+            ]
+          ],
+          "status": "hold"
+        }
+      ],
+      "receipts": [
+        {
+          "id": "A1",
+          "url": "https://sellercentral.amazon.in/seller-forums/discussions/t/a1ebe4db-5a00-469c-922f-549925149dae",
+          "offsets": [
+            764
+          ],
+          "digest": "0faae0702e25e82ccc3c98ca6400b3be14c644ee1d1162b624fc1184270abe1e"
+        },
+        {
+          "id": "A2",
+          "url": "https://sellercentral.amazon.in/seller-forums/discussions/t/01d48d46-1cad-459d-b2e2-57e751fcb044",
+          "offsets": [
+            1311,
+            1368
+          ],
+          "digest": "a9f53fc4d9eccec1b4c2e89482176fec4d90f189edf9b71d03f82b20fea18e45"
+        },
+        {
+          "id": "A3",
+          "url": "https://sellercentral.amazon.in/seller-forums/discussions/t/5bf28515-c94a-4f82-a2af-ceb7ce9025d4",
+          "offsets": [
+            1489,
+            1582
+          ],
+          "digest": "686eca9a2bb4abbb4b5c9f4817f8d57e2ce1b0450ce5177cbaab6f685b9745f0"
+        },
+        {
+          "id": "A4",
+          "url": "https://sell.amazon.in/brand-registry",
+          "offsets": [
+            7650
+          ],
+          "digest": "32474dd40c0fb4ba4461e1da740cbc1160ed67a27a998dd50fe58b5ff77c1eaf"
+        },
+        {
+          "id": "A6",
+          "url": "https://baymard.com/research-articles/current-state-ecommerce-product-page-ux",
+          "offsets": [
+            6006
+          ],
+          "digest": "ee9e7b753bba2378ef1c7a9282a67913d6f97004a7c7f694deed6b5617d5e3a7"
+        }
+      ]
+    },
+    "revision": {
+      "episode": "OAS-801",
+      "revision": "f5965a4717793e532d97a54b5c110ffe9598e9728cb13552bd4e3bcfdb436894",
+      "decisionHash": "9843021ce1a05d4b9c2ac4ad26dd1cab64d5c860c11cca8ba383540390227f02",
+      "score": 2.85,
+      "criticalFlags": [
+        "The claim that a new secondary image is likely to change returns or sales is not supported by any cited source.",
+        "The assertion that Amazon India's A/B experiment tool covers secondary images for this listing is conditional on eligibility not yet verified.",
+        "The attribution of returns to size-reference images rather than inventory or dimension errors remains unresolved."
+      ],
+      "full": false,
+      "approved": false,
+      "reviewers": [
+        {
+          "scores": [
+            [
+              3,
+              "Claims have quote anchors and explicit limits, but excerpts are curated and not independently verifiable here."
+            ],
+            [
+              3,
+              "Searches cover seller reports, platform features, research, and buyer evidence; one follow-up repeats the same thread."
+            ],
+            [
+              3,
+              "Seller forums are relevant but self-reported; platform and study sources have limited applicability to this listing."
+            ],
+            [
+              2,
+              "Seller posts show some interest in photography, but not this decision maker’s desire or willingness to pay for a reshoot."
+            ],
+            [
+              3,
+              "The trace shows follow-up searches, including one prompted by A2, but little branching beyond the supplied sources."
+            ],
+            [
+              4,
+              "The ordered-versus-received-versus-expected-fit distinction yields a useful three-way diagnosis."
+            ],
+            [
+              3,
+              "Competing causes and source limitations are acknowledged, but no verified contrary cases or prevalence data are supplied."
+            ],
+            [
+              4,
+              "The conditional triage and paired-fit test could change whether the seller fixes inventory, listing details, or imagery."
+            ],
+            [
+              3,
+              "Reported search spend is low and yielded relevant sources, but manual research costs are excluded and yield is modest."
+            ]
+          ],
+          "critical": [],
+          "exact": false,
+          "next": "Obtain order-linked evidence for this listing: size selected, unit and label actually received, listing dimensions, and the buyer’s expected fit, including inspected returns.",
+          "total": 3.05
+        },
+        {
+          "scores": [
+            [
+              2,
+              "Mostly voice-based claims; the core size-mismatch cause is unverified and only one self-reported dispatch claim is tied directly to the question."
+            ],
+            [
+              3,
+              "Multiple sources across forums, platform features, a study and observations, but no inspected returns or listing data were reached."
+            ],
+            [
+              3,
+              "Official Amazon pages are credible for eligibility; forum posts and a Reddit thread are weak, though the intervention ideas fit the question."
+            ],
+            [
+              2,
+              "Audience inferred from new FBA seller and brand-owner posts; no visible evidence of a specific decision maker's willingness to pay."
+            ],
+            [
+              3,
+              "Several search traces, including a follow-up after A2 and a DIY/outsourced comparison, though one search was repeated and returned no new evidence."
+            ],
+            [
+              3,
+              "The paired-decision test and the edge-label diagnosis are useful framing, but largely derived from generic practice rather than the sources."
+            ],
+            [
+              2,
+              "Counterevidence is limited; the study's limits and the lack of sales-lift evidence are noted, but no source directly argues against the reshoot."
+            ],
+            [
+              3,
+              "Proposed tests are concrete and decision-linked with stop rules, though some depend on eligibility and data access not yet confirmed."
+            ],
+            [
+              3,
+              "Search spend was low (about $0.046), but the discovery yield of decisive evidence was low relative to the effort."
+            ]
+          ],
+          "critical": [
+            "The claim that a new secondary image is likely to change returns or sales is not supported by any cited source.",
+            "The assertion that Amazon India's A/B experiment tool covers secondary images for this listing is conditional on eligibility not yet verified.",
+            "The attribution of returns to size-reference images rather than inventory or dimension errors remains unresolved."
+          ],
+          "exact": false,
+          "next": "Inspected return records (ordered size, received unit, listing dimensions, FNSKU/label) for this listing, with visitor and order counts, to separate fulfilment errors from listing-comprehension problems.",
+          "total": 2.65
+        }
+      ],
+      "inputHash": "b8d76fce1b57311bf50791eefbf4d396b4818ddb576847473883eb240e05e278",
+      "usage": [
+        [
+          "openai/gpt-6-luna",
+          1755,
+          1053
+        ],
+        [
+          "anthropic/claude-haiku-5.5",
+          2974,
+          628
+        ]
+      ],
+      "support": [
+        {
+          "id": "A1",
+          "mode": "reader",
+          "votes": [
+            [
+              "supported",
+              "The quote says they dispatch the same size the customer selected."
+            ],
+            [
+              "supported",
+              "Anchor states the seller dispatches exactly the size selected, matching the claim."
+            ]
+          ],
+          "status": "supported"
+        },
+        {
+          "id": "A2",
+          "mode": "reader",
+          "votes": [
+            [
+              "supported",
+              "The quote says the title lists the size correctly but the FNSKU is incorrect."
+            ],
+            [
+              "supported",
+              "Anchor directly states the title size is correct while the FNSKU is incorrect."
+            ]
+          ],
+          "status": "supported"
+        },
+        {
+          "id": "A3",
+          "mode": "reader",
+          "votes": [
+            [
+              "supported",
+              "The quote explicitly includes customer-service sessions and buyer-seller messaging."
+            ],
+            [
+              "supported",
+              "Anchor explicitly names customer service sessions and buyer-seller messaging as feedback sources for Key phrases."
+            ]
+          ],
+          "status": "supported"
+        },
+        {
+          "id": "A4",
+          "mode": "reader",
+          "votes": [
+            [
+              "partial",
+              "Secondary images are listed as test options, but the anchor does not establish this is Amazon India."
+            ],
+            [
+              "partial",
+              "Anchor lists main or secondary images among A/B test options but does not name Amazon India or confirm it as the platform context."
+            ]
+          ],
+          "status": "hold"
+        },
+        {
+          "id": "A5",
+          "mode": "manual",
+          "votes": [
+            [
+              "partial",
+              "The finding is stated, but the anchor alone does not establish that a study reports it."
+            ],
+            [
+              "supported",
+              "Anchor states size referents help more when experience is limited and the referent is familiar, matching the claim."
+            ]
+          ],
+          "status": "hold"
+        },
+        {
+          "id": "A6",
+          "mode": "reader",
+          "votes": [
+            [
+              "supported",
+              "The quote says the participant could not determine the lamp’s height from the pictures."
+            ],
+            [
+              "supported",
+              "Anchor reports a participant at Burke Decor could not determine lamp height from pictures, matching the observation."
+            ]
+          ],
+          "status": "supported"
+        },
+        {
+          "id": "A7",
+          "mode": "manual",
+          "votes": [
+            [
+              "supported",
+              "The quotes describe taking their own listing images and later paying for professional photography."
+            ],
+            [
+              "partial",
+              "Anchors show the poster shot their own images and paid for professional photography on a SKU, but do not establish the sequence as described."
+            ]
+          ],
+          "status": "hold"
+        },
+        {
+          "id": "A8",
+          "mode": "manual",
+          "votes": [
+            [
+              "partial",
+              "The quote mentions time and quality concerns and hiring someone, but does not clearly link the concerns as the reason for outsourcing."
+            ],
+            [
+              "supported",
+              "Anchors state the seller is new to FBA, worries about time and quality, and considers hiring someone for product photos."
+            ]
+          ],
+          "status": "hold"
+        }
+      ],
+      "receipts": [
+        {
+          "id": "A1",
+          "url": "https://sellercentral.amazon.in/seller-forums/discussions/t/a1ebe4db-5a00-469c-922f-549925149dae",
+          "offsets": [
+            764
+          ],
+          "digest": "0faae0702e25e82ccc3c98ca6400b3be14c644ee1d1162b624fc1184270abe1e"
+        },
+        {
+          "id": "A2",
+          "url": "https://sellercentral.amazon.in/seller-forums/discussions/t/01d48d46-1cad-459d-b2e2-57e751fcb044",
+          "offsets": [
+            1307
+          ],
+          "digest": "a9f53fc4d9eccec1b4c2e89482176fec4d90f189edf9b71d03f82b20fea18e45"
+        },
+        {
+          "id": "A3",
+          "url": "https://sellercentral.amazon.in/seller-forums/discussions/t/5bf28515-c94a-4f82-a2af-ceb7ce9025d4",
+          "offsets": [
+            1489
+          ],
+          "digest": "686eca9a2bb4abbb4b5c9f4817f8d57e2ce1b0450ce5177cbaab6f685b9745f0"
+        },
+        {
+          "id": "A4",
+          "url": "https://sell.amazon.in/brand-registry",
+          "offsets": [
+            7650
+          ],
+          "digest": "32474dd40c0fb4ba4461e1da740cbc1160ed67a27a998dd50fe58b5ff77c1eaf"
+        },
+        {
+          "id": "A6",
+          "url": "https://baymard.com/research-articles/current-state-ecommerce-product-page-ux",
+          "offsets": [
+            6006
+          ],
+          "digest": "ee9e7b753bba2378ef1c7a9282a67913d6f97004a7c7f694deed6b5617d5e3a7"
+        }
+      ]
+    }
+  },
+  {
+    "episode": "PGS-101",
+    "previous": 3.35,
+    "meters": [
+      [
+        "2026-12-15T02:48:22.588Z",
+        "openai/gpt-6-luna",
+        2138,
+        1518,
+        0.00078065,
+        200
+      ],
+      [
+        "2026-12-15T02:48:11.682Z",
+        "anthropic/claude-haiku-5.5",
+        3667,
+        833,
+        0.0007832,
+        200
+      ],
+      [
+        "2026-12-15T02:51:21.341Z",
+        "openai/gpt-6-luna",
+        538,
+        1784,
+        0.0009458,
+        200
+      ],
+      [
+        "2026-12-15T02:48:43.126Z",
+        "anthropic/claude-haiku-5.5",
+        908,
+        662,
+        0.0004218,
+        200
+      ],
+      [
+        "2026-12-15T02:48:26.799Z",
+        "openai/gpt-6-luna",
+        1929,
+        1409,
+        0.0009455500000000001,
+        200
+      ],
+      [
+        "2026-12-15T02:48:13.210Z",
+        "anthropic/claude-haiku-5.5",
+        3257,
+        728,
+        0.0006897,
+        200
+      ],
+      [
+        "2026-12-15T02:51:58.066Z",
+        "openai/gpt-6-luna",
+        593,
+        1231,
+        0.0006748,
+        200
+      ],
+      [
+        "2026-12-15T02:51:49.019Z",
+        "anthropic/claude-haiku-5.5",
+        988,
+        694,
+        0.0004458,
+        200
+      ],
+      [
+        "2026-12-15T02:51:14.853Z",
+        "openai/gpt-6-luna",
+        2116,
+        1217,
+        0.000872925,
+        200
+      ],
+      [
+        "2026-12-15T02:51:10.463Z",
+        "anthropic/claude-haiku-5.5",
+        3547,
+        709,
+        0.0007092,
+        200
+      ]
+    ],
+    "control": {
+      "episode": "PGS-101",
+      "revision": "dbf75ff590b8a48bfebd62220e56acb81b1c12ac890704bbdf8423d35449ca81",
+      "decisionHash": "fd0c2cd56b5494efa0016b2fc749a25e1da25dd2e1703c6568b662b24703c61d",
+      "score": 3.175,
+      "criticalFlags": [
+        "The claim that a submitted form receipt closes a requirement is consequential but unsupported; submission alone does not show acceptance or completion.",
+        "Clarendon is said to 'automatically be considered' by the December or January deadline; this quote is not in the supplied passages and the timing claim is unsupported.",
+        "Optiver assessment conditions (eligible course offer, additional form) are stated from paraphrased anchors without quoted supporting text.",
+        "The diagnosis states the applicant is an eligible Optiver candidate pathway without confirmed nationality; eligibility for the Indian applicant is unverified.",
+        "The worked example's 'two received and the rest complete, check readiness' sequence assumes the 'two of three references' rule applies, which is paraphrased rather than quoted."
+      ],
+      "full": false,
+      "approved": false,
+      "reviewers": [
+        {
+          "scores": [
+            [
+              3,
+              "Official passages support key rules, but a form receipt is treated as closing a step without evidence it was accepted or complete."
+            ],
+            [
+              3,
+              "Several relevant official-source branches are traced, though excerpts are curated and search coverage is not exhaustive."
+            ],
+            [
+              4,
+              "The course, portal, referee and award sources are well matched to the decision; the forum evidence is correctly given little weight."
+            ],
+            [
+              2,
+              "One forum question suggests confusion, but little visible evidence establishes a real applicant’s decision or funding-dependent desire."
+            ],
+            [
+              3,
+              "Traces show multiple searches and within-source checks, but limited evidence of deeper follow-up."
+            ],
+            [
+              4,
+              "Separating application receipt, assessment readiness and confirmed funding gives a useful decision framework."
+            ],
+            [
+              3,
+              "The newsletter example and contrary result help, but competing interpretations of pending status and funding eligibility remain thinly tested."
+            ],
+            [
+              4,
+              "The checklist, status distinctions and cash-gap rule could guide concrete next steps, with personal eligibility still unresolved."
+            ],
+            [
+              3,
+              "Reported search spend is low and discovery yielded useful sources, but manual time and full costs are unknown."
+            ]
+          ],
+          "critical": [
+            "The claim that a submitted form receipt closes a requirement is consequential but unsupported; submission alone does not show acceptance or completion."
+          ],
+          "exact": false,
+          "next": "Seek the applicant’s redacted portal and dated receipts showing referee statuses, Optiver checkbox/form status, and any written eligibility or completion confirmation; then verify applicable award amounts and payment dates against the applicant’s actual first-payment cash gap.",
+          "total": 3.2
+        },
+        {
+          "scores": [
+            [
+              3,
+              "Core official facts (noon 6 Jan 2027 deadline, Clarendon no form, Optiver form request) are quoted, but the Clarendon December/January timing and some eligibility conditions are only partly verified."
+            ],
+            [
+              3,
+              "Six sources plus six investigation branches cover course, Clarendon, Optiver, portal, referees and decision timeline, but no Clarendon-specific or Optiver-specific award-rule pages were checked."
+            ],
+            [
+              4,
+              "Official Oxford pages dominate and the forum anchor is correctly treated as low-weight, though the reference-submission and Optiver eligibility claims rely on paraphrased anchors rather than quoted text."
+            ],
+            [
+              2,
+              "Desire is inferred from one forum question; the applicant's nationality, residence and eligibility are unknown, so the decision-maker signal is thin."
+            ],
+            [
+              4,
+              "Multiple branches follow from prior findings (reference failure, portal status, Optiver eligibility, decision timeline), each probing an unresolved step."
+            ],
+            [
+              3,
+              "The insight that receipt, readiness and award are distinct events, plus the cash-gap guardrail, is useful and not generic, though it is largely a restatement of official process."
+            ],
+            [
+              2,
+              "Limitations are noted (eligibility not verified, no award confirmation) but no contrary evidence or competing explanation for the forum confusion is explored."
+            ],
+            [
+              4,
+              "Actions are concrete: record cutoff, track references, check portal, confirm checkbox in writing, set cash-gap threshold before commitment, with owners and receipts."
+            ],
+            [
+              3,
+              "Spend is low at about $0.045 with usable yield from official pages, but manual time and cost are unknown, which limits the efficiency assessment."
+            ]
+          ],
+          "critical": [
+            "Clarendon is said to 'automatically be considered' by the December or January deadline; this quote is not in the supplied passages and the timing claim is unsupported.",
+            "Optiver assessment conditions (eligible course offer, additional form) are stated from paraphrased anchors without quoted supporting text.",
+            "The diagnosis states the applicant is an eligible Optiver candidate pathway without confirmed nationality; eligibility for the Indian applicant is unverified.",
+            "The worked example's 'two received and the rest complete, check readiness' sequence assumes the 'two of three references' rule applies, which is paraphrased rather than quoted."
+          ],
+          "exact": false,
+          "next": "Confirm the applicant's nationality, residence and gender-related Optiver eligibility, and obtain the exact Clarendon and Optiver award-process text quoted from the current official pages.",
+          "total": 3.15
+        }
+      ],
+      "inputHash": "bd9f48ea8a8eff863983a580b9817a02a2dc4255d564ac893581e2854d58cab2",
+      "usage": [
+        [
+          "openai/gpt-6-luna",
+          2138,
+          1518
+        ],
+        [
+          "anthropic/claude-haiku-5.5",
+          3667,
+          833
+        ]
+      ]
+    },
+    "first": {
+      "episode": "PGS-101",
+      "revision": "dbf75ff590b8a48bfebd62220e56acb81b1c12ac890704bbdf8423d35449ca81",
+      "decisionHash": "fd0c2cd56b5494efa0016b2fc749a25e1da25dd2e1703c6568b662b24703c61d",
+      "score": 3.075,
+      "criticalFlags": [
+        "“One received → follow up now” is consequential advice without a cited rule or evidence that immediate follow-up is preferable.",
+        "Claim that the Felix exclusion applies to this applicant's prior study is unverified; prior-study status is unknown.",
+        "Claim that the Clarendon second-master's example makes a route viable is stated without eligibility evidence.",
+        "Illustrative £4,000 vs £2,500 gap is hypothetical and should not be treated as a funding figure.",
+        "Claim that the Optiver checkbox cannot be corrected later is asserted without a quoted source.",
+        "Statement that manual checks were performed on 15 Dec 2026 is unverifiable from supplied material."
+      ],
+      "full": false,
+      "approved": false,
+      "reviewers": [
+        {
+          "scores": [
+            [
+              3,
+              "Official-source links and quoted anchors make key rules traceable, but the excerpts are not independently verified here."
+            ],
+            [
+              3,
+              "Four targeted searches cover references, readiness, award eligibility and timing, but the search trail is narrow."
+            ],
+            [
+              4,
+              "Oxford sources support most procedural guidance; forum posts are appropriately used only as prompts."
+            ],
+            [
+              2,
+              "Two posters show deadline and scholarship uncertainty, but not that the target applicant is Indian or funding-dependent."
+            ],
+            [
+              3,
+              "Searches branch into readiness and competing award rules, though the curated trace shows limited follow-up."
+            ],
+            [
+              4,
+              "Separating required actions from pending outcomes, and admission from funding, clarifies distinct blockers."
+            ],
+            [
+              3,
+              "The Felix–Clarendon contrast and two-reference rule qualify blanket assumptions, but there is little outcome evidence."
+            ],
+            [
+              4,
+              "The steps assign checks and follow-ups to specific stages, while leaving individual eligibility unresolved."
+            ],
+            [
+              4,
+              "The small stated search spend yields several relevant official sources, though manual research cost is excluded."
+            ]
+          ],
+          "critical": [
+            "“One received → follow up now” is consequential advice without a cited rule or evidence that immediate follow-up is preferable."
+          ],
+          "exact": false,
+          "next": "Establish the applicant’s actual prior study, ordinary residence and applicant status, plus the amount and date of any funding shortfall; confirm applicable award eligibility with Oxford.",
+          "total": 3.25
+        },
+        {
+          "scores": [
+            [
+              3,
+              "Official deadline, reference and funding claims are quoted, but the 'manual' verification is asserted, not traceable, and the Felix/Clarendon reasoning is only partly sourced."
+            ],
+            [
+              3,
+              "Four search steps cover forums, portal and funding pages, but no Indian-applicant-specific or official FAQ discovery is shown."
+            ],
+            [
+              3,
+              "Official Oxford pages are strong for rules; forum posts are anecdotal, historic and cannot establish a current applicant's situation."
+            ],
+            [
+              2,
+              "Audience is an inferred hypothesis; visible evidence shows only forum worries, with no decision maker or desire verified for an Indian applicant."
+            ],
+            [
+              3,
+              "Search trace shows some follow-up from forum posts to official pages, but the sequence is fixed and not shown adapting to findings."
+            ],
+            [
+              3,
+              "Useful framing of blocking dependencies versus pending outcomes, though the separation of award routes is largely restated from official sources."
+            ],
+            [
+              2,
+              "Little counterevidence is considered; the Felix exclusion's other criteria and possible Optiver ineligibility paths are noted but not tested against exceptions."
+            ],
+            [
+              3,
+              "Concrete pre- and post-submission steps are given, but the stop rule and test depend on unverified applicant facts."
+            ],
+            [
+              4,
+              "Low search spend with clear source mapping, though the excerpt curation and unlisted manual checks reduce traceability."
+            ]
+          ],
+          "critical": [
+            "Claim that the Felix exclusion applies to this applicant's prior study is unverified; prior-study status is unknown.",
+            "Claim that the Clarendon second-master's example makes a route viable is stated without eligibility evidence.",
+            "Illustrative £4,000 vs £2,500 gap is hypothetical and should not be treated as a funding figure.",
+            "Claim that the Optiver checkbox cannot be corrected later is asserted without a quoted source.",
+            "Statement that manual checks were performed on 15 Dec 2026 is unverifiable from supplied material."
+          ],
+          "exact": false,
+          "next": "Verify the current 2027 Oxford course page, the Felix and Clarendon eligibility text, and the Optiver form and deadline, plus the applicant's own prior-study and residence status, which decide which funding routes remain viable.",
+          "total": 2.9
+        }
+      ],
+      "inputHash": "b7703b0eb6bc1a966660b7bf69600931e1b27971df4eb0cce55cd855c4aad3d9",
+      "usage": [
+        [
+          "openai/gpt-6-luna",
+          1929,
+          1409
+        ],
+        [
+          "anthropic/claude-haiku-5.5",
+          3257,
+          728
+        ]
+      ],
+      "support": [
+        {
+          "id": "P1",
+          "mode": "manual",
+          "votes": [
+            [
+              "partial",
+              "The quote indicates concern about a reference due tomorrow, but does not establish the speaker is an Oxford applicant."
+            ],
+            [
+              "supported",
+              "Quoted anchor directly states a professor had not sent a reference with the deadline tomorrow; attributed anecdote, but the claim only reports the applicant's worry, which the anchor reflects."
+            ]
+          ],
+          "status": "hold"
+        },
+        {
+          "id": "P2",
+          "mode": "manual",
+          "votes": [
+            [
+              "partial",
+              "The mailing-list phrase suggests a generic email, but does not establish who wondered or that it was a scholarship email."
+            ],
+            [
+              "partial",
+              "Anchor only says the email was part of an automatic mailing list; it does not show the poster wondered whether it was generic."
+            ]
+          ],
+          "status": "hold"
+        },
+        {
+          "id": "P3",
+          "mode": "manual",
+          "votes": [
+            [
+              "supported",
+              "“Midday” is noon, and the date and UK time zone match."
+            ],
+            [
+              "supported",
+              "Anchor states midday UK time on Wednesday 6 January 2027, matching the claim's noon UK time on 6 January 2027."
+            ]
+          ],
+          "status": "supported"
+        },
+        {
+          "id": "P4",
+          "mode": "manual",
+          "votes": [
+            [
+              "partial",
+              "The anchors support registering three referees and an otherwise-complete condition, but do not establish that two timely references allow assessment to start."
+            ],
+            [
+              "supported",
+              "Anchors state three referees must be registered, and that assessment may proceed with two of three references if the application is otherwise complete."
+            ]
+          ],
+          "status": "hold"
+        },
+        {
+          "id": "P5",
+          "mode": "manual",
+          "votes": [
+            [
+              "partial",
+              "The anchor states a same-level prior-study restriction, but does not connect it specifically to Felix."
+            ],
+            [
+              "partial",
+              "Anchor states the rule requires not having previously studied at the same level; it does not show that Felix did so, so exclusion is not established from the anchors."
+            ]
+          ],
+          "status": "hold"
+        },
+        {
+          "id": "P6",
+          "mode": "manual",
+          "votes": [
+            [
+              "partial",
+              "The anchors mention an Oxford master’s degree and a second master’s course, but do not establish the claimed example for current Oxford students."
+            ],
+            [
+              "unsupported",
+              "Anchors mention a Master's degree at Oxford and a second Master's course, but do not show Clarendon explicitly includes this example for current Oxford students."
+            ]
+          ],
+          "status": "hold"
+        },
+        {
+          "id": "P7",
+          "mode": "manual",
+          "votes": [
+            [
+              "supported",
+              "The anchors state automatic consideration and refer to the December or January admissions deadline."
+            ],
+            [
+              "partial",
+              "Anchor says applicants will automatically be considered, but only for the December or January deadline; the claim's 'by the applicable deadline' wording is not directly tested by the anchor's scope."
+            ]
+          ],
+          "status": "hold"
+        },
+        {
+          "id": "P8",
+          "mode": "manual",
+          "votes": [
+            [
+              "unsupported",
+              "The country and course names alone do not show they are Optiver options."
+            ],
+            [
+              "supported",
+              "Anchors name India and MSc Advanced Computer Science as options, which supports listing them among country and course options."
+            ]
+          ],
+          "status": "hold"
+        },
+        {
+          "id": "P9",
+          "mode": "manual",
+          "votes": [
+            [
+              "supported",
+              "The anchors identify ordinary residence and current Oxford status as relevant to eligibility."
+            ],
+            [
+              "partial",
+              "Anchors mention eligibility for ordinarily resident female students and exclusion of current Oxford students; they do not direct a status check procedure, though the substance is largely reflected."
+            ]
+          ],
+          "status": "hold"
+        },
+        {
+          "id": "P10",
+          "mode": "manual",
+          "votes": [
+            [
+              "supported",
+              "The anchors direct applicants to tick a relevant box and refer to an additional scholarship application form."
+            ],
+            [
+              "partial",
+              "Anchors mention ticking a relevant box and an additional scholarship application form, but not that the form is required for eligible applicants specifically."
+            ]
+          ],
+          "status": "hold"
+        },
+        {
+          "id": "P11",
+          "mode": "manual",
+          "votes": [
+            [
+              "supported",
+              "The portal states “not processed yet” and “incomplete” as distinct statuses."
+            ],
+            [
+              "supported",
+              "Anchor lists three portal statuses: not processed yet, incomplete, or ready for assessment, which the claim distinguishes."
+            ]
+          ],
+          "status": "supported"
+        },
+        {
+          "id": "P12",
+          "mode": "manual",
+          "votes": [
+            [
+              "partial",
+              "The timing phrase supports separate arrival, but does not identify a funding offer as what arrives separately."
+            ],
+            [
+              "supported",
+              "Anchor states a funding offer may arrive separately at any time afterwards, matching the claim."
+            ]
+          ],
+          "status": "hold"
+        }
+      ],
+      "receipts": []
+    },
+    "revision": {
+      "episode": "PGS-101",
+      "revision": "dbf75ff590b8a48bfebd62220e56acb81b1c12ac890704bbdf8423d35449ca81",
+      "decisionHash": "fd0c2cd56b5494efa0016b2fc749a25e1da25dd2e1703c6568b662b24703c61d",
+      "score": 2.875,
+      "criticalFlags": [
+        "“Never assume it can be corrected later” is a consequential warning about checkbox correction without supporting evidence in the supplied excerpts.",
+        "Claim that a second master's is eligible under Clarendon while Felix excludes same-level prior study is not reconciled with the cited source limits.",
+        "Assertion that Optiver eligibility is determined by listing India and the MSc is refuted by P9, but the illustrative £4,000 and £2,500 figures are presented without sourcing.",
+        "Statement that a later award cannot pay an earlier bill is an unsourced general financial claim."
+      ],
+      "full": false,
+      "approved": false,
+      "reviewers": [
+        {
+          "scores": [
+            [
+              3,
+              "Official Oxford excerpts support the main rules, but verification is limited to curated anchors and manual checks."
+            ],
+            [
+              3,
+              "Five linked searches explore references, eligibility, forms and timing, but the trace is limited."
+            ],
+            [
+              4,
+              "Oxford sources fit procedural claims; the anecdotes are appropriately caveated and not treated as eligibility evidence."
+            ],
+            [
+              2,
+              "A forum poster shows reference anxiety and an alumnus describes funding need, but neither establishes this target applicant’s identity or desire."
+            ],
+            [
+              3,
+              "Searches branch from course readiness to scholarship-rule differences and a funding example, with limited follow-up."
+            ],
+            [
+              4,
+              "Separating incomplete actions from pending outcomes is a useful distinction for avoiding false reassurance."
+            ],
+            [
+              3,
+              "The response distinguishes scholarship rules and limits anecdotal evidence, but offers little disconfirming evidence."
+            ],
+            [
+              4,
+              "The checklist separates course and award tasks, though some follow-up advice is not tied to verified policy."
+            ],
+            [
+              3,
+              "Reported search spend is low, but manual research cost is excluded, limiting efficiency assessment."
+            ]
+          ],
+          "critical": [
+            "“Never assume it can be corrected later” is a consequential warning about checkbox correction without supporting evidence in the supplied excerpts."
+          ],
+          "exact": false,
+          "next": "Get evidence from an actual October 2027 applicant on whether funding is a go/no-go and their prior study, residence/status, award deadlines and ability to cover the first payment.",
+          "total": 3.2
+        },
+        {
+          "scores": [
+            [
+              2,
+              "Core Oxford facts (cutoff, referee rules, Felix exclusion, Optiver steps) are quoted, but the second-master Clarendon contrast is asserted without resolving the Felix-versus-Clarendon conflict."
+            ],
+            [
+              3,
+              "Covers course, referee, portal, and multiple funding routes, yet many funding items rest on a single source and no current intake verification."
+            ],
+            [
+              3,
+              "Official Oxford pages are strong sources; forum posts and one alumni story are anecdotal and not tied to the applicant's situation."
+            ],
+            [
+              2,
+              "Audience is a funding-dependent Indian applicant with visible need, but the decision maker's situation (prior study, residence, cash) is unknown and self-funding is noted as an open branch."
+            ],
+            [
+              2,
+              "Search trace shows one planned follow-up on Clarendon versus Felix, but the recursion is shallow and does not follow up on the unresolved rule conflict."
+            ],
+            [
+              3,
+              "Separating course, reference, and award states and distinguishing outcome-pending from action-missing is a useful framing for applicants."
+            ],
+            [
+              2,
+              "Contrary evidence (different rules for second masters) is acknowledged but not reconciled; the illustration's cash gap is hypothetical and not tied to evidence."
+            ],
+            [
+              3,
+              "Gives concrete sequencing, owners and deadlines, but the test depends on verifying unresolved rules first."
+            ],
+            [
+              3,
+              "Spend is low and discovery yield is reasonable, though the trace relies on curated excerpts and manual checks."
+            ]
+          ],
+          "critical": [
+            "Claim that a second master's is eligible under Clarendon while Felix excludes same-level prior study is not reconciled with the cited source limits.",
+            "Assertion that Optiver eligibility is determined by listing India and the MSc is refuted by P9, but the illustrative £4,000 and £2,500 figures are presented without sourcing.",
+            "Statement that a later award cannot pay an earlier bill is an unsourced general financial claim."
+          ],
+          "exact": false,
+          "next": "Confirm the current Felix and Clarendon rules for a second master's applicant (prior-study exclusion scope) and the Optiver eligibility conditions on the official award page for the 2027 intake.",
+          "total": 2.55
+        }
+      ],
+      "inputHash": "9da584b4340b91dd734f6bae8e719951c48fa345607f7d189a9a49eb11f8219e",
+      "usage": [
+        [
+          "openai/gpt-6-luna",
+          2116,
+          1217
+        ],
+        [
+          "anthropic/claude-haiku-5.5",
+          3547,
+          709
+        ]
+      ],
+      "support": [
+        {
+          "id": "P1",
+          "mode": "manual",
+          "votes": [
+            [
+              "partial",
+              "The speaker has an outstanding reference near a deadline, but the anchor does not establish that they are an Oxford applicant."
+            ],
+            [
+              "supported",
+              "Quoted anchor directly states a professor has not sent the reference with the deadline tomorrow; 'near the deadline' is a fair paraphrase."
+            ]
+          ],
+          "status": "hold"
+        },
+        {
+          "id": "P2",
+          "mode": "manual",
+          "votes": [
+            [
+              "supported",
+              "The poster asks whether it is part of an automatic mailing list."
+            ],
+            [
+              "supported",
+              "Anchor asks whether the message is part of an automatic mailing list, matching the claim."
+            ]
+          ],
+          "status": "supported"
+        },
+        {
+          "id": "P3",
+          "mode": "manual",
+          "votes": [
+            [
+              "supported",
+              "The anchor gives the stated time, date, and UK time zone."
+            ],
+            [
+              "supported",
+              "Anchor gives noon UK time on Wednesday 6 January 2027, matching the cutoff date and time."
+            ]
+          ],
+          "status": "supported"
+        },
+        {
+          "id": "P4",
+          "mode": "manual",
+          "votes": [
+            [
+              "supported",
+              "The anchors require three referees and say assessment may start with two references."
+            ],
+            [
+              "partial",
+              "Anchors show three referees must be registered and assessment may start with two of three references; the claim's 'may start with two' is supported, but the anchors do not say the third is optional, so the wording is only approximately matched."
+            ]
+          ],
+          "status": "hold"
+        },
+        {
+          "id": "P5",
+          "mode": "manual",
+          "votes": [
+            [
+              "supported",
+              "The anchor directly excludes prior study at the same level."
+            ],
+            [
+              "supported",
+              "Anchor states applicants must not have previously studied a course at the same level, which is the claim."
+            ]
+          ],
+          "status": "supported"
+        },
+        {
+          "id": "P6",
+          "mode": "manual",
+          "votes": [
+            [
+              "supported",
+              "The anchor explicitly gives applying for a second Master’s as an example."
+            ],
+            [
+              "unsupported",
+              "Anchor only mentions applying for a second Master's course; it does not establish that the award guidance includes this as an example, so the claim about guidance content goes beyond the anchor."
+            ]
+          ],
+          "status": "hold"
+        },
+        {
+          "id": "P7",
+          "mode": "manual",
+          "votes": [
+            [
+              "supported",
+              "The anchors link automatic consideration to applying by the relevant admissions deadline."
+            ],
+            [
+              "supported",
+              "Anchors state automatic consideration and the requirement to apply by the December or January deadline, supporting the conditional."
+            ]
+          ],
+          "status": "supported"
+        },
+        {
+          "id": "P8",
+          "mode": "manual",
+          "votes": [
+            [
+              "unsupported",
+              "The isolated country and course names do not establish that Optiver lists them as options."
+            ],
+            [
+              "partial",
+              "Anchors name India and MSc Advanced Computer Science, but do not show they are listed as Optiver's country and course options, so the 'lists' attribution is not confirmed by the anchors."
+            ]
+          ],
+          "status": "hold"
+        },
+        {
+          "id": "P9",
+          "mode": "manual",
+          "votes": [
+            [
+              "supported",
+              "The anchors identify ordinary residence and current Oxford status as eligibility conditions."
+            ],
+            [
+              "supported",
+              "Anchors state eligibility for ordinarily resident female students and that current Oxford students are ineligible, supporting residence and applicant-status dependence."
+            ]
+          ],
+          "status": "supported"
+        },
+        {
+          "id": "P10",
+          "mode": "manual",
+          "votes": [
+            [
+              "supported",
+              "The anchors describe ticking a box and completing an additional form as separate actions."
+            ],
+            [
+              "supported",
+              "Anchors separately mention ticking a box and a further additional scholarship application form, indicating distinct steps."
+            ]
+          ],
+          "status": "supported"
+        },
+        {
+          "id": "P11",
+          "mode": "manual",
+          "votes": [
+            [
+              "supported",
+              "The anchor lists ‘not processed yet’ and ‘incomplete’ as distinct portal states."
+            ],
+            [
+              "supported",
+              "Anchor lists 'not processed yet, incomplete, or ready for assessment' as portal statuses, distinguishing incomplete from pending processing."
+            ]
+          ],
+          "status": "supported"
+        },
+        {
+          "id": "P12",
+          "mode": "manual",
+          "votes": [
+            [
+              "unsupported",
+              "The fragment gives no subject for what may arrive separately."
+            ],
+            [
+              "supported",
+              "Anchor states an offer may be made separately at any time afterwards, matching the claim."
+            ]
+          ],
+          "status": "hold"
+        },
+        {
+          "id": "P13",
+          "mode": "manual",
+          "votes": [
+            [
+              "partial",
+              "The speaker says funding was crucial to attending Oxford, but the anchor does not establish that the speaker is an alumnus."
+            ],
+            [
+              "partial",
+              "Anchors are an attributed alumnus quote; they show the alumnus's view that funding was most important and that they could not attend without the scholarship, but this is a personal anecdote, not a confirmed outcome for others."
+            ]
+          ],
+          "status": "hold"
+        }
+      ],
+      "receipts": []
+    }
+  }
+]
