@@ -3,7 +3,7 @@ import {audiencePlan} from './audience.mjs'
 import {followup} from './followup.mjs'
 import {dossier} from './dossier.mjs'
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs'
-import {randomUUID} from 'node:crypto'
+import {randomUUID,createHash} from 'node:crypto'
 import {investigate,replay,context} from './desk.mjs'
 import {native} from './providers.mjs'
 import pilots from './pilots.json' with {type:'json'}
@@ -11,7 +11,9 @@ import pilots from './pilots.json' with {type:'json'}
 const [mode,file]=process.argv.slice(2)
 const adaptive=process.env.INVESTIGATE==='1'
 const hunting=adaptive||process.env.CASE_HUNT==='1'
-const guided=hunting||mode==='--audience'||process.env.AUDIENCE_GUIDED==='1'
+const fullICP=process.env.FULL_ICP==='1'
+if(fullICP&&(hunting||file||process.env.REVIEW_FILE||mode==="--recheck"))throw Error('Choose an unmodified audience pilot for full ICP')
+const guided=fullICP||hunting||mode==='--audience'||process.env.AUDIENCE_GUIDED==='1'
 if(guided&&(file||process.env.REVIEW_FILE)) throw Error('Select a built-in pilot without a review override')
 const scenario={funding:process.env.NEEDS_FUNDING,priorMasters:process.env.PRIOR_MASTERS,desire:process.env.ACTIVE_DESIRE}
 const providers={'--paid-claude':['anthropic','claude-haiku-5.5'],'--paid-openai':['openai','gpt-6-luna']}
@@ -28,8 +30,19 @@ const selected=briefs.filter(b=>!process.env.ONLY_EPISODE||b.episode===process.e
 if(!selected.length) throw Error('Unknown episode')
 if(hunting&&(!paid||selected.some(b=>b.channel==='PGS'&&scenario.funding==='no')))
   throw Error('Choose a paid case route matching the funding need')
+const cards=new Map()
+if(fullICP){
+  const {snapshot,profile,route}=await import('./icp-local.mjs')
+  const source=snapshot(process.env.ICP_DB,process.env.ICP_CHANNELS)
+  for(const b of selected){
+    const card=profile(b,source)
+    const decision=route(b,{...scenario,condition:process.env.ICP_CONDITION})
+    cards.set(b,{...card,activeDecision:decision})
+  }
+}
 const plans=new Map(selected.map(b=>[b,guided?audiencePlan(context(b),scenario):null]))
 if(!guided) selected.forEach(context)
+if(fullICP&&mode!=='--audience'&&selected.some(b=>!plans.get(b).publicQuestion))throw Error('needs_desire')
 if(paid&&guided&&selected.some(b=>!plans.get(b).publicQuestion)) throw Error('needs_desire')
 mkdirSync('runs',{recursive:true,mode:0o700})
 const id=randomUUID()
@@ -45,7 +58,15 @@ try {
   }
   for(const [i,b] of briefs.entries()) {
     if(process.env.ONLY_EPISODE && b.episode!==process.env.ONLY_EPISODE) continue
-    const audience=plans.get(b)
+    let audience=plans.get(b)
+    const localCard=cards.get(b)
+    if(localCard){
+      const {version,...base}=audience
+      audience={...base,route:localCard.activeDecision.key,next:localCard.activeDecision.next,publicQuestion:localCard.activeDecision.question,contextVersion:localCard.version}
+      audience.version=createHash('sha256').update(JSON.stringify(audience)).digest('hex')
+      writeFileSync('runs/icp-'+id+'-'+i+'.json',JSON.stringify(localCard,null,2),{flag:'wx',mode:0o600})
+      console.log('Local decision',b.episode,localCard.activeDecision.key)
+    }
     if(mode==='--audience'){
       const path='runs/audience-'+id+'-'+i+'.json'
       writeFileSync(path,JSON.stringify(audience,null,2),{flag:'wx',mode:0o600})
