@@ -68,8 +68,10 @@ export const dossierKey = (episode: string, stage: string, v: number) => `episod
 /** `trial`: a model comparison run. Nothing is filed and no version is recorded; the dossier is saved beside the real ones. */
 export async function runDossier(env: Env, episode: string, stage: string, version: number, note?: string, model0?: string, trial = false, effort0?: "low" | "medium" | "high") {
   const tab = TABS[stage];
-  const model = model0 || (stage === "parent" ? HELIUM : SONNET);
-  if (stage === "parent" && !effort0) effort0 = "medium";
+  // Founder's choices (2026-12-21): Helium writes the parent dossier and heads Research 1 (trial: more usable material than
+  // Sonnet at about the same cost). Other tab heads stay on Sonnet until tried. Helium runs at medium: high timed out.
+  const model = model0 || (["parent", "research1"].includes(stage) ? HELIUM : SONNET);
+  if (model === HELIUM && !effort0) effort0 = "medium";
   const e = await getEpisode(env, episode);
   if (!tab || !e) throw new Error(`No tab ${stage} or episode ${episode}`);
   const start = await costOf(env, episode);
