@@ -22,6 +22,13 @@ export const PRICES: Record<string, [number, number]> = {
   "anthropic/claude-opus-5.5": [4, 20],
   [LUNA]: [0.1, 0.5],
   [DEEPSEEK]: [0.3, 1.2],
+  // Derived from the gateway's own costs for these models (2026-12-21).
+  "google/gemini-helium": [1.5, 7.5],
+  "google/gemini-3.5-flash": [1.5, 9],
+  "google/gemini-3.1-pro": [2, 12],
+  "openai/gpt-6.1-terra": [1, 5],
+  "openai/gpt-6.2-sol": [2, 10],
+  "openai/gpt-6-astra": [10, 50],
 };
 
 /** Long JSON answers ran out of tokens at DeepSeek's default effort in the newsroom lab, so it runs at low. */

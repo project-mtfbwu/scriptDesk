@@ -444,7 +444,7 @@ export async function approveTab1(env: Env, key: string, version: number): Promi
     for (const r of chunk) await env.DB.prepare("UPDATE kb_filings SET status = 'approved', vector_id = ?, updated_at = datetime('now') WHERE id = ?").bind(`kb:${e.channel}:${key}:${r.fid}`, r.id).run();
   }
   await env.DB.prepare("UPDATE tab1_runs SET status = 'approved', updated_at = datetime('now') WHERE episode = ? AND version = ?").bind(key, version).run();
-  // Approving Tab 1 starts the parent dossier: Opus does the whole script's homework once; every later tab head only updates it.
+  // Approving Tab 1 starts the parent dossier: Gemini Helium does the whole script's homework once; every later tab head only updates it.
   const pv = await env.DB.prepare("SELECT MAX(version) AS v FROM block_runs WHERE episode = ? AND block = 'parent:head'").bind(key).first<{ v: number | null }>();
   await env.TAB1.create({ params: { key, version: (pv?.v ?? 0) + 1, dossier: "parent" } }).catch(() => null);
   return pick.length;

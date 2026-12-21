@@ -18,7 +18,9 @@ import { fileIt, readPage, type Filing, type ToolCtx } from "./tools";
 import { assemblePacket, fullUrlOf, linkLive, tierOf } from "./engine";
 
 const SONNET = "anthropic/claude-sonnet-5.5";
-const OPUS = "anthropic/claude-opus-5.5";
+/** The parent dossier's model (founder's choice, 2026-12-21, after trials on JFA): Gemini Helium at medium effort gave
+ *  nearly Opus-level depth for about a fifth of the cost ($0.135 vs $0.72). At high effort it timed out. */
+const HELIUM = "google/gemini-helium";
 const HAIKU = "anthropic/claude-haiku-5.5";
 const j = (v: unknown) => JSON.stringify(v ?? null);
 const cut = (v: unknown, n: number) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, n);
@@ -66,7 +68,8 @@ export const dossierKey = (episode: string, stage: string, v: number) => `episod
 /** `trial`: a model comparison run. Nothing is filed and no version is recorded; the dossier is saved beside the real ones. */
 export async function runDossier(env: Env, episode: string, stage: string, version: number, note?: string, model0?: string, trial = false, effort0?: "low" | "medium" | "high") {
   const tab = TABS[stage];
-  const model = model0 || (stage === "parent" ? OPUS : SONNET);
+  const model = model0 || (stage === "parent" ? HELIUM : SONNET);
+  if (stage === "parent" && !effort0) effort0 = "medium";
   const e = await getEpisode(env, episode);
   if (!tab || !e) throw new Error(`No tab ${stage} or episode ${episode}`);
   const start = await costOf(env, episode);
@@ -87,7 +90,7 @@ export async function runDossier(env: Env, episode: string, stage: string, versi
   const mine = new Set(tab.blocks.map((b) => b.id));
   const pItems: any[] = (parent?.filings ?? []).filter((f: any) => (f.tags ?? []).some((t: string) => mine.has(t)) || (f.tags ?? []).includes("video"));
   const update = pItems.length > 0;
-  const handoff = `EPISODE ${episode} (${e.channel}): ${e.title}\nContext: ${cut(e.context, 3000)}\n\nLOCK (from Tab 1): ${cut(j(packet.lock), 3000)}\nDECISIONS: ${cut(j(packet.decisions), 1500)}\nOPEN GAPS: ${cut(j(packet.gaps), 1500)}\nALREADY FILED (don't repeat; build on): ${packet.filings.slice(0, 60).map((f) => `${f.fid} [${f.grade}] ${cut(f.claim, 140)}`).join(" | ") || "none"}${note ? `\n\nFOUNDER NOTE: ${cut(note, 2000)}` : ""}${update ? `\n\nPARENT DOSSIER (Opus, v${parent.version}) for your blocks:\nCONTEXT: ${cut(j(parent.context), 2500)}\n${pItems.map((f) => `${f.id} [${f.grade}${(f.tags ?? []).includes("verify") ? ", verify" : ""}] {${(f.tags ?? []).filter((t: string) => mine.has(t) || t === "video").join(",")}} ${cut(f.claim, 260)}${f.url ? ` <${f.url}>` : ""}`).join("\n")}` : ""}`;
+  const handoff = `EPISODE ${episode} (${e.channel}): ${e.title}\nContext: ${cut(e.context, 3000)}\n\nLOCK (from Tab 1): ${cut(j(packet.lock), 3000)}\nDECISIONS: ${cut(j(packet.decisions), 1500)}\nOPEN GAPS: ${cut(j(packet.gaps), 1500)}\nALREADY FILED (don't repeat; build on): ${packet.filings.slice(0, 60).map((f) => `${f.fid} [${f.grade}] ${cut(f.claim, 140)}`).join(" | ") || "none"}${note ? `\n\nFOUNDER NOTE: ${cut(note, 2000)}` : ""}${update ? `\n\nPARENT DOSSIER (v${parent.version}, ${parent.model ?? "parent model"}) for your blocks:\nCONTEXT: ${cut(j(parent.context), 2500)}\n${pItems.map((f) => `${f.id} [${f.grade}${(f.tags ?? []).includes("verify") ? ", verify" : ""}] {${(f.tags ?? []).filter((t: string) => mine.has(t) || t === "video").join(",")}} ${cut(f.claim, 260)}${f.url ? ` <${f.url}>` : ""}`).join("\n")}` : ""}`;
 
   // 1–2 The homework: one Sonnet recall for the whole tab. The plan comes first so a long answer never cuts it off.
   await row("running", "recall");
