@@ -8,7 +8,12 @@
   "compatibility_flags": ["nodejs_compat"],
   "observability": { "enabled": true },
   // Prompt files (docs/prompts/*.md) are bundled as text.
-  "rules": [{ "type": "Text", "globs": ["**/*.md"], "fallthrough": true }],
+  "rules": [
+    { "type": "Text", "globs": ["**/*.md"], "fallthrough": true },
+    // The pages are bundled into the Worker too and served from it, so a deploy always ships the current page,
+    // even where the static-asset upload can't run (the cloud sandbox's proxy blocks it).
+    { "type": "Text", "globs": ["**/public/*.html", "**/public/live.js"], "fallthrough": true }
+  ],
   // Claude through the AI binding and AI Gateway (Unified Billing), the same way as Prospect Desk.
   "ai": { "binding": "AI" },
   // Browser Rendering: the page reader opens a source in a real browser when a plain fetch is blocked or the page
@@ -42,7 +47,7 @@
     "directory": "./public",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*", "/", "/index.html", "/live.js"]
+    "run_worker_first": ["/api/*", "/", "/index.html", "/live.js", "/tab1.html"]
   },
   "vars": {
     // Cloudflare Access (email one-time PIN), the same team as Prospect Desk. Set ACCESS_AUD from the Access app.

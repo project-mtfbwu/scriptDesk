@@ -4,6 +4,15 @@ import { accessEmail, isLocal } from "./access";
 import { pullAll } from "./airtable";
 import { handleApi } from "./api";
 import { json } from "./util";
+import indexHtml from "../public/index.html";
+import tab1Html from "../public/tab1.html";
+import liveJs from "../public/live.js";
+
+/** The pages, served from the Worker bundle: always the version this deploy was built from. */
+const PAGES: Record<string, [string, string]> = {
+  "/": [indexHtml, "text/html; charset=utf-8"], "/index.html": [indexHtml, "text/html; charset=utf-8"],
+  "/tab1.html": [tab1Html, "text/html; charset=utf-8"], "/live.js": [liveJs, "application/javascript; charset=utf-8"],
+};
 
 export { EpisodeWorkflow } from "./workflow";
 export { Tab1Workflow } from "./newsroom/tab1";
@@ -11,6 +20,8 @@ export { Tab1Workflow } from "./newsroom/tab1";
 export default {
   async fetch(req, env, ctx): Promise<Response> {
     const url = new URL(req.url);
+    const page = PAGES[url.pathname];
+    if (page) return new Response(page[0], { headers: { "content-type": page[1], "cache-control": "no-cache" } });
     if (!url.pathname.startsWith("/api/")) {
       // The page and live.js always ask the server first, so a deploy shows on the next load (no stale tab).
       const r = await env.ASSETS.fetch(req);
