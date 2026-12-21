@@ -1,0 +1,104 @@
+[
+  {
+    "name": "Family furniture showroom owner",
+    "url": "https://community.shopify.com/t/45815",
+    "pain": "Local delivery and shipping both looked unpriced.",
+    "note": "The seller needed separate labels for a known local option and freight awaiting a quote. Test a cart split by delivery method. Showroom ownership unknown."
+  },
+  {
+    "name": "Family furniture showroom owner",
+    "url": "https://community.shopify.com/t/141154",
+    "pain": "Ready-made and flat-pack furniture need different buying journeys.",
+    "note": "One seller describes slower showroom decisions and faster online purchases. Test separate paths before building a second website."
+  },
+  {
+    "name": "Family furniture showroom owner",
+    "url": "https://community.shopify.com/t/369021",
+    "pain": "Postcode alone cannot explain a delivery quote.",
+    "note": "A Sydney implementer reports that volume and service level change the price. Treat this as secondhand. Test an eligibility check before displaying options."
+  },
+  {
+    "name": "Manufacturer seeking qualified distributors",
+    "url": "https://community.shopify.com/t/141398",
+    "pain": "A beverage manufacturer struggled to find a UK importer.",
+    "note": "A South African manufacturer reports fruitless distributor outreach. Test trade copy that explains territory, retailer fit and order terms. Geography differs."
+  },
+  {
+    "name": "Manufacturer seeking qualified distributors",
+    "url": "https://community.shopify.com/t/321723",
+    "pain": "An interested distributor wants proof of available stock.",
+    "note": "A supplier was asked for regular inventory updates. Confirm stock reporting capability before promising it on a trade page. Manufacturer status uncertain."
+  },
+  {
+    "name": "Packaged food founder expanding beyond retail",
+    "url": "https://community.shopify.com/t/408287",
+    "pain": "Can customers tell why this granola costs more?",
+    "note": "A packaged food seller describes premium ingredients and asks about perceived quality. Compare clear ingredient proof against price alone. No price effect observed."
+  },
+  {
+    "name": "Multi-location retailer protecting local demand",
+    "url": "https://community.shopify.com/t/352946",
+    "pain": "Two branches have enough stock together, neither can fill the basket alone.",
+    "note": "A merchant describes a split-order scenario. Confirm dispatch rules before presenting a single delivery estimate."
+  },
+  {
+    "name": "Multi-location retailer protecting local demand",
+    "url": "https://community.shopify.com/t/299631",
+    "pain": "Online orders need to retain the referring store.",
+    "note": "A retailer working with gyms wants to allocate sales to the right partner. Test location-specific landing pages with attribution."
+  },
+  {
+    "name": "Multi-location retailer protecting local demand",
+    "url": "https://community.shopify.com/t/274817",
+    "pain": "The basket can include items unavailable at the chosen pickup point.",
+    "note": "Implementation account for 11 shops. Verify item eligibility before checkout. No measured conversion loss."
+  },
+  {
+    "name": "Multi-location retailer protecting local demand",
+    "url": "https://community.shopify.com/t/185545",
+    "pain": "Customers place two orders and call to arrange one pickup.",
+    "note": "The merchant describes a manual stock transfer. Check whether a single pickup request is operationally possible before advertising it."
+  },
+  {
+    "name": "Student choosing research or industry",
+    "url": "https://talk.collegeconfidential.com/t/1049317",
+    "pain": "Could a non-thesis master’s close the door to a PhD?",
+    "note": "A biotechnology admit wants to keep both career paths open. Compare specific research prerequisites and accessible project opportunities. The concern does not establish a universal rule."
+  },
+  {
+    "name": "Student choosing research or industry",
+    "url": "https://talk.collegeconfidential.com/t/1919743",
+    "pain": "A research project adds a year the student cannot fund.",
+    "note": "An engineering student asks if a company could sponsor the project. Verify the department’s sponsorship and IP terms before assuming an employer will pay."
+  },
+  {
+    "name": "Parent concerned about independent living",
+    "url": "https://talk.collegeconfidential.com/t/1746739",
+    "pain": "Will time abroad deliver enough opportunity to justify the family’s concerns?",
+    "note": "A parent weighs safety alongside opportunities from volunteering, work or study. Compare supervised activities, practical support and the student’s own goals. This is broader than a full degree."
+  },
+  {
+    "name": "Applicant deciding whether to defer",
+    "url": "https://talk.collegeconfidential.com/t/370358",
+    "pain": "The applicant wants a preparation year with a place already secured.",
+    "note": "A prospective graduate student wonders whether undergraduate deferral rules carry over. Obtain programme-specific terms and award dates in writing. No actual deferral decision reported."
+  },
+  {
+    "name": "Graduate dependent on a scholarship",
+    "url": "https://academia.stackexchange.com/questions/206599",
+    "pain": "How do I answer the scholarship form when I cannot cover living expenses?",
+    "note": "A prospective master’s student in Sweden describes an uncovered living-cost gap. Separate confirmed resources from pending support and check what the award covers."
+  },
+  {
+    "name": "Applicant with uneven grades or backlogs",
+    "url": "https://academia.stackexchange.com/questions/57614",
+    "pain": "Can practical projects help when both grades and subject background are in doubt?",
+    "note": "A mechatronics graduate wants to study computer science. Map prerequisites and grade requirements separately before judging the value of a portfolio. No acceptance inferred."
+  },
+  {
+    "name": "Multi-location retailer protecting local demand",
+    "url": "https://community.shopify.com/t/275425",
+    "pain": "The pickup error hides a split-stock problem.",
+    "note": "A retailer wants customers to understand why pickup disappears. Explain split stock and offer a feasible alternative only after checking branch capability."
+  }
+]

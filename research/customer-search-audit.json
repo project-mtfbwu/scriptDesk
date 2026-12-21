@@ -1,0 +1,371 @@
+{
+  "runs": [
+    {
+      "dir": "harvest-G98zuI",
+      "successful": 161,
+      "hits": 2316,
+      "status": {
+        "ok": 161,
+        "error": 1,
+        "http 429": 2,
+        "skipped after source cooldown": 88
+      },
+      "profiles": [
+        {
+          "name": "Amazon brand owner dependent on ads",
+          "id": "OAS1",
+          "candidates": 15,
+          "reviewed": 0,
+          "target": 200,
+          "successfulSearches": 11
+        },
+        {
+          "name": "Family furniture showroom owner",
+          "id": "OAS2",
+          "candidates": 14,
+          "reviewed": 0,
+          "target": 200,
+          "successfulSearches": 12
+        },
+        {
+          "name": "D2C founder with rising acquisition costs",
+          "id": "OAS3",
+          "candidates": 7,
+          "reviewed": 0,
+          "target": 200,
+          "successfulSearches": 9
+        },
+        {
+          "name": "Manufacturer seeking qualified distributors",
+          "id": "OAS4",
+          "candidates": 2,
+          "reviewed": 0,
+          "target": 200,
+          "successfulSearches": 6
+        },
+        {
+          "name": "Established local service firm",
+          "id": "OAS5",
+          "candidates": 3,
+          "reviewed": 0,
+          "target": 200,
+          "successfulSearches": 6
+        },
+        {
+          "name": "Apparel brand losing margin to returns",
+          "id": "OAS6",
+          "candidates": 7,
+          "reviewed": 0,
+          "target": 200,
+          "successfulSearches": 6
+        },
+        {
+          "name": "Interior studio booking low-fit consultations",
+          "id": "OAS7",
+          "candidates": 2,
+          "reviewed": 0,
+          "target": 200,
+          "successfulSearches": 6
+        },
+        {
+          "name": "Packaged food founder expanding beyond retail",
+          "id": "OAS8",
+          "candidates": 8,
+          "reviewed": 0,
+          "target": 200,
+          "successfulSearches": 6
+        },
+        {
+          "name": "B2B software founder with stalled demos",
+          "id": "OAS9",
+          "candidates": 27,
+          "reviewed": 0,
+          "target": 200,
+          "successfulSearches": 6
+        },
+        {
+          "name": "Multi-location retailer protecting local demand",
+          "id": "OAS10",
+          "candidates": 2,
+          "reviewed": 0,
+          "target": 200,
+          "successfulSearches": 6
+        },
+        {
+          "name": "Master’s applicant choosing between offers",
+          "id": "PGS1",
+          "candidates": 154,
+          "reviewed": 0,
+          "target": 200,
+          "successfulSearches": 12
+        },
+        {
+          "name": "Parent funding a first overseas degree",
+          "id": "PGS2",
+          "candidates": 5,
+          "reviewed": 0,
+          "target": 200,
+          "successfulSearches": 12
+        },
+        {
+          "name": "Graduate dependent on a scholarship",
+          "id": "PGS3",
+          "candidates": 37,
+          "reviewed": 0,
+          "target": 200,
+          "successfulSearches": 9
+        },
+        {
+          "name": "School leaver choosing a subject abroad",
+          "id": "PGS4",
+          "candidates": 17,
+          "reviewed": 0,
+          "target": 200,
+          "successfulSearches": 6
+        },
+        {
+          "name": "Working professional considering a career switch",
+          "id": "PGS5",
+          "candidates": 26,
+          "reviewed": 0,
+          "target": 200,
+          "successfulSearches": 12
+        },
+        {
+          "name": "Applicant deciding between countries",
+          "id": "PGS6",
+          "candidates": 37,
+          "reviewed": 0,
+          "target": 200,
+          "successfulSearches": 6
+        },
+        {
+          "name": "Applicant with uneven grades or backlogs",
+          "id": "PGS7",
+          "candidates": 44,
+          "reviewed": 0,
+          "target": 200,
+          "successfulSearches": 6
+        },
+        {
+          "name": "Student choosing research or industry",
+          "id": "PGS8",
+          "candidates": 180,
+          "reviewed": 0,
+          "target": 200,
+          "successfulSearches": 12
+        },
+        {
+          "name": "Parent concerned about independent living",
+          "id": "PGS9",
+          "candidates": 0,
+          "reviewed": 0,
+          "target": 200,
+          "successfulSearches": 6
+        },
+        {
+          "name": "Applicant deciding whether to defer",
+          "id": "PGS10",
+          "candidates": 22,
+          "reviewed": 0,
+          "target": 200,
+          "successfulSearches": 6
+        }
+      ]
+    },
+    {
+      "dir": "harvest-vjiOkK",
+      "successful": 109,
+      "hits": 3890,
+      "status": {
+        "ok": 109,
+        "error": 11
+      },
+      "profiles": [
+        {
+          "name": "Amazon brand owner dependent on ads",
+          "id": "OAS1",
+          "candidates": 3,
+          "reviewed": 0,
+          "target": 200,
+          "successfulSearches": 5
+        },
+        {
+          "name": "Family furniture showroom owner",
+          "id": "OAS2",
+          "candidates": 13,
+          "reviewed": 0,
+          "target": 200,
+          "successfulSearches": 6
+        },
+        {
+          "name": "D2C founder with rising acquisition costs",
+          "id": "OAS3",
+          "candidates": 4,
+          "reviewed": 0,
+          "target": 200,
+          "successfulSearches": 6
+        },
+        {
+          "name": "Manufacturer seeking qualified distributors",
+          "id": "OAS4",
+          "candidates": 7,
+          "reviewed": 0,
+          "target": 200,
+          "successfulSearches": 6
+        },
+        {
+          "name": "Established local service firm",
+          "id": "OAS5",
+          "candidates": 0,
+          "reviewed": 0,
+          "target": 200,
+          "successfulSearches": 5
+        },
+        {
+          "name": "Apparel brand losing margin to returns",
+          "id": "OAS6",
+          "candidates": 8,
+          "reviewed": 0,
+          "target": 200,
+          "successfulSearches": 6
+        },
+        {
+          "name": "Interior studio booking low-fit consultations",
+          "id": "OAS7",
+          "candidates": 0,
+          "reviewed": 0,
+          "target": 200,
+          "successfulSearches": 3
+        },
+        {
+          "name": "Packaged food founder expanding beyond retail",
+          "id": "OAS8",
+          "candidates": 5,
+          "reviewed": 0,
+          "target": 200,
+          "successfulSearches": 6
+        },
+        {
+          "name": "B2B software founder with stalled demos",
+          "id": "OAS9",
+          "candidates": 0,
+          "reviewed": 0,
+          "target": 200,
+          "successfulSearches": 1
+        },
+        {
+          "name": "Multi-location retailer protecting local demand",
+          "id": "OAS10",
+          "candidates": 32,
+          "reviewed": 0,
+          "target": 200,
+          "successfulSearches": 6
+        },
+        {
+          "name": "Master’s applicant choosing between offers",
+          "id": "PGS1",
+          "candidates": 9,
+          "reviewed": 0,
+          "target": 200,
+          "successfulSearches": 6
+        },
+        {
+          "name": "Parent funding a first overseas degree",
+          "id": "PGS2",
+          "candidates": 5,
+          "reviewed": 0,
+          "target": 200,
+          "successfulSearches": 6
+        },
+        {
+          "name": "Graduate dependent on a scholarship",
+          "id": "PGS3",
+          "candidates": 9,
+          "reviewed": 0,
+          "target": 200,
+          "successfulSearches": 6
+        },
+        {
+          "name": "School leaver choosing a subject abroad",
+          "id": "PGS4",
+          "candidates": 8,
+          "reviewed": 0,
+          "target": 200,
+          "successfulSearches": 6
+        },
+        {
+          "name": "Working professional considering a career switch",
+          "id": "PGS5",
+          "candidates": 1,
+          "reviewed": 0,
+          "target": 200,
+          "successfulSearches": 6
+        },
+        {
+          "name": "Applicant deciding between countries",
+          "id": "PGS6",
+          "candidates": 15,
+          "reviewed": 0,
+          "target": 200,
+          "successfulSearches": 6
+        },
+        {
+          "name": "Applicant with uneven grades or backlogs",
+          "id": "PGS7",
+          "candidates": 8,
+          "reviewed": 0,
+          "target": 200,
+          "successfulSearches": 5
+        },
+        {
+          "name": "Student choosing research or industry",
+          "id": "PGS8",
+          "candidates": 13,
+          "reviewed": 0,
+          "target": 200,
+          "successfulSearches": 6
+        },
+        {
+          "name": "Parent concerned about independent living",
+          "id": "PGS9",
+          "candidates": 11,
+          "reviewed": 0,
+          "target": 200,
+          "successfulSearches": 6
+        },
+        {
+          "name": "Applicant deciding whether to defer",
+          "id": "PGS10",
+          "candidates": 5,
+          "reviewed": 0,
+          "target": 200,
+          "successfulSearches": 6
+        }
+      ]
+    }
+  ],
+  "mergedWithinProfile": [
+    15,
+    14,
+    9,
+    9,
+    3,
+    15,
+    2,
+    13,
+    27,
+    34,
+    154,
+    5,
+    42,
+    25,
+    27,
+    52,
+    52,
+    193,
+    11,
+    27
+  ],
+  "strictShortlist": 4
+}

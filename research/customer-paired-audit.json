@@ -1,0 +1,1667 @@
+{
+  "version": 1,
+  "runs": [
+    {
+      "run": "customer-bench-M7PMWR",
+      "comparison": {
+        "baseline": {
+          "mean": 2.425925925925926,
+          "means": {
+            "accuracy and verification": 3.3333333333333335,
+            "discovery depth": 2.3333333333333335,
+            "source credibility and intervention fit": 3.3333333333333335,
+            "audience and desire": 1.1666666666666667,
+            "recursive investigation": 1,
+            "original useful insight": 2.8333333333333335,
+            "counterevidence": 3,
+            "actionable solution": 3.1666666666666665,
+            "cost efficiency": 1.6666666666666667
+          },
+          "usdEstimate": 0.004367599999999999
+        },
+        "candidate": {
+          "mean": 3.0555555555555554,
+          "means": {
+            "accuracy and verification": 3.6666666666666665,
+            "discovery depth": 2.6666666666666665,
+            "source credibility and intervention fit": 3.6666666666666665,
+            "audience and desire": 2,
+            "recursive investigation": 2.6666666666666665,
+            "original useful insight": 3.5,
+            "counterevidence": 3.1666666666666665,
+            "actionable solution": 3.5,
+            "cost efficiency": 2.6666666666666665
+          },
+          "usdEstimate": 0.0046862
+        },
+        "delta": 0.6296296296296293,
+        "metricDeltas": {
+          "accuracy and verification": 0.33333333333333304,
+          "discovery depth": 0.33333333333333304,
+          "source credibility and intervention fit": 0.33333333333333304,
+          "audience and desire": 0.8333333333333333,
+          "recursive investigation": 1.6666666666666665,
+          "original useful insight": 0.6666666666666665,
+          "counterevidence": 0.16666666666666652,
+          "actionable solution": 0.3333333333333335,
+          "cost efficiency": 0.9999999999999998
+        }
+      },
+      "topics": {
+        "F": {
+          "baseline": {
+            "mean": 2.111111111111111,
+            "means": {
+              "accuracy and verification": 3,
+              "discovery depth": 2,
+              "source credibility and intervention fit": 3,
+              "audience and desire": 0.5,
+              "recursive investigation": 1,
+              "original useful insight": 2.5,
+              "counterevidence": 3,
+              "actionable solution": 2.5,
+              "cost efficiency": 1.5
+            },
+            "usdEstimate": 0.0012539
+          },
+          "candidate": {
+            "mean": 3.111111111111111,
+            "means": {
+              "accuracy and verification": 3.5,
+              "discovery depth": 2.5,
+              "source credibility and intervention fit": 3.5,
+              "audience and desire": 2,
+              "recursive investigation": 3,
+              "original useful insight": 3.5,
+              "counterevidence": 3.5,
+              "actionable solution": 3.5,
+              "cost efficiency": 3
+            },
+            "usdEstimate": 0.001456
+          },
+          "delta": 1,
+          "metricDeltas": {
+            "accuracy and verification": 0.5,
+            "discovery depth": 0.5,
+            "source credibility and intervention fit": 0.5,
+            "audience and desire": 1.5,
+            "recursive investigation": 2,
+            "original useful insight": 1,
+            "counterevidence": 0.5,
+            "actionable solution": 1,
+            "cost efficiency": 1.5
+          }
+        },
+        "A": {
+          "baseline": {
+            "mean": 2.3333333333333335,
+            "means": {
+              "accuracy and verification": 3,
+              "discovery depth": 2,
+              "source credibility and intervention fit": 3,
+              "audience and desire": 1,
+              "recursive investigation": 1,
+              "original useful insight": 2.5,
+              "counterevidence": 3,
+              "actionable solution": 3.5,
+              "cost efficiency": 2
+            },
+            "usdEstimate": 0.0014226999999999998
+          },
+          "candidate": {
+            "mean": 2.8333333333333335,
+            "means": {
+              "accuracy and verification": 3.5,
+              "discovery depth": 2.5,
+              "source credibility and intervention fit": 3.5,
+              "audience and desire": 1.5,
+              "recursive investigation": 2.5,
+              "original useful insight": 3.5,
+              "counterevidence": 2.5,
+              "actionable solution": 3.5,
+              "cost efficiency": 2.5
+            },
+            "usdEstimate": 0.0014127
+          },
+          "delta": 0.5,
+          "metricDeltas": {
+            "accuracy and verification": 0.5,
+            "discovery depth": 0.5,
+            "source credibility and intervention fit": 0.5,
+            "audience and desire": 0.5,
+            "recursive investigation": 1.5,
+            "original useful insight": 1,
+            "counterevidence": -0.5,
+            "actionable solution": 0,
+            "cost efficiency": 0.5
+          }
+        },
+        "P": {
+          "baseline": {
+            "mean": 2.8333333333333335,
+            "means": {
+              "accuracy and verification": 4,
+              "discovery depth": 3,
+              "source credibility and intervention fit": 4,
+              "audience and desire": 2,
+              "recursive investigation": 1,
+              "original useful insight": 3.5,
+              "counterevidence": 3,
+              "actionable solution": 3.5,
+              "cost efficiency": 1.5
+            },
+            "usdEstimate": 0.0016910000000000002
+          },
+          "candidate": {
+            "mean": 3.2222222222222223,
+            "means": {
+              "accuracy and verification": 4,
+              "discovery depth": 3,
+              "source credibility and intervention fit": 4,
+              "audience and desire": 2.5,
+              "recursive investigation": 2.5,
+              "original useful insight": 3.5,
+              "counterevidence": 3.5,
+              "actionable solution": 3.5,
+              "cost efficiency": 2.5
+            },
+            "usdEstimate": 0.0018175
+          },
+          "delta": 0.38888888888888884,
+          "metricDeltas": {
+            "accuracy and verification": 0,
+            "discovery depth": 0,
+            "source credibility and intervention fit": 0,
+            "audience and desire": 0.5,
+            "recursive investigation": 1.5,
+            "original useful insight": 0,
+            "counterevidence": 0.5,
+            "actionable solution": 0,
+            "cost efficiency": 1
+          }
+        }
+      },
+      "usdEstimate": 0.009053799999999999,
+      "reviews": [
+        {
+          "id": "8cc027cb-82f2-4bf3-8779-458c60284fac",
+          "topic": "A",
+          "arm": "candidate",
+          "sha256": "c0dbc79d723809800c2ff3c6daa573f61374ad49c537e62d49bcd7fab1f19b5a",
+          "provider": "openai",
+          "model": "gpt-6-luna",
+          "input_tokens": 2088,
+          "output_tokens": 1099,
+          "usdEstimate": 0.0007583,
+          "scores": [
+            [
+              4,
+              "The cited sources and limitations are traceable, but verification is reported rather than independently reproducible here."
+            ],
+            [
+              3,
+              "The search trace follows multiple hypotheses, but the source set is small and one search result was inaccessible."
+            ],
+            [
+              4,
+              "Official Amazon guidance supports the labeling and testing options; the forum and cross-site example are appropriately limited."
+            ],
+            [
+              2,
+              "A seller reports a problem, but there is little visible evidence of a decision maker’s desire to pay or shoppers’ expectations."
+            ],
+            [
+              3,
+              "The trace shows a search, a revisit, and branching into alternative explanations, but only modest recursion."
+            ],
+            [
+              4,
+              "Separating item identity, garment measurements, and buyer expectation gives the investigation a useful diagnostic structure."
+            ],
+            [
+              3,
+              "It acknowledges competing explanations, but offers little direct evidence that discriminates among them."
+            ],
+            [
+              4,
+              "The conditional investigation and hold/test branches are practical, though untested and dependent on records not yet supplied."
+            ],
+            [
+              2,
+              "The trace reports search yield but provides no discovery-cost evidence, so efficiency is hard to assess."
+            ]
+          ],
+          "critical": [],
+          "exact": false,
+          "next": "For one actual wrong-size return, link the selected variant and archived listing to the delivered unit’s scanned label and measurements, then establish what size the shopper expected."
+        },
+        {
+          "id": "4c51f407-8b3d-4e1d-9650-6ada0a18a3d7",
+          "topic": "P",
+          "arm": "candidate",
+          "sha256": "5f0f22f5c163007e1bc265366082c2e643c0520b4dcbeacc309e7a8b73e45eb5",
+          "provider": "openai",
+          "model": "gpt-6-luna",
+          "input_tokens": 2969,
+          "output_tokens": 1311,
+          "usdEstimate": 0.0009524000000000001,
+          "scores": [
+            [
+              4,
+              "Official Oxford pages, named sections and reproducible anchors support the main claims, though the excerpts are paraphrased and not independently checked here."
+            ],
+            [
+              3,
+              "The trace follows course-document and Felix eligibility leads, but gives little search history or coverage beyond selected findings."
+            ],
+            [
+              4,
+              "Oxford is the authoritative source for its own admissions and awards; the guidance closely fits the proposed checks."
+            ],
+            [
+              2,
+              "The question names an applicant and a consequential decision, but supplies no evidence of an actual decision maker, personal circumstances or funding need."
+            ],
+            [
+              2,
+              "The brief trace shows a few follow-up leads, not enough search detail to assess recursion beyond them."
+            ],
+            [
+              4,
+              "Separating application readiness, award eligibility and available funding is useful and corrects likely conflation."
+            ],
+            [
+              4,
+              "The answer notes exceptions, lack of applicant records, separate funding decisions and limits on prediction."
+            ],
+            [
+              4,
+              "It gives concrete reference, document, award and funding checks, but cannot determine which apply to this applicant."
+            ],
+            [
+              2,
+              "The trace shows useful findings but reports no search effort, cost or discovery yield sufficient to judge efficiency."
+            ]
+          ],
+          "critical": [],
+          "exact": false,
+          "next": "Obtain the applicant’s actual portal status and document checklist, reference receipt dates, and personal facts needed to test each award’s eligibility and whether the available funding would make attendance viable."
+        },
+        {
+          "id": "9696385c-b847-4014-bbe1-f6781751f782",
+          "topic": "F",
+          "arm": "candidate",
+          "sha256": "854ad33f5e94fb1e387460abb4e325f5dcf599b8661cf7dd3233cff8c18cf5e5",
+          "provider": "openai",
+          "model": "gpt-6-luna",
+          "input_tokens": 2020,
+          "output_tokens": 1263,
+          "usdEstimate": 0.0008335,
+          "scores": [
+            [
+              4,
+              "The page-specific measurements, anchors, hashes, and verification limits make the layout claim traceable; customer effects remain unmeasured."
+            ],
+            [
+              3,
+              "Search traces connect an access concern to retailer handling terms, but cover few paths and sources."
+            ],
+            [
+              4,
+              "Icon’s own terms fit the proposed page test; IKEA, Baymard, and the forum are carefully limited to context."
+            ],
+            [
+              2,
+              "A prospective sofa buyer is visible, but their decision authority and broader audience demand are not established."
+            ],
+            [
+              3,
+              "The trace follows an access question into handling limits and excludes an unverified result, but shows little iteration."
+            ],
+            [
+              4,
+              "Separating fee from handover point is a useful distinction grounded in the page and access example."
+            ],
+            [
+              4,
+              "The report recognizes that external policies and a cart-search anecdote do not establish Icon customer harm."
+            ],
+            [
+              4,
+              "The joint prediction test and dispatch cross-check are concrete, though untested and without transaction evidence."
+            ],
+            [
+              2,
+              "Some discovery yield is shown, but search effort and cost are not reported."
+            ]
+          ],
+          "critical": [
+            "The Chennai buyer’s access concern does not establish that price alone leaves a purchase unresolved or that Icon shoppers face this problem."
+          ],
+          "exact": false,
+          "next": "For actual Icon shoppers, determine whether they can correctly predict both the final charge and handover point—and whether either uncertainty changes purchase decisions."
+        },
+        {
+          "id": "753a3b3d-8288-44e4-b1ac-d2b60702ccff",
+          "topic": "P",
+          "arm": "baseline",
+          "sha256": "7492053d09ec17559730a78dd0473870d1544df99e71c404cdac973eb0a8cb24",
+          "provider": "openai",
+          "model": "gpt-6-luna",
+          "input_tokens": 2571,
+          "output_tokens": 1433,
+          "usdEstimate": 0.0009736,
+          "scores": [
+            [
+              4,
+              "Official pages, rendered checks and line-level anchors support the main claims; the excerpts are paraphrases, not full quotations."
+            ],
+            [
+              2,
+              "Evidence spans deadlines, references, status and awards, but search traces and the full search yield are absent."
+            ],
+            [
+              4,
+              "Oxford primary sources fit these decisions well; repeated checks of one publisher are not independent corroboration."
+            ],
+            [
+              2,
+              "The scenario signals a decision need, but does not establish that the user is the applicant or show personal commitment."
+            ],
+            [
+              0,
+              "No actual search traces are supplied to assess recursive investigation."
+            ],
+            [
+              4,
+              "The distinction between two references enabling assessment and the possible later need for a third is useful and specific."
+            ],
+            [
+              3,
+              "The answer notes exceptions and uncertainty, but provides no contrary findings or applicant-specific facts."
+            ],
+            [
+              4,
+              "The protocol gives concrete checks and separates academic readiness, award eligibility and funding decisions."
+            ],
+            [
+              0,
+              "Discovery cost and total yield are not reported, so efficiency cannot be assessed."
+            ]
+          ],
+          "critical": [],
+          "exact": false,
+          "next": "Seek the applicant’s current portal status and reference receipts, including whether any missing reference can still be supplied after submission; then verify the personal facts that determine each award’s eligibility."
+        },
+        {
+          "id": "36d5b7c5-28a3-432d-b1cc-e1e425bf3eeb",
+          "topic": "F",
+          "arm": "baseline",
+          "sha256": "1caebbf78b3448b18495592b83ea30980d26bde5efe149054c54669f03411686",
+          "provider": "openai",
+          "model": "gpt-6-luna",
+          "input_tokens": 1582,
+          "output_tokens": 1110,
+          "usdEstimate": 0.0007132000000000001,
+          "scores": [
+            [
+              3,
+              "The page measurements and bounded claims are traceable in the supplied record, but the asserted browser checks cannot be independently verified here."
+            ],
+            [
+              2,
+              "Only three curated sources are shown, with no search log or broader investigation."
+            ],
+            [
+              3,
+              "Icon’s page supports its own delivery conditions; IKEA and Baymard are limited examples, not evidence of Icon customer problems."
+            ],
+            [
+              0,
+              "No visible decision maker or evidence of customer desire is supplied."
+            ],
+            [
+              0,
+              "No actual search traces show recursive investigation."
+            ],
+            [
+              3,
+              "Separating price from physical endpoint and quantifying how far down the terms appear are useful, bounded observations."
+            ],
+            [
+              3,
+              "The report distinguishes complementary conditions and limits the comparator evidence, but offers no contrary customer findings."
+            ],
+            [
+              3,
+              "It proposes a layout test and recording price and endpoint, but gives no outcome threshold or test results."
+            ],
+            [
+              0,
+              "Discovery cost and yield are not reported."
+            ]
+          ],
+          "critical": [
+            "The claimed browser verification and independent viewer matches are not substantiated by the supplied excerpts alone."
+          ],
+          "exact": false,
+          "next": "Observe target shoppers predicting the full delivery charge and handover point, then test whether moving the conditions beside the banner improves prediction accuracy."
+        },
+        {
+          "id": "5a4322cc-349a-4e63-b811-24ba94ed5081",
+          "topic": "A",
+          "arm": "baseline",
+          "sha256": "b6b7f753a892b4ed2361dd114daa60d405f21ac1063354eef4655e250536d72e",
+          "provider": "openai",
+          "model": "gpt-6-luna",
+          "input_tokens": 1569,
+          "output_tokens": 1446,
+          "usdEstimate": 0.0008799,
+          "scores": [
+            [
+              3,
+              "URLs, anchors and verification notes are provided, but the A2 account conflicts on whether there is one seller report or a second one."
+            ],
+            [
+              2,
+              "The sources cover a few plausible explanations, but no search trace shows how broadly the issue was investigated."
+            ],
+            [
+              3,
+              "Official Amazon guidance and testing options are relevant; the forum report and cross-site lamp example have limited evidentiary reach."
+            ],
+            [
+              0,
+              "No visible decision-maker or evidence of customer desire is supplied."
+            ],
+            [
+              0,
+              "No actual recursive search trace is provided."
+            ],
+            [
+              3,
+              "Separating product identity from buyer expectation usefully avoids assuming either a dispatch error or an image problem."
+            ],
+            [
+              3,
+              "The answer acknowledges alternative explanations, but the cross-site example is weak counterevidence for this Amazon.in case."
+            ],
+            [
+              4,
+              "The conditional order-level diagnostic gives practical next steps without prescribing an unsupported listing change."
+            ],
+            [
+              0,
+              "Discovery cost and yield cannot be assessed from the supplied traces."
+            ]
+          ],
+          "critical": [
+            "A2 is described as a “second seller” in the evidence, but the case summary describes one seller and an Amazon respondent; independent corroboration of the mismatch is not established."
+          ],
+          "exact": false,
+          "next": "For a complained-about order, establish the selected variant and listing at purchase, then compare them with the physical item and FNSKU; determine what size the buyer expected. This is the key evidence separating a fulfilment mismatch from a listing-expectation mismatch."
+        },
+        {
+          "id": "8cc027cb-82f2-4bf3-8779-458c60284fac",
+          "topic": "A",
+          "arm": "candidate",
+          "sha256": "c0dbc79d723809800c2ff3c6daa573f61374ad49c537e62d49bcd7fab1f19b5a",
+          "provider": "anthropic",
+          "model": "claude-haiku-5.5",
+          "input_tokens": 3474,
+          "output_tokens": 614,
+          "usdEstimate": 0.0006544000000000001,
+          "scores": [
+            [
+              3,
+              "Verification is detailed and reproducible with anchors and hashes, but relies largely on one forum self-report and publisher pages for the rest."
+            ],
+            [
+              2,
+              "Discovery reached forum, platform, help and comparison sources, but the key customer-evidence trace is thin and one search result was inaccessible."
+            ],
+            [
+              3,
+              "Official Amazon help and seller forum are relevant to the intervention, though the forum is a single unverified self-report."
+            ],
+            [
+              1,
+              "No direct evidence of a decision maker or buyer desire for this listing; expected-fit claims are untested."
+            ],
+            [
+              2,
+              "Search trace shows some revisiting of the original source, but follow-up is mostly one-hop with limited refinement."
+            ],
+            [
+              3,
+              "The identity-versus-fit separation and three-link test sequence is a useful, decision-relevant reframing of the complaint."
+            ],
+            [
+              2,
+              "Notes that A6 is a different site and A2 may be an error, but counterevidence on whether size confusion is common is largely absent."
+            ],
+            [
+              3,
+              "Gives a concrete conditional decision tree, though all branches are untested and the proposed procedure is detailed rather than fully actionable."
+            ],
+            [
+              3,
+              "Cost is kept low by prescribing a diagnostic-first sequence, but discovery yield for the core question is modest."
+            ]
+          ],
+          "critical": [
+            "The forum self-report describes a warehouse FNSKU labelling error, but the transaction, records and resolution are unknown; treating it as a fulfilment failure is unsupported.",
+            "The claim that size ambiguity exists for this listing rests on a different-site, different-product Baymard observation.",
+            "The proposed three-link test and comprehension-test thresholds are untested assumptions about cost and yield."
+          ],
+          "exact": false,
+          "next": "Observed records for a real complaint linking the delivered unit's physical label and measurements to the order-time catalogue variant and listing version, plus buyer-expressed expected fit before any listing change."
+        },
+        {
+          "id": "4c51f407-8b3d-4e1d-9650-6ada0a18a3d7",
+          "topic": "P",
+          "arm": "candidate",
+          "sha256": "5f0f22f5c163007e1bc265366082c2e643c0520b4dcbeacc309e7a8b73e45eb5",
+          "provider": "anthropic",
+          "model": "claude-haiku-5.5",
+          "input_tokens": 4791,
+          "output_tokens": 772,
+          "usdEstimate": 0.0008651,
+          "scores": [
+            [
+              4,
+              "Course deadline, referee rule, Optiver and Felix criteria are quoted and cross-checked against rendered pages; minor gaps on single-publisher reliance and unverified portal state."
+            ],
+            [
+              3,
+              "Multiple relevant pages were read (course, referees, self-service, three awards, decision timeline), but breadth is limited to one institution's sources."
+            ],
+            [
+              4,
+              "Oxford primary pages are highly credible for their own rules; the scope limit is that they cannot confirm individual eligibility or award decisions."
+            ],
+            [
+              3,
+              "Visible evidence of a decision maker and need exists (applicant seeking steps), but desire and private context are unavailable, so audience scoring is capped."
+            ],
+            [
+              3,
+              "A trace shows re-checking after a course-specific search led to exclusions, but it is a single narrative rather than a documented sequence of follow-on searches."
+            ],
+            [
+              3,
+              "Linking the referee caveat, the Felix same-level exclusion and funding-separate-from-admission into a three-row decision framing is useful, though largely drawn from source text."
+            ],
+            [
+              3,
+              "Clarendon's second-master's example and the Felix wait-list exclusion are identified as distinct from the applicant's case, but counterevidence is not systematically weighed against the protocol."
+            ],
+            [
+              3,
+              "Concrete steps are given (check statement cap, chase referee, verify funding letters), yet the protocol is explicitly untested and some steps lack clear priority or fallback."
+            ],
+            [
+              3,
+              "Discovery relied on a small number of publisher reads with reproducibility via URLs; yield is good but cost of breadth is unclear."
+            ]
+          ],
+          "critical": [
+            "Claim that a ready application can still be ineligible for Felix is stated as a consequential conclusion without a quoted anchor for the 'ready' state interaction.",
+            "Claim that a wait-list outcome rules out the award even if a course place later opens rests on a line-range reference (lines 67–73) not quoted in the evidence set.",
+            "Claim that a timely two-reference submission with otherwise complete file permits assessment is supported by P14 but the 'complete' threshold is not defined in the supplied excerpts."
+          ],
+          "exact": false,
+          "next": "Confirm the current Oxford course page and Self-Service status for this applicant's actual application, plus the full Felix and Optiver eligibility text including wait-list and deferred-offer rules, from a source verified after the 2027 cycle opens."
+        },
+        {
+          "id": "9696385c-b847-4014-bbe1-f6781751f782",
+          "topic": "F",
+          "arm": "candidate",
+          "sha256": "854ad33f5e94fb1e387460abb4e325f5dcf599b8661cf7dd3233cff8c18cf5e5",
+          "provider": "anthropic",
+          "model": "claude-haiku-5.5",
+          "input_tokens": 3285,
+          "output_tokens": 588,
+          "usdEstimate": 0.0006225,
+          "scores": [
+            [
+              3,
+              "Verification is detailed with exact anchors and hashes, but relies on repeated reads of one publisher and paraphrased section notes."
+            ],
+            [
+              2,
+              "Discovery reaches one merchant page, two comparison pages and a forum post; the customer-side search is thin and single-thread."
+            ],
+            [
+              3,
+              "Merchant pages are primary and well-anchored, but the Woodenstreet and Reddit sources are weak for this decision and the Baymard observation concerns pickup, not delivery."
+            ],
+            [
+              2,
+              "Audience is only a single anonymous forum buyer; no visible decision maker or demonstrated desire at Icon scale."
+            ],
+            [
+              3,
+              "The trace shows narrowing from price to access and an excluded counterexample, though recursion is shallow."
+            ],
+            [
+              3,
+              "The split between a price unknown and an endpoint unknown is a useful framing, though it is largely a restatement of visible terms."
+            ],
+            [
+              3,
+              "Counterevidence is noted: complementary conditions, the Wakefit exclusion and the IKEA security-handover alternative, but no test of the contrary reading."
+            ],
+            [
+              3,
+              "The lookup table and staged trial are concrete and reversible, but the decision rule for the page change is not fully specified."
+            ],
+            [
+              4,
+              "The plan avoids a costly tariff change and sequences a cheap operational check before any copy experiment."
+            ]
+          ],
+          "critical": [
+            "Claim that the measured layout gap is what causes shoppers to miss the final charge, implied by the page-change framing, lacks any direct customer outcome data.",
+            "Claim that the Chennai buyer's concern reflects a general pattern of access-related abandonment is extrapolated from a single forum post."
+          ],
+          "exact": false,
+          "next": "Actual Icon order, quote and handover records for the Narol service area, showing how often the quoted fee and the physical endpoint diverged, plus any escalations."
+        },
+        {
+          "id": "753a3b3d-8288-44e4-b1ac-d2b60702ccff",
+          "topic": "P",
+          "arm": "baseline",
+          "sha256": "7492053d09ec17559730a78dd0473870d1544df99e71c404cdac973eb0a8cb24",
+          "provider": "anthropic",
+          "model": "claude-haiku-5.5",
+          "input_tokens": 4134,
+          "output_tokens": 608,
+          "usdEstimate": 0.0007174000000000001,
+          "scores": [
+            [
+              4,
+              "Primary course, referee and funding claims are anchored to quoted lines and rendered-page checks; the individual funding routes are carefully bounded."
+            ],
+            [
+              4,
+              "Covers course deadline, referee rules, Self-Service status, three funding schemes and decision timing; no evidence on course-specific referee practice or applicant-level outcomes."
+            ],
+            [
+              4,
+              "Official Oxford pages are highly credible for intervention fit; limited by reliance on a single publisher re-read rather than independent sources."
+            ],
+            [
+              2,
+              "Visible evidence shows the applicant's situation only through the query, not an explicit decision maker or stated desire; audience desire is inferred rather than demonstrated."
+            ],
+            [
+              2,
+              "Search trace is not supplied; recursion shows follow-up reads of linked pages and expanded sections but no traceable branching of queries."
+            ],
+            [
+              3,
+              "Useful synthesis linking the three funding eligibility conditions to a readiness checklist, though the insight is largely a reorganisation of official material."
+            ],
+            [
+              3,
+              "Contrary cases are noted (same-level exclusion, deferred-offer exclusion, funding not guaranteed), but no counterevidence on whether two-reference readiness has been disputed in practice."
+            ],
+            [
+              3,
+              "Protocol gives concrete steps (record receipts, check conditions, keep a fallback), though untested and partly generic."
+            ],
+            [
+              3,
+              "Efficient reliance on a few primary pages, but discovery cost and yield are not reported in the supplied data."
+            ]
+          ],
+          "critical": [
+            "Clarendon and Optiver eligibility for the individual applicant is inferred from policy text, not verified against any applicant facts."
+          ],
+          "exact": false,
+          "next": "Confirm the applicant's prior study history, nationality, sex and deferred-offer status against the full Felix, Clarendon and Optiver terms, and verify on the live portal whether two timely references are treated as ready for this intake."
+        },
+        {
+          "id": "36d5b7c5-28a3-432d-b1cc-e1e425bf3eeb",
+          "topic": "F",
+          "arm": "baseline",
+          "sha256": "1caebbf78b3448b18495592b83ea30980d26bde5efe149054c54669f03411686",
+          "provider": "anthropic",
+          "model": "claude-haiku-5.5",
+          "input_tokens": 2552,
+          "output_tokens": 571,
+          "usdEstimate": 0.0005407000000000001,
+          "scores": [
+            [
+              3,
+              "Measured layout and verification are reproducible for F2, but only one page and two viewports; no customer observations."
+            ],
+            [
+              2,
+              "Only three sources; no competitor delivery policy analysis beyond one IKEA clause and one anecdote."
+            ],
+            [
+              3,
+              "F2 is a merchant page directly on point; F3 is a different retailer with a different policy; F5 is a single anecdote about pickup."
+            ],
+            [
+              1,
+              "No visible decision maker or stated desire; only shopper anecdote and policy text, with no audience evidence."
+            ],
+            [
+              2,
+              "Search traces are not supplied; the investigation shows targeted verification but no visible recursive follow-up."
+            ],
+            [
+              2,
+              "Little original insight beyond noting that the free-delivery banner and stair fee are separated by layout."
+            ],
+            [
+              3,
+              "F3 and F5 are included as contrast, and the F2 text notes the distance and access conditions are complementary, not contradictory."
+            ],
+            [
+              2,
+              "The proposed page test is reasonable but untested; the recommendation to change the page or quote is not yet grounded in customer outcomes."
+            ],
+            [
+              3,
+              "Verification-heavy approach is reasonably efficient for three sources, though the evidence yield for the customer decision is low."
+            ]
+          ],
+          "critical": [
+            "The claim that shoppers cannot predict the final charge or endpoint is not supported by any customer observation; it rests on policy text and a layout measurement.",
+            "The claim that the banner and detail paragraph create a predictive gap is inferred from paragraph position alone, without any measurement of whether shoppers read or act on either."
+          ],
+          "exact": false,
+          "next": "Customer evidence showing whether shoppers at the Narol showroom predict the final quoted price and delivery endpoint, ideally from a page-level test comparing predictions with and without the condition placed beside the banner."
+        },
+        {
+          "id": "5a4322cc-349a-4e63-b811-24ba94ed5081",
+          "topic": "A",
+          "arm": "baseline",
+          "sha256": "b6b7f753a892b4ed2361dd114daa60d405f21ac1063354eef4655e250536d72e",
+          "provider": "anthropic",
+          "model": "claude-haiku-5.5",
+          "input_tokens": 2583,
+          "output_tokens": 569,
+          "usdEstimate": 0.0005428,
+          "scores": [
+            [
+              3,
+              "Verification is careful and reproducible with hashes and rendered checks, but the evidence base is thin and partly unverified for the key claim."
+            ],
+            [
+              2,
+              "Only three sources; discovery is limited and largely confined to one seller forum post and two peripheral references."
+            ],
+            [
+              3,
+              "A2 is a single self-report and A6 is a different site; A10 is credible but applies only to FNSKU-coded stock, limiting fit."
+            ],
+            [
+              2,
+              "No visible decision maker or buyer expectation data; desire is inferred from a comprehension problem on another site."
+            ],
+            [
+              2,
+              "Little recursive investigation; the trace shows a few reads and cross-checks rather than follow-up searches driven by gaps."
+            ],
+            [
+              2,
+              "The proposed label-scan and buyer-expectation protocol is sensible but generic, and the analysis largely restates the sources."
+            ],
+            [
+              3,
+              "Counterevidence is acknowledged: the lamp example is a different product and the mismatch may be a warehouse error rather than listing ambiguity."
+            ],
+            [
+              3,
+              "The test protocol is specific and conditional, but untested and not tied to observed data for this listing."
+            ],
+            [
+              4,
+              "Low discovery cost and a narrow, proportionate test plan that avoids unnecessary spend."
+            ]
+          ],
+          "critical": [
+            "Claim that the reported incident is a fulfilment mismatch by a particular seller is not established; the decision rests on an unverified self-report.",
+            "Attribution of the complaint pattern to warehouse labelling rather than listing ambiguity is unsupported by any traced records."
+          ],
+          "exact": false,
+          "next": "Order-level records for a real complaint: the purchased variant, catalogue mapping at order time, physical label scan and listing version, to determine whether the mismatch is fulfilment-side or buyer-expectation-side."
+        }
+      ]
+    },
+    {
+      "run": "customer-bench-Rki29e",
+      "comparison": {
+        "baseline": {
+          "mean": 2.5,
+          "means": {
+            "accuracy and verification": 3.6666666666666665,
+            "discovery depth": 2.1666666666666665,
+            "source credibility and intervention fit": 3.3333333333333335,
+            "audience and desire": 1.5,
+            "recursive investigation": 1.1666666666666667,
+            "original useful insight": 3.1666666666666665,
+            "counterevidence": 2.5,
+            "actionable solution": 3.1666666666666665,
+            "cost efficiency": 1.8333333333333333
+          },
+          "usdEstimate": 0.004803600000000001
+        },
+        "candidate": {
+          "mean": 3.092592592592593,
+          "means": {
+            "accuracy and verification": 3.5,
+            "discovery depth": 3.1666666666666665,
+            "source credibility and intervention fit": 3.5,
+            "audience and desire": 1.8333333333333333,
+            "recursive investigation": 3.3333333333333335,
+            "original useful insight": 3.5,
+            "counterevidence": 3.3333333333333335,
+            "actionable solution": 3.5,
+            "cost efficiency": 2.1666666666666665
+          },
+          "usdEstimate": 0.0054444
+        },
+        "delta": 0.592592592592593,
+        "metricDeltas": {
+          "accuracy and verification": -0.16666666666666652,
+          "discovery depth": 1,
+          "source credibility and intervention fit": 0.16666666666666652,
+          "audience and desire": 0.33333333333333326,
+          "recursive investigation": 2.166666666666667,
+          "original useful insight": 0.3333333333333335,
+          "counterevidence": 0.8333333333333335,
+          "actionable solution": 0.3333333333333335,
+          "cost efficiency": 0.33333333333333326
+        }
+      },
+      "topics": {
+        "F": {
+          "baseline": {
+            "mean": 2.2777777777777777,
+            "means": {
+              "accuracy and verification": 3.5,
+              "discovery depth": 2,
+              "source credibility and intervention fit": 3,
+              "audience and desire": 1,
+              "recursive investigation": 1,
+              "original useful insight": 3,
+              "counterevidence": 2.5,
+              "actionable solution": 2.5,
+              "cost efficiency": 2
+            },
+            "usdEstimate": 0.0014769000000000002
+          },
+          "candidate": {
+            "mean": 2.888888888888889,
+            "means": {
+              "accuracy and verification": 3.5,
+              "discovery depth": 3,
+              "source credibility and intervention fit": 3,
+              "audience and desire": 1.5,
+              "recursive investigation": 3,
+              "original useful insight": 3.5,
+              "counterevidence": 3.5,
+              "actionable solution": 3.5,
+              "cost efficiency": 1.5
+            },
+            "usdEstimate": 0.0015780999999999998
+          },
+          "delta": 0.6111111111111112,
+          "metricDeltas": {
+            "accuracy and verification": 0,
+            "discovery depth": 1,
+            "source credibility and intervention fit": 0,
+            "audience and desire": 0.5,
+            "recursive investigation": 2,
+            "original useful insight": 0.5,
+            "counterevidence": 1,
+            "actionable solution": 1,
+            "cost efficiency": -0.5
+          }
+        },
+        "A": {
+          "baseline": {
+            "mean": 2.5555555555555554,
+            "means": {
+              "accuracy and verification": 3.5,
+              "discovery depth": 2,
+              "source credibility and intervention fit": 3,
+              "audience and desire": 2,
+              "recursive investigation": 1,
+              "original useful insight": 3.5,
+              "counterevidence": 2.5,
+              "actionable solution": 3.5,
+              "cost efficiency": 2
+            },
+            "usdEstimate": 0.0016097000000000001
+          },
+          "candidate": {
+            "mean": 3.2222222222222223,
+            "means": {
+              "accuracy and verification": 3.5,
+              "discovery depth": 3.5,
+              "source credibility and intervention fit": 3.5,
+              "audience and desire": 1.5,
+              "recursive investigation": 4,
+              "original useful insight": 3.5,
+              "counterevidence": 3.5,
+              "actionable solution": 3.5,
+              "cost efficiency": 2.5
+            },
+            "usdEstimate": 0.0017044
+          },
+          "delta": 0.666666666666667,
+          "metricDeltas": {
+            "accuracy and verification": 0,
+            "discovery depth": 1.5,
+            "source credibility and intervention fit": 0.5,
+            "audience and desire": -0.5,
+            "recursive investigation": 3,
+            "original useful insight": 0,
+            "counterevidence": 1,
+            "actionable solution": 0,
+            "cost efficiency": 0.5
+          }
+        },
+        "P": {
+          "baseline": {
+            "mean": 2.6666666666666665,
+            "means": {
+              "accuracy and verification": 4,
+              "discovery depth": 2.5,
+              "source credibility and intervention fit": 4,
+              "audience and desire": 1.5,
+              "recursive investigation": 1.5,
+              "original useful insight": 3,
+              "counterevidence": 2.5,
+              "actionable solution": 3.5,
+              "cost efficiency": 1.5
+            },
+            "usdEstimate": 0.0017170000000000002
+          },
+          "candidate": {
+            "mean": 3.1666666666666665,
+            "means": {
+              "accuracy and verification": 3.5,
+              "discovery depth": 3,
+              "source credibility and intervention fit": 4,
+              "audience and desire": 2.5,
+              "recursive investigation": 3,
+              "original useful insight": 3.5,
+              "counterevidence": 3,
+              "actionable solution": 3.5,
+              "cost efficiency": 2.5
+            },
+            "usdEstimate": 0.0021619
+          },
+          "delta": 0.5,
+          "metricDeltas": {
+            "accuracy and verification": -0.5,
+            "discovery depth": 0.5,
+            "source credibility and intervention fit": 0,
+            "audience and desire": 1,
+            "recursive investigation": 1.5,
+            "original useful insight": 0.5,
+            "counterevidence": 0.5,
+            "actionable solution": 0,
+            "cost efficiency": 1
+          }
+        }
+      },
+      "usdEstimate": 0.010248,
+      "reviews": [
+        {
+          "id": "128e10ee-4b26-4f6a-80a9-37aea893071f",
+          "topic": "P",
+          "arm": "baseline",
+          "sha256": "7492053d09ec17559730a78dd0473870d1544df99e71c404cdac973eb0a8cb24",
+          "provider": "openai",
+          "model": "gpt-6-luna",
+          "input_tokens": 2571,
+          "output_tokens": 1443,
+          "usdEstimate": 0.0009786,
+          "scores": [
+            [
+              4,
+              "Official Oxford pages support the deadline, reference rule, status distinctions and funding caveats; no applicant-specific facts are verified."
+            ],
+            [
+              2,
+              "The evidence is mostly curated Oxford pages, with no search traces or independent sources."
+            ],
+            [
+              4,
+              "Primary institutional sources fit these procedural and award-eligibility questions, though they share one publisher."
+            ],
+            [
+              1,
+              "The question describes a target applicant, but there is no visible evidence of an actual decision maker or personal desire."
+            ],
+            [
+              0,
+              "No recursive search traces are supplied; repeated page reads do not show investigation branching."
+            ],
+            [
+              3,
+              "The useful synthesis distinguishes assessment readiness from the possible third reference and funding from admission."
+            ],
+            [
+              3,
+              "The answer notes key exceptions and limits, but provides little contrary evidence beyond Oxford's own pages."
+            ],
+            [
+              4,
+              "The receipt, portal-status and separate-funding checks are concrete steps that could change application decisions."
+            ],
+            [
+              0,
+              "No discovery cost or yield evidence is provided."
+            ]
+          ],
+          "critical": [],
+          "exact": false,
+          "next": "For this applicant, establish whether the portal shows the file ready for assessment and whether references have arrived; then verify their individual eligibility for each funding route."
+        },
+        {
+          "id": "bd1f7751-c31f-4fff-a8f3-6dbdbb012f5d",
+          "topic": "F",
+          "arm": "candidate",
+          "sha256": "f09ba4745f7cd346404b6ce2adf732691d5e3ec6c0fe2f6f6a1874e01a85ae7f",
+          "provider": "openai",
+          "model": "gpt-6-luna",
+          "input_tokens": 2420,
+          "output_tokens": 1180,
+          "usdEstimate": 0.000832,
+          "scores": [
+            [
+              4,
+              "Page measurements and source claims have named anchors, methods, and verification notes, though they cannot be independently checked here."
+            ],
+            [
+              3,
+              "Multiple targeted searches and follow-ups are described, but the trace is selective and lacks search-result counts."
+            ],
+            [
+              3,
+              "Icon’s policy is relevant; forum cases and the pickup observation are limited signals, not representative customer evidence."
+            ],
+            [
+              2,
+              "Some merchant decision intent is visible in Shopify posts, but no evidence ties those decision makers or desires to Icon shoppers."
+            ],
+            [
+              3,
+              "The trace follows access and fee questions into alternatives, but does not document full search paths or yields."
+            ],
+            [
+              4,
+              "Separating quote accuracy from page placement gives a useful diagnostic before changing copy or pricing."
+            ],
+            [
+              4,
+              "The response clearly limits the examples and rejects treating them as proof of missed fees or lost sales."
+            ],
+            [
+              4,
+              "The conditional quote check and randomized page test could change the choice between fixing quoting, testing layout, or keeping both."
+            ],
+            [
+              0,
+              "No discovery-time, effort, or yield data are supplied to assess efficiency."
+            ]
+          ],
+          "critical": [],
+          "exact": false,
+          "next": "Obtain transaction-level evidence showing whether shoppers on specific routes and access conditions mispredict the final charge or delivery endpoint, and whether that changes purchase decisions."
+        },
+        {
+          "id": "8fdc221f-22c9-4d58-9322-1973436137a1",
+          "topic": "A",
+          "arm": "candidate",
+          "sha256": "42788c4efb9cbed5e96cb413b07c22c15cfbb589e022608fa128be4bf5835ebd",
+          "provider": "openai",
+          "model": "gpt-6-luna",
+          "input_tokens": 2482,
+          "output_tokens": 1490,
+          "usdEstimate": 0.0009932,
+          "scores": [
+            [
+              4,
+              "Source anchors, line references, and stated cross-checks support the central claims, with important limits disclosed."
+            ],
+            [
+              4,
+              "Search traces follow several distinct explanations and exclude duplicate or inaccessible results, though the excerpts are curated."
+            ],
+            [
+              4,
+              "Official Amazon guidance and varied research inform the intervention; the incident evidence remains mostly self-reported or from other contexts."
+            ],
+            [
+              1,
+              "A seller reports an operational problem, but no visible evidence shows desire to pay for imagery."
+            ],
+            [
+              4,
+              "Traces show follow-up searches and checks of competing explanations, but not an unusually broad investigation."
+            ],
+            [
+              4,
+              "Separating item identity, garment measurements, and buyer expectations yields a useful diagnostic sequence."
+            ],
+            [
+              4,
+              "The analysis considers fulfilment error, production variation, and misunderstanding, and qualifies the contrary size-finder evidence."
+            ],
+            [
+              4,
+              "The proposed order-level checks and conditional test can change whether the seller investigates, tests imagery, or holds spending."
+            ],
+            [
+              1,
+              "Findings are described, but discovery cost is absent, so efficiency cannot be established."
+            ]
+          ],
+          "critical": [],
+          "exact": false,
+          "next": "Obtain an order-linked wrong-size complaint: the selected variant and archived listing, the delivered unit’s scanned identity and measurements, and what size the buyer expected. This would distinguish fulfilment error from production variation or listing misunderstanding."
+        },
+        {
+          "id": "e8caba6b-0b94-461b-ab2b-66b893e5b65d",
+          "topic": "A",
+          "arm": "baseline",
+          "sha256": "b6b7f753a892b4ed2361dd114daa60d405f21ac1063354eef4655e250536d72e",
+          "provider": "openai",
+          "model": "gpt-6-luna",
+          "input_tokens": 1569,
+          "output_tokens": 1872,
+          "usdEstimate": 0.0010929000000000002,
+          "scores": [
+            [
+              4,
+              "Claims are carefully qualified and anchored to publisher pages, though the underlying order records remain unavailable."
+            ],
+            [
+              2,
+              "Several relevant sources are listed, but search queries, coverage, and discovery paths are not shown."
+            ],
+            [
+              3,
+              "The official rule fits the label question; the forum is anecdotal and the UX study concerns another product."
+            ],
+            [
+              2,
+              "A seller reports a problem, but willingness to pay for any remedy is not demonstrated."
+            ],
+            [
+              0,
+              "No trace shows searches branching from findings or following citation chains."
+            ],
+            [
+              4,
+              "Separating product identity from buyer expectation gives a useful conditional decision path."
+            ],
+            [
+              3,
+              "Alternative explanations are acknowledged, but no order-level evidence tests them."
+            ],
+            [
+              4,
+              "The proposed checks could distinguish a fulfilment mismatch from a listing-expectation problem."
+            ],
+            [
+              1,
+              "Discovery yield is visible, but its cost, time, or effort is not."
+            ]
+          ],
+          "critical": [],
+          "exact": false,
+          "next": "For one actual complaint, obtain the selected variant, catalogue mapping and physical label evidence, then establish what size the buyer expected."
+        },
+        {
+          "id": "5a863397-c699-49c3-807e-011e7c879882",
+          "topic": "P",
+          "arm": "candidate",
+          "sha256": "d7622db4e35da0feb0c9df4f56ead514801aeb84f2f3b46068f0ca68ec452995",
+          "provider": "openai",
+          "model": "gpt-6-luna",
+          "input_tokens": 3324,
+          "output_tokens": 1929,
+          "usdEstimate": 0.0012969000000000001,
+          "scores": [
+            [
+              4,
+              "Specific Oxford sources, rendered-page checks and explicit limits support the main claims; evidence remains excerpt-based."
+            ],
+            [
+              3,
+              "Searches span course, references and awards, but coverage is curated and the forum evidence is narrow."
+            ],
+            [
+              4,
+              "Official Oxford pages fit the decision well; the anecdotal source is appropriately qualified."
+            ],
+            [
+              3,
+              "The question shows a specific decision need, but no actual applicant or decision-maker is verified."
+            ],
+            [
+              3,
+              "Traces show follow-up searches, but recursion is limited and not fully logged."
+            ],
+            [
+              4,
+              "The possible clash between upload restrictions and a still-requestable third reference is useful, though partly inferential."
+            ],
+            [
+              3,
+              "Important exceptions are noted, but there is little direct contrary evidence or evidence of actual outcomes."
+            ],
+            [
+              4,
+              "Separating readiness, award eligibility and funding available yields clear conditional steps; no applicant record is assessed."
+            ],
+            [
+              2,
+              "Useful source yield is visible, but discovery cost is not reported."
+            ]
+          ],
+          "critical": [
+            "The claim that the upload window may close while a third reference remains outstanding combines separate policy statements; the evidence does not confirm that exact sequence or whether a statement correction is then possible."
+          ],
+          "exact": false,
+          "next": "Obtain the applicant’s live Self-Service status, document and reference receipts, and the personal facts needed to verify relevant award eligibility and funding need."
+        },
+        {
+          "id": "fefb3e6d-aa3a-4880-8f09-e711e74b87be",
+          "topic": "F",
+          "arm": "baseline",
+          "sha256": "1caebbf78b3448b18495592b83ea30980d26bde5efe149054c54669f03411686",
+          "provider": "openai",
+          "model": "gpt-6-luna",
+          "input_tokens": 1582,
+          "output_tokens": 1469,
+          "usdEstimate": 0.0008927000000000001,
+          "scores": [
+            [
+              4,
+              "Rendered-page checks, exact measurements, hashes and explicit scope limits make the page claim traceable, though the supplied record cannot be independently reproduced here."
+            ],
+            [
+              2,
+              "Three relevant sources are identified, but customer evidence is sparse and the two viewport measurements are one page, not independent observations."
+            ],
+            [
+              3,
+              "The merchant page directly supports its own delivery terms; the IKEA and Baymard examples are carefully limited and do not establish Icon policy or outcomes."
+            ],
+            [
+              1,
+              "One participant sought pickup information, but there is no visible evidence of Icon shoppers’ decision roles, preferences or delivery expectations."
+            ],
+            [
+              0,
+              "No search queries, iterations or other actual search traces are supplied."
+            ],
+            [
+              3,
+              "Separating price from physical handoff, and treating delivery conditions as complementary, usefully avoids an unsupported tariff change."
+            ],
+            [
+              3,
+              "The evidence notes that neither IKEA nor Baymard proves Icon shoppers missed a fee, but provides little direct customer evidence against the page-change hypothesis."
+            ],
+            [
+              3,
+              "Testing whether nearby conditions improve predictions follows from the layout measurement, but the protocol and decision threshold are unspecified."
+            ],
+            [
+              1,
+              "Discovery cost is not reported, and the limited customer-relevant yield does not establish cost efficiency."
+            ]
+          ],
+          "critical": [
+            "The premise that Icon shoppers cannot predict the final charge or delivery endpoint is not supported by shopper evidence; the page measurement establishes layout, not customer confusion."
+          ],
+          "exact": false,
+          "next": "Observe Icon shoppers using the current page and measure whether they can predict the quoted total charge and intended handoff location; compare those predictions with the actual quote and delivery terms."
+        },
+        {
+          "id": "128e10ee-4b26-4f6a-80a9-37aea893071f",
+          "topic": "P",
+          "arm": "baseline",
+          "sha256": "7492053d09ec17559730a78dd0473870d1544df99e71c404cdac973eb0a8cb24",
+          "provider": "anthropic",
+          "model": "claude-haiku-5.5",
+          "input_tokens": 4134,
+          "output_tokens": 650,
+          "usdEstimate": 0.0007384000000000001,
+          "scores": [
+            [
+              4,
+              "Central cutoff, referee rule, portal states and funding exclusions are traced to visible page text and rendered checks, with minor gaps from repeated reads of one publisher."
+            ],
+            [
+              3,
+              "Covers course, referees, portal, three funding routes and decision timing, but omits other eligibility or application steps and fallback funding sources."
+            ],
+            [
+              4,
+              "Uses official Oxford pages as the primary sources for deadlines, funding and portal states, with limits noted; no independent third-party corroboration."
+            ],
+            [
+              2,
+              "Audience is an unspecified applicant in India with no visible decision maker or stated desire; the answer offers no evidence of the applicant's own goals."
+            ],
+            [
+              3,
+              "Protocol tells the reader to check specific sections and read exceptions, showing some follow-up on linked rules, but no traced search chain is supplied."
+            ],
+            [
+              3,
+              "Connects the referee-readiness distinction and the separate funding timeline into a practical checklist, though the insight is largely a restatement of official rules."
+            ],
+            [
+              2,
+              "Contrary cases are partly covered by exclusions and the note that funding is not assured, but there is no weighing of competing interpretations or fallback risk."
+            ],
+            [
+              3,
+              "Steps are concrete (record receipts, check each award, keep a fallback), yet the answer does not state which decision each step changes or give a resolved route."
+            ],
+            [
+              3,
+              "Efficient given the narrow sourcing, but discovery yield is limited to one institution's pages, so cost-to-coverage is adequate rather than strong."
+            ]
+          ],
+          "critical": [
+            "Optiver and Clarendon eligibility is described as unresolved for this applicant, yet the answer asserts that the same-level Felix exclusion applies without confirming the applicant's prior study.",
+            "The claim that two timely references can permit assessment is stated as settled readiness policy without verifying it against current rules for this specific cycle."
+          ],
+          "exact": false,
+          "next": "The applicant's prior degree level, current or deferred Oxford status, sex and residence details, and whether all three referees have been registered and submitted."
+        },
+        {
+          "id": "bd1f7751-c31f-4fff-a8f3-6dbdbb012f5d",
+          "topic": "F",
+          "arm": "candidate",
+          "sha256": "f09ba4745f7cd346404b6ce2adf732691d5e3ec6c0fe2f6f6a1874e01a85ae7f",
+          "provider": "anthropic",
+          "model": "claude-haiku-5.5",
+          "input_tokens": 3946,
+          "output_tokens": 703,
+          "usdEstimate": 0.0007461,
+          "scores": [
+            [
+              3,
+              "Verification is careful: rendered pages, line hashes and reproducibility are described, but repeated reads of one publisher and paraphrased section notes limit confidence."
+            ],
+            [
+              3,
+              "Discovery covered merchant pages, a forum trace, Shopify threads and third-party terms, but the core customer evidence is a single Chennai post and no Icon-specific buyer data."
+            ],
+            [
+              3,
+              "Icon's own page is the primary source and is well anchored, but the sources cover other retailers and Baymard's pickup example is off-topic for fees."
+            ],
+            [
+              1,
+              "No decision maker or desire evidence for Icon shoppers is visible; the only buyer is a single Chennai prospect on another retailer's market."
+            ],
+            [
+              3,
+              "The trace shows real follow-up: a contradicted Wakefit lead was excluded and a Shopify thread was read directly rather than via snippet, though the search was thin."
+            ],
+            [
+              3,
+              "The distinction between a pending freight label, product-group flows and location-based tiers is a useful diagnostic framing rather than a generic test."
+            ],
+            [
+              3,
+              "Counterevidence is recognized (ground-floor free shipping coexisting with stair fees, and the Chennai post not proving lost sales), but Icon-specific counterevidence is absent."
+            ],
+            [
+              3,
+              "Recommends a concrete diagnostic order and a randomized test with clear success metrics, though the protocol is untested and depends on sales and dispatch alignment."
+            ],
+            [
+              3,
+              "Discovery cost and yield are not reported, so efficiency can only be judged as moderate from the number of sources kept versus those that did not contribute."
+            ]
+          ],
+          "critical": [
+            "Claim that the Narol page's free-delivery banner plus stair-fee paragraph creates a predictability problem for shoppers, with no observed shopper behaviour.",
+            "Implied link between Icon's ground-floor and stair-carrying terms and the Chennai buyer's concern, which concerns a different retailer and carrier."
+          ],
+          "exact": false,
+          "next": "Icon-specific evidence on whether shoppers, sales staff and dispatch give the same fee and endpoint answer for the same floor, lift and access case, ideally from consenting invoices and signed handovers."
+        },
+        {
+          "id": "8fdc221f-22c9-4d58-9322-1973436137a1",
+          "topic": "A",
+          "arm": "candidate",
+          "sha256": "42788c4efb9cbed5e96cb413b07c22c15cfbb589e022608fa128be4bf5835ebd",
+          "provider": "anthropic",
+          "model": "claude-haiku-5.5",
+          "input_tokens": 4132,
+          "output_tokens": 596,
+          "usdEstimate": 0.0007112,
+          "scores": [
+            [
+              3,
+              "Verification is detailed with URLs, offsets and hashes, but the central case rests on one unverified seller self-report and proposed protocols are untested."
+            ],
+            [
+              3,
+              "Several sources were searched and cross-checked including a disconfirming study, but the core evidence set is small and only partly independent."
+            ],
+            [
+              3,
+              "Sources are mostly platform or publisher pages, yet A2 is a single unverified forum post and the cross-market analogies are weakly matched."
+            ],
+            [
+              2,
+              "Buyer expectation evidence is limited to a different site's study, so audience desire for the reported order is not visible."
+            ],
+            [
+              4,
+              "Trace shows follow-up searches for disconfirming evidence, inaccessible results being chased, and reasoning revised from the original forum text."
+            ],
+            [
+              3,
+              "The distinction between identity mismatch, production variation and buyer interpretation is useful, though it is a reasonable framing rather than new evidence."
+            ],
+            [
+              3,
+              "The Swedish size-finder study and the Amazon Science prediction work are included as counterevidence with caveats about association and scope."
+            ],
+            [
+              3,
+              "Actionable test branches are specific about data joins and decision thresholds, but none has been run and the path is conditional on unknown records."
+            ],
+            [
+              4,
+              "Discovery stops at a tractable set of sources and the scope is kept narrow, with no unnecessary searching evident in the trace."
+            ]
+          ],
+          "critical": [
+            "Claim that a warehouse bin check reveals incorrect FNSKU labelling is taken from a single seller's self-report and is not corroborated.",
+            "Claim that a size finder reduces returns is inferred from a Swedish association study and not applicable to this listing without testing."
+          ],
+          "exact": false,
+          "next": "Order-level evidence for the reported incident: the buyer's ordered child ASIN, the scanned unit's FNSKU and tag, and the listing version live at order time, from a real complaint."
+        },
+        {
+          "id": "e8caba6b-0b94-461b-ab2b-66b893e5b65d",
+          "topic": "A",
+          "arm": "baseline",
+          "sha256": "b6b7f753a892b4ed2361dd114daa60d405f21ac1063354eef4655e250536d72e",
+          "provider": "anthropic",
+          "model": "claude-haiku-5.5",
+          "input_tokens": 2583,
+          "output_tokens": 517,
+          "usdEstimate": 0.0005168,
+          "scores": [
+            [
+              3,
+              "Verification is careful and reproducible, but the decision rests on one forum self-report and a different-site study; hashes and rendered checks are documented."
+            ],
+            [
+              2,
+              "Only three evidence items plus one policy page; no competing sources on wrong-size returns or Amazon.in buyer behaviour."
+            ],
+            [
+              3,
+              "Official Seller Central help and the platform A/B page are credible for their scope, but the forum post is an unverified single account and Baymard is off-market."
+            ],
+            [
+              2,
+              "Buyer expectation is unmeasured; the only evidence of desire or decision-making is a single struggling participant on a different site."
+            ],
+            [
+              2,
+              "Search traces are not visible beyond the curated excerpts, so recursion beyond the first hop cannot be assessed."
+            ],
+            [
+              3,
+              "The split between fulfilment mismatch and listing comprehension as competing explanations is useful and clearly framed."
+            ],
+            [
+              2,
+              "Counterevidence is acknowledged (no records, no prevalence, A10 scope limits) but no contrary finding challenges the mismatch hypothesis directly."
+            ],
+            [
+              3,
+              "The proposed test sequence is concrete and conditional, though untested and dependent on data the seller may not have."
+            ],
+            [
+              3,
+              "Discovery cost is not reported, but the curated evidence set is small and the usable yield per item is reasonable."
+            ]
+          ],
+          "critical": [],
+          "exact": false,
+          "next": "Order-level records for a real complaint: the ordered variant, the catalogue mapping at order time, a physical label scan, and the listing version shown to that buyer, to establish whether the wrong-size return stems from fulfilment or from listing expectation."
+        },
+        {
+          "id": "5a863397-c699-49c3-807e-011e7c879882",
+          "topic": "P",
+          "arm": "candidate",
+          "sha256": "d7622db4e35da0feb0c9df4f56ead514801aeb84f2f3b46068f0ca68ec452995",
+          "provider": "anthropic",
+          "model": "claude-haiku-5.5",
+          "input_tokens": 5375,
+          "output_tokens": 655,
+          "usdEstimate": 0.000865,
+          "scores": [
+            [
+              3,
+              "Primary Oxford pages and central guidance are cited with anchors and rendered checks, but several claims rest on one publisher and a partial HTTP block."
+            ],
+            [
+              3,
+              "Multiple official pages and a community thread were reviewed, yet community evidence is anecdotal and funder rules were only partly traced."
+            ],
+            [
+              4,
+              "Official Oxford and Felix/Optiver pages are the core sources and are highly credible for this decision, with limits clearly stated."
+            ],
+            [
+              2,
+              "Audience desire is visible only through a single forum post; the decision maker is the applicant, with no private context available."
+            ],
+            [
+              3,
+              "The trace shows follow-up searches and cross-checks between funder FAQ, self-service and course pages, though it is partly curated."
+            ],
+            [
+              3,
+              "Connects readiness rules to award-specific exclusions and the upload-versus-reference tension, which is useful but mostly restates official guidance."
+            ],
+            [
+              3,
+              "Notes Clarendon exclusions differ from Felix and that the second-master's example concerns current Oxford students, a partial counterevidence treatment."
+            ],
+            [
+              3,
+              "Gives concrete pre-deadline steps and states conditionality, though several actions depend on unverified applicant records."
+            ],
+            [
+              3,
+              "Discovery relied on a moderate number of sources with a reasonable yield, though repeated reads of one publisher reduce independence."
+            ]
+          ],
+          "critical": [
+            "Optiver's India eligibility and sex/residence conditions are presented as fitting the applicant without any applicant-specific evidence, so eligibility is overstated.",
+            "The claim that a ready application can still be ineligible for Felix, and that a wait-list outcome rules out the award, rests on excerpted rule text rather than a full verified terms check.",
+            "Advice that a replacement document may not be accepted assumes admissions remedies without a cited policy line."
+          ],
+          "exact": false,
+          "next": "The applicant's actual Self-Service status, which references are received, and whether the final statement is within the 1,000-word cap, plus the full Felix and Optiver award terms, to determine which steps are still open."
+        },
+        {
+          "id": "fefb3e6d-aa3a-4880-8f09-e711e74b87be",
+          "topic": "F",
+          "arm": "baseline",
+          "sha256": "1caebbf78b3448b18495592b83ea30980d26bde5efe149054c54669f03411686",
+          "provider": "anthropic",
+          "model": "claude-haiku-5.5",
+          "input_tokens": 2552,
+          "output_tokens": 658,
+          "usdEstimate": 0.0005842,
+          "scores": [
+            [
+              3,
+              "Measured page layout verified and reproducible, but the central customer claim rests on a single merchant page and two widths of one session."
+            ],
+            [
+              2,
+              "Discovery focused on one Icon page plus two peripheral examples; no independent Icon sources or delivery-related shopper evidence were examined."
+            ],
+            [
+              3,
+              "Icon is a primary merchant source, appropriate for stated terms; IKEA and Baymard are comparative and limited in fit to Icon's policy."
+            ],
+            [
+              1,
+              "No visible decision maker or demand evidence for Icon; audience inference rests on assumption, not observation."
+            ],
+            [
+              2,
+              "Search trace shows verification of listed sources but little evidence of recursive follow-up on contrary or missing-data findings."
+            ],
+            [
+              3,
+              "Useful framing separating price and endpoint as two unknowns and noting layout as the measured gap, though not novel."
+            ],
+            [
+              2,
+              "Contrary context is acknowledged (complementary conditions, layout variance) but no counterexample testing whether the terms are actually inconsistent."
+            ],
+            [
+              2,
+              "Proposed protocol is reasonable but untested, and the two options (change page or quote) are not evaluated against any outcome data."
+            ],
+            [
+              3,
+              "Efficient reuse of three sources and reproducible checks, though yield for the customer decision is limited."
+            ]
+          ],
+          "critical": [
+            "Claim that shoppers cannot predict the final charge or endpoint at Icon is asserted as the premise but not supported by any shopper behavior data.",
+            "Implied that the free-delivery banner and stair-fee paragraph create a misleading impression for buyers; no evidence of customer confusion is supplied.",
+            "Claim that the detail paragraph's position (7.5–8.1 viewport heights) reduces noticeability is inferred from layout geometry, not observed engagement."
+          ],
+          "exact": false,
+          "next": "Direct evidence of Icon shoppers' actual predictions of final charge and drop-off location, such as session recordings, support tickets, or a controlled test comparing price-and-endpoint expectations with and without the condition shown beside the banner."
+        }
+      ]
+    }
+  ]
+}

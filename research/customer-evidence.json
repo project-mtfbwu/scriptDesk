@@ -1,0 +1,123 @@
+{
+  "F": {
+    "trace": [
+      "Chennai search for sofa stairs and porter fees → buyer narrowed problem to whether the sofa can reach the flat → checked retailer handling limits, including a counterexample to the assumption that extra payment buys upstairs delivery.",
+      "Wakefit terms search showed a possible access condition. Direct read could not confirm it. Excluded from decision.",
+      "Queries in Shopify community included ‘furniture showroom online’ and follow-up delivery searches. Inspected thread roots /t/{id}.json for 45815, 141154 and 369021 instead of relying on search snippets. Reclassified the latter as an intermediary. Queried India freight ground floor extra charge to challenge the all-or-nothing interpretation. No order-level data in these accounts."
+    ],
+    "sources": [
+      {
+        "url": "https://www.reddit.com/r/chennaicity/comments/1ycgskt/anyone_used_porter_for_shifting_things_to_2nd/",
+        "anchor": "the steps here are a little bit narrow (70 cm)",
+        "scope": "4 Dec 2026, Chennai forum post. A prospective three-seater buyer considers another carrier for a second-floor flat. The buyer predicts a problem. No measured fit, charge, seller fault or delivery outcome. Search result post text only."
+      },
+      {
+        "url": "https://www.woodenstreet.com/return-and-refunds",
+        "anchor": "ground floor in the absence of a service lift in your apartment. (if applicable)",
+        "scope": "Merchant return terms, line 119 in web text. Separate retailer. Confirms an endpoint condition only. Do not apply to Icon or the Chennai buyer."
+      },
+      {
+        "url": "https://community.shopify.com/t/how-can-i-display-different-values-for-pickup-and-delivery-costs/45815/1",
+        "anchor": "Currently they both show as TBA",
+        "scope": "Merchant, Shopify 45815, original post. Variable freight pending, local option should be distinct. This is a cart configuration problem in one store, no geography or abandonment claim."
+      },
+      {
+        "url": "https://community.shopify.com/t/1-website-or-2-to-accommodate-different-product-types/141154/1",
+        "anchor": "2 furniture types, flat packs and ready made",
+        "scope": "Merchant 141154, original post. Online fast dispatch versus showroom-led range. A single global promise may be the wrong unit of repair."
+      },
+      {
+        "url": "https://community.shopify.com/t/how-does-a-furniture-company-setup-local-delivery-to-select-postcodes/369021/1",
+        "anchor": "different shipping rates based on postcode",
+        "scope": "Sydney seller’s implementer, 369021, original post. Volume and service tier also affect intended price. Third-party requirements only."
+      },
+      {
+        "url": "https://induscraft.com/pages/delivery",
+        "anchor": "All shipment delivery means Ground floor delivery.",
+        "scope": "Delivery section, line 285. Extra room/stair charges can coexist with free shipment. Separate policy from both Icon and WoodenStreet."
+      }
+    ],
+    "decision": "Test the scope of the promise first. In 45815 two routes inherit the same pending label. In 141154 two product groups require different flows. In 369021 the rule varies by location, volume and service tier. Together these give three distinct diagnostic tests, not estimates of frequency. For Icon, check one exact route, product and tier before a placement test. If checkout cannot distinguish a known local fee from an unresolved freight quote, separate the options before testing placement. Neither the Chennai example nor the layout demonstrates lost sales. Keep current pricing unless dispatch and sales disagree on the same case.",
+    "trial": "Before copy work, have sales and dispatch independently fill in all three answers for the same floor, lift and access constraints. If answers differ, fix quoting first. If route unknown, hold a firm promise. If they agree, randomly show comparable shoppers the original or revised page once. Count correct fee AND endpoint predictions / all attempts by arm, retain unknowns and track route escalations separately. Check invoice and signed handover with consent. A mismatch there calls for fulfilment review even if prediction improved. If no gain, keep original. No actual transaction data obtained."
+  },
+  "A": {
+    "trace": [
+      "Searched wrong-size FBA label incidents → revisited the original forum exchange and checked what the warehouse claim actually says. Then searched seller access to detailed return reasons and Amazon Fashion chart defects to distinguish identity from fit. An Amazon India reason-code search result was inaccessible on direct open and is excluded.",
+      "FBA wrong size bin check search returned the same 01d48d46 thread on .com and .in. Counted once. Looked for adverse bin checks beyond apparel and a disconfirming study on size guidance. Followed an inaccessible ScienceDirect result to Kristianstad University’s abstract and compared with Amazon Science shoe prediction work."
+    ],
+    "sources": [
+      {
+        "url": "https://sellercentral.amazon.in/seller-forums/discussions/t/01d48d46-1cad-459d-b2e2-57e751fcb044",
+        "anchor": "some of the labels on my items were printed with the incorrect FNSKU",
+        "scope": "A2 forum text line 60. Attribution to seller. Repeated copies in replies count once. No warehouse report."
+      },
+      {
+        "url": "https://www.reddit.com/r/AmazonFBA/comments/1wt0lbw/why_dont_we_have_access_to_the_detailed_return/",
+        "anchor": "We just get a generic “too large/wrong fit”",
+        "scope": "29 Sep 2026 seller discussion, search-indexed post only. Evidence of one reporting difficulty, no platform-wide or regional entitlement claim."
+      },
+      {
+        "url": "https://www.aboutamazon.com/news/retail/how-amazon-is-using-ai-to-help-customers-shop?trk=article-ssr-frontend-pulse_little-text-block",
+        "anchor": "grouping measurements for their recommended size",
+        "scope": "Amazon Fashion, 8 Jan 2024, section Reimagining size charts, web text line 36. Describes experimentation with presentation. No Indian seller access, effect or proof about the reported order."
+      },
+      {
+        "url": "https://sellercentral.amazon.com/seller-forums/discussions/t/4e6449e2-ebbe-4265-92f8-c0e1375936a6",
+        "anchor": "customers started receiving the wrong variants",
+        "scope": "Lines 46–52. Seller alleges a SKU quantity discrepancy despite a negative check and later a check on the wrong SKU. Different scents, not sizes. A reason to record the exact SKU investigated, no independent warehouse confirmation."
+      },
+      {
+        "url": "https://researchportal.hkr.se/sv/publications/fits-like-a-glove-knowledge-and-use-of-size-finders-and-high-end-/",
+        "anchor": "those using the size finder are 0.65% more likely to return an item",
+        "scope": "University abstract line 26. 496,365 items, 75,707 customers, Swedish fashion platform, July 2015–April 2022. Association, not percentage points or cause. A size finder differs from a static diagram. This challenges assuming automatic savings."
+      },
+      {
+        "url": "https://www.amazon.science/publications/recommending-product-sizes-to-customers",
+        "anchor": "AUC improvement compared to baselines",
+        "scope": "Amazon Science abstract line 310, 2017 shoe experiments. Prediction discrimination, not measured return savings. Do not compare effect sizes."
+      }
+    ],
+    "decision": "For A2 investigate item identity before funding imagery. A matching inbound SKU cannot settle the identity of a delivered unit. A correct tag on the wrong physical garment is another possibility. Test three links independently: ordered child versus scanned unit and tag, measured garment versus specification using the same measurement method, then buyer expectation versus that exact archived variant page. Generic reason alone leaves all three unresolved. Do not infer a warehouse failure from the seller post. If a check reports no discrepancy, confirm it covered both affected children before interpreting it. Evaluate kept contribution per exposed shopper as well as returns, because a better predictive model and fewer returns are different outcomes. No observed image treatment for this seller.",
+    "trial": "Join one anonymised return to item evidence and order-time catalogue. Conflicting IDs → verify the affected lot before relabelling. IDs agree but measurements fail → inspect production variation. Measurements agree but shopper interprets garment width as body circumference → only then test a labelled diagram against current art with stock and price stable. Record wrong predictions / attempts and fit returns / delivered orders past the same window, by child. Isolate confirmed wrong-item returns, disclose missing joins. If no repeated confusion or identity discrepancy, hold spending. All branches are proposed tests."
+  },
+  "P": {
+    "trace": [
+      "Rechecked 2027 course document requirements beyond submission and the Felix rules after the admissions decision. A course-specific search led to the word cap. Following the scholarship eligibility section revealed separate prior-study and wait-list exclusions.",
+      "Searched Oxford ACS late third reference experiences → isolated the same repeated post in the 2025 thread → checked current self-service restrictions under ready for assessment → compared the funder FAQ with the Oxford-specific selection rule. Plain HTTPS blocked some Oxford pages, so use the cited visible publisher sections and verify live before reliance."
+    ],
+    "sources": [
+      {
+        "url": "https://www.ox.ac.uk/admissions/graduate/courses/msc-advanced-computer-science?entry=2027-28",
+        "anchors": [
+          "Statement of purpose (a maximum of 1,000 words)",
+          "your application may be considered incomplete"
+        ],
+        "scope": "Oxford course page 2027–28, supporting documents lines 479 and 502. A risk of non-assessment, no automatic rejection inferred."
+      },
+      {
+        "url": "https://www.ox.ac.uk/admissions/graduate/fees-and-funding/fees-funding-and-scholarship-search/felix-scholarships?link=out",
+        "anchors": [
+          "must not have previously studied a course at the same level",
+          "put on a waiting list are not eligible"
+        ],
+        "scope": "Felix page lines 49–57 and 67–73. For the Indian route check nationality and ordinary residence, first-class Indian degree, overseas degree restriction with Felix exception, expected return, academic merit and need. Deferred offers excluded. Check prior study even if degree incomplete. Seek written clarification for unusual cases."
+      },
+      {
+        "url": "https://www.thestudentroom.co.uk/showthread.php?page=28&t=7556926",
+        "anchor": "My third letter of recommendation was submitted today(11th March)",
+        "scope": "2025 entry applicant, lines 378, 399, 422 repeat the same question. One reported concern, no known decision, no assumption about nationality or 2027 policy."
+      },
+      {
+        "url": "https://www.ox.ac.uk/admissions/graduate/after-you-apply/applicant-self-service-guide/supporting-documents-and-references",
+        "anchor": "you will only be able to upload transcripts and/or English language test results",
+        "scope": "Oxford Self-Service, lines 115–121 after ready status. Line 139 confirms two references plus required documents and the possible later request for the third. Do not count on replacing the statement."
+      },
+      {
+        "url": "https://www.felixscholarship.org/FAQs",
+        "anchor": "your chosen university will draw up a shortlist of candidates",
+        "scope": "Funder FAQ line 26, broad guidance on selection. Its general language about applying cannot supersede Oxford’s specific no-separate-form instructions."
+      }
+    ],
+    "decision": "Keep three separate rows: course readiness, award eligibility and funds actually available. Before 6 January 2027 noon UK time, check the final uploaded statement against the cap and verify the two received references plus all other required items. Keep chasing the registered third. If already submitted and a document is wrong, contact admissions about allowed remedies immediately without assuming a replacement is accepted. A ready application can still be ineligible for Felix. A wait-list outcome rules out this award even if a course place later opens. Do not carry this restriction over to Clarendon. Check the actual decision and funding letters before counting funds. Applicant record unavailable. The document upload window and the outstanding third reference may move in opposite directions. Self-Service can restrict uploads once ready while the department can still request that third reference. Prioritise the final statement before readiness. Treat any funding effect as conditional on the specific award terms. A self-service status is not a scholarship decision."
+  }
+}

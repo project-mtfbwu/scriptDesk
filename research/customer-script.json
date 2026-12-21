@@ -1,0 +1,49 @@
+{
+  "title": "Your Website Needs to Sell, Not Just Look Good",
+  "beats": [
+    {
+      "label": "Hook",
+      "text": "You sell sofas. I live ten minutes from your showroom. Why do I have to place an order to find out what delivery costs?"
+    },
+    {
+      "label": "Connection",
+      "text": "In the showroom, you’d ask me two things. “Which area?” and “Which floor?” Let your website ask them too."
+    },
+    {
+      "label": "Before",
+      "text": "One furniture seller on Shopify wanted to quote shipping later. But the cart showed “TBA” for local delivery as well. Two different options. The same unanswered question."
+    },
+    {
+      "label": "Proof",
+      "text": "And price is only half the answer. WoodenStreet’s terms say that, where the condition applies, delivery stops at the ground floor if there’s no service lift. Imagine paying for delivery and still wondering how to get your sofa upstairs."
+    },
+    {
+      "label": "Test",
+      "text": "Take one sofa and one address. Ask your salesperson and your delivery team separately, “What will I pay, and where will you leave it?” If they disagree, fix the quote first."
+    },
+    {
+      "label": "Payoff",
+      "text": "If they agree, put both answers beside the price. If access needs checking, say exactly what you need to confirm. Then show the page to a shopper. Can they tell you both answers without calling?"
+    },
+    {
+      "label": "Close",
+      "text": "Want help finding the question your website leaves unanswered? DM ONLINE."
+    }
+  ],
+  "sources": [
+    {
+      "title": "Furniture seller’s checkout question",
+      "url": "https://community.shopify.com/t/how-can-i-display-different-values-for-pickup-and-delivery-costs/45815/1"
+    },
+    {
+      "title": "WoodenStreet delivery condition",
+      "url": "https://www.woodenstreet.com/return-and-refunds"
+    }
+  ],
+  "collection": {
+    "queries": 270,
+    "results": 6206,
+    "leads": 729,
+    "shortlisted": 4
+  }
+}
