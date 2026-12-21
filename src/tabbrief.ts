@@ -6,7 +6,8 @@ import { RUN_CTX } from "./util";
 import { getEpisode, getOutput } from "./store";
 
 export type TabItem = { id: string; kind: "fact" | "study" | "case" | "quote" | "video" | "link" | "parallel" | "objection" | "gap"; claim: string; source?: string; url?: string; year?: string; confidence: "high" | "medium" | "lead" };
-export type TabBrief = { tab: string; at: string; model: string; inputHash: string; items: TabItem[]; videos: { title: string; channel?: string; url?: string; takeaway: string }[]; gaps: string[]; so_what: string; usd?: number };
+export type TabBlock = { name: string; north_star: string; analysis: string; recommendation: string; items: string[]; status: "confirmed" | "partial" | "open" };
+export type TabBrief = { tab: string; at: string; model: string; inputHash: string; items: TabItem[]; blocks?: TabBlock[]; videos: { title: string; channel?: string; url?: string; takeaway: string }[]; gaps: string[]; so_what: string; usd?: number };
 
 export const TAB_OF_DESK: Record<string, string> = {
   brief: "brief", youwww: "brief", premise: "brief", youbrief: "brief", teach: "draft", youdraft: "draft", data: "research", buyer: "research",
@@ -25,6 +26,15 @@ const JOB: Record<string, string> = {
   assets: "visuals, b-roll and the reference videos per beat",
   script: "the full-length script from the story and dossier",
   approve: "headlines, thumbnails, hooks",
+};
+// The blocks a tab's Helium research must deliver, each with its own North Star. The desks after it only upgrade and analyse them.
+const BLOCKS: Record<string, [string, string][]> = {
+  research: [
+    ["Shift (H1)", "prove the environment shift and why now: how the end customer found, trusted and bought before versus now, with Indian figures and links"],
+    ["Opportunity gap (H2)", "measure the gap between how customers buy now and how this owner sells: the typical Indian showroom's economics offline vs online (margin after marketplace fees, returns, delivery, ads), reach beyond the locality, and what the owner loses by staying invisible"],
+    ["Belief and cases (H5)", "proof from owners like them: named Indian shops or brands that added online without closing offline, what they did, the result with figures, and the mirror case the owner sees themselves in"],
+    ["Objection handling", "the owner's doubts in their own words, the answer with the fact or case behind it, and which doubts are parked as their own episodes (big ones like delivery cost)"],
+  ],
 };
 export const tabOf = (desk: string) => TAB_OF_DESK[desk] ?? "";
 const brKey = (key: string, tab: string) => `episodes/${key}/tabbrief/${tab}.json`;
@@ -57,7 +67,8 @@ export async function setSkips(env: Env, key: string, keys: string[], skip: bool
 function compact(b: TabBrief, max: number): string {
   const items = b.items.map((i) => `[${i.id}|${i.kind}|${i.confidence}] ${i.claim}${i.source ? ` (${i.source}${i.year ? " " + i.year : ""})` : ""}${i.url ? ` <${i.url}>` : ""}`).join("\n");
   const vids = b.videos.map((v) => `VIDEO ${v.title}${v.channel ? " / " + v.channel : ""}${v.url ? " <" + v.url + ">" : ""}: ${v.takeaway}`).join("\n");
-  return `${items}\n${vids}\nGAPS: ${b.gaps.join("; ")}\nSO WHAT: ${b.so_what}`;
+  const blocks = (b.blocks ?? []).map((k) => `BLOCK ${k.name} [${k.status}] North Star: ${k.north_star}\nAnalysis: ${k.analysis}\nRecommendation: ${k.recommendation}\nItems: ${k.items.join(", ")}`).join("\n\n");
+  return `${blocks ? blocks + "\n\n" : ""}${items}\n${vids}\nGAPS: ${b.gaps.join("; ")}\nSO WHAT: ${b.so_what}`;
 }
 
 /** The handover packet for a tab: what is already decided and known, from data that already exists. Capped ~8k chars. */
@@ -114,13 +125,14 @@ async function build(env: Env, key: string, tab: string): Promise<TabBrief | nul
     if (stored?.inputHash === inputHash) return stored;
     const ep = await getEpisode(env, key);
     const grounded = GROUNDED.has(tab);
-    const system = `${newsroomRules()}\n\nYou are the Helium homework desk for the tab "${tab}" of one episode. Return ONLY JSON: {"items":[{"id":"short id","kind":"fact|study|case|quote|video|link|parallel|objection|gap","claim":"","source":"publisher","url":"","year":"","confidence":"high|medium|lead"}],"videos":[{"title":"","channel":"","url":"","takeaway":""}],"gaps":["what is still open"],"so_what":"one line: what this means for the episode"}. Never invent a URL or a figure; unsure = confidence "lead". Keep every claim short.`;
+    const system = `${newsroomRules()}\n\nYou are the Helium homework desk for the tab "${tab}" of one episode. Return ONLY JSON: {"items":[{"id":"short id","kind":"fact|study|case|quote|video|link|parallel|objection|gap","claim":"","source":"publisher","url":"","year":"","confidence":"high|medium|lead"}],"videos":[{"title":"","channel":"","url":"","takeaway":""}],"gaps":["what is still open"],"so_what":"what this means for the episode"${BLOCKS[tab] ? `,"blocks":[{"name":"","north_star":"","analysis":"","recommendation":"","items":["item ids it stands on"],"status":"confirmed|partial|open"}]` : ""}}. Never invent a URL or a figure; unsure = confidence "lead". Give each claim in full, with its figure, source and year.${BLOCKS[tab] ? `\n\nBLOCKS this tab must deliver, one object each, in this order. Each block serves its own North Star: analyse the items like an experienced senior (patterns, what holds, what does not), give your recommendation for the episode, and list the item ids it stands on:\n${BLOCKS[tab].map(([n, ns]) => `- ${n}: ${ns}`).join("\n")}` : ""}`;
     const user = tab === "brief"
       ? `EPISODE: ${ep?.title ?? key}\n${cut(ep?.context, 2500)}\n\n${handover}\n\nYOUR JOB: ${JOB.brief}.\nFIRST write everything you already know from pre-training about this topic for this ICP: real studies/reports with publisher+year, Indian cases first, figures, objections, parallels, and the top 5 YouTube videos (Shorts or long form) other creators made on this topic with what each said; give links when known; never invent a URL or figure; unsure = confidence "lead".\nTHEN use Google to verify and update the key figures and find missing links.\nReturn the TabBrief JSON (items, videos, gaps, so_what = one line on what this means for the episode).`
       : `EPISODE: ${ep?.title ?? key}\n\nMOTHER DOSSIER (Tab 1 homework):\n${mother ? compact(mother, 14000) : "(not built)"}\n\nHANDOVER PACKET:\n${handover}\n\nYOUR JOB for tab ${tab}: ${JOB[tab]}.\nUPDATE the mother dossier for this job: add what this tab needs, correct what is wrong, and mark what is still open in gaps. Do not start from zero and do not drop mother items this tab still needs.${grounded ? " Use Google to verify figures and find missing links." : " Do not search: reorganise and recall from what is already known."}\nReturn the TabBrief JSON.`;
-    const r = await RUN_CTX.run({ episode: key, desk: "tabbrief" }, () => askJson<Partial<TabBrief>>(env, { episode: key, what: `${tab} brief`, system, user, model: "google/gemini-helium", fallback: "anthropic/claude-haiku-5.5", maxTokens: 16000, grounding: grounded }));
+    const r = await RUN_CTX.run({ episode: key, desk: "tabbrief" }, () => askJson<Partial<TabBrief>>(env, { episode: key, what: `${tab} brief`, system, user, model: "google/gemini-helium", fallback: "anthropic/claude-haiku-5.5", maxTokens: 32000, grounding: grounded }));
     const b: TabBrief = { tab, at: new Date().toISOString(), model: "google/gemini-helium", inputHash, items: (r.items ?? []).filter((i) => i?.claim).map((i, n) => ({ ...i, id: String(i.id || `${tab[0].toUpperCase()}${n + 1}`), confidence: (["high", "medium"] as const).find((c) => c === i.confidence) ?? "lead" })),
-      videos: (r.videos ?? []).filter((v) => v?.title), gaps: (r.gaps ?? []).map(String), so_what: cut(r.so_what, 400) };
+      videos: (r.videos ?? []).filter((v) => v?.title), gaps: (r.gaps ?? []).map(String), so_what: cut(r.so_what),
+      ...(BLOCKS[tab] ? { blocks: (r.blocks ?? []).filter((k) => k?.name).map((k) => ({ name: String(k.name), north_star: String(k.north_star ?? ""), analysis: String(k.analysis ?? ""), recommendation: String(k.recommendation ?? ""), items: (k.items ?? []).map(String), status: (["confirmed", "partial"] as const).find((x) => x === k.status) ?? "open" })) } : {}) };
     // a Google redirect link that did not resolve is useless to the founder: try once more, else leave the url empty
     const fix = async (u?: string) => !u || !u.includes("vertexaisearch.cloud.google.com") ? u : await fetch(u, { redirect: "manual" }).then((r) => r.headers.get("location") || "").catch(() => "");
     await Promise.all([...b.items, ...b.videos].map(async (x) => { x.url = await fix(x.url); }));

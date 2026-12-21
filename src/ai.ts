@@ -179,7 +179,9 @@ export async function complete(env: Env, a00: Ask): Promise<{ text: string; mode
   // Every desk, every model: the stance, then the founder lens, then the desk's own prompt.
   const lensed = (m: string) => `${STANCE}\n\n${lensFor(m)}\n\n${a0.system}`;
   const a: Ask = { ...a0, system: lensed(a0.model ?? env.MODEL_CHECK) };
-  const chain = [...new Set([a.model ?? env.MODEL_CHECK, a.tools?.length ? a.model ?? env.MODEL_CHECK : a.fallback ?? env.MODEL_CHECK])];
+  const chain0 = [...new Set([a.model ?? env.MODEL_CHECK, a.tools?.length ? a.model ?? env.MODEL_CHECK : a.fallback ?? env.MODEL_CHECK])];
+  // Helium sometimes hangs for 10 minutes and then fails: give each Helium call 4 minutes and try it twice before the fallback.
+  const chain = /helium/.test(chain0[0]) && !a.tools?.length ? [chain0[0], ...chain0] : chain0;
   let last: unknown;
   for (const [i, model] of chain.entries()) {
     if (i) await new Promise((r) => setTimeout(r, 2000));
@@ -189,7 +191,8 @@ export async function complete(env: Env, a00: Ask): Promise<{ text: string; mode
       let r: any;
       for (let attempt = 0; attempt < 2; attempt++) {
         const room = Math.min(roomFor(a) * (attempt + 1), MAX_OUT);
-        const run = (effort?: Effort) => (env.AI as unknown as AnyAI).run(model, requestFor(model, a.system, a.user, room, a.thinking, a.tools, effort, a.grounding), third ? { gateway: { id: env.AI_GATEWAY_ID } } : undefined);
+        const call = (effort?: Effort) => (env.AI as unknown as AnyAI).run(model, requestFor(model, a.system, a.user, room, a.thinking, a.tools, effort, a.grounding), third ? { gateway: { id: env.AI_GATEWAY_ID } } : undefined);
+        const run = (effort?: Effort) => !/helium/.test(model) ? call(effort) : Promise.race([call(effort), new Promise<never>((_, no) => setTimeout(() => no(new Error("Helium took over 4 minutes")), 240000))]);
         // If the gateway refuses the effort setting, the same call runs once without it.
         r = a.effort ? await run(a.effort).catch(() => run()) : await run();
         const cost = costOf(model, usageOf(r));
@@ -256,7 +259,9 @@ export async function askJson<T>(env: Env, a: Ask): Promise<T> {
   // A desk that needs the whole answer (whole: true) never keeps a cut one that was patched up: it retries with more room.
   if (j && !(a.whole && r.cut)) return j;
   // Usually the answer ran out of room: retry with twice the room and shorter lines.
-  const again = await complete(env, { ...a, maxTokens: Math.min((a.maxTokens ?? 2000) * 2, 12000), user: (Array.isArray(a.user) ? [...(a.user as any[]), { type: "text", text: "Return ONLY the JSON object, nothing before or after it. Keep every line short." }] : `${a.user}\n\nReturn ONLY the JSON object, nothing before or after it. Keep every line short.`) as any });
+  // OAS has no length limits (founder, 2026-12-21): the retry gets full room and is never told to shorten.
+  const oas = /^OAS-/.test(String(a.episode ?? "")), tail = `Return ONLY the JSON object, nothing before or after it.${oas ? "" : " Keep every line short."}`;
+  const again = await complete(env, { ...a, maxTokens: oas ? MAX_OUT : Math.min((a.maxTokens ?? 2000) * 2, 12000), user: (Array.isArray(a.user) ? [...(a.user as any[]), { type: "text", text: tail }] : `${a.user}\n\n${tail}`) as any });
   const j2 = parseJson<T>(again.text);
   if (a.whole && again.cut) throw new Error(`${a.what}: the answer was cut off at the length limit (${again.room} tokens), so the complete handoff was not saved`);
   // "cut off at the length limit" is what the tab reads to offer a rerun with more room.
