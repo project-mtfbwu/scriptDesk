@@ -9,10 +9,11 @@
  * link and video also reaches the Assets tab.
  */
 import { askJson } from "../ai";
-import { serperMaps, serperWebFull } from "../serper";
+import { serperMaps, serperVideos, serperWebFull } from "../serper";
 import { Reader } from "../reader";
 import { getEpisode, costOf } from "../store";
 import { hostOf } from "../util";
+import { searchYouTube } from "../youtube";
 import { fileIt, readPage, type Filing, type ToolCtx } from "./tools";
 import { assemblePacket, fullUrlOf, linkLive, tierOf } from "./engine";
 
@@ -41,7 +42,7 @@ export const TABS: Record<string, { name: string; prefix: string; job: string; b
 type Item = { block: string; kind: string; claim: string; source?: string; source_hint?: string; url?: string; confidence?: string; verify?: boolean; why?: string };
 type Video = { channel?: string; title?: string; year?: string; url?: string; said?: string; angle?: string; reuse?: string };
 type Check = { kind: "read" | "web" | "maps"; query: string; need: string; for?: string[] };
-type Recall = { tab_job?: string; check_plan?: Check[]; videos?: Video[]; context?: { icp?: string; environment?: string; stability?: string; tokens?: string }; items?: Item[]; gaps?: string[] };
+type Recall = { video_queries?: string[]; tab_job?: string; check_plan?: Check[]; videos?: Video[]; context?: { icp?: string; environment?: string; stability?: string; tokens?: string }; items?: Item[]; gaps?: string[] };
 
 export const dossierKey = (episode: string, stage: string, v: number) => `episodes/${episode}/${stage}/dossier-v${v}.json`;
 
@@ -64,7 +65,7 @@ export async function runDossier(env: Env, episode: string, stage: string, versi
   // 1–2 The homework: one Sonnet recall for the whole tab. The plan comes first so a long answer never cuts it off.
   await row("running", "recall");
   const r = await askJson<Recall>(env, {
-    episode, what: `${tab.name}: tab head recall`, model, maxTokens: 20000, effort: "high", fallback: model,
+    episode, what: `${tab.name}: tab head recall`, model, maxTokens: 32000, effort: "high", fallback: model,
     system: `You are the research head of the ${tab.name} tab. Your job is the tab's homework, done once, so that the blocks under you only reorganise it and never research again.
 TAB JOB: ${tab.job}
 THE BLOCKS YOU SUPPLY (each needs material from you):
@@ -76,7 +77,7 @@ You are the experienced hire. You were trained on a vast amount of research, rep
 3. CONTEXT: one paragraph each on the ICP (owner and end customer), the environment now, what stability means for them, and the token exchange at stake.
 4. ITEMS: for each block, the studies (publisher, year), figures, cases, patterns, mechanisms, behaviour, objections (in the owner's words), parallels and steps you know. Each claim in at most 45 words. Name its source precisely in "source" (publisher, exact report, article or page title, year) so it can be looked up; give "url" only when you are sure of it. Your confidence, and verify=true for specific numbers, quotes and named cases. 8 to 14 items per block, the most useful first; go deep: real names, real figures, real cases, Indian and global.
 5. GAPS: what no one knows yet that a block needs.
-Answer only with JSON, keys in this order: {"tab_job":"","check_plan":[{"kind":"read|web|maps","query":"url or search","need":"the figure or quote","for":["R1.x"]}],"videos":[{"channel":"","title":"","year":"","url":"","said":"","angle":"","reuse":""}],"context":{"icp":"","environment":"","stability":"","tokens":""},"items":[{"block":"R1.x","kind":"study|figure|case|pattern|mechanism|behaviour|objection|parallel|step","claim":"","source":"publisher, exact title, year","url":"","confidence":"high|medium|low","verify":true,"why":"what it does for the block"}],"gaps":[""]}`,
+Answer only with JSON, keys in this order: {"tab_job":"","check_plan":[{"kind":"read|web|maps","query":"url or search","need":"the figure or quote","for":["R1.x"]}],"video_queries":["2 YouTube searches that would find the best existing videos on this topic, India first"],"videos":[{"channel":"","title":"","year":"","url":"","said":"","angle":"","reuse":""}],"context":{"icp":"","environment":"","stability":"","tokens":""},"items":[{"block":"R1.x","kind":"study|figure|case|pattern|mechanism|behaviour|objection|parallel|step","claim":"","source":"publisher, exact title, year","url":"","confidence":"high|medium|low","verify":true,"why":"what it does for the block"}],"gaps":[""]}`,
     user: handoff,
   });
   const items = (Array.isArray(r.items) ? r.items : []).filter((x) => x?.claim).slice(0, 80);
@@ -88,16 +89,36 @@ Answer only with JSON, keys in this order: {"tab_job":"","check_plan":[{"kind":"
   await row("running", "find sources");
   const found = new Map<string, string>(); // key → url
   const words = (t: string) => t.toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter((w) => w.length > 3);
-  const match = (want: string, got: string) => { const w = words(want); if (!w.length) return false; const g = new Set(words(got)); return w.filter((x) => g.has(x)).length / w.length >= 0.5; };
+  const match = (want: string, got: string) => { const w = words(want); if (!w.length) return false; const g = new Set(words(got)); return w.filter((x) => g.has(x)).length / w.length >= 0.6; };
+  // The page must come from the named publisher: its first word shows up in the host or the result title. Document dumps never count.
+  const fromPublisher = (want: string, x: { url: string; title: string }) => {
+    const pub = words(want.split(/[,(]/)[0] ?? "")[0] ?? "";
+    if (/scribd|slideshare|pinterest|issuu|coursehero|studocu/.test(hostOf(x.url))) return false;
+    return !pub || hostOf(x.url).includes(pub) || words(x.title).includes(pub);
+  };
   const asks: { key: string; q: string; want: string }[] = [
     ...items.map((x, i) => ({ key: `i${i}`, q: cut(x.source ?? x.source_hint, 160), want: cut(x.source ?? x.source_hint, 160), skip: !!fullUrlOf(x.url) || !cut(x.source ?? x.source_hint, 160) || /founder lens|method|behaviour pattern|practitioner/i.test(String(x.source ?? x.source_hint)) })).filter((a) => !a.skip),
     ...videos.map((v, i) => ({ key: `v${i}`, q: `site:youtube.com ${cut(v.channel, 60)} ${cut(v.title, 120)}`, want: `${v.title ?? ""}`, skip: !!fullUrlOf(v.url) })).filter((a) => !a.skip),
   ].slice(0, 30);
   for (let i = 0; i < asks.length; i += 6) await Promise.all(asks.slice(i, i + 6).map(async (a) => {
     const res = await serperWebFull(env, a.q).catch(() => null);
-    const hit = res?.results.find((x) => match(a.want, `${x.title} ${x.snippet}`) && (!a.key.startsWith("v") || /youtube\.com|youtu\.be/.test(x.url)));
+    const hit = res?.results.find((x) => match(a.want, `${x.title} ${x.snippet}`) && (a.key.startsWith("v") ? /youtube\.com|youtu\.be/.test(x.url) : fromPublisher(a.want, x)));
     if (hit) found.set(a.key, hit.url);
   }));
+  // Videos: the YouTube API finds the remembered ones by channel and title, and the top videos already made on the topic.
+  // YouTube API when its key is set; otherwise Google's video search through Serper (same shape, views unknown).
+  const yt = async (q: string, max: number): Promise<{ url: string; title: string; channel: string; publishedAt?: string | null; views: number; short: boolean }[]> =>
+    (env as any).YOUTUBE_API_KEY ? searchYouTube(env, q, { max, sinceHours: 24 * 365 * 12, order: "relevance", region: "IN" }).catch(() => [])
+      : (await serperVideos(env, q).catch(() => [])).filter((x) => /youtube\.com|youtu\.be/.test(x.url)).slice(0, max).map((x) => ({ url: x.url, title: x.title, channel: x.channel, publishedAt: null, views: 0, short: /shorts\//.test(x.url) }));
+  await Promise.all(videos.map(async (v, i) => {
+    if (fullUrlOf(v.url)) return;
+    const hit = (await yt(`${cut(v.channel, 60)} ${cut(v.title, 120)}`, 5)).find((x) => match(String(v.title ?? ""), x.title) || match(String(v.channel ?? ""), x.channel));
+    if (hit) { v.url = hit.url; v.channel = hit.channel; v.title = hit.title; }
+  }));
+  const topic: Video[] = [];
+  for (const q of (Array.isArray(r.video_queries) ? r.video_queries : []).slice(0, 2)) for (const x of await yt(cut(q, 120), 5))
+    if (!topic.some((t) => t.url === x.url) && !videos.some((t) => t.url === x.url)) topic.push({ channel: x.channel, title: x.title, year: x.publishedAt?.slice(0, 4) ?? "", url: x.url, said: `${x.views ? `${x.views.toLocaleString("en-IN")} views` : "views unknown"}${x.short ? ", a Short" : ""}. Found on YouTube for "${cut(q, 80)}"; not yet watched`, angle: "", reuse: "Watch or pull its transcript before reusing its points." });
+  videos.push(...topic.slice(0, 6));
   items.forEach((x, i) => { if (!fullUrlOf(x.url) && found.get(`i${i}`)) x.url = found.get(`i${i}`); });
   videos.forEach((v, i) => { if (!fullUrlOf(v.url) && found.get(`v${i}`)) v.url = found.get(`v${i}`); });
 
@@ -169,6 +190,8 @@ Answer only with JSON, keys in this order: {"tab_job":"","check_plan":[{"kind":"
   }
   for (const f of (rec.new_facts ?? []).slice(0, 8)) if (f?.claim && fullUrlOf(f.url))
     filed.push({ id: id(), kind: "fact", claim: cut(f.claim, 600), excerpt: cut(f.quote, 1000), url: fullUrlOf(f.url), source_tier: tierOf(f.url) <= 1 ? "research" : "press", grade: "finding", verified: true, tags: ["dossier", stage, String(f.block ?? ""), "read"] });
+  // A rerun replaces this tab's earlier dossier rows that were never approved, so old versions don't mix in.
+  await env.DB.prepare("DELETE FROM kb_filings WHERE channel = ? AND episode = ? AND fid LIKE ? AND status = 'pending'").bind(e.channel, episode, `${tab.prefix}%`).run();
   for (const f of filed) await fileIt(ctx, f);
 
   const dossier = {

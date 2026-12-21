@@ -67,3 +67,4 @@ export async function serperVideos(env: Env, q: string, deadline = Infinity): Pr
   const d = await call(env, "videos", { q: q.slice(0, 400), num: 10 },deadline);
   return ((d.videos ?? []) as Hit[]).filter((h) => h.title && h.link).map((h) => ({ title: String(h.title).trim(), url: h.link, channel: String(h.channel ?? h.source ?? ""), duration: String(h.duration ?? ""), snippet: String(h.snippet ?? "") }));
 }
+
