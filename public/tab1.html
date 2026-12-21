@@ -108,7 +108,7 @@ textarea{min-height:58px;resize:vertical}
 "use strict";
 var qs=new URLSearchParams(location.search);
 var EP=qs.get("ep")||"", CH=qs.get("ch")||"OAS";
-var S={data:null,v:null,err:"",busy:false,timer:null,formOpen:false};
+var S={edit:null,data:null,v:null,err:"",busy:false,timer:null,formOpen:false};
 var app=document.getElementById("app");
 
 function h(tag,attrs){
@@ -164,9 +164,10 @@ function curRun(){
   return arr(d.runs).filter(function(r){return r.version===d.version})[0]||null;
 }
 function status(){var r=curRun();return r?r.status:null}
+function isLive(){var s=status();return s==="running"||s==="checking"}
 function schedule(){
   clearTimeout(S.timer);
-  if(status()==="running")S.timer=setTimeout(function(){load(S.v,true)},4000);
+  if(isLive())S.timer=setTimeout(function(){load(S.v,true)},4000);
 }
 function post(body,after){
   S.busy=true;render();
@@ -180,7 +181,7 @@ function decide(item,action,note){
 
 /* ---------- rendering ---------- */
 function statusChip(s){
-  var c={ready:"ok",approved:"ok",running:"warn",failed:"bad",stopped:"bad"}[s]||"";
+  var c={ready:"ok",approved:"ok",running:"warn",checking:"warn",review:"warn",failed:"bad",stopped:"bad"}[s]||"";
   return h("span",{class:"chip "+c},s||"no run");
 }
 function hstatus(s){
@@ -191,6 +192,8 @@ function gradeChip(g){
   var c={finding:"ok",lead:"warn",gap:"bad"}[g]||"";
   return h("span",{class:"chip "+c},g||"-");
 }
+function isUpd(id){var ra=S.data&&S.data.board&&S.data.board.reapply;return !!ra&&arr(ra.open).indexOf(id)>=0}
+function updBadge(id){return isUpd(id)?h("span",{class:"chip warn",style:"margin-left:6px",title:"Re-done in this re-apply"},"updated"):null}
 function dec(id){var d=S.data&&S.data.board&&S.data.board.decisions;return(d&&d[id])||{}}
 function controls(id){
   var d=dec(id),locked=!!d.locked,ro=status()==="approved"||!S.data.version;
@@ -226,7 +229,7 @@ function renderHeader(d){
     h("div",{class:"head"},
       h("div",null,h("div",{class:"ep"},(ep.key||EP)+" · TAB 1 · "+CH),h("h1",null,ep.title||EP||"Episode")),
       h("div",{class:"meta"},arr(d.runs).length?sel:null,statusChip(run&&run.status),
-        run?h("span",{class:"muted small"},money(run.usd)+" · "+(run.turns||0)+" turns"):null)),
+        run?h("span",{class:"muted small"},money(run.usd)+" · "+(run.turns||0)+" turns"+(d.board&&d.board.meta&&d.board.meta.mode==="targeted"?" · targeted":"")):null)),
     ep.context?h("p",{class:"muted small",style:"margin:4px 0 0"},ep.context):null);
 }
 
@@ -242,12 +245,51 @@ function renderLock(b){
   return section("Lock",h("div",{class:"card lock"},h("div",{class:"small muted"},"NORTH STAR"),h("div",{class:"ns"},str(l.north_star)||"—"),dl));
 }
 
+function renderReapply(b){
+  var ra=b.reapply;if(!ra)return null;
+  var imp=arr(ra.impact),op=arr(ra.open),ig=arr(ra.ignored);
+  return section("What this re-apply touched",h("div",{class:"card"},
+    h("div",null,h("strong",null,"Change: "),str(ra.change)),
+    imp.length?h("ul",{class:"tight"},imp.map(function(i){return h("li",null,h("span",{class:"id muted"},str(i.id)+" "),str(i.why))})):null,
+    op.length?h("div",{class:"chips",style:"margin:8px 0"},h("span",{class:"small muted"},"Re-done:"),op.map(function(o){return h("span",{class:"chip warn id"},str(o))})):null,
+    h("div",{class:"small muted"},"Everything else was kept word for word."),
+    ig.length?h("div",{class:"small muted",style:"margin-top:4px"},"Ignored: "+ig.map(str).join(", ")):null,
+    ra.note?h("div",{class:"small",style:"margin-top:6px"},str(ra.note)):null));
+}
+function resolve(n,action,text){
+  S.edit=null;
+  post({op:"resolve",version:S.data.version,n:n,action:action,text:text||""},function(){return load(S.v)});
+}
+function renderMismatches(b){
+  var ms=arr(b.mismatches);if(!ms.length)return null;
+  var nOpen=ms.filter(function(m){return m.status==="open"}).length;
+  var rows=ms.map(function(m,n){
+    var open=m.status==="open"&&status()==="review",editing=S.edit&&S.edit.n===n;
+    var ta=editing?h("textarea",{"aria-label":"Edit fix",rows:4,oninput:function(e){S.edit.text=e.target.value}}):null;
+    if(ta)ta.value=S.edit.text;
+    return h("div",{class:"row"+(m.status==="open"?"":" dim")},
+      h("div",{class:"top"},h("strong",null,str(m.item)+" \u2192 "+str(m.field)),h("span",{class:"chip "+(m.status==="open"?"warn":"ok")},str(m.status))),
+      m.with?h("div",{class:"small muted"},"with "+str(m.with)):null,
+      h("div",{style:"margin:4px 0"},str(m.problem)),
+      h("div",{class:"small"},h("strong",null,"Proposed fix: "),str(m.fix)),
+      m.status!=="open"&&m.final?h("div",{class:"small"},h("strong",null,"Final: "),str(m.final)):null,
+      ta,
+      open?h("div",{class:"ctl",style:"margin-top:8px"},
+        editing?[h("button",{type:"button",class:"primary",disabled:S.busy,onclick:function(){resolve(n,"edit",S.edit.text)}},"Save"),
+                 h("button",{type:"button",onclick:function(){S.edit=null;render()}},"Cancel")]
+        :[h("button",{type:"button",class:"primary",disabled:S.busy,onclick:function(){resolve(n,"accept")}},"Accept fix"),
+          h("button",{type:"button",disabled:S.busy,onclick:function(){S.edit={n:n,text:str(m.fix)};render()}},"Edit"),
+          h("button",{type:"button",disabled:S.busy,onclick:function(){resolve(n,"keep")}},"Keep as is")]):null);
+  });
+  return section("Mismatches to resolve before the brief",h("div",{class:"card",style:"border:2px solid var(--warn)"},
+    h("div",{class:"small muted",style:"margin-bottom:6px"},nOpen?nOpen+" open":"All resolved"),h("div",{class:"stack"},rows)));
+}
 function renderHyp(b){
   var hs=arr(b.hypothesis);if(!hs.length)return null;
   return section("Hypothesis board",h("div",{class:"grid"},hs.map(function(x){
     var id=x.id||"?",d=dec(id);
     return h("div",{class:"card hcard"+(d.locked?" locked":"")},
-      h("div",{class:"top"},h("div",null,h("span",{class:"id muted"},id+(d.locked?" \uD83D\uDD12":"")),h("h3",null,str(x.name))),hstatus(x.status)),
+      h("div",{class:"top"},h("div",null,h("span",{class:"id muted"},id+(d.locked?" \uD83D\uDD12":"")),updBadge(id),h("h3",null,str(x.name))),hstatus(x.status)),
       h("div",null,str(x.claim)),
       x.customer_fit?h("div",{class:"small"},h("strong",null,"Customer fit: "),str(x.customer_fit)):null,
       x.owner_fit?h("div",{class:"small"},h("strong",null,"Owner fit: "),str(x.owner_fit)):null,
@@ -263,7 +305,7 @@ function renderKpis(b){
   return section("KPIs",h("div",{class:"stack"},ks.map(function(k){
     var id=k.id||"?",d=dec(id);
     return h("div",{class:"row"+(d.locked?" locked":"")},
-      h("div",{class:"top"},h("div",null,h("span",{class:"id muted"},id+(d.locked?" \uD83D\uDD12 ":" ")),h("strong",null,str(k.question))),gradeChip(k.grade)),
+      h("div",{class:"top"},h("div",null,h("span",{class:"id muted"},id+(d.locked?" \uD83D\uDD12 ":" ")),updBadge(id),h("strong",null,str(k.question))),gradeChip(k.grade)),
       h("div",{style:"margin:4px 0"},str(k.answer)),
       reasoning(k.reasoning),
       h("div",{class:"chips",style:"margin:6px 0"},fchips(k.filings)),
@@ -290,7 +332,7 @@ function renderParallels(b){
     var id="P"+(i+1),d=dec(id),rej=p.use===false;
     return h("div",{class:"row"+(d.locked?" locked":"")},
       h("div",{class:rej?"dim":null},
-        h("div",{class:"top"},h("div",null,h("span",{class:"id muted"},id+(d.locked?" \uD83D\uDD12 ":" ")),h("strong",null,str(p.old)+"  \u2192  "+str(p.new))),
+        h("div",{class:"top"},h("div",null,h("span",{class:"id muted"},id+(d.locked?" \uD83D\uDD12 ":" ")),updBadge(id),h("strong",null,str(p.old)+"  \u2192  "+str(p.new))),
           rej?h("span",{class:"chip bad"},"rejected"):h("span",{class:"chip ok"},"use")),
         p.job?h("div",{class:"small"},h("strong",null,"Job: "),str(p.job)):null,
         p.commitment_match?h("div",{class:"small"},h("strong",null,"Commitment match: "),str(p.commitment_match)):null,
@@ -307,7 +349,7 @@ function renderObjections(b){
   return section("Objections",h("div",{class:"stack"},os.map(function(o,i){
     var id="O"+(i+1),d=dec(id);
     return h("div",{class:"row"+(d.locked?" locked":"")},
-      h("div",{class:"top"},h("div",null,h("span",{class:"id muted"},id+(d.locked?" \uD83D\uDD12 ":" ")),h("strong",null,str(o.objection))),
+      h("div",{class:"top"},h("div",null,h("span",{class:"id muted"},id+(d.locked?" \uD83D\uDD12 ":" ")),updBadge(id),h("strong",null,str(o.objection))),
         o.this_episode===false?h("span",{class:"chip acc"},"own episode"):null),
       o.owner_words?h("blockquote",{class:"small"},"\u201C"+str(o.owner_words)+"\u201D"):null,
       h("div",{style:"margin:4px 0"},str(o.answer)),
@@ -375,7 +417,7 @@ function render(){
   if(!d){if(!S.err)app.appendChild(h("p",{class:"muted"},EP?"Loading\u2026":"Missing ?ep= parameter."));updateBar();return}
   app.appendChild(renderHeader(d));
   var st=status();
-  if(st==="running"){
+  if(st==="running"||st==="checking"){
     app.appendChild(h("div",{class:"banner live"},
       h("span",{class:"pulse"},(d.live&&d.live.t)||"Working\u2026"),
       h("button",{type:"button",class:"danger",disabled:S.busy,onclick:function(){post({op:"stop"})}},"Stop")));
@@ -386,11 +428,11 @@ function render(){
       app.appendChild(h("div",{class:"card",style:"margin-top:20px"},h("h3",null,"No board yet"),
         h("p",{class:"muted"},"Tab 1 has not been run for this episode."),
         h("button",{type:"button",class:"primary",onclick:function(){openForm("Run Tab 1")}},"Run Tab 1")));
-    }else if(st!=="running"){
+    }else if(!isLive()){
       app.appendChild(h("p",{class:"muted"},"This version has no board"+(curRun()&&curRun().note?": "+curRun().note:".")));
     }
   }else{
-    [renderLock,renderHyp,renderKpis,renderFomo,renderParallels,renderObjections,renderHeadlines,renderGaps,renderFilings,renderChanges,renderHandoff]
+    [renderLock,renderMismatches,renderReapply,renderHyp,renderKpis,renderFomo,renderParallels,renderObjections,renderHeadlines,renderGaps,renderFilings,renderChanges,renderHandoff]
       .forEach(function(fn){var n=fn(b);if(n)add(app,n)});
   }
   updateBar();
@@ -430,12 +472,13 @@ function updateBar(){
   var st=status(),d=S.data;
   var ready=st==="ready";
   document.getElementById("approve").disabled=!ready||S.busy;
-  document.getElementById("reapply").disabled=S.busy||st==="running"||!d;
+  document.getElementById("reapply").disabled=S.busy||st==="running"||st==="checking"||st==="review"||!d;
   var hideBar=!d||(!d.board&&!arr(d.runs).length);
   document.getElementById("bar").classList.toggle("hidden",hideBar&&!S.formOpen);
   var m=document.getElementById("barmsg");
   if(st==="approved")m.textContent="Approved";
-  else if(st==="running")m.textContent="Running\u2026";
+  else if(st==="running"||st==="checking")m.textContent=st==="checking"?"Checking\u2026":"Running\u2026";
+  else if(st==="review")m.textContent="Resolve the mismatches first: the brief starts only from a board that holds together.";
   else if(!ready)m.textContent=st?"Approve is available when status is ready.":"";
   else m.textContent="";
 }
