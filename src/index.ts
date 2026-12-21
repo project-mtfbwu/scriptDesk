@@ -6,6 +6,7 @@ import { handleApi } from "./api";
 import { json } from "./util";
 
 export { EpisodeWorkflow } from "./workflow";
+export { Tab1Workflow } from "./newsroom/tab1";
 
 export default {
   async fetch(req, env, ctx): Promise<Response> {
@@ -13,7 +14,7 @@ export default {
     if (!url.pathname.startsWith("/api/")) {
       // The page and live.js always ask the server first, so a deploy shows on the next load (no stale tab).
       const r = await env.ASSETS.fetch(req);
-      if (!/^\/($|index\.html$|live\.js$)/.test(url.pathname)) return r;
+      if (!/^\/($|index\.html$|live\.js$|tab1\.html$)/.test(url.pathname)) return r;
       const h = new Headers(r.headers); h.set("cache-control", "no-cache");
       const contentType = h.get("content-type");
       if (contentType && /^(text\/html|(?:text|application)\/javascript)(?:\s*;|$)/i.test(contentType) && !/;\s*charset=/i.test(contentType)) {

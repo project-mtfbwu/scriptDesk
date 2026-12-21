@@ -5,6 +5,11 @@ interface __BaseEnv_Env {
 	FILES: R2Bucket;
 	DB: D1Database;
 	REFS: VectorizeIndex;
+	CANON_BRAINSTORM: VectorizeIndex;
+	CANON_P24: VectorizeIndex;
+	CANON_NILMEK: VectorizeIndex;
+	CANON_THINK: VectorizeIndex;
+	CANON_PGS: VectorizeIndex;
 	BROWSER: BrowserRun;
 	AI: Ai;
 	ASSETS: Fetcher;
@@ -21,6 +26,7 @@ interface __BaseEnv_Env {
 	AIRTABLE_TABLE: "tbl9BuukDzcrZ8NJu";
 	AIRTABLE_MAP: "";
 	RUN: Workflow<Parameters<import("./src/index").EpisodeWorkflow['run']>[0]['payload']>;
+	TAB1: Workflow<Parameters<import("./src/index").Tab1Workflow['run']>[0]['payload']>;
 }
 declare namespace Cloudflare {
 	interface GlobalProps {

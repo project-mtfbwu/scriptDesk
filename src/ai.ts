@@ -145,7 +145,7 @@ export async function askJson<T>(env: Env, a: Ask): Promise<T> {
   // A desk that needs the whole answer (whole: true) never keeps a cut one that was patched up: it retries with more room.
   if (j && !(a.whole && r.cut)) return j;
   // Usually the answer ran out of room: retry with twice the room and shorter lines.
-  const again = await complete(env, { ...a, maxTokens: Math.min((a.maxTokens ?? 2000) * 2, 12000), user: `${a.user}\n\nReturn ONLY the JSON object, nothing before or after it. Keep every line short.` });
+  const again = await complete(env, { ...a, maxTokens: Math.min((a.maxTokens ?? 2000) * 2, 12000), user: (Array.isArray(a.user) ? [...(a.user as any[]), { type: "text", text: "Return ONLY the JSON object, nothing before or after it. Keep every line short." }] : `${a.user}\n\nReturn ONLY the JSON object, nothing before or after it. Keep every line short.`) as any });
   const j2 = parseJson<T>(again.text);
   if (a.whole && again.cut) throw new Error(`${a.what}: the answer was cut off at the length limit (${again.room} tokens), so the complete handoff was not saved`);
   // "cut off at the length limit" is what the tab reads to offer a rerun with more room.

@@ -27,7 +27,16 @@
   "r2_buckets": [{ "binding": "FILES", "bucket_name": "oas-script-files" }],
   // The References library: one embedding per reference you marked Use (bge-base, 768 dims, cosine).
   // Create once: wrangler vectorize create oas-script-refs --dimensions=768 --metric=cosine
-  "vectorize": [{ "binding": "REFS", "index_name": "oas-script-refs" }],
+  // V3 Tab 1: the channel's own knowledge base is REFS (approved filings, namespace = channel). The founder's other stores
+  // below are bound read-only by rule: src/newsroom/tools.ts only ever queries them, never upserts or deletes.
+  "vectorize": [
+    { "binding": "REFS", "index_name": "oas-script-refs" },
+    { "binding": "CANON_BRAINSTORM", "index_name": "brainstorm-memory" },
+    { "binding": "CANON_P24", "index_name": "p24-theory-memory" },
+    { "binding": "CANON_NILMEK", "index_name": "nilmek-script-memory" },
+    { "binding": "CANON_THINK", "index_name": "think-bank-memory" },
+    { "binding": "CANON_PGS", "index_name": "pgs-strategy-memory" }
+  ],
   // The Script Desk page. /api/* runs the Worker first; so do the page and live.js, so they're sent with no-cache (a deploy shows on the next load).
   "assets": {
     "directory": "./public",
@@ -60,5 +69,9 @@
   // One run per episode: each desk is a step, and the run stops at every "your turn" step.
   // The Board's Airtable pull.
   "triggers": { "crons": ["*/15 * * * *"] },
-  "workflows": [{ "name": "oas-episode-run", "binding": "RUN", "class_name": "EpisodeWorkflow" }]
+  "workflows": [
+    { "name": "oas-episode-run", "binding": "RUN", "class_name": "EpisodeWorkflow" },
+    // V3 Tab 1: one Opus editor run per version; each model turn is a step.
+    { "name": "oas-tab1-run", "binding": "TAB1", "class_name": "Tab1Workflow" }
+  ]
 }
