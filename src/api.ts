@@ -24,6 +24,7 @@ import { channelExists, costOf, createEpisode, getChannel, getEpisode, getOutput
 import { cleanOffers, planOf, planText } from "./channelplan";
 import { ICP_FIELDS, ICP_STATUS, cleanConflicts, cleanFields, deleteSheet, draftSheet, getSheet, listSheets, saveSheet, stabilityRules } from "./icp";
 import { ICP_BUDGET, researchSheet } from "./icpresearch";
+import { answerAsk } from "./newsroom/engine";
 import { approveTab1, boardKey, resolveMismatch, startTab1, type Tab1Inputs } from "./newsroom/tab1";
 import { afterApproval, decideProposal, listProposals, proposeIcpUpdates } from "./learnloop";
 import { freshDays, freshMonths, listLibrary, removeLibraryItem } from "./libraries";
@@ -130,7 +131,7 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
     return json({ key, airtable });
   }
 
-  const em = p.match(/^\/api\/episodes\/([A-Z]{2,5}-\d+)(?:\/(history|run|status|rescout|anglebuild|assetfiles|assetfile|sample|find|final|approve|inputread|briefwrite|leadread|research|memory|learn|learnloop|www|restart|attention|stability|icpcard|parkroute|usage|tab1))?$/);
+  const em = p.match(/^\/api\/episodes\/([A-Z]{2,5}-\d+)(?:\/(history|run|status|rescout|anglebuild|assetfiles|assetfile|sample|find|final|approve|inputread|briefwrite|leadread|research|memory|learn|learnloop|www|restart|attention|stability|icpcard|parkroute|usage|tab1|blocks|asks))?$/);
   if (em) {
     const [, key, sub] = em;
     const e = await getEpisode(env, key);
@@ -146,6 +147,24 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
     }
 
     // V2 P9: what each step of this episode cost, read from ai_usage (grouped by the step's own label). Read-only, no model calls.
+    // Block engine (src/newsroom/engine.ts): block runs and the Ask Anjay cards.
+    if (sub === "blocks" && m === "GET") {
+      const stage = url.searchParams.get("stage");
+      const { results } = await env.DB.prepare(`SELECT id, stage, block, version, status, step, tries, usd, chain, output, "check", updated_at FROM block_runs WHERE episode = ? ${stage ? "AND stage = ?" : ""} ORDER BY id`).bind(...(stage ? [key, stage] : [key])).all<any>();
+      return json({ blocks: results.map((r) => ({ ...r, chain: parseOr(r.chain), output: parseOr(r.output), check: parseOr(r.check) })) });
+    }
+    if (sub === "asks" && m === "GET") {
+      const { results } = await env.DB.prepare("SELECT id, stage, block, version, step, card, created_at FROM asks WHERE episode = ? AND status = 'open' ORDER BY id").bind(key).all<any>();
+      return json({ asks: results.map((r) => { const { _resume, ...card } = parseOr(r.card); return { ...r, card }; }) });
+    }
+    if (sub === "asks" && m === "POST") {
+      const b: any = await req.json().catch(() => ({}));
+      if (!Number.isInteger(Number(b.id))) return json({ error: "An ask id is needed." }, 400);
+      if (!(await env.DB.prepare("SELECT 1 FROM asks WHERE id = ? AND episode = ?").bind(Number(b.id), key).first())) return json({ error: "No such ask for this episode." }, 404);
+      const r = await answerAsk(env, Number(b.id), { action: String(b.action ?? ""), text: b.text == null ? "" : String(b.text) });
+      return r.status === "error" ? json({ error: r.error }, 400) : json(r);
+    }
+
     // V3 Tab 1, the home tab (src/newsroom/tab1.ts): runs, the board, the founder's locks and notes, approval.
     if (sub === "tab1" && m === "GET") {
       const { results: runs } = await env.DB.prepare("SELECT version, status, note, turns, ROUND(usd, 3) AS usd, created_at, updated_at FROM tab1_runs WHERE episode = ? ORDER BY version DESC").bind(key).all<any>();
@@ -739,3 +758,5 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
 
   return json({ error: "Not found" }, 404);
 }
+
+const parseOr = (t: string) => { try { return JSON.parse(t); } catch { return {}; } };

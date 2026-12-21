@@ -30,8 +30,8 @@ export type WebFull = { results: WebResult[]; peopleAlsoAsk: { question: string;
 
 /** Google web results plus what Serper returns for free alongside them: "People also ask" and related searches
  *  (how people phrase the question: audience wording, a lead and never evidence). `tbs` "qdr:w" or "qdr:m" limits to the last week or month. */
-export async function serperWebFull(env: Env, q: string, tbs?: string, page = 1, deadline = Infinity): Promise<WebFull> {
-  const d = await call(env, "search", { q: q.slice(0, 400), num: 10, page, ...(tbs ? { tbs } : {}) }, deadline);
+export async function serperWebFull(env: Env, q: string, tbs?: string, page = 1, deadline = Infinity, gl?: string): Promise<WebFull> {
+  const d = await call(env, "search", { q: q.slice(0, 400), num: 10, page, ...(tbs ? { tbs } : {}), ...(gl ? { gl } : {}) }, deadline);
   return {
     results: ((d.organic ?? []) as Hit[]).filter((h) => h.title && h.link).map((h) => ({ title: String(h.title).trim(), url: h.link, snippet: String(h.snippet ?? "").trim(), date: h.date })),
     peopleAlsoAsk: ((d.peopleAlsoAsk ?? []) as Hit[]).filter((h) => h.question).map((h) => ({ question: String(h.question).trim(), snippet: String(h.snippet ?? "").trim(), url: String(h.link ?? "") })),

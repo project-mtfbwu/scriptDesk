@@ -106,7 +106,7 @@ export const TOOLS = [
   },
 ] as const;
 
-async function embed(env: Env, text: string): Promise<number[]> {
+export async function embed(env: Env, text: string): Promise<number[]> {
   const r: any = await env.AI.run(EMBED as any, { text: [text.slice(0, 2000)] } as any);
   return r?.data?.[0] ?? [];
 }
@@ -150,7 +150,7 @@ export async function runTool(c: ToolCtx, name: string, input: any): Promise<str
   }
 }
 
-async function librarySearch(c: ToolCtx, q: string): Promise<string> {
+export async function librarySearch(c: ToolCtx, q: string): Promise<string> {
   const out: any[] = [];
   const vec = await embed(c.env, q);
   if (vec.length && c.env.REFS) {
@@ -176,7 +176,7 @@ async function librarySearch(c: ToolCtx, q: string): Promise<string> {
   return out.length ? JSON.stringify(out.slice(0, 12)) : "Nothing in the library for this yet (it fills as episodes are approved). Go down the ladder.";
 }
 
-async function canonSearch(c: ToolCtx, q: string, sources: string[]): Promise<string> {
+export async function canonSearch(c: ToolCtx, q: string, sources: string[]): Promise<string> {
   const vec = await embed(c.env, q);
   if (!vec.length) return "Couldn't embed the query.";
   const pick = (sources.length ? sources : Object.keys(CANON)).filter((s) => CANON[s]);
@@ -202,7 +202,7 @@ Say what kind of source it is and whether it is the original or quotes someone e
 If the page doesn't have what was asked, say so plainly. Answer only with JSON:
 {"source_type":"primary|peer-reviewed|research firm|vendor or sponsored|press|forum|other","published":"date or empty","original":true,"cites":[{"name":"","url":""}],"quotes":[{"quote":"","numbers":[""],"shows":"what it shows for the need, one line"}],"missing":"what the page doesn't have, or empty","note":"sample, date, definitions or bias the editor should know"}`;
 
-async function readPage(c: ToolCtx, url0: string, need: string, full: boolean): Promise<string | any[]> {
+export async function readPage(c: ToolCtx, url0: string, need: string, full: boolean): Promise<string | any[]> {
   const url = fullUrl(url0.trim());
   // PDFs: the reader can't parse them, so the reporter reads the PDF as a document.
   if (/\.pdf($|\?)/i.test(url) || await isPdf(url)) {
@@ -238,7 +238,7 @@ async function isPdf(url: string): Promise<boolean> {
   return /pdf/i.test(h?.headers.get("content-type") ?? "");
 }
 
-async function fileIt(c: ToolCtx, f: Filing): Promise<string> {
+export async function fileIt(c: ToolCtx, f: Filing): Promise<string> {
   const id = String(f.id ?? "").trim().slice(0, 12);
   if (!id || !f.claim) return "A filing needs an id and a claim.";
   // A finding needs a verified excerpt or a primary/research source with a URL; otherwise it is filed as a lead.
