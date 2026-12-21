@@ -64,7 +64,8 @@ export type Ask = { effort?: Effort; episode: string; what: string; system: stri
 
 /** "Rerun with 2× / 3× limit": the run sets a multiplier per episode while its desk works (run.ts). */
 export const BOOST = new Map<string, number>();
-const MAX_OUT = 32000;
+/** The most any one call may write. 64k fits the Opus parent dossier (the whole script's homework in one answer). */
+const MAX_OUT = 64000;
 // `exact`: a call under a cost cap (the Pattern Builder) ignores the boost, so its worst-case estimate holds.
 const roomFor = (a: Ask) => Math.min(Math.round((a.maxTokens ?? 4000) * (a.exact ? 1 : BOOST.get(a.episode) ?? 1)), MAX_OUT);
 

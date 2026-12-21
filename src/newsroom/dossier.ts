@@ -18,28 +18,44 @@ import { fileIt, readPage, type Filing, type ToolCtx } from "./tools";
 import { assemblePacket, fullUrlOf, linkLive, tierOf } from "./engine";
 
 const SONNET = "anthropic/claude-sonnet-5.5";
+const OPUS = "anthropic/claude-opus-5.5";
 const HAIKU = "anthropic/claude-haiku-5.5";
 const j = (v: unknown) => JSON.stringify(v ?? null);
 const cut = (v: unknown, n: number) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, n);
 
 /** What each tab's blocks need from the dossier. Research 1 only for now; the other tabs follow once it is approved. */
-export const TABS: Record<string, { name: string; prefix: string; job: string; blocks: { id: string; name: string; needs: string }[]; limits: { reads: number; web: number; maps: number } }> = {
-  research1: {
-    name: "Research 1", prefix: "R1-D",
-    job: "Prove the episode's opportunity to this owner: the shift in how customers buy, the gap between that and how the owner sells, what they believe and doubt, that it is doable end to end, and parallels that make it obvious.",
+type Tab = { name: string; prefix: string; job: string; blocks: { id: string; name: string; needs: string }[]; limits: { reads: number; web: number; maps: number }; maxOut: number; perBlock: string; videos: number };
+const R1_BLOCKS = [
+  { id: "R1.1", name: "Shift evidence", needs: "how the end customer's buying behaviour and environment changed (where they discover, shortlist, check, decide; who influences them now), with figures, years and sources; why now" },
+  { id: "R1.2", name: "Opportunity gap", needs: "how customers choose a shop now vs how findable a typical established owner is on the same routes (Maps, reviews, search, WhatsApp, reels, AI answers); the measures to compare" },
+  { id: "R1.3", name: "Belief", needs: "cases and mirrors: businesses like this owner that made the move, what they did and what changed, India first" },
+  { id: "R1.4", name: "Objection handling", needs: "the owner's silent doubts in their own words (price, trust, effort, timing, 'my customers come by word of mouth'…), the answer to each, and the proof" },
+  { id: "R1.5", name: "Doability", needs: "the end-to-end steps an owner takes, effort and cost, and the numbers to watch" },
+  { id: "R1.6", name: "Parallel proof", needs: "parallels the owner has lived (signboard, Yellow Pages, UPI/QR…) and pattern-spreads from other domains" },
+];
+export const TABS: Record<string, Tab> = {
+  // The parent: Opus, once, when the founder approves Tab 1. It holds the homework for the whole script; every tab head only updates it.
+  parent: {
+    name: "Parent dossier", prefix: "P-D",
+    job: "The whole script's research, done once by the strongest model: everything every later tab needs (both research tabs, the story, the assets), with sources, links, video references and mentions, so later tabs only update and extend it.",
     blocks: [
-      { id: "R1.1", name: "Shift evidence", needs: "how the end customer's buying behaviour and environment changed (where they discover, shortlist, check, decide; who influences them now), with figures, years and sources; why now" },
-      { id: "R1.2", name: "Opportunity gap", needs: "how customers choose a shop now vs how findable a typical established owner is on the same routes (Maps, reviews, search, WhatsApp, reels, AI answers); the measures to compare" },
-      { id: "R1.3", name: "Belief", needs: "cases and mirrors: businesses like this owner that made the move, what they did and what changed, India first" },
-      { id: "R1.4", name: "Objection handling", needs: "the owner's silent doubts in their own words (price, trust, effort, timing, 'my customers come by word of mouth'…), the answer to each, and the proof" },
-      { id: "R1.5", name: "Doability", needs: "the end-to-end steps an owner takes, effort and cost, and the numbers to watch" },
-      { id: "R1.6", name: "Parallel proof", needs: "parallels the owner has lived (signboard, Yellow Pages, UPI/QR…) and pattern-spreads from other domains" },
+      ...R1_BLOCKS,
+      { id: "R2.1", name: "Counter-arguments and risks", needs: "where the opportunity fails or is overstated, who it doesn't suit, honest limits, and what a sceptic would say, with sources" },
+      { id: "R2.2", name: "Deeper proof", needs: "official, academic and industry data that makes the strongest claims hard to dispute (government, regulators, research houses, annual reports), India first" },
+      { id: "ST.1", name: "Story material", needs: "lived moments, human stories, founder stories, before/after scenes, memorable quotes and the opportunity hooks a viewer would stop for; real names where public" },
+      { id: "AS.1", name: "Mentions and visuals", needs: "brands, people, places, news stories, screens, documents and videos the script can name or show, each with where to find it" },
     ],
+    limits: { reads: 8, web: 6, maps: 2 }, maxOut: 56000, perBlock: "8 to 12", videos: 12,
+  },
+  research1: {
+    name: "Research 1", prefix: "R1-D", maxOut: 32000, perBlock: "8 to 14", videos: 8,
+    job: "Prove the episode's opportunity to this owner: the shift in how customers buy, the gap between that and how the owner sells, what they believe and doubt, that it is doable end to end, and parallels that make it obvious.",
+    blocks: R1_BLOCKS,
     limits: { reads: 6, web: 4, maps: 2 },
   },
 };
 
-type Item = { block: string; kind: string; claim: string; source?: string; source_hint?: string; url?: string; confidence?: string; verify?: boolean; why?: string };
+type Item = { replaces?: string; block: string; kind: string; claim: string; source?: string; source_hint?: string; url?: string; confidence?: string; verify?: boolean; why?: string };
 type Video = { channel?: string; title?: string; year?: string; url?: string; said?: string; angle?: string; reuse?: string };
 type Check = { kind: "read" | "web" | "maps"; query: string; need: string; for?: string[] };
 type Recall = { video_queries?: string[]; tab_job?: string; check_plan?: Check[]; videos?: Video[]; context?: { icp?: string; environment?: string; stability?: string; tokens?: string }; items?: Item[]; gaps?: string[] };
@@ -47,8 +63,9 @@ type Recall = { video_queries?: string[]; tab_job?: string; check_plan?: Check[]
 export const dossierKey = (episode: string, stage: string, v: number) => `episodes/${episode}/${stage}/dossier-v${v}.json`;
 
 /** `model`: the tab head (default Sonnet at high effort). Any model the AI binding accepts can be tried, e.g. a GPT or Gemini model. */
-export async function runDossier(env: Env, episode: string, stage: string, version: number, note?: string, model = SONNET) {
+export async function runDossier(env: Env, episode: string, stage: string, version: number, note?: string, model0?: string) {
   const tab = TABS[stage];
+  const model = model0 || (stage === "parent" ? OPUS : SONNET);
   const e = await getEpisode(env, episode);
   if (!tab || !e) throw new Error(`No tab ${stage} or episode ${episode}`);
   const start = await costOf(env, episode);
@@ -60,29 +77,48 @@ export async function runDossier(env: Env, episode: string, stage: string, versi
 
   // 0 Inherit: the previous tab's handoff (Tab 1's lock, decisions, gaps and what is already filed).
   const packet = await assemblePacket(env, episode, stage, version);
-  const handoff = `EPISODE ${episode} (${e.channel}): ${e.title}\nContext: ${cut(e.context, 3000)}\n\nLOCK (from Tab 1): ${cut(j(packet.lock), 3000)}\nDECISIONS: ${cut(j(packet.decisions), 1500)}\nOPEN GAPS: ${cut(j(packet.gaps), 1500)}\nALREADY FILED (don't repeat; build on): ${packet.filings.slice(0, 60).map((f) => `${f.fid} [${f.grade}] ${cut(f.claim, 140)}`).join(" | ") || "none"}${note ? `\n\nFOUNDER NOTE: ${cut(note, 2000)}` : ""}`;
+  // A tab head under an approved parent dossier only updates it: the parent's items for this tab's blocks come in the handoff.
+  let parent: any = null;
+  if (stage !== "parent") {
+    const pv = await env.DB.prepare("SELECT MAX(version) AS v FROM block_runs WHERE episode = ? AND block = 'parent:head' AND status = 'passed'").bind(episode).first<{ v: number | null }>();
+    if (pv?.v) parent = await env.FILES.get(dossierKey(episode, "parent", pv.v)).then((o) => o?.json<any>()).catch(() => null);
+  }
+  const mine = new Set(tab.blocks.map((b) => b.id));
+  const pItems: any[] = (parent?.filings ?? []).filter((f: any) => (f.tags ?? []).some((t: string) => mine.has(t)) || (f.tags ?? []).includes("video"));
+  const update = pItems.length > 0;
+  const handoff = `EPISODE ${episode} (${e.channel}): ${e.title}\nContext: ${cut(e.context, 3000)}\n\nLOCK (from Tab 1): ${cut(j(packet.lock), 3000)}\nDECISIONS: ${cut(j(packet.decisions), 1500)}\nOPEN GAPS: ${cut(j(packet.gaps), 1500)}\nALREADY FILED (don't repeat; build on): ${packet.filings.slice(0, 60).map((f) => `${f.fid} [${f.grade}] ${cut(f.claim, 140)}`).join(" | ") || "none"}${note ? `\n\nFOUNDER NOTE: ${cut(note, 2000)}` : ""}${update ? `\n\nPARENT DOSSIER (Opus, v${parent.version}) for your blocks:\nCONTEXT: ${cut(j(parent.context), 2500)}\n${pItems.map((f) => `${f.id} [${f.grade}${(f.tags ?? []).includes("verify") ? ", verify" : ""}] {${(f.tags ?? []).filter((t: string) => mine.has(t) || t === "video").join(",")}} ${cut(f.claim, 260)}${f.url ? ` <${f.url}>` : ""}`).join("\n")}` : ""}`;
 
   // 1–2 The homework: one Sonnet recall for the whole tab. The plan comes first so a long answer never cuts it off.
   await row("running", "recall");
   const r = await askJson<Recall>(env, {
-    episode, what: `${tab.name}: tab head recall`, model, maxTokens: 32000, effort: "high", fallback: model,
-    system: `You are the research head of the ${tab.name} tab. Your job is the tab's homework, done once, so that the blocks under you only reorganise it and never research again.
+    episode, what: `${tab.name}: ${update ? "tab head update" : "tab head recall"}`, model, maxTokens: update ? 12000 : tab.maxOut, effort: update ? "medium" : "high", fallback: model,
+    system: update ? `You are the research head of the ${tab.name} tab. The PARENT DOSSIER in the handoff, written by Opus for the whole script, already holds the homework for your blocks. Do not repeat it. Your job is to UPDATE it for this tab, so the blocks under you only reorganise it.
+TAB JOB: ${tab.job}
+THE BLOCKS YOU SUPPLY:
+${tab.blocks.map((b) => `- ${b.id} ${b.name}: ${b.needs}`).join("\n")}
+1. CHECK PLAN (first): checks worth paying for, mainly the parent's items marked verify that will go on screen, and anything likely to have changed since training. "read" = a link to open; "web" = a search; "maps" = a plain 2–5 word Google Maps search. At most ${tab.limits.reads} reads, ${tab.limits.web} web, ${tab.limits.maps} maps.
+2. VIDEOS: only videos the parent does not already list (exact channel and title, year, link only if sure, what they said, angle, reuse). An empty list is fine.
+3. CONTEXT: leave each field empty unless the parent's is missing or wrong for this tab.
+4. ITEMS: 0 to 5 per block, only what is missing for a block or newer than the parent. To correct a parent item, add an item with "replaces": its id and the corrected claim. Same rules: claim in at most 45 words, precise "source", "url" only when sure, verify=true for numbers, quotes and named cases.
+5. GAPS: what is still unknown.
+Answer only with JSON, keys in this order: {"tab_job":"","check_plan":[{"kind":"read|web|maps","query":"","need":"","for":["block id"]}],"video_queries":["up to 2 YouTube searches, only if the parent's videos are thin"],"videos":[{"channel":"","title":"","year":"","url":"","said":"","angle":"","reuse":""}],"context":{"icp":"","environment":"","stability":"","tokens":""},"items":[{"block":"","kind":"study|figure|case|pattern|mechanism|behaviour|objection|parallel|step","claim":"","source":"","url":"","confidence":"high|medium|low","verify":true,"why":"","replaces":""}],"gaps":[""]}`
+    : `You are the research head of the ${tab.name}${stage === "parent" ? ", the chief researcher for the whole script: every later tab only updates what you write" : " tab"}. Your job is the homework, done once, so that the blocks under you only reorganise it and never research again.
 TAB JOB: ${tab.job}
 THE BLOCKS YOU SUPPLY (each needs material from you):
 ${tab.blocks.map((b) => `- ${b.id} ${b.name}: ${b.needs}`).join("\n")}
 
 You are the experienced hire. You were trained on a vast amount of research, reports, business cases, YouTube videos, forum talk and human behaviour: that knowledge is the main research source. Read the handoff, then write down everything you know that the blocks need, through the founder lens (stability, token exchange, pattern selling, observation and doing, opportunity grab, shift and FOMO, pre-aware viewers), India first and specific to this segment and city.
 1. CHECK PLAN (first): the few checks worth paying for, shared by all blocks. Only (a) numbers, quotes and named cases that will go on screen, (b) what may have changed since your training, (c) what you don't know and a block needs. "read" = a link you remember and want opened; "web" = a search; "maps" = a Google Maps sample, written as a plain 2–5 word search like "furniture showroom Coimbatore" (no brackets or notes), to measure typical shops against the leaders. At most ${tab.limits.reads} reads, ${tab.limits.web} web, ${tab.limits.maps} maps.
-2. VIDEOS: up to 8 YouTube Shorts or long-form videos you actually remember on this topic or close to it (India first; local-business, retail, D2C, furniture, Google Maps and marketing channels count): the exact channel name and video title so it can be looked up, year, the link only if you are sure, what they said or showed (main points, figures, examples), their angle, and what we can reuse, answer or do better.
+2. VIDEOS: up to ${tab.videos} YouTube Shorts or long-form videos you actually remember on this topic or close to it (India first; local-business, retail, D2C, furniture, Google Maps and marketing channels count): the exact channel name and video title so it can be looked up, year, the link only if you are sure, what they said or showed (main points, figures, examples), their angle, and what we can reuse, answer or do better.
 3. CONTEXT: one paragraph each on the ICP (owner and end customer), the environment now, what stability means for them, and the token exchange at stake.
-4. ITEMS: for each block, the studies (publisher, year), figures, cases, patterns, mechanisms, behaviour, objections (in the owner's words), parallels and steps you know. Each claim in at most 45 words. Name its source precisely in "source" (publisher, exact report, article or page title, year) so it can be looked up; give "url" only when you are sure of it. Your confidence, and verify=true for specific numbers, quotes and named cases. 8 to 14 items per block, the most useful first; go deep: real names, real figures, real cases, Indian and global.
+4. ITEMS: for each block, the studies (publisher, year), figures, cases, patterns, mechanisms, behaviour, objections (in the owner's words), parallels, steps, mentions and story moments you know. Each claim in at most 45 words. Name its source precisely in "source" (publisher, exact report, article or page title, year) so it can be looked up; give "url" only when you are sure of it. Your confidence, and verify=true for specific numbers, quotes and named cases. ${tab.perBlock} items per block, the most useful first; go deep: real names, real figures, real cases, Indian and global.
 5. GAPS: what no one knows yet that a block needs.
-Answer only with JSON, keys in this order: {"tab_job":"","check_plan":[{"kind":"read|web|maps","query":"url or search","need":"the figure or quote","for":["R1.x"]}],"video_queries":["2 YouTube searches that would find the best existing videos on this topic, India first"],"videos":[{"channel":"","title":"","year":"","url":"","said":"","angle":"","reuse":""}],"context":{"icp":"","environment":"","stability":"","tokens":""},"items":[{"block":"R1.x","kind":"study|figure|case|pattern|mechanism|behaviour|objection|parallel|step","claim":"","source":"publisher, exact title, year","url":"","confidence":"high|medium|low","verify":true,"why":"what it does for the block"}],"gaps":[""]}`,
+Answer only with JSON, keys in this order: {"tab_job":"","check_plan":[{"kind":"read|web|maps","query":"url or search","need":"the figure or quote","for":["block id"]}],"video_queries":["2 YouTube searches that would find the best existing videos on this topic, India first"],"videos":[{"channel":"","title":"","year":"","url":"","said":"","angle":"","reuse":""}],"context":{"icp":"","environment":"","stability":"","tokens":""},"items":[{"block":"block id","kind":"study|figure|case|pattern|mechanism|behaviour|objection|parallel|step|mention|moment","claim":"","source":"publisher, exact title, year","url":"","confidence":"high|medium|low","verify":true,"why":"what it does for the block"}],"gaps":[""]}`,
     user: handoff,
   });
-  const items = (Array.isArray(r.items) ? r.items : []).filter((x) => x?.claim).slice(0, 80);
+  const items = (Array.isArray(r.items) ? r.items : []).filter((x) => x?.claim).slice(0, 140);
   // A video counts only if the model names its channel: generic "various channels" entries are not videos we can use.
-  const videos = (Array.isArray(r.videos) ? r.videos : []).filter((v) => v?.title && cut(v.channel, 80).length > 1 && !/various|several|e\.g\./i.test(`${v.channel} ${v.title}`)).slice(0, 8);
+  const videos = (Array.isArray(r.videos) ? r.videos : []).filter((v) => v?.title && cut(v.channel, 80).length > 1 && !/various|several|e\.g\./i.test(`${v.channel} ${v.title}`)).slice(0, tab.videos);
   const plan = (Array.isArray(r.check_plan) ? r.check_plan : []).filter((p) => p?.query && ["read", "web", "maps"].includes(p.kind));
 
   // 2b Source lookup: the model names its sources; code finds the real page with one search each, so every link is real.
@@ -157,7 +193,9 @@ Answer only with JSON, keys in this order: {"tab_job":"","check_plan":[{"kind":"
 
   // 4 Haiku reconciles: which recalled items the reading confirmed, corrected or couldn't confirm. No new claims.
   await row("running", "reconcile");
-  const toCheck = items.map((x, i) => ({ i, x })).filter(({ x }) => x.verify);
+  // The parent's items marked verify are checked here too: the tab head's job is to update the parent.
+  const toCheck: { i: number; x: Item; pid?: string; pf?: any }[] = [...items.map((x, i) => ({ i, x })).filter(({ x }) => x.verify),
+    ...pItems.filter((f) => (f.tags ?? []).includes("verify")).slice(0, 40).map((f, k) => ({ i: 1000 + k, x: { block: "", kind: "fact", claim: f.claim } as Item, pid: f.id, pf: f }))];
   const rec = toCheck.length && read.length ? await askJson<{ updates?: { i: number; status: "verified" | "corrected" | "unconfirmed"; claim?: string; url?: string; quote?: string }[]; new_facts?: { block: string; claim: string; url: string; quote: string }[] }>(env, {
     episode, what: `${tab.name}: reconcile`, model: HAIKU, maxTokens: 4000, effort: "low",
     system: `You reconcile a research dossier with pages that were just read. For each numbered item, if a page states it, mark "verified" (give the url and the exact quote); if a page gives a different figure or fact, mark "corrected" and rewrite the claim to match the page (url and quote); otherwise "unconfirmed". Also list up to 8 new facts the pages state about the topic that a block could use (exact quote and url). Never list notes about what a page does not contain. Use only what the pages say. JSON only: {"updates":[{"i":0,"status":"verified|corrected|unconfirmed","claim":"","url":"","quote":""}],"new_facts":[{"block":"R1.x","claim":"","url":"","quote":""}]}`,
@@ -177,7 +215,7 @@ Answer only with JSON, keys in this order: {"tab_job":"","check_plan":[{"kind":"
       claim: cut(`${u?.status === "corrected" && u.claim ? u.claim : x.claim}${(x.source ?? x.source_hint) ? ` (${x.source ?? x.source_hint})` : ""}`, 600),
       excerpt: ok ? cut(u?.quote, 1000) : url ? (live.get(url) ? "link checked: live" : "link checked: dead or moved") : "",
       url, source_tier: ok ? (tierOf(url) <= 1 ? "research" : tierOf(url) === 2 ? "press" : "vendor") : "llm", grade: ok ? "finding" : "lead", verified: ok,
-      tags: ["dossier", stage, x.block, x.kind, `confidence:${x.confidence ?? "medium"}`, u?.status ?? (x.verify ? "verify" : "reasoning")] });
+      tags: ["dossier", stage, x.block, x.kind, `confidence:${x.confidence ?? "medium"}`, u?.status ?? (x.verify ? "verify" : "reasoning"), ...(x.replaces ? [`replaces:${cut(x.replaces, 12)}`] : [])] });
   });
   for (const v of videos) {
     const url = fullUrlOf(v.url);
@@ -190,16 +228,27 @@ Answer only with JSON, keys in this order: {"tab_job":"","check_plan":[{"kind":"
   }
   for (const f of (rec.new_facts ?? []).slice(0, 8)) if (f?.claim && fullUrlOf(f.url))
     filed.push({ id: id(), kind: "fact", claim: cut(f.claim, 600), excerpt: cut(f.quote, 1000), url: fullUrlOf(f.url), source_tier: tierOf(f.url) <= 1 ? "research" : "press", grade: "finding", verified: true, tags: ["dossier", stage, String(f.block ?? ""), "read"] });
+  // Parent items the pages verified or corrected are updated in place (same id), so every tab sees the update.
+  for (const t of toCheck.filter((t) => t.pid)) {
+    const u = upd.get(t.i); if (!u || u.status === "unconfirmed") continue;
+    const url = fullUrlOf(u.url) || fullUrlOf(t.pf.url);
+    await fileIt(ctx, { id: t.pid!, kind: t.pf.kind ?? "fact", claim: cut(u.status === "corrected" && u.claim ? u.claim : t.pf.claim, 600), excerpt: cut(u.quote, 1000), url,
+      source_tier: tierOf(url) <= 1 ? "research" : tierOf(url) === 2 ? "press" : "vendor", grade: "finding", verified: true, tags: [...(t.pf.tags ?? []).filter((x: string) => x !== "verify"), u.status, `updated-by:${stage}`] });
+  }
   // A rerun replaces this tab's earlier dossier rows that were never approved, so old versions don't mix in.
   await env.DB.prepare("DELETE FROM kb_filings WHERE channel = ? AND episode = ? AND fid LIKE ? AND status = 'pending'").bind(e.channel, episode, `${tab.prefix}%`).run();
   for (const f of filed) await fileIt(ctx, f);
 
   const dossier = {
     stage, version, tab_job: r.tab_job ?? tab.job, context: r.context ?? {}, gaps: r.gaps ?? [],
-    blocks: Object.fromEntries(tab.blocks.map((b) => [b.id, filed.filter((f) => f.tags?.includes(b.id)).map((f) => f.id)])),
-    videos: filed.filter((f) => f.tags?.includes("video")).map((f) => f.id), maps: maps.map((m) => ({ query: m.query, rows: m.rows.length })),
+    parent: update ? { version: parent.version, items: pItems.length } : null,
+    blocks: Object.fromEntries(tab.blocks.map((b) => {
+      const replaced = new Set(filed.flatMap((f) => (f.tags ?? []).filter((t) => t.startsWith("replaces:")).map((t) => t.slice(9))));
+      return [b.id, [...pItems.filter((f) => (f.tags ?? []).includes(b.id) && !replaced.has(f.id)).map((f) => f.id), ...filed.filter((f) => f.tags?.includes(b.id)).map((f) => f.id)]];
+    })),
+    videos: [...pItems.filter((f) => (f.tags ?? []).includes("video")).map((f) => f.id), ...filed.filter((f) => f.tags?.includes("video")).map((f) => f.id)], maps: maps.map((m) => ({ query: m.query, rows: m.rows.length })),
     checked: { links: urls.length, live: [...live.values()].filter(Boolean).length, pages_read: reads, web, maps: mapsN, verified: [...upd.values()].filter((u) => u.status === "verified").length, corrected: [...upd.values()].filter((u) => u.status === "corrected").length },
-    filings: filed.map((f) => ({ id: f.id, claim: f.claim, url: f.url, grade: f.grade, tags: f.tags, excerpt: f.excerpt })),
+    filings: filed.map((f) => ({ id: f.id, kind: f.kind, claim: f.claim, url: f.url, grade: f.grade, tags: f.tags, excerpt: f.excerpt })),
     usd: Math.round(((await costOf(env, episode)) - start) * 1e4) / 1e4,
   };
   await env.FILES.put(dossierKey(episode, stage, version), JSON.stringify(dossier));
