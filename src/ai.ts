@@ -2,9 +2,10 @@
 // Claude is billed through AI Gateway Unified Billing; DeepSeek V4.1 Flash runs natively on Workers AI.
 // Every answer's tokens and cost go to ai_usage with the episode, so each episode shows what it cost.
 
-import { istDay, liveStep } from "./util";
+import { istDay, liveStep, RUN_CTX } from "./util";
 import LENS from "../docs/prompts/founder-lens.md";
 import LENS_SHORT from "../docs/prompts/founder-lens-short.md";
+import DESKS_MD from "../docs/prompts/newsroom-desks.md";
 
 export { LENS, LENS_SHORT };
 /** The founder lens for a model: the full text for Sonnet and Opus, the short one for everything else (cached either way). */
@@ -101,8 +102,55 @@ function wasCut(r: any): boolean {
  *  owners, …), and every model call gets it, so no desk depends on the one before it to pass the tone along. */
 export const STANCE = `The founder's storytelling stance (every channel, every desk): this is an optimistic, engaging channel. We sell the viewer (the student, the owner, whoever the channel's ICP is), sell the brand, create value and open opportunities. Every story connects with the viewer's desires, hopes and real opportunities and gives real solutions, to show a better future that is real. Pain, issues and fears are real and are named with facts, but they are the obstacle on the way to the desire, never the story and never the hook's point. Pros and cons stay honest for this viewer and topic; a clear framework is what gets them to that future in a strong, stable way. Entertain, ignite desire, be optimistic, make them laugh, be strict when it matters, and back everything with real-world facts, news and pain points. Never vague or generic, never fear-led, never negative or depressing. (For checking and research desks: the stance never bends a fact or a verdict; it decides what you look for and how a finding is framed.)`;
 
+/** OAS desks: each desk's model by role (founder, 2026-12-21). research = Gemini Helium with Google grounding, write = Sonnet, reorganise = Haiku. */
+export const DESK_ROLE: Record<string, "research" | "write" | "reorganise"> = {
+  brief: "research", premise: "research", teach: "research", data: "research", buyer: "research", pain: "research",
+  official: "research", case: "research", culture: "research", parallel: "research", counter: "research",
+  angle: "write", struct: "write", writer: "write", assets: "write", pack: "write",
+  plan: "reorganise", fact: "reorganise", news: "reorganise",
+};
+const HELIUM = "google/gemini-helium", HAIKU = "anthropic/claude-haiku-5.5", SONNET = "anthropic/claude-sonnet-5.5";
+
+/** The newsroom context for one desk: the shared rules plus that desk's own "### <desk>" section, parsed once. */
+let deskDocs: { rules: string; desks: Record<string, string> } | undefined;
+function newsroomFor(desk: string): string {
+  if (!deskDocs) {
+    const [rules = "", rest = ""] = DESKS_MD.split(/^## Desk focus\s*$/m);
+    const desks: Record<string, string> = {};
+    for (const part of rest.split(/^### /m).slice(1)) { const nl = part.indexOf("\n"); desks[part.slice(0, nl).trim()] = part.slice(nl + 1).trim(); }
+    deskDocs = { rules: rules.replace(/^# .*\n+/, "").trim(), desks };
+  }
+  return `${deskDocs.rules}\n\n## Your desk: ${desk}\n${deskDocs.desks[desk] ?? ""}`;
+}
+
+/** Grounded answers cite vertexaisearch redirect links; swap each for the page it points to (same pattern as realLinks in newsroom/tab1.ts). */
+async function realUrls(text: string): Promise<string> {
+  const links = [...new Set(text.match(/https:\/\/vertexaisearch\.cloud\.google\.com\/grounding-api-redirect\/[^\s"'<>)\]\\]+/g) ?? [])].slice(0, 40);
+  if (!links.length) return text;
+  const to = await Promise.all(links.map((u) => fetch(u, { redirect: "manual" }).then((r) => r.headers.get("location") || u).catch(() => u)));
+  return links.reduce((t, u, i) => t.split(u).join(to[i]), text);
+}
+
 /** Asks the desk's model; if it fails, Haiku (MODEL_CHECK) once, so one provider's outage can't stop a run. */
-export async function complete(env: Env, a0: Ask): Promise<{ text: string; model: string; cut: boolean; room: number; blocks?: any[]; searches?: number; usd?: number }> {
+export async function complete(env: Env, a00: Ask): Promise<{ text: string; model: string; cut: boolean; room: number; blocks?: any[]; searches?: number; usd?: number }> {
+  // OAS desks only: the role's model and the newsroom context. Same prompts and formats; other channels pass through untouched.
+  let a0 = a00, helium = false;
+  const desk = RUN_CTX.getStore()?.desk, role = desk ? DESK_ROLE[desk] : undefined;
+  if (role && desk && (a00.episode ?? RUN_CTX.getStore()?.episode)?.startsWith("OAS-")) {
+    let system = `${a00.system}\n\n${newsroomFor(desk)}`;
+    if (desk === "news") {
+      // The library is a cross-check after the model's own knowledge and Google, not a starting point.
+      const { getEpisode } = await import("./store"), { libraryMatches } = await import("./newsroom/dossier");
+      const ep = await getEpisode(env, a00.episode).catch(() => null);
+      const lib = ep ? await libraryMatches(env, ep, a00.episode, 12) : "";
+      if (lib) system += `\n\nLIBRARY CROSS-CHECK (approved research from earlier episodes; use it to confirm, deepen or contradict what this episode found — cite as episode/id, e.g. OAS-110/F3):\n${lib}`;
+    }
+    a0 = { ...a00, system };
+    if (!a00.tools?.length) {
+      helium = role === "research";
+      a0 = { ...a0, model: helium ? HELIUM : role === "write" ? SONNET : HAIKU, fallback: HAIKU, ...(helium ? { grounding: true, maxTokens: Math.max(a00.maxTokens ?? 0, 8000) } : {}) };
+    }
+  }
   // Every desk, every model: the stance, then the founder lens, then the desk's own prompt.
   const lensed = (m: string) => `${STANCE}\n\n${lensFor(m)}\n\n${a0.system}`;
   const a: Ask = { ...a0, system: lensed(a0.model ?? env.MODEL_CHECK) };
@@ -126,7 +174,8 @@ export async function complete(env: Env, a0: Ask): Promise<{ text: string; model
         // Retry only the model call when reasoning consumed the entire allowance.
         // Do not repeat the preceding searches and page reads.
       }
-      const text = textOf(r).trim();
+      let text = textOf(r).trim();
+      if (text && model.startsWith("google/") && a.grounding) text = (await realUrls(text)).trim();
       if (text) {
         const cut = wasCut(r);
         if (!a.accepts || a.accepts(text, cut)) return { text, model, cut, room: roomFor(a), ...(a.tools?.length ? { blocks: Array.isArray(r?.content) ? r.content : [], searches: costOf(model, r?.usage).searches, usd: costOf(model, r?.usage).usd } : {}) };

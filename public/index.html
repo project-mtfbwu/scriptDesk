@@ -1752,46 +1752,8 @@ function scopeRepair(e){
   const [key,label,action,button] = stage, busy = ["running","pausing"].includes(runOf(e).status);
   return {key,html:`<div class="callout bad" role="status" style="margin-bottom:14px;align-items:center"><div class="grow"><b>${label} needs the current Brief</b><p style="margin:4px 0">This saved result used older scope instructions. Rebuild from your approved Brief to carry your topic and audience forward.</p></div><button class="btn primary" ${action} ${busy ? "disabled" : ""}>${busy ? "Updating…" : button}</button></div>`};
 }
-/* OAS: the locked workflow. Same tab bar, one purpose per tab; each tab runs its new step (newsroom model, prompt and
-   context) and hands over to the next only when you approve it. The old desks are retired for OAS (data kept). */
-const NR_PHASES = [["brief","Brief","Tab 1 board: North Star, hypotheses, KPIs, gaps. Your meeting."],["dossier","Dossier","Helium + Google: the mother dossier with links and videos."],["research","Research 1","Helium head, Haiku blocks: shift, opportunity gap, belief, objections."],["input","Anjay input","Ask Anjay cards from any tab, with full context."],["research2","Research 2","Helium closes only what Research 1 left open."],["story","Story","Sonnet: scenes, hooks and the full-length script."],["assets","Assets","Sonnet: visuals, b-roll and the reference videos."],["script","Script","The full-length script from Story."],["approve","Final","Filed script and assets."]];
-const NR_STAGE = { dossier:"parent", research:"research1", research2:"research2", story:"story", assets:"assets", script:"story" };
-const NRS = {};
-function nrFetch(key){ return fetch(`/api/episodes/${encodeURIComponent(key)}/newsroom?ch=OAS`).then(r => r.json()).then(d => { NRS[key] = d; if (state.ep === key && state.view === "episode") render(); }).catch(() => {}); }
-function nrPhaseStatus(key, id){
-  const d = NRS[key]; if (!d) return "wait";
-  const tab = st => (d.tabs || []).find(t => t.stage === st)?.head;
-  const s = st => { const h = tab(st); return !h ? "wait" : h.status === "running" ? "run" : h.step === "approved by founder" ? "done" : "you"; };
-  if (id === "brief") return tab("parent") ? "done" : "you";
-  if (id === "input") return (d.asks || []).length ? "you" : tab("research1") ? "done" : "wait";
-  if (id === "approve") return s("assets") === "done" ? "done" : "wait";
-  if (id === "script") { const h = tab("story"); return !h ? "wait" : s("story"); }
-  return s(NR_STAGE[id]);
-}
-window.addEventListener("message", ev => {
-  const m = ev.data || {}; const f = document.querySelector("iframe.nr-frame");
-  if (m.nrh && f && m.ep === state.ep) f.style.height = Math.max(600, m.nrh + 40) + "px";
-  if (m.nrchange && m.ep) nrFetch(m.ep);
-});
-function renderEpisodeNR(e){
-  if (!(e.key in NRS)) { NRS[e.key] = null; nrFetch(e.key); }
-  if (!state.phase || !NR_PHASES.some(p => p[0] === state.phase)) state.phase = (NR_PHASES.find(p => ["you","run"].includes(nrPhaseStatus(e.key, p[0]))) || NR_PHASES[0])[0];
-  const bar = `<nav class="flow" aria-label="Episode stages">${NR_PHASES.map(([id, name], i) => { const st = nrPhaseStatus(e.key, id);
-    return `<button class="phase ${st} ${state.phase === id ? "sel" : ""}" data-phase="${id}" aria-pressed="${state.phase === id}">
-      <span class="ph-top" aria-hidden="true"><span class="ph-n">${String(i + 1).padStart(2, "0")}</span><span class="ic ${st}"></span></span>
-      <span class="folder-face"><b>${name}</b><span class="folder-status"><span class="ph-st">${st === "done" ? "Done" : st === "run" ? "Working" : st === "you" ? "Your turn" : "Waiting"}</span></span></span></button>`; }).join("")}</nav>`;
-  const p = NR_PHASES.find(x => x[0] === state.phase);
-  return `<div class="ep-head">
-      ${boardIdentity(e)}
-      <h1 class="ep-title">${esc(e.title)}</h1>
-      <p class="sub">${[e.show,e.slot,e.date].filter(v => v && v !== "Not linked").map(esc).join(" · ")}</p></div>
-    ${bar}
-    <p class="sub" style="margin:10px 0"><b>${esc(p[1])}</b> · ${esc(p[2])}</p>
-    <iframe class="nr-frame" title="${esc(p[1])}" src="/tab1.html?ep=${encodeURIComponent(e.key)}&ch=OAS&view=${p[0]}&embed=1" style="width:100%;min-height:600px;border:0;background:transparent"></iframe>`;
-}
 function renderEpisode(){
   const e = EPISODES.find(x => x.key === state.ep);
-  if (state.ch === "OAS") return renderEpisodeNR(e);
   if (!state.phase) state.phase = openFlags(e).length ? "script" : curPhase(e).id;
   const p = PHASES.find(x => x.id === state.phase);
   if (!p.tabs.some(t => t[0] === state.tab)) state.tab = p.tabs[0][0];
