@@ -345,8 +345,8 @@ async function brief(c: Ctx) {
   const L = lensFor(c.ch), labels = ["Logline", "Awareness", "Strategy job", "Core message", ...L.brief.map(([k]) => k)];
   // Stability mode only: the ICP Reality card is made alongside the Brief (its own call, so the Brief prompt stays as it was).
   const card = (c.ep.meta as any).stability ? stabilityCard(c) : null;
-  const r = await askJson<{ rows: [string, string][] }>(c.env, {
-    episode: c.ep.key, what: "brief", model: c.env.MODEL_WRITE, maxTokens: c.ch.key === "OAS" ? 12000 : 1800,
+  const ask = () => askJson<{ rows: [string, string][] }>(c.env, {
+    episode: c.ep.key, what: "brief", model: c.env.MODEL_WRITE, maxTokens: c.ch.key === "OAS" ? 32000 : 1800,
     system: `You are the Brief desk of a short-video script desk. Turn the headline, the founder's context and the channel profile into the episode brief. The persona defaults to the channel ICP. ${TRUTH} ${PLAIN}
 Return JSON {"rows": [[label, value], …] with exactly these labels in this order: ${labels.map((l) => `"${l}"`).join(", ")}, ${WWW_RULES}}.
 - Logline: one sentence: for whom, what they learn, what they get.
@@ -356,6 +356,10 @@ ${L.brief.filter(([, h]) => h).map(([k, h]) => `- ${k}: ${h}`).join("\n")}`,
     // Stability mode (phase 5): an episode developed on the Headline Desk carries its intelligence record ("" otherwise).
     user: `${channelText(c.ch)}\n\n${episodeText(c)}${(i => i ? `\n\n${i}` : "")(intelText(c.ep.meta))}`,
   });
+  // Every label must come back: a long brief can run out of room and drop the last rows, so ask once more if any is missing.
+  const missing = (x: { rows?: unknown[] }) => labels.filter((l) => !(x.rows ?? []).some((row) => Array.isArray(row) && String(row[0]).trim() === l));
+  let r = await ask();
+  if (missing(r).length) { const again = await ask(); if (missing(again).length < missing(r).length) r = again; }
   // Some models put What · Why · How inside the rows (["www", {...}]) instead of beside them: take it from there, never show it as a card.
   const wRow = (r.rows ?? []).find((x) => Array.isArray(x) && /^(www|what\s*[·.\/-]?\s*why\s*[·.\/-]?\s*how)$/i.test(String(x[0]).trim()));
   const w = (r as any).www ?? (wRow && typeof wRow[1] === "object" ? wRow[1] : {});
