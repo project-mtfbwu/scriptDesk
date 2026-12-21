@@ -25,7 +25,7 @@ const LIMITS = { searches: 24, reads: 18 };
 
 export type Tab1Inputs = { angle?: string; message?: string; cta?: string; pains?: string; data?: string; format?: string; note?: string };
 /** `block` set: run that one newsroom block (engine.ts) as a workflow, so it outlives an HTTP request. */
-export type Tab1Params = { key: string; version: number; block?: string; note?: string; dossier?: string; dossierModel?: string; probe?: string[]; raw?: { model: string; body: unknown }[]; enrich?: string; trial?: boolean; effort?: "low" | "medium" | "high"; tab?: string; settle?: string; answer?: { id: number; action: string; text?: string }; approve?: string; rerun?: { stage: string; block: string } };
+export type Tab1Params = { key: string; version: number; block?: string; note?: string; dossier?: string; dossierModel?: string; probe?: string[]; raw?: { model: string; body: unknown }[]; enrich?: string; trial?: boolean; effort?: "low" | "medium" | "high"; tab?: string; settle?: string; answer?: { id: number; action: string; text?: string }; approve?: string; rerun?: { stage: string; block: string }; start1?: boolean };
 type State = { messages: any[]; usd: number; turns: number; counts: { searches: number; reads: number }; pages: Record<string, string>; nudged?: boolean; done?: boolean;
   /** "targeted": a re-apply that may only change `open` (impact analysis + links); "full": a first run. */
   mode: "full" | "targeted"; change?: string; open?: string[]; impact?: Impact };
@@ -343,6 +343,8 @@ export class Tab1Workflow extends WorkflowEntrypoint<Env, Tab1Params> {
       return { ...made, enrich: more, research1: r1 };
     }
     let settleStage = ev.payload.settle;
+    // Start a Tab 1 run (the same as Run on the page), for an episode started outside the page.
+    if (ev.payload.start1) return step.do("start tab 1", async () => ({ version: await startTab1(env, key, {}) }));
     // Re-run one block of a tab's latest version (e.g. after its card changed), then move the tab on if it can.
     if (ev.payload.rerun) {
       const { stage, block } = ev.payload.rerun;

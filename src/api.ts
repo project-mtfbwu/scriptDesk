@@ -134,7 +134,7 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
     return json({ key, airtable });
   }
 
-  const em = p.match(/^\/api\/episodes\/([A-Z]{2,5}-\d+)(?:\/(history|run|status|rescout|anglebuild|assetfiles|assetfile|sample|find|final|approve|inputread|briefwrite|leadread|research|memory|learn|learnloop|www|restart|attention|stability|icpcard|parkroute|usage|tab1|blocks|asks|dossier|links|newsroom))?$/);
+  const em = p.match(/^\/api\/episodes\/([A-Z]{2,5}-\d+)(?:\/(history|run|status|rescout|anglebuild|assetfiles|assetfile|sample|find|final|approve|inputread|briefwrite|leadread|research|memory|learn|learnloop|www|restart|attention|stability|icpcard|parkroute|usage|tab1|blocks|asks|dossier|links|newsroom|progress))?$/);
   if (em) {
     const [, key, sub] = em;
     const e = await getEpisode(env, key);
@@ -193,6 +193,19 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
       });
       const { results: asks } = await env.DB.prepare("SELECT id, stage, block, version, step, card, created_at FROM asks WHERE episode = ? AND status = 'open' ORDER BY id").bind(key).all<any>();
       return json({ tabs, asks: asks.map((r) => { const { _resume, ...card } = parseOr(r.card); return { ...r, card }; }) });
+    }
+    // Progress at a glance: every step with its status and cost, the cost by model, and where each output is saved.
+    if (sub === "progress" && m === "GET") {
+      const { results: tab1 } = await env.DB.prepare("SELECT version, status, note, ROUND(usd, 4) AS usd, updated_at FROM tab1_runs WHERE episode = ? ORDER BY version").bind(key).all<any>();
+      const { results: blocks } = await env.DB.prepare("SELECT stage, block, version, status, step, ROUND(usd, 4) AS usd, updated_at FROM block_runs WHERE episode = ? ORDER BY id").bind(key).all<any>();
+      const { results: calls } = await env.DB.prepare("SELECT model, what, COUNT(*) AS n, ROUND(SUM(usd), 4) AS usd FROM ai_usage WHERE episode = ? GROUP BY model, what ORDER BY MIN(id)").bind(key).all<any>();
+      const byModel: Record<string, number> = {};
+      for (const c of calls) byModel[c.model] = +((byModel[c.model] ?? 0) + (c.usd ?? 0)).toFixed(4);
+      const steps = [
+        ...tab1.map((r) => ({ step: "Tab 1 board", ...r, saved: `R2 episodes/${key}/tab1/` })),
+        ...blocks.map((r) => ({ step: `${r.stage} · ${r.block}`, ...r, saved: r.block.endsWith(":head") ? `R2 episodes/${key}/${r.stage}/dossier-v${r.version}.json` : "D1 block_runs" })),
+      ];
+      return json({ steps, byModel, total: +Object.values(byModel).reduce((t, u) => t + u, 0).toFixed(4), calls, final: `R2 final/${e.channel}/${key}/`, library: `Vectorize oas-script-refs (namespace ${e.channel})` });
     }
     if (sub === "links" && m === "GET") return json({ links: await linksOf(env, e.channel, key) });
     if (sub === "asks" && m === "GET") {
@@ -286,6 +299,12 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
     if (sub === "run" && m === "POST") {
       const b = await body<{ op?: string; from?: number }>(req);
       const busy = e.run_status === "running" || e.run_status === "pausing";
+      // OAS runs only through the newsroom (founder, 2026-12-21): Run starts Tab 1, never the old desk pipeline.
+      // The old desks' code and data stay; PGS still uses them.
+      if (e.channel === "OAS" && (b.op === "play" || b.op === "redo")) {
+        try { return json({ ok: true, newsroom: true, tab1: await startTab1(env, key, {}), page: `/tab1.html?ep=${key}&ch=OAS` }); }
+        catch (x) { return json({ error: String((x as Error).message ?? x) }, 409); }
+      }
       if (b.op === "play") {
         if (e.run_status === "pausing") { await setRun(env, key, { run_status: "running" }); return json({ ok: true }); }
         if (busy) return json({ ok: true, note: "Already running" });
