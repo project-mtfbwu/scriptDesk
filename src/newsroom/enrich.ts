@@ -55,7 +55,7 @@ const sourceOf = (claim: string) => { const c = claim.trim(); return c.endsWith(
 /** Only outside sources can be looked up: a year, not a founder-lens note or a pointer to another item. */
 const lookable = (s: string) => /(19|20)\d\d/.test(s) && s.length > 20 && !/founder|D0\d\d|confirm with|this check|method/i.test(s);
 
-export async function enrichDossier(env: Env, episode: string, stage: string, version: number) {
+export async function enrichDossier(env: Env, episode: string, stage: string, version: number, opts: { videosOnly?: boolean } = {}) {
   const e = await getEpisode(env, episode);
   const d: any = await env.FILES.get(dossierKey(episode, stage, version)).then((o) => o?.json()).catch(() => null);
   if (!e || !d) throw new Error(`No dossier ${stage} v${version} for ${episode}`);
@@ -65,7 +65,7 @@ export async function enrichDossier(env: Env, episode: string, stage: string, ve
   const changed = new Set<string>();
 
   // 1 Terra finds the pages: unlinked sources and remembered videos without a link.
-  const want = [
+  const want = opts.videosOnly ? [] : [
     ...F.filter((f) => !f.url && !(f.tags ?? []).some((t: string) => ["video", "maps"].includes(t)) && lookable(sourceOf(f.claim)))
       .map((f) => ({ id: f.id, ask: sourceOf(f.claim), video: false })),
     ...F.filter((f) => !f.url && (f.tags ?? []).includes("video"))

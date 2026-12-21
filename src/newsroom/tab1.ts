@@ -398,6 +398,13 @@ export class Tab1Workflow extends WorkflowEntrypoint<Env, Tab1Params> {
         const { runDossier } = await import("./dossier");
         return runDossier(env, key, stage, version, ev.payload.note);
       });
+      // Assets: Gemini watches the parent's reference videos not yet watched, so AS.2 has real takeaways to give.
+      if (stage === "assets") await step.do("watch reference videos", { retries: { limit: 0, delay: "1 second" }, timeout: "20 minutes" }, async () => {
+        const p = await env.DB.prepare("SELECT MAX(version) AS v FROM block_runs WHERE episode = ? AND block = 'parent:head' AND status = 'passed'").bind(key).first<{ v: number | null }>();
+        if (!p?.v) return { skipped: "no parent dossier" };
+        const { enrichDossier } = await import("./enrich");
+        return enrichDossier(env, key, "parent", p.v, { videosOnly: true }).catch((err) => ({ error: String(err).slice(0, 300) }));
+      });
       const { cardsFor } = await import("./cards");
       const blocks: unknown[] = [];
       for (const c of cardsFor(stage)) {

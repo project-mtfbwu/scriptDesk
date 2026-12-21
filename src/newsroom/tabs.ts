@@ -28,7 +28,9 @@ export async function sliceFor(env: Env, episode: string, stage: string, block: 
   const parent = stage === "parent" ? null : await latestDossier(env, episode, "parent");
   const all = new Map<string, any>();
   for (const f of [...(parent?.filings ?? []), ...(dossier?.filings ?? [])]) all.set(f.id, f);
-  const ids: string[] = dossier?.blocks?.[block] ?? [];
+  const ids: string[] = [...(dossier?.blocks?.[block] ?? [])];
+  // B-roll and references: every video Gemini has watched for this episode, with what it said.
+  if (block === "AS.2") for (const f of parent?.filings ?? []) if ((f.tags ?? []).includes("watched") && !ids.includes(f.id)) ids.push(f.id);
   const items: Filing[] = ids.map((id) => all.get(id)).filter(Boolean).map((f) => ({
     id: f.id, kind: f.kind ?? "fact", claim: f.claim, excerpt: f.excerpt ?? "", url: f.url ?? "", source_tier: "llm",
     grade: f.grade === "finding" ? "finding" : "lead", verified: f.grade === "finding", tags: f.tags ?? [] }));
@@ -99,8 +101,42 @@ export async function approveTab(env: Env, episode: string, stage: string): Prom
     for (const r of chunk) await env.DB.prepare("UPDATE kb_filings SET status = 'approved', vector_id = ?, updated_at = datetime('now') WHERE id = ?").bind(`kb:${e.channel}:${episode}:${r.fid}`, r.id).run();
   }
   await env.DB.prepare("UPDATE block_runs SET step = 'approved by founder', updated_at = datetime('now') WHERE episode = ? AND stage = ? AND block = ? AND version = ?").bind(episode, stage, `${stage}:head`, v.v).run();
+  const filed = stage === STAGE_ORDER[STAGE_ORDER.length - 1] ? await fileFinal(env, episode) : null;
+  // The next tab starts only if it has never run: approving a tab whose later tabs already ran doesn't redo them.
   const next = STAGE_ORDER[STAGE_ORDER.indexOf(stage) + 1];
-  return { approved: pick.length, next: next ? await startTab(env, episode, next) : null };
+  const ran = next ? await env.DB.prepare("SELECT 1 FROM block_runs WHERE episode = ? AND block = ?").bind(episode, `${next}:head`).first() : null;
+  return { approved: pick.length, next: next && !ran ? await startTab(env, episode, next) : null, ...(filed ? { filed } : {}) };
+}
+
+/**
+ * The last tab approved: the final script and assets go to R2 (final/<channel>/<episode>/) and each script beat into
+ * the channel's library (REFS, kind "script_beat"), so later episodes can reuse how a beat was told.
+ */
+export async function fileFinal(env: Env, episode: string): Promise<{ files: string[]; beats: number }> {
+  const e = await getEpisode(env, episode);
+  if (!e) throw new Error(`No episode ${episode}`);
+  const latest = async (block: string) => (await env.DB.prepare("SELECT output FROM block_runs WHERE episode = ? AND block = ? AND status IN ('passed','skipped') ORDER BY version DESC, id DESC LIMIT 1").bind(episode, block).first<{ output: string }>())?.output;
+  const out = (s?: string) => { try { return JSON.parse(s || "{}"); } catch { return {}; } };
+  const script = out(await latest("ST.3")), hooks = out(await latest("ST.2")), scenes = out(await latest("ST.1")), a1 = out(await latest("AS.1")), a2 = out(await latest("AS.2"));
+  const beats: any[] = script.beats ?? [];
+  const md = [`# ${e.title}`, "", `**${script.title ?? ""}**`, "", `Headline: ${script.headline ?? ""}`, "",
+    ...beats.flatMap((b, i) => [`## ${i + 1}. ${String(b.beat).toUpperCase()}`, "", b.line, "", `_On screen:_ ${b.on_screen ?? ""}  `, `_Rests on:_ ${(b.rests_on ?? []).join(", ")}`, ""]),
+    "## Labels", "", ...(script.labels ?? []).map((l: string) => `- ${l}`)].join("\n");
+  const dir = `final/${e.channel}/${episode}/`;
+  const files: [string, string, string][] = [
+    ["script.md", md, "text/markdown; charset=utf-8"],
+    ["script.json", JSON.stringify(script, null, 1), "application/json"],
+    ["story.json", JSON.stringify({ hooks, scenes }, null, 1), "application/json"],
+    ["assets.json", JSON.stringify({ assets: a1.assets ?? [], broll: a2.broll ?? [], references: a2.references ?? [] }, null, 1), "application/json"],
+  ];
+  for (const [n, t, ct] of files) await env.FILES.put(dir + n, t, { httpMetadata: { contentType: ct }, customMetadata: { by: "newsroom" } });
+  for (let i = 0; i < beats.length; i += 20) {
+    const chunk = beats.slice(i, i + 20);
+    const emb: any = await env.AI.run("@cf/baai/bge-base-en-v1.5" as any, { text: chunk.map((b) => `${b.beat}: ${b.line}`.slice(0, 2000)) } as any);
+    await env.REFS.upsert(chunk.map((b, j) => ({ id: `script:${e.channel}:${episode}:${i + j + 1}`, values: emb.data[j], namespace: e.channel,
+      metadata: { channel: e.channel, episode, kind: "script_beat", beat: String(b.beat), category: "script" } })));
+  }
+  return { files: files.map(([n]) => dir + n), beats: beats.length };
 }
 
 /** After the founder answers an Ask Anjay card: the blocks that were waiting on it run, then the tab moves on if it can. */

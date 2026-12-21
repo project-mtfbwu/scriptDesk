@@ -181,9 +181,16 @@ You do not have to do all of this alone. OAS exists to help owners like you. Sta
 | Post-purchase family in the showroom or home with the new furniture (status token, griha pravesam) | shoot | Consenting past customer in Saravanampatti, Peelamedu, Vadavalli or Kalapatti; written consent | ST.3 CTA and status exchange; AS.2-F03 |
 | JFA showroom footage and any JFA visuals | source (blocked) | JFA only, after JFA permission; permission not secured, do not use | ST.3 JFA proof; AS.2-F02 |
 
-### Reference videos (AS.2)
+### Reference videos (AS.2, after the video fix)
 
-**None.** The Assets head gave AS.2 an empty slice, and the Tamil showroom videos (P-D104 to P-D108) were never watched. See gap 3.
+- [Asian Paints, Where The Heart Is Season 7 Teaser (0:20, Hindi/English)](https://www.youtube.com/watch?v=gz6j0U1DGZ8) — Reference only: a couple on a sofa and a 'house is made of things, but here our heart lives' line for an emotional home-buying opening; do not use clips in the hook (AS-D005).
+- [Google for India 2024: Google for Everyone (15:01, English)](https://www.youtube.com/watch?v=p14z5KRqSqQ) — Reference only: the 20-years-in-India and long-queues-to-phone framing supports the why-now shift; cite the spoken line, do not clip.
+- [BrightLocal, The State of Reviews 2025: Local Consumer Review Survey Breakdown (15:00, English)](https://www.youtube.com/watch?v=F4pvYFN19j4) — Reference for the reviews-as-gatekeeper point; the figures are not extracted in the dossier, so pull them from the survey source before quoting (gap).
+- [The Legend New Saravana Stores, Jewellery Advertisement (1:01, Tamil)](https://www.youtube.com/watch?v=laTg6uoHpU8) — Reference for Tamil-language, founder-led welcome in front of a display; a tone model for the owner's voice, not a clip source.
+- [CNBC: Warren Buffett on Nebraska Furniture Mart founder Rose Blumkin (03:04, English)](https://www.youtube.com/watch?v=pg1XfTNKRJk) — Reference for the founder-legacy opening: a furniture founder's story told through a showroom; cite only, do not clip (AS-D005).
+- [Elevation Capital: Day One, Wakefit's Zero to One Story (15:02, English)](https://www.youtube.com/watch?v=V5KQHc8W_B8) — Reference for the online-furniture disruption frame; its market-share and revenue numbers are video claims and unverified (vendor).
+- [THOUSAND WATTS: Venkat Sulochana Furniture Coimbatore, Deepavali Offers (15:01, Tamil)](https://www.youtube.com/watch?v=r22jDPc63Lw) — Local price-anchor reference (teak cots from Rs 9,000, dressing tables from Rs 2,500, unverified); a named leader, so no on-screen use without consent (AS.1 asks).
+- [Coimbatore Eye: Kallingal Furniture, Factory Wholesale Price (15:01, Tamil)](https://www.youtube.com/watch?v=a-POHYk2XBc) — Local road and landmark reference (Perur to Kovaipudur road, Ramasettipalayam) and a price-from-Rs-40,000 sofa listing pattern (unverified); use to plan local shot framing, not as proof.
 
 ## 6. Gap list
 
@@ -193,8 +200,8 @@ You do not have to do all of this alone. OAS exists to help owners like you. Sta
 |---|---|---|
 | 1 | The checker saw only the first 7,000 characters of a block's output, so the full script looked "cut off". | **Fixed**: long blocks are checked whole. |
 | 2 | On a long output, Haiku can leave the summary chain empty (AS.1), so a good block fails on form. | **Fixed**: the chain is now written before the output. |
-| 3 | The Assets head assigned AS.2 no dossier items, and the reference videos named in the parent (P-D104 to P-D108) were never watched. The enrich pass only watches 4 videos. | **Open**: needs your call on whether the Assets head may send unwatched parent videos to Gemini. |
-| 4 | Changing an upstream block does not automatically re-run the tabs after it. I re-ran Assets by hand after the long script. | **Open**: the targeted re-apply exists only for Tab 1. |
+| 3 | The Assets head assigned AS.2 no dossier items, and the parent's reference videos were never watched. | **Fixed**: the Assets tab now has Gemini watch the parent's unwatched videos first and gives AS.2 every watched video. On the re-run AS.2 passed with 8 references. |
+| 4 | Re-running a block re-runs the tabs after it once its tab settles, but whole: every later tab, not only the blocks the change touched. Approving a tab whose later tabs already ran used to restart them. | **Partly fixed**: approving no longer redoes later tabs. A targeted re-apply for later tabs is still open. |
 | 5 | Old Ask Anjay cards stayed open after their tab was re-run. | **Fixed**: they are marked superseded. |
 | 6 | A tab started without a version number ran as version 0 and the follow-up steps could not find it. | **Fixed**: a tab run always takes the next version. |
 | 7 | OAS-110's parent is the older Opus run, so this run did not test the Helium parent end to end. | **Open**: needs a fresh episode. |
@@ -216,3 +223,9 @@ You do not have to do all of this alone. OAS exists to help owners like you. Sta
 | 13 | AS.2 B-roll | No reference videos (engine gap 3). | Watch P-D104 to P-D108. |
 
 The thing that would lift the whole script most is **one measured Coimbatore Maps sample plus one real owner**. It closes the script's biggest "estimate" labels in a single step.
+
+## 7. Filed
+
+- **R2:** `final/OAS/OAS-110/` holds `script.md`, `script.json`, `story.json` (hooks and scenes) and `assets.json` (10 assets, 9 b-roll, 8 references).
+- **Vector library (oas-script-refs, namespace OAS):** the 91 research items the approved blocks relied on (kind as filed), plus the script's 13 beats (kind `script_beat`). Later episodes' parent dossiers read the research items. Nothing reads the script beats yet: that's a gap, and a story head would need to query them.
+- Research 2, Story and Assets were approved by `claude-test` to file them.
