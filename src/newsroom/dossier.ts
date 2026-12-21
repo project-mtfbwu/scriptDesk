@@ -88,6 +88,32 @@ export const TABS: Record<string, Tab> = {
 };
 
 /** Tabs in order: each tab's handoff carries the conclusions of the tabs before it. */
+/**
+ * Past script beats of this channel close to this topic, as text: "OAS-110 [hook] line". Read from the vector library
+ * (kind script_beat), with the beat text from the vector's metadata or the episode's final script.json in R2.
+ */
+export async function pastBeats(env: Env, channel: string, episode: string, topic: string, n = 12): Promise<string> {
+  try {
+    const { embed } = await import("./tools");
+    const vec = await embed(env, topic);
+    if (!vec.length || !env.REFS) return "";
+    const r = await env.REFS.query(vec, { topK: 50, returnMetadata: "all", namespace: channel });
+    const scripts = new Map<string, any>(), out: string[] = [];
+    for (const m of r.matches) {
+      const md = (m.metadata ?? {}) as Record<string, any>;
+      if (!String(m.id).startsWith("script:") || md.episode === episode || m.score < 0.5 || out.length >= n) continue;
+      let text = String(md.text ?? "");
+      if (!text) {
+        const ep = String(md.episode);
+        if (!scripts.has(ep)) scripts.set(ep, await env.FILES.get(`final/${channel}/${ep}/script.json`).then((o) => o?.json<any>()).catch(() => null));
+        text = scripts.get(ep)?.beats?.[Number(String(m.id).split(":").pop()) - 1]?.line ?? "";
+      }
+      if (text) out.push(`${md.episode} [${md.beat}] ${cut(text, 700)}`);
+    }
+    return out.join("\n");
+  } catch (err) { console.warn("script library lookup failed", String(err).slice(0, 120)); return ""; }
+}
+
 /** The tab heads that may search Google. */
 export const GROUNDED = new Set(["parent", "research1", "research2"]);
 export const STAGE_ORDER = ["research1", "research2", "story", "assets"];
@@ -149,6 +175,8 @@ export async function runDossier(env: Env, episode: string, stage: string, versi
       return { status: "passed", usd: 0, filed: 0, simple_pass: true };
     }
   }
+  // The script library: how earlier episodes of this channel told the same beats (filed when their Assets tab was approved).
+  const scripts = stage === "story" ? await pastBeats(env, e.channel, episode, `${e.title}. ${cut(e.context, 1200)}`) : "";
   // The library: what earlier episodes of this channel already approved (founder knowledge, facts, cases, links), reused first.
   let library = "";
   if (stage === "parent") {
@@ -166,7 +194,7 @@ export async function runDossier(env: Env, episode: string, stage: string, versi
       library = rows.join("\n");
     } catch (err) { console.warn("library lookup failed", String(err).slice(0, 120)); }
   }
-  const handoff = `EPISODE ${episode} (${e.channel}): ${e.title}\nContext: ${cut(e.context, 3000)}\n\nLOCK (from Tab 1): ${cut(j(packet.lock), 3000)}\nDECISIONS: ${cut(j(packet.decisions), 1500)}\nOPEN GAPS: ${cut(j(packet.gaps), 1500)}\nALREADY FILED (don't repeat; build on): ${packet.filings.slice(0, 60).map((f) => `${f.fid} [${f.grade}] ${cut(f.claim, 140)}`).join(" | ") || "none"}${note ? `\n\nFOUNDER NOTE: ${cut(note, 2000)}` : ""}${prev.length ? `\n\nEARLIER TABS' CONCLUSIONS (settled; build on them, don't redo them):\n${prev.map((r) => `${r.block} [${r.status === "passed" ? r.chain?.confidence ?? "" : r.status}] ${cut(r.chain?.conclusion, 400)}`).join("\n")}` : ""}${r2gaps.length ? `\n\nRESEARCH 1 LEFT THESE OPEN (close only these; nothing else is researched again):\n${r2gaps.map((g) => `- ${g}`).join("\n")}` : ""}${library ? `\n\nFROM OUR LIBRARY (approved in earlier episodes of this channel; reuse and update these instead of researching them again; cite the id in "source"):\n${library}` : ""}${update ? `\n\nPARENT DOSSIER (v${parent.version}, ${parent.model ?? "parent model"}) for your blocks:\nCONTEXT: ${cut(j(parent.context), 2500)}\n${pItems.map((f) => `${f.id} [${f.grade}${(f.tags ?? []).includes("verify") ? ", verify" : ""}] {${(f.tags ?? []).filter((t: string) => mine.has(t) || t === "video").join(",")}} ${cut(f.claim, 260)}${f.url ? ` <${f.url}>` : ""}`).join("\n")}` : ""}`;
+  const handoff = `EPISODE ${episode} (${e.channel}): ${e.title}\nContext: ${cut(e.context, 3000)}\n\nLOCK (from Tab 1): ${cut(j(packet.lock), 3000)}\nDECISIONS: ${cut(j(packet.decisions), 1500)}\nOPEN GAPS: ${cut(j(packet.gaps), 1500)}\nALREADY FILED (don't repeat; build on): ${packet.filings.slice(0, 60).map((f) => `${f.fid} [${f.grade}] ${cut(f.claim, 140)}`).join(" | ") || "none"}${note ? `\n\nFOUNDER NOTE: ${cut(note, 2000)}` : ""}${prev.length ? `\n\nEARLIER TABS' CONCLUSIONS (settled; build on them, don't redo them):\n${prev.map((r) => `${r.block} [${r.status === "passed" ? r.chain?.confidence ?? "" : r.status}] ${cut(r.chain?.conclusion, 400)}`).join("\n")}` : ""}${r2gaps.length ? `\n\nRESEARCH 1 LEFT THESE OPEN (close only these; nothing else is researched again):\n${r2gaps.map((g) => `- ${g}`).join("\n")}` : ""}${scripts ? `\n\nFROM OUR SCRIPT LIBRARY (beats earlier episodes of this channel used; learn what worked, keep the voice, don't copy lines or reuse their facts unless this episode's research carries them):\n${scripts}` : ""}${library ? `\n\nFROM OUR LIBRARY (approved in earlier episodes of this channel; reuse and update these instead of researching them again; cite the id in "source"):\n${library}` : ""}${update ? `\n\nPARENT DOSSIER (v${parent.version}, ${parent.model ?? "parent model"}) for your blocks:\nCONTEXT: ${cut(j(parent.context), 2500)}\n${pItems.map((f) => `${f.id} [${f.grade}${(f.tags ?? []).includes("verify") ? ", verify" : ""}] {${(f.tags ?? []).filter((t: string) => mine.has(t) || t === "video").join(",")}} ${cut(f.claim, 260)}${f.url ? ` <${f.url}>` : ""}`).join("\n")}` : ""}`;
 
   // 1–2 The homework: one Sonnet recall for the whole tab. The plan comes first so a long answer never cuts it off.
   await row("running", "recall");

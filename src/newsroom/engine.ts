@@ -277,7 +277,7 @@ export async function runBlock(env: Env, o: { episode: string; channel: string; 
     // A Haiku block starts from its tab's dossier: the dossier is its recall, so it goes straight to Analyse.
     if (o.dossier && !o.resume?.thought) {
       s.recall = o.dossier.items;
-      s.thought = `\n\nTAB CONTEXT: ${cut(o.dossier.context, 2500)}\n\nDOSSIER FOR ${card.id} (ids as filed; [grade] claim <link>):\n${o.dossier.items.map((f) => `${f.id} [${f.grade}${f.verified ? ", checked" : ""}] ${cut(f.claim, 420)}${f.url ? ` <${f.url}>` : ""}`).join("\n") || "(empty: say so)"}`;
+      s.thought = `\n\nTAB CONTEXT: ${cut(o.dossier.context, card.stage === "story" ? 10000 : 2500)}\n\nDOSSIER FOR ${card.id} (ids as filed; [grade] claim <link>):\n${o.dossier.items.map((f) => `${f.id} [${f.grade}${f.verified ? ", checked" : ""}] ${cut(f.claim, 420)}${f.url ? ` <${f.url}>` : ""}`).join("\n") || "(empty: say so)"}`;
       s.inherited += s.thought;
     }
     const haiku = card.model === "haiku";

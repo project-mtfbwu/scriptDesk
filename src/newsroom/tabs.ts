@@ -10,7 +10,7 @@
  */
 import { getEpisode } from "../store";
 import { cardsFor } from "./cards";
-import { dossierKey, STAGE_ORDER } from "./dossier";
+import { dossierKey, pastBeats, STAGE_ORDER } from "./dossier";
 import { assemblePacket, runBlock, type DossierSlice } from "./engine";
 import type { Filing } from "./tools";
 
@@ -35,7 +35,13 @@ export async function sliceFor(env: Env, episode: string, stage: string, block: 
     id: f.id, kind: f.kind ?? "fact", claim: f.claim, excerpt: f.excerpt ?? "", url: f.url ?? "", source_tier: "llm",
     grade: f.grade === "finding" ? "finding" : "lead", verified: f.grade === "finding", tags: f.tags ?? [] }));
   const ctx = dossier?.context && Object.values(dossier.context).some(Boolean) ? dossier.context : parent?.context ?? {};
-  return { items, context: `${Object.entries(ctx).map(([k, v]) => `${k}: ${cut(v, 600)}`).join("\n")}${dossier?.gaps?.length ? `\nKnown gaps: ${cut(JSON.stringify(dossier.gaps), 600)}` : ""}` };
+  // The headline and script writers also see how earlier episodes of the channel told the same beats.
+  let past = "";
+  if (block === "ST.2" || block === "ST.3") {
+    const e = await getEpisode(env, episode);
+    if (e) past = await pastBeats(env, e.channel, episode, `${e.title}. ${cut(e.context, 1200)}`, block === "ST.3" ? 12 : 6);
+  }
+  return { items, context: `${Object.entries(ctx).map(([k, v]) => `${k}: ${cut(v, 600)}`).join("\n")}${dossier?.gaps?.length ? `\nKnown gaps: ${cut(JSON.stringify(dossier.gaps), 600)}` : ""}${past ? `\nPAST SCRIPT BEATS of this channel (learn what worked and keep the voice; don't copy lines or reuse their facts unless this dossier carries them):\n${past}` : ""}` };
 }
 
 /** Runs one block of a tab from the tab's dossier. Returns its status. */
@@ -134,7 +140,7 @@ export async function fileFinal(env: Env, episode: string): Promise<{ files: str
     const chunk = beats.slice(i, i + 20);
     const emb: any = await env.AI.run("@cf/baai/bge-base-en-v1.5" as any, { text: chunk.map((b) => `${b.beat}: ${b.line}`.slice(0, 2000)) } as any);
     await env.REFS.upsert(chunk.map((b, j) => ({ id: `script:${e.channel}:${episode}:${i + j + 1}`, values: emb.data[j], namespace: e.channel,
-      metadata: { channel: e.channel, episode, kind: "script_beat", beat: String(b.beat), category: "script" } })));
+      metadata: { channel: e.channel, episode, kind: "script_beat", beat: String(b.beat), category: "script", text: String(b.line ?? "").slice(0, 3000) } })));
   }
   return { files: files.map(([n]) => dir + n), beats: beats.length };
 }
