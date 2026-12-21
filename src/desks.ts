@@ -356,9 +356,11 @@ ${L.brief.filter(([, h]) => h).map(([k, h]) => `- ${k}: ${h}`).join("\n")}`,
     // Stability mode (phase 5): an episode developed on the Headline Desk carries its intelligence record ("" otherwise).
     user: `${channelText(c.ch)}\n\n${episodeText(c)}${(i => i ? `\n\n${i}` : "")(intelText(c.ep.meta))}`,
   });
-  const w = (r as any).www ?? {};
+  // Some models put What · Why · How inside the rows (["www", {...}]) instead of beside them: take it from there, never show it as a card.
+  const wRow = (r.rows ?? []).find((x) => Array.isArray(x) && /^(www|what\s*[·.\/-]?\s*why\s*[·.\/-]?\s*how)$/i.test(String(x[0]).trim()));
+  const w = (r as any).www ?? (wRow && typeof wRow[1] === "object" ? wRow[1] : {});
   const icp = card ? await card : null;
-  return { rows: (r.rows ?? []).filter((x) => Array.isArray(x) && x.length >= 2).map(([k, v]) => [String(k), String(v)]), ...(String(w.what ?? "").trim() ? { www: { what: String(w.what).trim(), why: String(w.why ?? "").trim(), how: String(w.how ?? "").trim(), at: Date.now() } } : {}), ...(icp ? { icp } : {}) };
+  return { rows: (r.rows ?? []).filter((x) => Array.isArray(x) && x.length >= 2 && x !== wRow && typeof x[1] !== "object").map(([k, v]) => [String(k), String(v)]), ...(String(w.what ?? "").trim() ? { www: { what: String(w.what).trim(), why: String(w.why ?? "").trim(), how: String(w.how ?? "").trim(), at: Date.now() } } : {}), ...(icp ? { icp } : {}) };
 }
 /** The ICP Reality card for a Stability-mode episode. A card that fails never stops the Brief: it says why instead,
  *  and the founder can make it again from the Brief tab. */
