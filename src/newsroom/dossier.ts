@@ -63,13 +63,14 @@ type Recall = { video_queries?: string[]; tab_job?: string; check_plan?: Check[]
 export const dossierKey = (episode: string, stage: string, v: number) => `episodes/${episode}/${stage}/dossier-v${v}.json`;
 
 /** `model`: the tab head (default Sonnet at high effort). Any model the AI binding accepts can be tried, e.g. a GPT or Gemini model. */
-export async function runDossier(env: Env, episode: string, stage: string, version: number, note?: string, model0?: string) {
+/** `trial`: a model comparison run. Nothing is filed and no version is recorded; the dossier is saved beside the real ones. */
+export async function runDossier(env: Env, episode: string, stage: string, version: number, note?: string, model0?: string, trial = false) {
   const tab = TABS[stage];
   const model = model0 || (stage === "parent" ? OPUS : SONNET);
   const e = await getEpisode(env, episode);
   if (!tab || !e) throw new Error(`No tab ${stage} or episode ${episode}`);
   const start = await costOf(env, episode);
-  const row = async (status: string, step: string, output?: unknown) => env.DB.prepare(
+  const row = async (status: string, step: string, output?: unknown) => trial ? undefined : env.DB.prepare(
     `INSERT INTO block_runs (episode, stage, block, version, status, step, tries, usd, output) VALUES (?, ?, ?, ?, ?, ?, 0, ?, ?)
      ON CONFLICT (episode, stage, block, version) DO UPDATE SET status = excluded.status, step = excluded.step, usd = excluded.usd, output = CASE WHEN excluded.output = '{}' THEN block_runs.output ELSE excluded.output END, updated_at = datetime('now')`)
     .bind(episode, stage, `${stage}:head`, version, status, step, Math.round(((await costOf(env, episode)) - start) * 1e4) / 1e4, output == null ? "{}" : JSON.stringify(output)).run();
@@ -229,15 +230,17 @@ Answer only with JSON, keys in this order: {"tab_job":"","check_plan":[{"kind":"
   for (const f of (rec.new_facts ?? []).slice(0, 8)) if (f?.claim && fullUrlOf(f.url))
     filed.push({ id: id(), kind: "fact", claim: cut(f.claim, 600), excerpt: cut(f.quote, 1000), url: fullUrlOf(f.url), source_tier: tierOf(f.url) <= 1 ? "research" : "press", grade: "finding", verified: true, tags: ["dossier", stage, String(f.block ?? ""), "read"] });
   // Parent items the pages verified or corrected are updated in place (same id), so every tab sees the update.
-  for (const t of toCheck.filter((t) => t.pid)) {
+  for (const t of toCheck.filter((t) => t.pid && !trial)) {
     const u = upd.get(t.i); if (!u || u.status === "unconfirmed") continue;
     const url = fullUrlOf(u.url) || fullUrlOf(t.pf.url);
     await fileIt(ctx, { id: t.pid!, kind: t.pf.kind ?? "fact", claim: cut(u.status === "corrected" && u.claim ? u.claim : t.pf.claim, 600), excerpt: cut(u.quote, 1000), url,
       source_tier: tierOf(url) <= 1 ? "research" : tierOf(url) === 2 ? "press" : "vendor", grade: "finding", verified: true, tags: [...(t.pf.tags ?? []).filter((x: string) => x !== "verify"), u.status, `updated-by:${stage}`] });
   }
   // A rerun replaces this tab's earlier dossier rows that were never approved, so old versions don't mix in.
-  await env.DB.prepare("DELETE FROM kb_filings WHERE channel = ? AND episode = ? AND fid LIKE ? AND status = 'pending'").bind(e.channel, episode, `${tab.prefix}%`).run();
-  for (const f of filed) await fileIt(ctx, f);
+  if (!trial) {
+    await env.DB.prepare("DELETE FROM kb_filings WHERE channel = ? AND episode = ? AND fid LIKE ? AND status = 'pending'").bind(e.channel, episode, `${tab.prefix}%`).run();
+    for (const f of filed) await fileIt(ctx, f);
+  }
 
   const dossier = {
     stage, version, tab_job: r.tab_job ?? tab.job, context: r.context ?? {}, gaps: r.gaps ?? [],
@@ -251,7 +254,9 @@ Answer only with JSON, keys in this order: {"tab_job":"","check_plan":[{"kind":"
     filings: filed.map((f) => ({ id: f.id, kind: f.kind, claim: f.claim, url: f.url, grade: f.grade, tags: f.tags, excerpt: f.excerpt })),
     usd: Math.round(((await costOf(env, episode)) - start) * 1e4) / 1e4,
   };
-  await env.FILES.put(dossierKey(episode, stage, version), JSON.stringify(dossier));
+  const where = trial ? `episodes/${episode}/${stage}/trial-${model.split("/").pop()}.json` : dossierKey(episode, stage, version);
+  await env.FILES.put(where, JSON.stringify({ ...dossier, model }));
+  if (trial) return { status: "trial", where, usd: dossier.usd, filed: filed.length };
   await row("passed", "done", { ...dossier, filings: undefined });
   return { status: "passed", usd: dossier.usd, filed: filed.length };
 }

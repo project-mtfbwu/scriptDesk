@@ -142,6 +142,8 @@ export function parseJson<T>(text: string): T | null {
     if (!t) continue;
     try { return JSON.parse(t) as T; } catch {}
   }
+  // Some models (Gemini) leave a comma before a closing bracket: drop those and try again before salvaging.
+  if (b > 0) try { return JSON.parse(body.slice(0, b + 1).replace(/,(\s*[}\]])/g, "$1")) as T; } catch {}
   // Cut off at the token limit: keep every item that finished, drop the one that didn't.
   for (let i = body.length - 1, n = 0; i > 0 && n < 400; i--) {
     if (body[i] !== "}" && body[i] !== "]") continue;

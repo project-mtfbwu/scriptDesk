@@ -25,7 +25,7 @@ const LIMITS = { searches: 24, reads: 18 };
 
 export type Tab1Inputs = { angle?: string; message?: string; cta?: string; pains?: string; data?: string; format?: string; note?: string };
 /** `block` set: run that one newsroom block (engine.ts) as a workflow, so it outlives an HTTP request. */
-export type Tab1Params = { key: string; version: number; block?: string; note?: string; dossier?: string; dossierModel?: string; probe?: string[]; raw?: { model: string; body: unknown }[]; enrich?: string };
+export type Tab1Params = { key: string; version: number; block?: string; note?: string; dossier?: string; dossierModel?: string; probe?: string[]; raw?: { model: string; body: unknown }[]; enrich?: string; trial?: boolean };
 type State = { messages: any[]; usd: number; turns: number; counts: { searches: number; reads: number }; pages: Record<string, string>; nudged?: boolean; done?: boolean;
   /** "targeted": a re-apply that may only change `open` (impact analysis + links); "full": a first run. */
   mode: "full" | "targeted"; change?: string; open?: string[]; impact?: Impact };
@@ -327,10 +327,10 @@ export class Tab1Workflow extends WorkflowEntrypoint<Env, Tab1Params> {
       const stage = ev.payload.dossier;
       const made = await step.do(`dossier ${stage}`, { retries: { limit: 0, delay: "1 second" }, timeout: "15 minutes" }, async () => {
         const { runDossier } = await import("./dossier");
-        return runDossier(env, key, stage, version, ev.payload.note, ev.payload.dossierModel);
+        return runDossier(env, key, stage, version, ev.payload.note, ev.payload.dossierModel, !!ev.payload.trial);
       });
       // The parent dossier is enriched straight away: Terra finds the links, Gemini watches the top videos.
-      if (stage !== "parent") return made;
+      if (stage !== "parent" || ev.payload.trial) return made;
       const more = await step.do("enrich parent", { retries: { limit: 0, delay: "1 second" }, timeout: "15 minutes" }, async () => {
         const { enrichDossier } = await import("./enrich");
         return enrichDossier(env, key, stage, version);
