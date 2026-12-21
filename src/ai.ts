@@ -90,7 +90,8 @@ export const BOOST = new Map<string, number>();
 /** The most any one call may write. 64k fits the Opus parent dossier (the whole script's homework in one answer). */
 const MAX_OUT = 64000;
 // `exact`: a call under a cost cap (the Pattern Builder) ignores the boost, so its worst-case estimate holds.
-const roomFor = (a: Ask) => Math.min(Math.round((a.maxTokens ?? 4000) * (a.exact ? 1 : BOOST.get(a.episode) ?? 1)), MAX_OUT);
+// OAS: no output limit in the flow (founder, 2026-12-21); every desk gets ample room, only the final step shortens. Prompts set the shape.
+const roomFor = (a: Ask) => Math.min(Math.max(Math.round((a.maxTokens ?? 4000) * (a.exact ? 1 : BOOST.get(a.episode) ?? 1)), !a.exact && /^OAS-/.test(String(a.episode ?? "")) ? 32000 : 0), MAX_OUT);
 
 /** True when the model stopped because it hit the length limit. */
 function wasCut(r: any): boolean {

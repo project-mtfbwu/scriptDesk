@@ -175,7 +175,7 @@ export async function runFocus(env: Env, key: string, desk: DeskId, f: Focus): P
   const ep = await getEpisode(env, key);
   if (!ep) throw new Error(`no episode ${key}`);
   const ch = await getChannel(env, ep.channel);
-  const note = `Research only this one card (${f.id}): "${f.text.slice(0, 500)}". Find real sources and evidence for it: what backs it, what contradicts it, and who said it, with links. Bring back only new findings about this card, not what's already known.`;
+  const note = `Research only this one card (${f.id}): "${f.text}". Find real sources and evidence for it: what backs it, what contradicts it, and who said it, with links. Bring back only new findings about this card, not what's already known.`;
   const c: Ctx = { env, ep, ch, note, focused:true, get: (d) => getOutput(env, key, d) };
   const snapshot = await snapOf(c);
   const card = `${f.kind === "parallels" ? "refs" : f.kind}:${f.id}`;

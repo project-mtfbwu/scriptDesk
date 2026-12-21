@@ -28,7 +28,8 @@ const JOB: Record<string, string> = {
 };
 export const tabOf = (desk: string) => TAB_OF_DESK[desk] ?? "";
 const brKey = (key: string, tab: string) => `episodes/${key}/tabbrief/${tab}.json`;
-const cut = (v: unknown, n: number) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, n);
+// No character limits anywhere in the flow (founder, 2026-12-21): the brief is the master print; only the final step shortens.
+const cut = (v: unknown, _n?: number) => String(v ?? "").replace(/\s+/g, " ").trim();
 const hash = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0).toString(36); };
 const readJson = <T>(env: Env, k: string) => env.FILES.get(k).then((o) => o?.json<T>() ?? null).catch(() => null);
 // approve reuses the script brief
@@ -46,7 +47,7 @@ export async function briefForPage(env: Env, key: string, tab: string) {
 }
 export async function setSkips(env: Env, key: string, keys: string[], skip: boolean, label = ""): Promise<number> {
   const sk = await readSkips(env, key);
-  for (const k of keys.slice(0, 200)) { if (skip) sk[k] = label.slice(0, 200) || "skipped"; else delete sk[k]; }
+  for (const k of keys.slice(0, 200)) { if (skip) sk[k] = label || "skipped"; else delete sk[k]; }
   await env.FILES.put(brKey(key, "skips"), JSON.stringify(sk), { httpMetadata: { contentType: "application/json" } });
   ctxCache.clear();
   return Object.keys(sk).length;
@@ -56,7 +57,7 @@ export async function setSkips(env: Env, key: string, keys: string[], skip: bool
 function compact(b: TabBrief, max: number): string {
   const items = b.items.map((i) => `[${i.id}|${i.kind}|${i.confidence}] ${i.claim}${i.source ? ` (${i.source}${i.year ? " " + i.year : ""})` : ""}${i.url ? ` <${i.url}>` : ""}`).join("\n");
   const vids = b.videos.map((v) => `VIDEO ${v.title}${v.channel ? " / " + v.channel : ""}${v.url ? " <" + v.url + ">" : ""}: ${v.takeaway}`).join("\n");
-  return `${items}\n${vids}\nGAPS: ${b.gaps.join("; ")}\nSO WHAT: ${b.so_what}`.slice(0, max);
+  return `${items}\n${vids}\nGAPS: ${b.gaps.join("; ")}\nSO WHAT: ${b.so_what}`;
 }
 
 /** The handover packet for a tab: what is already decided and known, from data that already exists. Capped ~8k chars. */
@@ -69,9 +70,9 @@ export async function handoverFor(env: Env, key: string, tab: string): Promise<s
     const logline = s.approvedBrief?.logline || await rowOf("Logline"), core = await rowOf("Core message");
     const star = [`Episode: ${ep?.title ?? key}`, ep?.context && `Context: ${cut(ep.context, 6000)}`, logline && `Logline: ${cut(logline, 3000)}`, core && `Core message: ${cut(core, 400)}`].filter(Boolean).join("\n");
     const hyp = (s.research1Approval?.cards ?? []).map((c: any) => `${c.id} ${cut(c.text, 200)}`).join("\n");
-    const used = Object.entries(s.sel ?? {}).filter(([, v]) => v === "use").map(([k]) => k).slice(0, 60).join(", ");
+    const used = Object.entries(s.sel ?? {}).filter(([, v]) => v === "use").map(([k]) => k).join(", ");
     // The founder's edits go over whole: their own words win, so they are never shortened.
-    const edits = Object.entries(s.edit ?? {}).slice(0, 40).map(([k, v]) => `${k}: ${String((v as any)?.value ?? JSON.stringify(v)).slice(0, 3000)}`).join("\n");
+    const edits = Object.entries(s.edit ?? {}).map(([k, v]) => `${k}: ${String((v as any)?.value ?? JSON.stringify(v))}`).join("\n");
     const anjay = String(s.input ?? "").trim(), exp = String(s.knowledge?.experience ?? "").trim();
     const decisions = [anjay && `ANJAY INPUT (the founder's own research and direction; it leads, research follows it):\n${cut(anjay, 8000)}`, exp && `Founder's firsthand experience:\n${cut(exp, 4000)}`, s.approvedBrief?.md && `Approved brief:\n${cut(s.approvedBrief.md, 6000)}`, s.approvedDraft && `Approved draft:\n${cut((s.approvedDraft as any).md ?? (s.approvedDraft as any).text ?? JSON.stringify(s.approvedDraft), 6000)}`,
       hyp && `Research 1 approved hypotheses:\n${hyp}`, used && `Marked Use: ${used}`, edits && `Founder edits:\n${edits}`].filter(Boolean).join("\n");
@@ -79,14 +80,14 @@ export async function handoverFor(env: Env, key: string, tab: string): Promise<s
     // the mother's own handover never reads the mother, or its hash would change after every build
     const [mother, ...earlier] = await Promise.all((tab === "brief" ? [] : ["brief", ...before.filter((t) => t !== "brief")]).map(async (t) => [t, await readBrief(env, key, t)] as const));
     const m = mother?.[1];
-    const gaps = [m, ...earlier.map((e) => e[1])].flatMap((b) => b?.gaps ?? []).slice(0, 25).map((g) => `- ${cut(g, 200)}`).join("\n");
+    const gaps = [m, ...earlier.map((e) => e[1])].flatMap((b) => b?.gaps ?? []).map((g) => `- ${cut(g, 200)}`).join("\n");
     const concl = earlier.filter((e) => e[1]?.so_what).map(([t, b]) => `${t}: ${cut(b!.so_what, 300)}`).join("\n");
     const fo = (await readJson<{ items?: TabItem[] }>(env, brKey(key, "founder")))?.items ?? [];
     // F-A = what the founder wrote; F-R = what "Research this" found for them (not checked yet)
-    const own = fo.slice(0, 25).map((i) => `[${i.id}|${i.kind}${/^F-R/.test(i.id) ? "|research, not checked" : "|founder"}] ${cut(i.claim, 240)}${i.url ? ` <${i.url}>` : ""}`).join("\n");
-    const notes = await env.DB.prepare("SELECT desk, note FROM run_events WHERE episode = ? AND note != '' AND what LIKE '%note%' ORDER BY id DESC LIMIT 6").bind(key).all<{ desk: string; note: string }>().then((r) => r.results.map((x) => `${x.desk}: ${cut(x.note, 1500)}`).join("\n")).catch(() => "");
-    const skipped = Object.values(await readSkips(env, key)).filter((v) => v !== "skipped").slice(0, 20).map((v) => `- ${cut(v, 160)}`).join("\n");
-    return [`NORTH STAR\n${star}`, skipped && `FOUNDER SKIPPED (do not bring these back)\n${skipped}`, decisions && `FOUNDER DECISIONS\n${decisions}${notes ? `\nFounder notes:\n${notes}` : ""}`, gaps && `OPEN GAPS\n${gaps}`, concl && `EARLIER TABS CONCLUDED\n${concl}`, own && `FOUNDER'S OWN DATA\n${own}`].filter(Boolean).join("\n\n").slice(0, 40000);
+    const own = fo.map((i) => `[${i.id}|${i.kind}${/^F-R/.test(i.id) ? "|research, not checked" : "|founder"}] ${cut(i.claim, 240)}${i.url ? ` <${i.url}>` : ""}`).join("\n");
+    const notes = await env.DB.prepare("SELECT desk, note FROM run_events WHERE episode = ? AND note != '' AND what LIKE '%note%' ORDER BY id DESC LIMIT 30").bind(key).all<{ desk: string; note: string }>().then((r) => r.results.map((x) => `${x.desk}: ${cut(x.note, 1500)}`).join("\n")).catch(() => "");
+    const skipped = Object.values(await readSkips(env, key)).filter((v) => v !== "skipped").map((v) => `- ${cut(v, 160)}`).join("\n");
+    return [`NORTH STAR\n${star}`, skipped && `FOUNDER SKIPPED (do not bring these back)\n${skipped}`, decisions && `FOUNDER DECISIONS\n${decisions}${notes ? `\nFounder notes:\n${notes}` : ""}`, gaps && `OPEN GAPS\n${gaps}`, concl && `EARLIER TABS CONCLUDED\n${concl}`, own && `FOUNDER'S OWN DATA\n${own}`].filter(Boolean).join("\n\n");
   } catch (e) { console.warn("handoverFor", key, tab, String(e).slice(0, 200)); return ""; }
 }
 
@@ -118,8 +119,8 @@ async function build(env: Env, key: string, tab: string): Promise<TabBrief | nul
       ? `EPISODE: ${ep?.title ?? key}\n${cut(ep?.context, 2500)}\n\n${handover}\n\nYOUR JOB: ${JOB.brief}.\nFIRST write everything you already know from pre-training about this topic for this ICP: real studies/reports with publisher+year, Indian cases first, figures, objections, parallels, and the top 5 YouTube videos (Shorts or long form) other creators made on this topic with what each said; give links when known; never invent a URL or figure; unsure = confidence "lead".\nTHEN use Google to verify and update the key figures and find missing links.\nReturn the TabBrief JSON (items, videos, gaps, so_what = one line on what this means for the episode).`
       : `EPISODE: ${ep?.title ?? key}\n\nMOTHER DOSSIER (Tab 1 homework):\n${mother ? compact(mother, 14000) : "(not built)"}\n\nHANDOVER PACKET:\n${handover}\n\nYOUR JOB for tab ${tab}: ${JOB[tab]}.\nUPDATE the mother dossier for this job: add what this tab needs, correct what is wrong, and mark what is still open in gaps. Do not start from zero and do not drop mother items this tab still needs.${grounded ? " Use Google to verify figures and find missing links." : " Do not search: reorganise and recall from what is already known."}\nReturn the TabBrief JSON.`;
     const r = await RUN_CTX.run({ episode: key, desk: "tabbrief" }, () => askJson<Partial<TabBrief>>(env, { episode: key, what: `${tab} brief`, system, user, model: "google/gemini-helium", fallback: "anthropic/claude-haiku-5.5", maxTokens: 16000, grounding: grounded }));
-    const b: TabBrief = { tab, at: new Date().toISOString(), model: "google/gemini-helium", inputHash, items: (r.items ?? []).filter((i) => i?.claim).slice(0, 80).map((i, n) => ({ ...i, id: String(i.id || `${tab[0].toUpperCase()}${n + 1}`), confidence: (["high", "medium"] as const).find((c) => c === i.confidence) ?? "lead" })),
-      videos: (r.videos ?? []).filter((v) => v?.title).slice(0, 10), gaps: (r.gaps ?? []).map(String).slice(0, 30), so_what: cut(r.so_what, 400) };
+    const b: TabBrief = { tab, at: new Date().toISOString(), model: "google/gemini-helium", inputHash, items: (r.items ?? []).filter((i) => i?.claim).map((i, n) => ({ ...i, id: String(i.id || `${tab[0].toUpperCase()}${n + 1}`), confidence: (["high", "medium"] as const).find((c) => c === i.confidence) ?? "lead" })),
+      videos: (r.videos ?? []).filter((v) => v?.title), gaps: (r.gaps ?? []).map(String), so_what: cut(r.so_what, 400) };
     // a Google redirect link that did not resolve is useless to the founder: try once more, else leave the url empty
     const fix = async (u?: string) => !u || !u.includes("vertexaisearch.cloud.google.com") ? u : await fetch(u, { redirect: "manual" }).then((r) => r.headers.get("location") || "").catch(() => "");
     await Promise.all([...b.items, ...b.videos].map(async (x) => { x.url = await fix(x.url); }));
@@ -141,7 +142,7 @@ export async function briefContextFor(env: Env, key: string, desk: string): Prom
   const approvedOnly = ["dossier", "story", "script", "approve"].includes(tab);
   const text = [handover && `HANDOVER PACKET\n${handover}`, b && (approvedOnly
     ? `THIS TAB'S BRIEF, conclusions only (its facts are NOT approved: state no fact in the episode that is not in the founder's kept research)\nSO WHAT: ${b.so_what}\nGAPS: ${b.gaps.join("; ")}`
-    : `THIS TAB'S BRIEF (Helium homework; reorganise and use it before searching)\n${compact(b, 12000)}`),
+    : `THIS TAB'S BRIEF (Helium homework; reorganise and use it before searching)\n${compact(b, Infinity)}`),
     mother && `MOTHER DOSSIER, what it concluded and left open\nSO WHAT: ${mother.so_what}\nGAPS: ${mother.gaps.join("; ")}`].filter(Boolean).join("\n\n");
   ctxCache.set(ck, { at: Date.now(), text });
   return text;
