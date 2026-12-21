@@ -70,7 +70,8 @@ export async function handoverFor(env: Env, key: string, tab: string): Promise<s
     const star = [`Episode: ${ep?.title ?? key}`, ep?.context && `Context: ${cut(ep.context, 700)}`, logline && `Logline: ${cut(logline, 400)}`, core && `Core message: ${cut(core, 400)}`].filter(Boolean).join("\n");
     const hyp = (s.research1Approval?.cards ?? []).map((c: any) => `${c.id} ${cut(c.text, 200)}`).join("\n");
     const used = Object.entries(s.sel ?? {}).filter(([, v]) => v === "use").map(([k]) => k).slice(0, 60).join(", ");
-    const edits = Object.entries(s.edit ?? {}).slice(0, 12).map(([k, v]) => `${k}: ${cut(JSON.stringify(v), 160)}`).join("\n");
+    // The founder's edits go over whole: their own words win, so they are never shortened.
+    const edits = Object.entries(s.edit ?? {}).slice(0, 40).map(([k, v]) => `${k}: ${String((v as any)?.value ?? JSON.stringify(v)).slice(0, 3000)}`).join("\n");
     const anjay = String(s.input ?? "").trim(), exp = String(s.knowledge?.experience ?? "").trim();
     const decisions = [anjay && `ANJAY INPUT (the founder's own research and direction; it leads, research follows it):\n${cut(anjay, 2500)}`, exp && `Founder's firsthand experience:\n${cut(exp, 800)}`, s.approvedBrief?.md && `Approved brief:\n${cut(s.approvedBrief.md, 1800)}`, s.approvedDraft && `Approved draft:\n${cut((s.approvedDraft as any).md ?? (s.approvedDraft as any).text ?? JSON.stringify(s.approvedDraft), 1200)}`,
       hyp && `Research 1 approved hypotheses:\n${hyp}`, used && `Marked Use: ${used}`, edits && `Founder edits:\n${edits}`].filter(Boolean).join("\n");
@@ -85,7 +86,7 @@ export async function handoverFor(env: Env, key: string, tab: string): Promise<s
     const own = fo.slice(0, 25).map((i) => `[${i.id}|${i.kind}${/^F-R/.test(i.id) ? "|research, not checked" : "|founder"}] ${cut(i.claim, 240)}${i.url ? ` <${i.url}>` : ""}`).join("\n");
     const notes = await env.DB.prepare("SELECT desk, note FROM run_events WHERE episode = ? AND note != '' AND what LIKE '%note%' ORDER BY id DESC LIMIT 6").bind(key).all<{ desk: string; note: string }>().then((r) => r.results.map((x) => `${x.desk}: ${cut(x.note, 200)}`).join("\n")).catch(() => "");
     const skipped = Object.values(await readSkips(env, key)).filter((v) => v !== "skipped").slice(0, 20).map((v) => `- ${cut(v, 160)}`).join("\n");
-    return [`NORTH STAR\n${star}`, skipped && `FOUNDER SKIPPED (do not bring these back)\n${skipped}`, decisions && `FOUNDER DECISIONS\n${decisions}${notes ? `\nFounder notes:\n${notes}` : ""}`, gaps && `OPEN GAPS\n${gaps}`, concl && `EARLIER TABS CONCLUDED\n${concl}`, own && `FOUNDER'S OWN DATA\n${own}`].filter(Boolean).join("\n\n").slice(0, 8000);
+    return [`NORTH STAR\n${star}`, skipped && `FOUNDER SKIPPED (do not bring these back)\n${skipped}`, decisions && `FOUNDER DECISIONS\n${decisions}${notes ? `\nFounder notes:\n${notes}` : ""}`, gaps && `OPEN GAPS\n${gaps}`, concl && `EARLIER TABS CONCLUDED\n${concl}`, own && `FOUNDER'S OWN DATA\n${own}`].filter(Boolean).join("\n\n").slice(0, 20000);
   } catch (e) { console.warn("handoverFor", key, tab, String(e).slice(0, 200)); return ""; }
 }
 
