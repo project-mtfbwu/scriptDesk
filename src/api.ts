@@ -24,7 +24,8 @@ import { channelExists, costOf, createEpisode, getChannel, getEpisode, getOutput
 import { cleanOffers, planOf, planText } from "./channelplan";
 import { ICP_FIELDS, ICP_STATUS, cleanConflicts, cleanFields, deleteSheet, draftSheet, getSheet, listSheets, saveSheet, stabilityRules } from "./icp";
 import { ICP_BUDGET, researchSheet } from "./icpresearch";
-import { answerAsk } from "./newsroom/engine";
+import { answerAsk, assemblePacket, runBlock } from "./newsroom/engine";
+import { CARDS } from "./newsroom/cards";
 import { approveTab1, boardKey, resolveMismatch, startTab1, type Tab1Inputs } from "./newsroom/tab1";
 import { afterApproval, decideProposal, listProposals, proposeIcpUpdates } from "./learnloop";
 import { freshDays, freshMonths, listLibrary, removeLibraryItem } from "./libraries";
@@ -152,6 +153,16 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
       const stage = url.searchParams.get("stage");
       const { results } = await env.DB.prepare(`SELECT id, stage, block, version, status, step, tries, usd, chain, output, "check", updated_at FROM block_runs WHERE episode = ? ${stage ? "AND stage = ?" : ""} ORDER BY id`).bind(...(stage ? [key, stage] : [key])).all<any>();
       return json({ blocks: results.map((r) => ({ ...r, chain: parseOr(r.chain), output: parseOr(r.output), check: parseOr(r.check) })) });
+    }
+    // Runs one block now (a test, or a re-run). Synchronous: a block is a few model calls.
+    if (sub === "blocks" && m === "POST") {
+      const b: any = await req.json().catch(() => ({}));
+      const card = CARDS[String(b.block ?? "")];
+      if (!card) return json({ error: `No block card ${b.block}. Known: ${Object.keys(CARDS).join(", ")}` }, 404);
+      const last = await env.DB.prepare("SELECT MAX(version) AS v FROM block_runs WHERE episode = ? AND block = ?").bind(key, card.id).first<{ v: number | null }>();
+      const version = (last?.v ?? 0) + 1;
+      const packet = await assemblePacket(env, key, card.stage, version);
+      return json(await runBlock(env, { episode: key, channel: e.channel, version, card, packet, note: b.note ? String(b.note).slice(0, 4000) : undefined }));
     }
     if (sub === "asks" && m === "GET") {
       const { results } = await env.DB.prepare("SELECT id, stage, block, version, step, card, created_at FROM asks WHERE episode = ? AND status = 'open' ORDER BY id").bind(key).all<any>();

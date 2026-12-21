@@ -21,10 +21,10 @@ export type Chain = {
   ruled_out: { what: string; why: string }[]; opens: { to: string; task: string }[];
 };
 export type Packet = {
-  lock: any; chains: Chain[]; decisions: any; gaps: any[]; filings: { fid: string; claim: string; grade: string }[];
+  lock: any; chains: Chain[]; decisions: any; gaps: any[]; filings: { fid: string; claim: string; grade: string; url?: string }[];
   coverage: { queries: string[]; urls: string[] }; memo: string;
 };
-type Plan = { why: string; kind: "library" | "canon" | "web" | "maps"; query: string; need: string }[];
+type Plan = { why: string; kind: "library" | "canon" | "web" | "maps" | "read"; query: string; need: string }[];
 type Failure = { test: string; step: "think" | "gather" | "analyse"; why: string };
 type Step = "think" | "gather" | "analyse";
 export type RunResult = { status: "passed" | "asked" | "failed"; usd: number; chain?: Chain; output?: any; askId?: number };
@@ -81,7 +81,9 @@ async function inherit(s: S): Promise<string> {
   const { card, packet } = s;
   const mine = packet.chains.filter((c) => c.opens?.some((o) => o.to === card.id) || card.consumes.includes(c.block));
   const fi = await founderInsights(s.env, s.channel, card.north_star);
+  const ep = await s.env.DB.prepare("SELECT title, context FROM episodes WHERE key = ?").bind(s.episode).first<{ title: string; context: string }>();
   return [
+    `EPISODE ${s.episode} (${s.channel}): ${ep?.title ?? ""}${ep?.context ? `\nContext: ${cut(ep.context, 1500)}` : ""}`,
     `LOCK: ${j(packet.lock)}`,
     mine.length ? `PARENT CHAINS:\n${mine.map((c) => `- ${c.block} [${c.confidence}]: ${c.conclusion}\n  because: ${c.because.join(", ")}\n  asks of ${card.id}: ${c.opens.filter((o) => o.to === card.id).map((o) => o.task).join("; ") || "(none addressed)"}`).join("\n")}` : "PARENT CHAINS: none",
     `DECISIONS: ${cut(j(packet.decisions), 1500)}`,
@@ -92,7 +94,7 @@ async function inherit(s: S): Promise<string> {
 
 /* ---------------- step 1+2: Call A ---------------- */
 
-type Recalled = { kind: string; claim: string; source_hint?: string; confidence?: "high" | "medium" | "low"; verify?: boolean; why_it_matters?: string };
+type Recalled = { kind: string; claim: string; source_hint?: string; url?: string; confidence?: "high" | "medium" | "low"; verify?: boolean; why_it_matters?: string };
 
 /** Steps 1+2: Job, Recall and Think in one call. Recall is research: the model's own trained knowledge, aimed by the
  *  block's North Star and the founder lens (studies, figures with source and year, cases, patterns, mechanisms,
@@ -104,19 +106,25 @@ async function callA(s: S) {
     system: `You run one block of a research tab. Block ${card.id}. NORTH STAR (the only thing this block must satisfy): ${card.north_star}\nJob: ${card.job}\nPass tests:\n${card.pass_tests.map((t, i) => `(${i + 1}) ${t}`).join("\n")}\nThink hints: ${card.think_hints}
 
 1. State the job against the North Star.
-2. RECALL: you were trained on a vast amount of research, data, business cases and human behaviour. That knowledge is a research source in its own right. Write down everything you know that serves this North Star, through the founder lens: named studies and reports (with publisher and year), figures, cases of real businesses, patterns, mechanisms, how these buyers and owners actually behave, their objections, parallels from other domains. Be specific to India and this segment where you can. For each item give your confidence and whether it must be verified before the script states it (specific numbers, quotes and named cases: yes; patterns, mechanisms and behaviour you are sure of: no). Up to 15 items, the most useful first.
+2. RECALL: you were trained on a vast amount of research, data, business cases and human behaviour. That knowledge is a research source in its own right. Write down everything you know that serves this North Star, through the founder lens: named studies and reports (with publisher and year), figures, cases of real businesses, patterns, mechanisms, how these buyers and owners actually behave, their objections, parallels from other domains. Be specific to India and this segment where you can. For each item give the link to the source as you remember it (the report page, the study, the company post: you were trained on these pages; leave it empty rather than invent one), your confidence, and whether it must be verified before the script states it (specific numbers, quotes and named cases: yes; patterns, mechanisms and behaviour you are sure of: no). Up to 15 items, the most useful first.
 3. EXPECTATION: from the recall and the inherited handoff, what you expect this block to conclude, and why.
 4. GATHER PLAN: you are the experienced hire; your recall is the main research. Plan searches only to (a) update what may have changed since your training (latest figures, new reports), (b) verify the numbers, quotes and named cases the script will state on screen, (c) fill what recall marked unknown. Check the library and canon first (the founder\'s knowledge wins over yours); then web or maps. Don\'t search for what you already know with high confidence unless it goes on screen. At most ${card.gather.max_searches + card.gather.max_reads} items${card.gather.maps ? "" : "; maps is not allowed for this block"}.
-Answer only with JSON: {"job":"","recall":[{"kind":"study|figure|case|pattern|mechanism|behaviour|objection|parallel","claim":"","source_hint":"publisher, year","confidence":"high|medium|low","verify":true,"why_it_matters":""}],"expectation":"","gather_plan":[{"why":"","kind":"library|canon|web|maps","query":"","need":"what figure or quote you need"}]}`,
+Answer only with JSON: {"job":"","recall":[{"kind":"study|figure|case|pattern|mechanism|behaviour|objection|parallel","claim":"","source_hint":"publisher, year","url":"the link you remember for it, or empty","confidence":"high|medium|low","verify":true,"why_it_matters":""}],"expectation":"","gather_plan":[{"why":"","kind":"library|canon|web|maps","query":"","need":"what figure or quote you need"}]}`,
     user: `${s.inherited}\n\nQueries already run (don't repeat): ${s.packet.coverage.queries.slice(-30).join(" | ") || "none"}`,
   });
-  s.plan = (Array.isArray(a.gather_plan) ? a.gather_plan : [])
-    .filter((p) => p?.query && ["library", "canon", "web", "maps"].includes(p.kind) && (p.kind !== "maps" || card.gather.maps))
-    .slice(0, card.gather.max_searches + card.gather.max_reads);
   const recall = (Array.isArray(a.recall) ? a.recall : []).filter((r) => r?.claim).slice(0, 15);
+  // The links the model remembers are checked for free (no search); live ones are read first, straight from the source.
+  const live = new Map<string, boolean>();
+  await Promise.all([...new Set(recall.map((r) => fullUrlOf(r.url)).filter(Boolean))].slice(0, 15).map(async (u) => live.set(u, await linkLive(u))));
+  const reads: Plan = recall.filter((r) => r.verify && live.get(fullUrlOf(r.url))).slice(0, card.gather.max_reads)
+    .map((r) => ({ why: "read the source you remembered", kind: "read", query: fullUrlOf(r.url), need: cut(r.claim, 300) }));
+  s.plan = [...reads, ...(Array.isArray(a.gather_plan) ? a.gather_plan : [])
+    .filter((p) => p?.query && ["library", "canon", "web", "maps"].includes(p.kind) && (p.kind !== "maps" || card.gather.maps))]
+    .slice(0, card.gather.max_searches + card.gather.max_reads);
   // Recall items are filed like any evidence (tier "llm"), so the board can point to them and later episodes reuse them once approved.
   s.recall = recall.map((r, i) => ({ id: `${card.id}-K${String(i + 1).padStart(2, "0")}`, kind: ["case", "parallel", "objection"].includes(r.kind) ? r.kind : r.kind === "behaviour" ? "customer_voice" : "fact",
     claim: cut(`${r.claim}${r.source_hint ? ` (${r.source_hint})` : ""}`, 600), source_tier: "llm", grade: "lead", verified: false,
+    url: fullUrlOf(r.url), excerpt: fullUrlOf(r.url) ? (live.get(fullUrlOf(r.url)) ? "link checked: live" : "link checked: dead or moved") : "",
     tags: ["recall", r.kind, `confidence:${r.confidence ?? "medium"}`, r.verify ? "verify" : "reasoning"] } as Filing));
   for (const f of s.recall) await fileIt(s.ctx, f);
   s.thought = `\n\nJOB: ${cut(a.job, 600)}\nRECALL (your trained knowledge; ids ${card.id}-K..):\n${recall.map((r, i) => `${card.id}-K${String(i + 1).padStart(2, "0")} [${r.kind}, ${r.confidence ?? "medium"}${r.verify ? ", verify" : ""}] ${cut(r.claim, 300)}${r.source_hint ? ` (${cut(r.source_hint, 80)})` : ""}`).join("\n") || "(none)"}\nEXPECTATION (before searching): ${cut(a.expectation, 1200)}`;
@@ -135,7 +143,12 @@ async function gather(s: S, plan: Plan, force = false) {
     if (!force && (s.packet.coverage.queries.includes(q) || s.queries.includes(q))) continue;
     s.queries.push(q);
     try {
-      if (p.kind === "library") parts.push(`[library] ${q}\n${cut(await librarySearch(ctx, q), 2500)}`);
+      if (p.kind === "read") {
+        if (reads >= card.gather.max_reads || s.urls.includes(q)) continue;
+        reads++; s.urls.push(q);
+        const page = await readPage(ctx, q, p.need, false);
+        parts.push(`[source you remembered ${hostOf(q)}] ${q}\n${cut(typeof page === "string" ? page : "(pdf)", 3500)}`);
+      } else if (p.kind === "library") parts.push(`[library] ${q}\n${cut(await librarySearch(ctx, q), 2500)}`);
       else if (p.kind === "canon") parts.push(`[canon] ${q}\n${cut(await canonSearch(ctx, q, []), 2500)}`);
       else if (p.kind === "maps") {
         if (searches++ >= card.gather.max_searches) continue;
@@ -158,6 +171,21 @@ async function gather(s: S, plan: Plan, force = false) {
     } catch (e) { parts.push(`[${p.kind}] ${q}\nfailed: ${cut((e as Error)?.message, 160)}`); }
   }
   s.gathered = [s.gathered, ...parts].filter(Boolean).join("\n\n").slice(-14000);
+}
+
+function fullUrlOf(u?: string): string {
+  const t = String(u ?? "").trim();
+  return /^https?:\/\/[^\s]+\.[^\s]+/.test(t) ? t : "";
+}
+
+/** A remembered link is live when it answers 2xx/3xx (HEAD, then GET for servers that refuse HEAD). Free: no search. */
+async function linkLive(u: string): Promise<boolean> {
+  for (const method of ["HEAD", "GET"]) {
+    const r = await fetch(u, { method, redirect: "follow", signal: AbortSignal.timeout(6000), headers: { "user-agent": "Mozilla/5.0" } }).catch(() => null);
+    if (r && r.status < 400) return true;
+    if (r && r.status !== 405 && r.status !== 403) return false;
+  }
+  return false;
 }
 
 /** Lower is better: government and regulators, then research and journals, then established press; vendors, blogs and forums last. */
@@ -381,7 +409,7 @@ export async function assemblePacket(env: Env, episode: string, stage: string, v
   const gaps = [...(board?.gaps ?? []), ...asks.map((a) => ({ what: JSON.parse(a.card).missing, how_to_close: "answer the Ask Anjay card", who: "founder", block: a.block }))];
   const packet: Packet = {
     lock: board?.lock ?? null, chains, decisions: board?.decisions ?? {}, gaps,
-    filings: fil.map((f) => ({ fid: f.fid, claim: f.claim, grade: f.grade })), coverage: { queries: use.map((u) => String(u.what)), urls: [...new Set<string>(fil.map((f) => f.url).filter(Boolean))] }, memo: "",
+    filings: fil.map((f) => ({ fid: f.fid, claim: f.claim, grade: f.grade, url: f.url || undefined })), coverage: { queries: use.map((u) => String(u.what)), urls: [...new Set<string>(fil.map((f) => f.url).filter(Boolean))] }, memo: "",
   };
   const memo = await askJson<{ memo?: string }>(env, {
     episode, what: `${stage}: editor's memo`, model: HAIKU, maxTokens: 700,

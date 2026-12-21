@@ -21,3 +21,6 @@ export const EXAMPLE_CARD_OPPORTUNITY_GAP: BlockCard = {
   consumes: ["R1.1"],
   model: "sonnet",
 };
+
+/** The cards the engine can run, by block id. */
+export const CARDS: Record<string, BlockCard> = { [EXAMPLE_CARD_OPPORTUNITY_GAP.id]: EXAMPLE_CARD_OPPORTUNITY_GAP };
