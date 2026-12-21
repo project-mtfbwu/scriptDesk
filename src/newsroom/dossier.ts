@@ -64,7 +64,7 @@ export const dossierKey = (episode: string, stage: string, v: number) => `episod
 
 /** `model`: the tab head (default Sonnet at high effort). Any model the AI binding accepts can be tried, e.g. a GPT or Gemini model. */
 /** `trial`: a model comparison run. Nothing is filed and no version is recorded; the dossier is saved beside the real ones. */
-export async function runDossier(env: Env, episode: string, stage: string, version: number, note?: string, model0?: string, trial = false) {
+export async function runDossier(env: Env, episode: string, stage: string, version: number, note?: string, model0?: string, trial = false, effort0?: "low" | "medium" | "high") {
   const tab = TABS[stage];
   const model = model0 || (stage === "parent" ? OPUS : SONNET);
   const e = await getEpisode(env, episode);
@@ -92,7 +92,7 @@ export async function runDossier(env: Env, episode: string, stage: string, versi
   // 1–2 The homework: one Sonnet recall for the whole tab. The plan comes first so a long answer never cuts it off.
   await row("running", "recall");
   const r = await askJson<Recall>(env, {
-    episode, what: `${tab.name}: ${update ? "tab head update" : "tab head recall"}`, model, maxTokens: update ? 12000 : tab.maxOut, effort: update ? "medium" : "high", fallback: model,
+    episode, what: `${tab.name}: ${update ? "tab head update" : "tab head recall"}`, model, maxTokens: update ? 12000 : tab.maxOut, effort: effort0 ?? (update ? "medium" : "high"), fallback: model,
     system: update ? `You are the research head of the ${tab.name} tab. The PARENT DOSSIER in the handoff, written by Opus for the whole script, already holds the homework for your blocks. Do not repeat it. Your job is to UPDATE it for this tab, so the blocks under you only reorganise it.
 TAB JOB: ${tab.job}
 THE BLOCKS YOU SUPPLY:
