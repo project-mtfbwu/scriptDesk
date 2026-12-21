@@ -1,0 +1,71 @@
+// Local real-model test only: AI + Browser go to Cloudflare, D1/R2 stay local, no Vectorize, no cron.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "v2-localtest",
+  "account_id": "ea727c54fbf89475c786b8f4ff894bf9",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "observability": {
+    "enabled": true
+  },
+  "rules": [
+    {
+      "type": "Text",
+      "globs": [
+        "**/*.md"
+      ],
+      "fallthrough": true
+    }
+  ],
+  "ai": {
+    "binding": "AI"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "oas-script-db",
+      "database_id": "2cfb0149-adeb-4157-a129-69902e20bdff",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "FILES",
+      "bucket_name": "oas-script-files"
+    }
+  ],
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": [
+      "/api/*",
+      "/",
+      "/index.html",
+      "/live.js"
+    ]
+  },
+  "vars": {
+    "ACCESS_TEAM_DOMAIN": "mtfbwu.cloudflareaccess.com",
+    "ACCESS_AUD": "1a912abcfbf6b34cfd7353b664aa8817a00568dbf251ffb3a72a97899ec93618",
+    "MODEL_CHECK": "anthropic/claude-haiku-5.5",
+    "MODEL_WRITE": "anthropic/claude-haiku-5.5",
+    "MODEL_DRAFT": "@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+    "MODEL_SCRIPT": "openai/gpt-6-luna",
+    "AI_GATEWAY_ID": "default",
+    "INR_PER_USD": "88",
+    "AIRTABLE_BASE": "app69UAupdQgWv3UH",
+    "AIRTABLE_TABLE": "tbl9BuukDzcrZ8NJu",
+    "AIRTABLE_MAP": ""
+  },
+  "workflows": [
+    {
+      "name": "oas-episode-run",
+      "binding": "RUN",
+      "class_name": "EpisodeWorkflow"
+    }
+  ]
+}
