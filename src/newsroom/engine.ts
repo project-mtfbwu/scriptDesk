@@ -32,7 +32,8 @@ type Resume = { card: BlockCard; packet: Packet; plan: Plan; gathered: string; f
 
 const MODEL = { sonnet: "anthropic/claude-sonnet-5.5", opus: "anthropic/claude-opus-5.5" } as const;
 const HAIKU = "anthropic/claude-haiku-5.5";
-const CAP = { sonnet: 0.06, opus: 0.15 } as const;
+/** Per-block cap. Recall is the main research now (about $0.07 on Sonnet), so the cap leaves room for gather and analyse. */
+const CAP = { sonnet: 0.25, opus: 0.35 } as const;
 const MAX_RETRIES = 2;
 const j = (v: unknown) => JSON.stringify(v ?? null);
 const cut = (v: unknown, n: number) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, n);
@@ -94,6 +95,7 @@ async function inherit(s: S): Promise<string> {
 
 /* ---------------- step 1+2: Call A ---------------- */
 
+type Video = { channel?: string; title?: string; year?: string; url?: string; said?: string; angle?: string; reuse?: string };
 type Recalled = { kind: string; claim: string; source_hint?: string; url?: string; confidence?: "high" | "medium" | "low"; verify?: boolean; why_it_matters?: string };
 
 /** Steps 1+2: Job, Recall and Think in one call. Recall is research: the model's own trained knowledge, aimed by the
@@ -101,21 +103,25 @@ type Recalled = { kind: string; claim: string; source_hint?: string; url?: strin
  *  behaviours, objections, parallels). The gather plan then verifies only what the script will lean on. */
 async function callA(s: S) {
   const { card } = s;
-  const a = await askJson<{ job?: string; recall?: Recalled[]; expectation?: string; gather_plan?: Plan }>(s.env, {
-    episode: s.episode, what: `${card.id}: job, recall and think`, model: MODEL[card.model], maxTokens: 6000,
+  const a = await askJson<{ job?: string; recall?: Recalled[]; videos?: Video[]; expectation?: string; gather_plan?: Plan }>(s.env, {
+    episode: s.episode, what: `${card.id}: job, recall and think`, model: MODEL[card.model], maxTokens: 12000,
     system: `You run one block of a research tab. Block ${card.id}. NORTH STAR (the only thing this block must satisfy): ${card.north_star}\nJob: ${card.job}\nPass tests:\n${card.pass_tests.map((t, i) => `(${i + 1}) ${t}`).join("\n")}\nThink hints: ${card.think_hints}
 
 1. State the job against the North Star.
-2. RECALL: you were trained on a vast amount of research, data, business cases and human behaviour. That knowledge is a research source in its own right. Write down everything you know that serves this North Star, through the founder lens: named studies and reports (with publisher and year), figures, cases of real businesses, patterns, mechanisms, how these buyers and owners actually behave, their objections, parallels from other domains. Be specific to India and this segment where you can. For each item give the link to the source as you remember it (the report page, the study, the company post: you were trained on these pages; leave it empty rather than invent one), your confidence, and whether it must be verified before the script states it (specific numbers, quotes and named cases: yes; patterns, mechanisms and behaviour you are sure of: no). Up to 15 items, the most useful first.
+2. RECALL: you were trained on a vast amount of research, data, business cases and human behaviour. That knowledge is a research source in its own right. Write down everything you know that serves this North Star, through the founder lens: named studies and reports (with publisher and year), figures, cases of real businesses, patterns, mechanisms, how these buyers and owners actually behave, their objections, parallels from other domains. Be specific to India and this segment where you can. For each item give the link to the source as you remember it (the report page, the study, the company post: you were trained on these pages; leave it empty rather than invent one), your confidence, and whether it must be verified before the script states it (specific numbers, quotes and named cases: yes; patterns, mechanisms and behaviour you are sure of: no). Up to 15 items, the most useful first, each claim in at most 45 words.
+2b. PRIOR VIDEOS: up to 5 YouTube Shorts or long-form videos you remember on this topic or a close one (India first). Those creators already did homework we can stand on. For each: channel, title, year, the link as you remember it (empty rather than invented), what they said or showed (main points, figures, examples, at most 50 words), their angle, and what we can reuse, answer or do better. Only videos you actually remember; an empty list is fine.
 3. EXPECTATION: from the recall and the inherited handoff, what you expect this block to conclude, and why.
 4. GATHER PLAN: you are the experienced hire; your recall is the main research. Plan searches only to (a) update what may have changed since your training (latest figures, new reports), (b) verify the numbers, quotes and named cases the script will state on screen, (c) fill what recall marked unknown. Check the library and canon first (the founder\'s knowledge wins over yours); then web or maps. Don\'t search for what you already know with high confidence unless it goes on screen. At most ${card.gather.max_searches + card.gather.max_reads} items${card.gather.maps ? "" : "; maps is not allowed for this block"}.
-Answer only with JSON: {"job":"","recall":[{"kind":"study|figure|case|pattern|mechanism|behaviour|objection|parallel","claim":"","source_hint":"publisher, year","url":"the link you remember for it, or empty","confidence":"high|medium|low","verify":true,"why_it_matters":""}],"expectation":"","gather_plan":[{"why":"","kind":"library|canon|web|maps","query":"","need":"what figure or quote you need"}]}`,
+Answer only with JSON, keys in this order (the plan before the recall, so it is never cut off): {"job":"","expectation":"","gather_plan":[{"why":"","kind":"library|canon|web|maps","query":"","need":"what figure or quote you need"}],"videos":[{"channel":"","title":"","year":"","url":"","said":"","angle":"","reuse":""}],"recall":[{"kind":"study|figure|case|pattern|mechanism|behaviour|objection|parallel","claim":"","source_hint":"publisher, year","url":"the link you remember for it, or empty","confidence":"high|medium|low","verify":true,"why_it_matters":""}]}`,
     user: `${s.inherited}\n\nQueries already run (don't repeat): ${s.packet.coverage.queries.slice(-30).join(" | ") || "none"}`,
   });
-  const recall = (Array.isArray(a.recall) ? a.recall : []).filter((r) => r?.claim).slice(0, 15);
+  const videos: Recalled[] = (Array.isArray(a.videos) ? a.videos : []).filter((v) => v?.title).slice(0, 5).map((v) => ({
+    kind: "video", claim: `${v.channel ?? "?"}: "${v.title}". Said: ${v.said ?? ""} Angle: ${v.angle ?? ""}`, source_hint: `${v.channel ?? ""}, ${v.year ?? ""}`,
+    url: v.url, confidence: "medium", verify: false, why_it_matters: v.reuse }));
+  const recall = [...(Array.isArray(a.recall) ? a.recall : []).filter((r) => r?.claim).slice(0, 15), ...videos];
   // The links the model remembers are checked for free (no search); live ones are read first, straight from the source.
   const live = new Map<string, boolean>();
-  await Promise.all([...new Set(recall.map((r) => fullUrlOf(r.url)).filter(Boolean))].slice(0, 15).map(async (u) => live.set(u, await linkLive(u))));
+  await Promise.all([...new Set(recall.map((r) => fullUrlOf(r.url)).filter(Boolean))].slice(0, 20).map(async (u) => live.set(u, await linkLive(u))));
   const reads: Plan = recall.filter((r) => r.verify && live.get(fullUrlOf(r.url))).slice(0, card.gather.max_reads)
     .map((r) => ({ why: "read the source you remembered", kind: "read", query: fullUrlOf(r.url), need: cut(r.claim, 300) }));
   s.plan = [...reads, ...(Array.isArray(a.gather_plan) ? a.gather_plan : [])
@@ -204,8 +210,8 @@ async function callB(s: S) {
   const { card } = s;
   const prefix = `${card.id}-F`;
   const b = await askJson<{ output?: any; chain?: Chain; filings?: Filing[] }>(s.env, {
-    episode: s.episode, what: `${card.id}: analyse and hand on`, model: MODEL[card.model], maxTokens: 7000, whole: true,
-    system: `You are finishing block ${card.id}. NORTH STAR: ${card.north_star}\nJob: ${card.job}\nPass tests:\n${card.pass_tests.map((t, i) => `(${i + 1}) ${t}`).join("\n")}\nAnalyse: pattern match, triangulate, segment, mechanism, exception, so what for this viewer. Focus: ${card.analyse_focus}\nUse the RECALL fully: patterns, mechanisms, behaviour and parallels from your trained knowledge can carry the reasoning directly (cite their K ids). Specific numbers, quotes and named cases the script will state must be confirmed by the gathered evidence; if they weren\'t, keep them but mark them "recall, unverified" so the founder sees it. Every claim you rely on needs a filing or K id; label vendor claims. If something is truly missing, say so (confidence "gap") rather than inventing it.\nOutput shape: ${card.output_schema}\nAnswer only with JSON: {"output":<per the shape>,"chain":{"block":"${card.id}","conclusion":"","because":["${prefix}01"],"confidence":"finding|lead|gap","ruled_out":[{"what":"","why":""}],"opens":[{"to":"next block id","task":"what that block must do"}]},"filings":[{"id":"${prefix}01","kind":"fact|case|parallel|objection|owner_voice|customer_voice|canon","claim":"","excerpt":"","url":"","source_tier":"primary|research|press|vendor|forum|llm|canon|library","grade":"finding|lead","verified":false,"tags":[],"category":"","expires_months":null}]}. Filing ids must start with ${prefix}. "because" lists filing ids (yours, or ids from the inherited context).`,
+    episode: s.episode, what: `${card.id}: analyse and hand on`, model: MODEL[card.model], maxTokens: 10000, whole: true,
+    system: `You are finishing block ${card.id}. NORTH STAR: ${card.north_star}\nJob: ${card.job}\nPass tests:\n${card.pass_tests.map((t, i) => `(${i + 1}) ${t}`).join("\n")}\nAnalyse: pattern match, triangulate, segment, mechanism, exception, so what for this viewer. Focus: ${card.analyse_focus}\nUse the RECALL fully: patterns, mechanisms, behaviour and parallels from your trained knowledge can carry the reasoning directly (cite their K ids). Specific numbers, quotes and named cases the script will state must be confirmed by the gathered evidence; if they weren\'t, keep them but mark them "recall, unverified" so the founder sees it. Every claim you rely on needs a filing or K id; label vendor claims. If something is truly missing, say so (confidence "gap") rather than inventing it. Keep it tight: the whole answer under about 1,800 words; one line per point, no repetition between output, chain and filings.\nOutput shape: ${card.output_schema}\nAnswer only with JSON: {"output":<per the shape>,"chain":{"block":"${card.id}","conclusion":"","because":["${prefix}01"],"confidence":"finding|lead|gap","ruled_out":[{"what":"","why":""}],"opens":[{"to":"next block id","task":"what that block must do"}]},"filings":[{"id":"${prefix}01","kind":"fact|case|parallel|objection|owner_voice|customer_voice|canon","claim":"","excerpt":"","url":"","source_tier":"primary|research|press|vendor|forum|llm|canon|library","grade":"finding|lead","verified":false,"tags":[],"category":"","expires_months":null}]}. Filing ids must start with ${prefix}. "because" lists filing ids (yours, or ids from the inherited context).`,
     user: `${s.inherited}\n\nGATHERED:\n${s.gathered || "(nothing gathered)"}${s.failures.length ? `\n\nA PREVIOUS ATTEMPT FAILED THESE CHECKS; fix them:\n${s.failures.map((f) => `- ${f.test}: ${f.why}`).join("\n")}` : ""}`,
   });
   s.output = b.output ?? {};

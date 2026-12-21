@@ -209,7 +209,7 @@ export async function readPage(c: ToolCtx, url0: string, need: string, full: boo
     const res = await fetch(url, { redirect: "follow", signal: AbortSignal.timeout(20000) }).catch(() => null);
     if (!res?.ok) return `Couldn't open the PDF (${res ? `HTTP ${res.status}` : "no answer"}).`;
     const buf = await res.arrayBuffer();
-    if (buf.byteLength > 12_000_000) return "The PDF is over 12 MB; find a page that quotes the figure, read that, and grade it a lead.";
+    if (buf.byteLength > 3_000_000) return "The PDF is over 3 MB (too costly to read whole); find a page that quotes the figure, read that, and grade it a lead.";
     let bin = ""; const b = new Uint8Array(buf);
     for (let i = 0; i < b.length; i += 0x8000) bin += String.fromCharCode(...b.subarray(i, i + 0x8000));
     const doc = { type: "document", source: { type: "base64", media_type: "application/pdf", data: btoa(bin) } };

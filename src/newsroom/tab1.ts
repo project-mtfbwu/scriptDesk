@@ -24,7 +24,8 @@ const MAX_TURNS = 40;
 const LIMITS = { searches: 24, reads: 18 };
 
 export type Tab1Inputs = { angle?: string; message?: string; cta?: string; pains?: string; data?: string; format?: string; note?: string };
-export type Tab1Params = { key: string; version: number };
+/** `block` set: run that one newsroom block (engine.ts) as a workflow, so it outlives an HTTP request. */
+export type Tab1Params = { key: string; version: number; block?: string; note?: string };
 type State = { messages: any[]; usd: number; turns: number; counts: { searches: number; reads: number }; pages: Record<string, string>; nudged?: boolean; done?: boolean;
   /** "targeted": a re-apply that may only change `open` (impact analysis + links); "full": a first run. */
   mode: "full" | "targeted"; change?: string; open?: string[]; impact?: Impact };
@@ -285,6 +286,18 @@ export class Tab1Workflow extends WorkflowEntrypoint<Env, Tab1Params> {
   async run(ev: WorkflowEvent<Tab1Params>, step: WorkflowStep) {
     const { key, version } = ev.payload, env = this.env;
     const STEP = { retries: { limit: 2, delay: "15 seconds", backoff: "exponential" }, timeout: "8 minutes" } as const;
+    if (ev.payload.block) {
+      const id = ev.payload.block;
+      return step.do(`block ${id}`, { retries: { limit: 0, delay: "1 second" }, timeout: "15 minutes" }, async () => {
+        const { CARDS } = await import("./cards");
+        const { assemblePacket, runBlock } = await import("./engine");
+        const card = CARDS[id]; const e = await getEpisode(env, key);
+        if (!card || !e) throw new Error(`No card ${id} or episode ${key}`);
+        const packet = await assemblePacket(env, key, card.stage, version);
+        const r = await runBlock(env, { episode: key, channel: e.channel, version, card, packet, note: ev.payload.note });
+        return JSON.parse(JSON.stringify({ status: (r as any).status, usd: (r as any).usd }));
+      });
+    }
     try {
       // Targeted re-apply, step 1: what does the change touch? Builds the opening message from that.
       const impact = await step.do("impact", STEP, async () => {
