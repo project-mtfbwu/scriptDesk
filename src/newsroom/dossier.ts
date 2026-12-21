@@ -97,7 +97,8 @@ export async function pastBeats(env: Env, channel: string, episode: string, topi
     const { embed } = await import("./tools");
     const vec = await embed(env, topic);
     if (!vec.length || !env.REFS) return "";
-    const r = await env.REFS.query(vec, { topK: 50, returnMetadata: "all", namespace: channel });
+    // Filtered on kind (a metadata index on the REFS index), so research items can never crowd the beats out.
+    const r = await env.REFS.query(vec, { topK: 20, returnMetadata: "all", namespace: channel, filter: { kind: "script_beat" } });
     const scripts = new Map<string, any>(), out: string[] = [];
     for (const m of r.matches) {
       const md = (m.metadata ?? {}) as Record<string, any>;
