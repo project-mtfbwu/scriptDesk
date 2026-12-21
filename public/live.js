@@ -5,7 +5,7 @@
    - Play / Pause / Stop / Redo run the episode's Workflow; the page polls while desks run,
    - "Ask … again" re-runs that desk with your note,
    - New episode creates it on the server and starts the desks.
-   Stage 2: Structure, Flow & gaps (+ Opus), QA and Packaging run on the server; the page's own model calls (Writer
+   Stage 2: Structure, Flow & gaps (+ Sonnet), QA and Packaging run on the server; the page's own model calls (Writer
    drafts after Make script, Polish, the parallel check) go to /api/…/sample.
    Stage 3: the Assets lab and your @ asks search for real; Add to final scripts folder saves to R2; Approve writes to
    Airtable when it's connected; every reference you mark Use goes to the channel's References library.
@@ -206,7 +206,7 @@
         if (sig !== seen[e.key]) {
           const was = seen[e.key] ? JSON.parse(seen[e.key]) : {}; seen[e.key] = sig;
           const o = await api(`/episodes/${e.key}`); hydrate(e.key, o.outputs);
-          if (opusWait[e.key] && s.outputs.gapsOpus && s.outputs.gapsOpus !== was.gapsOpus) { delete opusWait[e.key]; if (state.ep === e.key) commit("Opus added its notes", "Final review · Opus", (x) => { x.opusAsked = true; }); }
+          if (opusWait[e.key] && s.outputs.gapsOpus && s.outputs.gapsOpus !== was.gapsOpus) { delete opusWait[e.key]; if (state.ep === e.key) commit("Sonnet added its notes", "Final review · Sonnet", (x) => { x.opusAsked = true; }); }
           if (state.ep === e.key) render();
         }
         if (changed) {
@@ -380,7 +380,7 @@
       }).catch(fail);
   };
 
-  /* ---------- The page's model calls go to the server (Writer → DeepSeek, Fact checker → Haiku, complex → Opus) ---------- */
+  /* ---------- The page's model calls go to the server (Writer → DeepSeek, Fact checker → Haiku, complex → Sonnet) ---------- */
   const ask = async (input, opts = {}, asJson) => {
     const prompt = typeof input === "string" ? input : (input || []).map((m) => m.content).join("\n\n");
     const d = await api(`/episodes/${state.ep || curKey}/sample`, { method: "POST", body: { prompt, tier: opts.modelTier, json: !!asJson } });
@@ -408,15 +408,15 @@
     })();
   };
 
-  /* Ask Opus too: Opus reads the same script with the same prompt; its notes land next to DeepSeek's. */
+  /* Ask Sonnet too: Sonnet reads the same script with the same prompt; its notes land next to DeepSeek's. */
   document.addEventListener("click", (ev) => {
     const t = ev.target.closest("[data-askopus],[data-autoopus]"); if (!t) return;
     if (t.hasAttribute("data-autoopus")) { setTimeout(() => api("/channel", { method: "PUT", body: { autoOpus: !!CHANNEL.autoOpus } }).catch(fail), 0); return; }
     ev.stopImmediatePropagation(); ev.preventDefault();
     const e = EPISODES.find((x) => x.key === state.ep); if (!e) return;
-    commit("Asked Opus for a second opinion", "You", () => {});
+    commit("Asked Sonnet for a second opinion", "You", () => {});
     flush(e.key).then(() => api(`/episodes/${e.key}/rescout`, { method: "POST", body: { desk: "gaps", opus: true } }))
-      .then(() => { opusWait[e.key] = true; setRunState(e, "running"); runOf(e).desk = "gaps"; render(); toast("Opus is reading it."); poll(e); }).catch(fail);
+      .then(() => { opusWait[e.key] = true; setRunState(e, "running"); runOf(e).desk = "gaps"; render(); toast("Sonnet is reading it."); poll(e); }).catch(fail);
   }, true);
 
   /* Packaging and the Haiku half of QA are per episode on the live desk. */

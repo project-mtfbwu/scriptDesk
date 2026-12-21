@@ -198,7 +198,7 @@ The deep fields (pain_logline, pillar, desire_intensity, exposure, budget, buyin
 Never use a vendor or agency blog as audience evidence. Never quote private messages. Never invent a quote, a person, a number or a URL.
 Return JSON {"fields": {field_key: {"value": "...", "evidence": [{"quote","url","date","platform","who","group","agrees","source_kind"}]}}, "language": ["exact phrases they use, copied word for word, max 15"], "open": ["what is still a hypothesis"]}. Field keys: ${ICP_FIELDS.map(([k]) => k).filter((k) => oas || k !== "their_customers").join(", ")}.`;
     const user = `${chText}\n\nThe sheet (status in brackets; "founder" values are the founder's and never change):\n${sheetLines || "(no fields yet)"}\n\nSearch results:\n${results}`;
-    await guard(env, run, cap, estimateUsd(model, sys.length + user.length, lim.out, env.MODEL_CHECK), `Reading the results on ${deep ? "Opus" : "Haiku"}`);
+    await guard(env, run, cap, estimateUsd(model, sys.length + user.length, lim.out, env.MODEL_CHECK), `Reading the results on ${deep ? "Helium" : "Haiku"}`);
     const r = await askOnce<Reply>(env, { episode: run, what: "ICP research", model, maxTokens: lim.out, system: sys, user });
     const out = mergeResearch(sheet, r, hits, pages, channel);
     return { ...out, research: { at: Date.now(), model, usd: Math.round((await spent(env, run)) * 10000) / 10000, queries: queries.map((x) => `${x.group} · tier ${x.tier} · ${x.q}`), pages: pages.size, open: out.open }, cap };

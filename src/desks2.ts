@@ -183,7 +183,7 @@ async function gapsWith(c: Ctx, model: string, tag: string) {
     .slice(0, 6)
     .map((g, i) => ({ id: `${tag === "gaps" ? "G" : "O"}${i + 1}`, block: g.block, ...(g.from != null ? { from: g.from } : {}), type: String(g.type ?? "Flow"), issue: String(g.issue ?? ""), why: String(g.why ?? ""), op: g.op,
       ...(g.op === "insert" ? { at: g.at === "end" || g.at === "before-last" ? g.at : Number.isInteger(Number(g.at)) ? Number(g.at) : "end" } : {}), ...(g.op === "replace" ? { find: String(g.find) } : {}),
-      options: g.options.slice(0, 2).map(String), ...(tag !== "gaps" ? { desk: "Opus 5.5" } : {}) }));
+      options: g.options.slice(0, 2).map(String), ...(tag !== "gaps" ? { desk: "Sonnet 5.5" } : {}) }));
   return { gaps, version: s.version ?? 1 };
 }
 const gaps = (c: Ctx) => gapsWith(c, c.opus ? OPUS : c.env.MODEL_WRITE, c.opus ? "gapsOpus" : "gaps");

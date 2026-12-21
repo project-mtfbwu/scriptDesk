@@ -33,7 +33,24 @@ const hash = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; 
 const readJson = <T>(env: Env, k: string) => env.FILES.get(k).then((o) => o?.json<T>() ?? null).catch(() => null);
 // approve reuses the script brief
 const storedTab = (tab: string) => (tab === "approve" ? "script" : tab);
-const readBrief = (env: Env, key: string, tab: string) => readJson<TabBrief>(env, brKey(key, storedTab(tab)));
+// The founder's Skip marks, keyed by the claim (or video) so they survive a rebuild of the brief.
+export const itemKey = (i: { claim?: string; url?: string; title?: string }) => (i.claim ? "i:" + hash(i.claim) : "v:" + hash(i.url || i.title || ""));
+export const readSkips = async (env: Env, key: string) => (await readJson<Record<string, string>>(env, brKey(key, "skips"))) ?? {};
+const unskipped = (b: TabBrief | null, sk: Record<string, string>): TabBrief | null => b && { ...b, items: (b.items ?? []).filter((i) => !sk[itemKey(i)]), videos: (b.videos ?? []).filter((v) => !sk[itemKey(v)]) };
+/** A stored brief as the desks see it: without what the founder skipped. */
+const readBrief = async (env: Env, key: string, tab: string) => unskipped(await readJson<TabBrief>(env, brKey(key, storedTab(tab))), await readSkips(env, key));
+/** The page's view of a tab brief: every item, with the founder's Skip marks. */
+export async function briefForPage(env: Env, key: string, tab: string) {
+  const b = await readJson<TabBrief>(env, brKey(key, storedTab(tab))), sk = await readSkips(env, key);
+  return b && { ...b, items: b.items.map((i) => ({ ...i, key: itemKey(i), skip: !!sk[itemKey(i)] })), videos: b.videos.map((v) => ({ ...v, key: itemKey(v), skip: !!sk[itemKey(v)] })) };
+}
+export async function setSkips(env: Env, key: string, keys: string[], skip: boolean, label = ""): Promise<number> {
+  const sk = await readSkips(env, key);
+  for (const k of keys.slice(0, 200)) { if (skip) sk[k] = label.slice(0, 200) || "skipped"; else delete sk[k]; }
+  await env.FILES.put(brKey(key, "skips"), JSON.stringify(sk), { httpMetadata: { contentType: "application/json" } });
+  ctxCache.clear();
+  return Object.keys(sk).length;
+}
 
 /** Compact text of a brief: items, videos, gaps. */
 function compact(b: TabBrief, max: number): string {
@@ -65,7 +82,8 @@ export async function handoverFor(env: Env, key: string, tab: string): Promise<s
     const fo = (await readJson<{ items?: TabItem[] }>(env, brKey(key, "founder")))?.items ?? [];
     const own = fo.slice(0, 25).map((i) => `[${i.id}|${i.kind}] ${cut(i.claim, 240)}${i.url ? ` <${i.url}>` : ""}`).join("\n");
     const notes = await env.DB.prepare("SELECT desk, note FROM run_events WHERE episode = ? AND note != '' AND what LIKE '%note%' ORDER BY id DESC LIMIT 6").bind(key).all<{ desk: string; note: string }>().then((r) => r.results.map((x) => `${x.desk}: ${cut(x.note, 200)}`).join("\n")).catch(() => "");
-    return [`NORTH STAR\n${star}`, decisions && `FOUNDER DECISIONS\n${decisions}${notes ? `\nFounder notes:\n${notes}` : ""}`, gaps && `OPEN GAPS\n${gaps}`, concl && `EARLIER TABS CONCLUDED\n${concl}`, own && `FOUNDER'S OWN DATA\n${own}`].filter(Boolean).join("\n\n").slice(0, 8000);
+    const skipped = Object.values(await readSkips(env, key)).filter((v) => v !== "skipped").slice(0, 20).map((v) => `- ${cut(v, 160)}`).join("\n");
+    return [`NORTH STAR\n${star}`, skipped && `FOUNDER SKIPPED (do not bring these back)\n${skipped}`, decisions && `FOUNDER DECISIONS\n${decisions}${notes ? `\nFounder notes:\n${notes}` : ""}`, gaps && `OPEN GAPS\n${gaps}`, concl && `EARLIER TABS CONCLUDED\n${concl}`, own && `FOUNDER'S OWN DATA\n${own}`].filter(Boolean).join("\n\n").slice(0, 8000);
   } catch (e) { console.warn("handoverFor", key, tab, String(e).slice(0, 200)); return ""; }
 }
 
@@ -123,7 +141,8 @@ export async function briefContextFor(env: Env, key: string, desk: string): Prom
 
 /** Assets: links and videos from every stored tab brief plus the founder's own data, de-duplicated by url. Watches the top 5 YouTube videos first. */
 export async function assetRefs(env: Env, key: string): Promise<{ kind: "video" | "link"; title: string; src: string; why: string }[]> {
-  const briefs = (await Promise.all([...ORDER.filter((t) => t !== "approve"), "founder"].map((t) => readJson<any>(env, brKey(key, t)).then((b) => [t, b] as const)))).filter((x) => x[1]);
+  const sk = await readSkips(env, key);
+  const briefs = (await Promise.all([...ORDER.filter((t) => t !== "approve"), "founder"].map((t) => readJson<any>(env, brKey(key, t)).then((b) => [t, unskipped(b, sk) as any] as const)))).filter((x) => x[1]);
   const yt = (u?: string) => !!u && /youtube\.com\/(watch|shorts)|youtu\.be\//.test(u);
   const tops = briefs.flatMap(([, b]) => (b.videos ?? []) as TabBrief["videos"]).filter((v) => yt(v.url)).filter((v, i, a) => a.findIndex((x) => x.url === v.url) === i).slice(0, 5);
   const { watchVideo } = await import("./newsroom/enrich");

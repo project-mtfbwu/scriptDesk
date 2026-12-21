@@ -183,7 +183,7 @@ export async function complete(env: Env, a00: Ask): Promise<{ text: string; mode
   for (const [i, model] of chain.entries()) {
     if (i) await new Promise((r) => setTimeout(r, 2000));
     try {
-      await liveStep(env, /: queries$/.test(a.what) ? `${a.what.replace(/: queries$/, "")}: writing the searches` : `${a.what}: ${model.startsWith("@cf/deepseek") ? "DeepSeek" : /haiku/.test(model) ? "Haiku" : /sonnet/.test(model) ? "Sonnet" : /opus/.test(model) ? "Opus" : "the model"} is ${/writer|newsroom|brief writer/.test(a.what) ? "writing" : "thinking"}${i ? " (second try)" : ""}`, a.episode);
+      await liveStep(env, /: queries$/.test(a.what) ? `${a.what.replace(/: queries$/, "")}: writing the searches` : `${a.what}: ${model.startsWith("@cf/deepseek") ? "DeepSeek" : /haiku/.test(model) ? "Haiku" : /helium/.test(model) ? "Helium" : /sonnet/.test(model) ? "Sonnet" : /opus/.test(model) ? "Opus" : "the model"} is ${/writer|newsroom|brief writer/.test(a.what) ? "writing" : "thinking"}${i ? " (second try)" : ""}`, a.episode);
       const third = !model.startsWith("@cf/");
       let r: any;
       for (let attempt = 0; attempt < 2; attempt++) {

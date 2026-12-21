@@ -28,6 +28,8 @@ import { answerAsk, assemblePacket, runBlock } from "./newsroom/engine";
 import { CARDS } from "./newsroom/cards";
 import { dossierKey, linksOf, STAGE_ORDER, TABS } from "./newsroom/dossier";
 import { approveTab, startTab } from "./newsroom/tabs";
+import { briefForPage, setSkips } from "./tabbrief";
+import { event as runEvent } from "./store";
 import { closeCard, fileFounderAnswer, fileFounderInput, getCard, openCards, researchForCard } from "./askanjay";
 import { approveTab1, boardKey, resolveMismatch, startTab1, type Tab1Inputs } from "./newsroom/tab1";
 import { afterApproval, decideProposal, listProposals, proposeIcpUpdates } from "./learnloop";
@@ -135,7 +137,7 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
     return json({ key, airtable });
   }
 
-  const em = p.match(/^\/api\/episodes\/([A-Z]{2,5}-\d+)(?:\/(history|run|status|rescout|anglebuild|assetfiles|assetfile|sample|find|final|approve|inputread|briefwrite|leadread|research|memory|learn|learnloop|www|restart|attention|stability|icpcard|parkroute|usage|tab1|blocks|asks|dossier|links|newsroom|progress|newsfinal|askanjay))?$/);
+  const em = p.match(/^\/api\/episodes\/([A-Z]{2,5}-\d+)(?:\/(history|run|status|rescout|anglebuild|assetfiles|assetfile|sample|find|final|approve|inputread|briefwrite|leadread|research|memory|learn|learnloop|www|restart|attention|stability|icpcard|parkroute|usage|tab1|blocks|asks|dossier|links|newsroom|progress|newsfinal|askanjay|tabbrief))?$/);
   if (em) {
     const [, key, sub] = em;
     const e = await getEpisode(env, key);
@@ -354,6 +356,12 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
       return json({ reads: await readLeads({ env, ep: e, ch, note: "", get: (d) => getOutput(env, key, d) }, leads) });
     }
     // Ask Anjay (OAS): the card a failed desk leaves, and the founder's answer (retry / add / research / skip).
+    // OAS: the Helium brief of a tab, with the founder's Use/Skip on each item (skipped items never reach a desk).
+    if (sub === "tabbrief" && m === "GET") return json({ brief: await briefForPage(env, key, String(url.searchParams.get("tab") || "brief")) });
+    if (sub === "tabbrief" && m === "POST") {
+      const b = await body<{ keys?: string[]; skip?: boolean; label?: string }>(req);
+      return json({ ok: true, skipped: await setSkips(env, key, (b.keys ?? []).map(String), !!b.skip, String(b.label ?? "")) });
+    }
     if (sub === "askanjay" && m === "GET") return json({ cards: await openCards(env, key) });
     if (sub === "askanjay" && m === "POST") {
       const b = await body<{ desk?: string; action?: string; text?: string }>(req);
@@ -362,8 +370,17 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
       if (!["retry", "add", "research", "skip"].includes(action)) return json({ error: "action must be retry, add, research or skip" }, 400);
       const card = await getCard(env, key, desk);
       if (!card) return json({ error: "No Ask Anjay card for that desk." }, 404);
-      if (action === "skip") { await closeCard(env, key, desk, "skipped", action, text); return json({ ok: true, status: "skipped" }); }
       if (e.run_status === "running" || e.run_status === "pausing") return json({ error: "The episode is running. Wait for it to stop first." }, 409);
+      if (action === "skip") {
+        // Skip = leave this desk out and carry on with the next one (a gate still stops the run for you).
+        await closeCard(env, key, desk, "skipped", action, text);
+        const next = DESK_IDS.indexOf(desk) + 1;
+        await runEvent(env, key, desk, "done", `Skipped by the founder${text ? `: ${text.slice(0, 300)}` : ""}`).catch(() => {});
+        await kill(env, e.run_id);
+        await setRun(env, key, { progress: next, run_status: "idle", run_note: "" });
+        await env.DB.prepare("UPDATE episodes SET meta = json_remove(meta, '$.runNote', '$.boost') WHERE key = ?").bind(key).run();
+        return json({ ok: true, status: "skipped", id: next < DESK_IDS.length && SERVER.includes(DESK_IDS[next]) ? await start(env, key) : null });
+      }
       if (action === "add" && !text) return json({ error: "Write your data first." }, 400);
       let note: string | undefined, items: unknown[] = [];
       if (action === "add") { await fileFounderAnswer(env, key, text, "Ask Anjay: " + desk); note = `The founder added this for ${desk}: ${text}`.slice(0, 1200); }

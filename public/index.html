@@ -1262,7 +1262,7 @@ const STORE = {"OAS-101": {HIST, cur, ES}};
   seed("09:12","You","Shares brief, dossier, culture, angle A and structure with OAS-101", s => { s.picked = "A"; s.structure = {frame:"bab", device:"straight"}; });
   seed(now(),"You","Split from OAS-101 · blocks 6–8", s => {
     s.layout = [10,6,7,8]; s.blocks = {10:SCRIPT[9].text.slice(), 6:clone(BLOCKS_V2[6]), 7:clone(BLOCKS_V2[7]), 8:clone(BLOCKS_V2[8])};
-    s.threads["block-8"] = [{who:"Final review · Opus", t:"09:21", text:"CTA strength 4/10. “DM ONLINE” is a keyword, not a reason. Tie it to a next step OAS will really do."}]; s.from = "OAS-101"; s.version = 1;
+    s.threads["block-8"] = [{who:"Final review · Sonnet", t:"09:21", text:"CTA strength 4/10. “DM ONLINE” is a keyword, not a reason. Tie it to a next step OAS will really do."}]; s.from = "OAS-101"; s.version = 1;
   }, "v1 · Split from OAS-101");
   STORE["OAS-107"] = {HIST, cur:HIST.length - 1, ES:clone(HIST[HIST.length - 1].snap)};
   ({HIST, cur, ES} = STORE["OAS-101"]);
@@ -1594,7 +1594,7 @@ function actionBanner(e){
   }
   if (d.id === "youinput") return `<div class="action"><div><b>Your turn: Anjay input</b><span>Review Research 1, then add your own research or direction. The Input planner carries your Use selections into Research 2.</span></div>${state.phase === "research" ? `<button class="btn primary" data-researchdone>Carry forward · Anjay input →</button>` : state.phase === "input" ? "" : `<button class="btn primary" data-phase="research">Review Research 1</button>`}</div>`;
   // Stability mode: the angle slot is the Pattern Builder, approved at "you1".
-  if (e.stability && d.id === "angle") return `<div class="action run"><div><b>Pattern Builder is working</b><span>Opus builds the complete solution from your research and your own method: steps, real case, self-test, worksheet, DIY and help.</span></div>${state.phase === "story" ? "" : `<button class="btn" data-phase="story">Open the pattern</button>`}</div>`;
+  if (e.stability && d.id === "angle") return `<div class="action run"><div><b>Pattern Builder is working</b><span>Sonnet builds the complete solution from your research and your own method: steps, real case, self-test, worksheet, DIY and help.</span></div>${state.phase === "story" ? "" : `<button class="btn" data-phase="story">Open the pattern</button>`}</div>`;
   if (e.stability && d.id === "you1") return `<div class="action"><div><b>Your turn: approve the pattern</b><span>Use, Skip or edit each step and part. The hooks and the Writer build only on what you approve.</span></div>${state.phase === "story" ? "" : `<button class="btn primary" data-phase="story">Open the pattern</button>`}</div>`;
   if (d.id === "you1" || d.id === "angle") return `<div class="action"><div><b>The angle step is gone</b><span>The story is now one CB template, previewed from your dossier.</span></div><button class="btn primary" data-dosok>Preview the CBs →</button></div>`;
   if (d.id === "you1") return `<div class="action"><div><b>Your turn: pick the angle</b><span>The Angle desk scored ${(ANGLE_SETS[e.key] || ANGLES).length} angles from your dossier. The Story desk waits for your pick.</span></div>${state.phase === "angle" ? "" : `<button class="btn primary" data-phase="angle">Pick the angle</button>`}</div>`;
@@ -1604,7 +1604,7 @@ function actionBanner(e){
   if (d.id === "youedit") return `<div class="action"><div><b>Your turn: edit the script</b><span>Write in Markdown: blank lines stay, **bold**, lists, and // notes. Lines marked Needs research can be researched and rewritten one block at a time. Send it to Final when you're ready.</span></div>${state.phase === "script" ? "" : `<button class="btn primary" data-phase="script">Open the script</button>`}</div>`;
   if (d.id === "youcheck") { const open = gapList().filter(g => !(ES.gapState || {})[g.id]).length; return `<div class="action"><div><b>Your turn: answer the checks</b><span>${open ? open + " suggestion" + (open > 1 ? "s" : "") + " open" : "All answered"}. Nothing in your script changes until you pick.</span></div>${state.phase === "check" ? `<button class="btn primary" data-toassets>Send to Assets lab</button>` : `<button class="btn primary" data-phase="check">Open the checks</button>`}</div>`; }
   if (d.id === "youassets") return `<div class="action"><div><b>Your turn: pick the visuals</b><span>The Writer uses the visuals you mark Use.</span></div>${state.phase === "assets" ? "" : `<button class="btn primary" data-phase="assets">Open Assets</button>`}</div>`;
-  if (false) return `<div class="action"><div><b>Your turn: run the Opus final review</b><span>QA and Packaging are done. Opus runs only when you click (auto is off for this channel). You can also skip it and go straight to your edit.</span></div><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-opusskip>Skip to my edit</button><button class="btn primary" data-opusrun>Run Opus review</button></span></div>`;
+  if (false) return `<div class="action"><div><b>Your turn: run the Sonnet final review</b><span>QA and Packaging are done. Sonnet runs only when you click (auto is off for this channel). You can also skip it and go straight to your edit.</span></div><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-opusskip>Skip to my edit</button><button class="btn primary" data-opusrun>Run Sonnet review</button></span></div>`;
   if (d.id === "you2") return `<div class="action"><div><b>Final: everything in one place</b><span>Export the script, download all assets as a ZIP, add it to the final scripts folder, then approve.</span></div>${state.phase === "approve" ? "" : `<button class="btn primary" data-phase="approve">Open Final</button>`}</div>`;
   if (d.id === "writer" && e.stability) return stabWriterBar(e);
   if (d.id === "writer") return `<div class="action"><div><b>Your turn: write the script</b><span>The Writer writes from the dossier, your story and the visuals you picked.</span></div><button class="btn primary" data-writescript ${WRITING[e.key] ? "disabled" : ""}>${WRITING[e.key] ? "Writing…" : "Write the script →"}</button></div>`;
@@ -1711,6 +1711,23 @@ function failCard(e){ const d = DESKS[e.progress], w = failWhy(e._fail), boost =
     : `<button class="btn sm primary" data-failrerun="1">Rerun ${esc(d?.name || "it")}</button>`;
   return `<div class="callout bad" data-fail style="margin-bottom:14px;flex-wrap:wrap;align-items:center"><span style="flex:1;min-width:220px"><b>${esc(d?.name || "A desk")} stopped: ${esc(w.title.toLowerCase())}</b><br>${esc(w.text)}${w.kind === "limit" && boost > 1 ? ` It already ran with ${boost}× the limit.` : ""}</span><span style="display:flex;gap:8px;flex-wrap:wrap">${btns}</span>
     <details style="flex-basis:100%;margin-top:6px"><summary class="note" style="cursor:pointer">What the desk said</summary><p class="note" style="margin:6px 0 0;word-break:break-word">${esc(e._fail || "")}</p></details></div>`; }
+/* OAS: the Helium brief of this tab (Tab 1 = the mother dossier). Every desk of the tab reads it; Skip keeps an item out of every desk. */
+const TB = {};
+function tabBriefPanel(e, phase){
+  if (state.ch !== "OAS" || !e || phase === "input") return "";
+  const tab = phase === "approve" ? "script" : phase, k = e.key + "|" + tab + "|" + e.progress, c = TB[k]; // refetched when the run moves on
+  if (!c) { TB[k] = {loading:true}; fetch(`/api/episodes/${e.key}/tabbrief?tab=${tab}&ch=OAS`).then(r => r.json()).then(j => { TB[k] = {brief:j.brief}; render(); }).catch(() => { TB[k] = {brief:null}; }); return ""; }
+  const b = c.brief; if (!b) return "";
+  const all = [...b.items, ...b.videos], sk = all.filter(x => x.skip).length;
+  const row = (x, label, extra) => `<div style="display:flex;gap:8px;align-items:flex-start;padding:4px 0;border-top:1px solid var(--line,#eee)${x.skip ? ";opacity:.5" : ""}">
+    <button class="btn sm${x.skip ? "" : " primary"}" data-tbskip="${esc(x.key)}" data-tbtab="${esc(tab)}" data-tbon="${x.skip ? "0" : "1"}" data-tblabel="${esc(label.slice(0,200))}" style="flex:none">${x.skip ? "Skipped" : "Use"}</button>
+    <span style="flex:1">${esc(label)}${extra}</span></div>`;
+  const link = u => u ? ` <a href="${esc(u)}" target="_blank" rel="noopener" class="note">link</a>` : "";
+  const items = b.items.map(i => row(i, i.claim, ` <span class="note">${esc([i.kind, i.confidence, i.source, i.year].filter(Boolean).join(" · "))}</span>${link(i.url)}`)).join("");
+  const vids = b.videos.map(v => row(v, v.title, ` <span class="note">${esc(v.channel || "")} ${esc(v.takeaway || "")}</span>${link(v.url)}`)).join("");
+  return `<details class="panel" data-tb style="margin-bottom:14px"><summary style="cursor:pointer;padding:10px 14px"><b>${tab === "brief" ? "Mother dossier (Tab 1 homework)" : "This tab's Helium brief"}</b> <span class="note">· ${b.items.length} items · ${b.videos.length} videos${sk ? ` · ${sk} skipped` : ""} · every desk here reads it; Skip keeps an item out</span></summary>
+    <div class="panel-b"><p><b>So what:</b> ${esc(b.so_what || "")}</p>${items}${vids ? `<p style="margin-top:10px"><b>Videos</b></p>${vids}` : ""}${b.gaps?.length ? `<p style="margin-top:10px"><b>Still open</b></p><ul>${b.gaps.map(g => `<li>${esc(g)}</li>`).join("")}</ul>` : ""}</div></details>`;
+}
 /* Ask Anjay (OAS): a failed desk leaves a card; the founder answers it here. Cached per episode, refetched after an action. */
 const ASK = {};
 function askCard(e){
@@ -1793,11 +1810,12 @@ function renderEpisode(){
   else if (!e.full && state.tab === "brief") body = partialBrief(e);
   else body = TAB_FN()[state.tab](e);
   if (e.full && ["qa","package","review"].includes(state.tab) && !(ES.made && state.tab === "qa")) {
-    if (e.part === 2) body = `<div class="callout ok"><b>Queued</b><span>QA, Packaging and the Opus final review run on Part 2 after the split. The QA desk is working on it now.</span></div>`;
-    else if (ES.split || ES.version >= 5 || (ES.made && state.tab === "package")) body = `<div class="callout bad" style="margin-bottom:14px"><b>Out of date</b><span>These results are for ${ES.made ? "the desk's earlier draft, not your new script" : ES.version >= 5 ? "the desk's v2, not your v5 draft" : "the full script before the split"}. QA and Packaging are re-running on v${ES.version}.${state.tab === "review" ? " Opus doesn't re-run by itself." : ""}</span>${state.tab === "review" ? `<button class="btn sm primary" data-opusagain style="margin-left:auto;align-self:center">Run Opus on v${ES.version}</button>` : ""}</div>` + body;
+    if (e.part === 2) body = `<div class="callout ok"><b>Queued</b><span>QA, Packaging and the Sonnet final review run on Part 2 after the split. The QA desk is working on it now.</span></div>`;
+    else if (ES.split || ES.version >= 5 || (ES.made && state.tab === "package")) body = `<div class="callout bad" style="margin-bottom:14px"><b>Out of date</b><span>These results are for ${ES.made ? "the desk's earlier draft, not your new script" : ES.version >= 5 ? "the desk's v2, not your v5 draft" : "the full script before the split"}. QA and Packaging are re-running on v${ES.version}.${state.tab === "review" ? " Sonnet doesn't re-run by itself." : ""}</span>${state.tab === "review" ? `<button class="btn sm primary" data-opusagain style="margin-left:auto;align-self:center">Run Sonnet on v${ES.version}</button>` : ""}</div>` + body;
   } else if (e.part === 2 && ["brief","premise","research","angles","culture","structure"].includes(state.tab)) {
     body = `<div class="callout ok" style="margin-bottom:14px"><b>Shared</b><span>Part 2 uses the same brief, dossier, angle and culture research as <button class="linkish" data-ep="OAS-101">OAS-101</button>. Reviews here apply to both parts.</span></div>` + body;
   }
+  body = tabBriefPanel(e, p?.id) + body;
   if (e._fail && p.desks?.includes(DESKS[e.progress]?.id)) { const ac = askCard(e), fc = ac ? ac + (["limit","handoff","pattern"].includes(failWhy(e._fail).kind) ? failCard(e) : "") : failCard(e); body = body.includes("data-idle") ? fc : fc + body; }
   const repair = scopeRepair(e);
   if (repair) {
@@ -1990,7 +2008,7 @@ function editIcpSheet(sheet){
     <label for="icp-name">Sub-niche <small>Who this sheet is about, in your words</small><input id="icp-name" type="text" value="${esc(cur.name)}" required></label>
     <label for="icp-about">Describe them <small>Their situation, what they've built, what they do today, what they want next. Haiku drafts every field from it: what you said is marked Founder, everything it infers is Hypothesis.</small><textarea id="icp-about" rows="3"></textarea></label>
     <div style="display:flex;justify-content:flex-end;margin:-4px 0 8px"><button type="button" class="btn sm" id="icp-draft">Draft from my description</button></div>
-    <div class="panel" style="margin:0 0 10px"><div class="panel-b" style="padding:10px 12px"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="flex:1">Research this ICP</b><label style="display:inline-flex;flex-direction:row;align-items:center;gap:6px;font-weight:400;margin:0"><input type="checkbox" id="icp-deep" style="width:auto;margin:0"> Deep (Opus, up to $${(ICP_BUDGET_PAGE.opus).toFixed(2)})</label><button type="button" class="btn sm primary" id="icp-research">Research this ICP</button></div>
+    <div class="panel" style="margin:0 0 10px"><div class="panel-b" style="padding:10px 12px"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="flex:1">Research this ICP</b><label style="display:inline-flex;flex-direction:row;align-items:center;gap:6px;font-weight:400;margin:0"><input type="checkbox" id="icp-deep" style="width:auto;margin:0"> Deep (Sonnet, up to $${(ICP_BUDGET_PAGE.opus).toFixed(2)})</label><button type="button" class="btn sm primary" id="icp-research">Research this ICP</button></div>
       <p class="note" style="margin:6px 0 0">Searches what ${state.ch === "OAS" ? "owners, and separately their customers," : "students and parents"} actually say, reads the pages, and attaches their exact words to the fields. A status only goes up with evidence; your Founder values never change, and anything that disagrees with them is listed for you to decide. Haiku by default, never more than $${(ICP_BUDGET_PAGE.haiku).toFixed(2)} a run. Nothing is saved until you click Save.</p><div id="icp-run"></div></div></div>
     <div id="icp-conf"></div>
     <div id="icp-fields"></div>
@@ -2028,7 +2046,7 @@ function editIcpSheet(sheet){
     if (!cur.name) { toast("Name the sub-niche first."); return; }
     if (!Object.keys(cur.fields).length) { toast("Draft or write the sheet first: research checks its hypotheses."); return; }
     const deep = s.querySelector("#icp-deep").checked;
-    if (!confirm(`Research "${cur.name}" on the web now?\n\n${deep ? `Opus reads the results: up to $${ICP_BUDGET_PAGE.opus.toFixed(2)} for this run.` : `Haiku reads the results: usually about a cent, never more than $${ICP_BUDGET_PAGE.haiku.toFixed(2)}.`}\nNothing is saved until you click Save.`)) return;
+    if (!confirm(`Research "${cur.name}" on the web now?\n\n${deep ? `Sonnet reads the results: up to $${ICP_BUDGET_PAGE.opus.toFixed(2)} for this run.` : `Haiku reads the results: usually about a cent, never more than $${ICP_BUDGET_PAGE.haiku.toFixed(2)}.`}\nNothing is saved until you click Save.`)) return;
     busy(b, true, "Researching…");
     try { const r = await icpApi.research({id:cur.id, name:cur.name, fields:cur.fields, language:cur.language, conflicts:cur.conflicts, deep});
       const before = cur.conflicts.length; cur = {...cur, fields:r.fields || cur.fields, language:r.language || cur.language, conflicts:r.conflicts || cur.conflicts, research:r.research || cur.research}; changed = new Set(r.changes || []); paint();
@@ -2209,7 +2227,7 @@ document.addEventListener("change", ev => {
   hlApi.update(id, {status:t.value}).then(candidate => { const D = HL_DATA[ch], i = D ? D.candidates.findIndex(c => c.id === id) : -1; if (i >= 0) D.candidates[i] = candidate; render(); toast("Status saved."); }).catch(x => { toast(String(x.message || x)); render(); });
 });
 /* ---------- Stability pipeline (phase 3): the Pattern Builder ----------
-   In Stability mode the dossier's OK runs the Angle slot as the Pattern Builder (Opus): the complete teachable solution,
+   In Stability mode the dossier's OK runs the Angle slot as the Pattern Builder (Sonnet): the complete teachable solution,
    built on your own method, before any hook or dialogue. Each part is a card you Use / Skip / edit (History as always),
    approved at "you1". The approval is saved in the History snapshot (approvedPattern) for the hooks and the Writer.
    Off mode never shows any of this: the angle step stays skipped and these kinds have no cards. */
@@ -2272,7 +2290,7 @@ const evIds = a => (a || []).map(id => inlineText(`[${id}]`)).join("") || `<span
 const patSig = () => JSON.stringify(patKinds().map(k => live(k).map(x => [x.id, selOf(k, x.id), x])));
 function patternSection(e){
   const P = PATTERN[e.key], working = ["running","pausing"].includes(runOf(e).status) && DESKS[e.progress]?.id === "angle";
-  const rebuild = `<button class="btn sm" data-refresh="angle" ${working || REFRESHING[e.key + "angle"] ? "disabled" : ""} title="Opus builds it again from your latest research, input and brief (one call, never more than $0.50). Your picks on the old version stay in History.">${P ? "Build it again" : "Build the pattern"}</button>`;
+  const rebuild = `<button class="btn sm" data-refresh="angle" ${working || REFRESHING[e.key + "angle"] ? "disabled" : ""} title="Sonnet builds it again from your latest research, input and brief (one call, never more than $0.50). Your picks on the old version stay in History.">${P ? "Build it again" : "Build the pattern"}</button>`;
   const head = `<div class="panel-h"><h2 class="grow">The pattern <span class="note" style="font-weight:400">· what this episode teaches · Pattern Builder</span></h2>${rebuild}</div>`;
   if (!P) return `<section class="panel" style="margin-bottom:14px">${head}<div class="panel-b note">${working ? "The Pattern Builder is building the complete solution from your research and your method." : "No pattern yet. In Stability mode it's built after the dossier, before the story: OK the dossier, or click Build the pattern."}</div></section>`;
   const items = live("pattern"), steps = live("pstep"), illus = patKinds().includes("illus") ? live("illus") : [], all = [...items.map(x => ["pattern", x]), ...steps.map(x => ["pstep", x]), ...illus.map(x => ["illus", x])];
@@ -4063,7 +4081,7 @@ function tabScript(){
           ${mode === "edit" ? blockVisualsHTML(b, i) : ""}
           ${mode === "edit" && b.flag ? `<div class="block-flag">⚠ ${esc(b.flag)}</div>` : ""}
           ${mode === "edit" ? (DRAFT_FLAGS[state.ep] || []).filter(f => f.block === b.n && ES.flagState && !ES.flagState[f.id]).map(f => `<div class="block-flag">⚠ ${esc(f.desk)}: ${esc(f.issue)} · see checks above</div>`).join("") : ""}
-          ${mode === "edit" ? notes.map(([,t]) => `<div class="opus-note"><span class="model">Opus</span>${esc(t)}</div>`).join("") : ""}
+          ${mode === "edit" ? notes.map(([,t]) => `<div class="opus-note"><span class="model">Sonnet</span>${esc(t)}</div>`).join("") : ""}
           ${mode === "edit" && last ? `<button class="last-msg" data-rv="${k}"><b>${esc(last.who)}:</b> ${esc(last.text.length > 110 ? last.text.slice(0,110) + "…" : last.text)}${th.length > 1 ? ` <span>· ${th.length} comments</span>` : ""}</button>` : ""}
         </div></div>`;
     }).join("");
@@ -4133,7 +4151,7 @@ function tabReview(){
   const fp = v => v === "Pass" ? "ok" : v === "Fail" ? "bad" : "warn";
   return `<div class="callout" style="margin-bottom:14px"><b>Revise</b><span>${esc(OPUS.verdict)}</span></div>
   <div class="gates">
-    <div class="panel"><div class="panel-h"><h2 class="grow">Strength</h2><span class="model">Opus 5.5 · one pass</span></div><div class="panel-b">
+    <div class="panel"><div class="panel-h"><h2 class="grow">Strength</h2><span class="model">Sonnet 5.5 · one pass</span></div><div class="panel-b">
       <div class="meter"><span class="big">${avg}</span><span class="note">/ 10 average</span></div>
       ${OPUS.scores.map(([k,v,w],i) => `<div class="check"><span>${esc(k)}</span><span class="end"><span class="pill ${v >= 7 ? "ok" : v >= 5 ? "warn" : "bad"}">${v}</span></span><small>${esc(w)}</small></div>`).join("")}</div></div>
     <div class="panel"><div class="panel-h"><h2>Formula fit</h2></div><div class="panel-b">
@@ -4226,7 +4244,7 @@ const rungsFor = () => { const X = CTA_EP[state.ep];
   return base.map(([id, name, line, rec]) => ({id, name, line:id === "comment" || id === "follow" ? line : R[id]?.line || line, rec:R[id]?.rec && id !== "comment" && id !== "follow" ? R[id].rec : [rec, rec === "use" ? "Part of the CTA ladder: do it yourself → follow → help." : "Off by default; tick it to add it."]})); };
 const fillRung = (c, pick) => { if (!c) return ""; const E = CTA_EP[state.ep] || EP_CTA[state.ep] || {kw:"", next:""};
   return c.line.replace("{asset}", assetShort(pick) || "free checklist").replace("{kw}", E.kw || "the keyword").replace("{next}", E.next ? ` Next, we're talking about ${E.next}.` : ""); };
-/* Flow & gaps desk output (DeepSeek by default; Opus adds its own when asked). op: insert (at index or "end"), replace (find), move (first line of block "from" to the end of "block") */
+/* Flow & gaps desk output (DeepSeek by default; Sonnet adds its own when asked). op: insert (at index or "end"), replace (find), move (first line of block "from" to the end of "block") */
 const GAPS = {
   "OAS-102": [
     {id:"G1", block:34, type:"Proof", issue:"Streetwear has no proof number", why:"Block 4 proves the furniture side (F1, F2, F3). The streetwear claim rests on Gymshark alone.", op:"insert", at:1, options:["And more than half of shoppers go straight to the photos the moment a product page opens. [F8]"], note:"F8 still needs its source opened."},
@@ -4241,8 +4259,8 @@ const GAPS = {
 };
 GAPS["OAS-107"] = [];
 const OPUS_GAPS = {
-  "OAS-102": [{id:"O1", block:31, type:"Desire", desk:"Opus 5.5", issue:"The hook sells the idea but not the stakes", why:"One line on what a silent page costs makes the escalation hit harder.", op:"insert", at:"end", options:["Every question your page doesn't answer is a customer you never meet."]}],
-  "OAS-101": [{id:"O1", block:26, type:"CTA", desk:"Opus 5.5", issue:"The formula's last beat is missing", why:"“Tag us when it works” turns viewers into proof for the next episode.", op:"insert", at:"end", options:["When it works, tag us."]}]
+  "OAS-102": [{id:"O1", block:31, type:"Desire", desk:"Sonnet 5.5", issue:"The hook sells the idea but not the stakes", why:"One line on what a silent page costs makes the escalation hit harder.", op:"insert", at:"end", options:["Every question your page doesn't answer is a customer you never meet."]}],
+  "OAS-101": [{id:"O1", block:26, type:"CTA", desk:"Sonnet 5.5", issue:"The formula's last beat is missing", why:"“Tag us when it works” turns viewers into proof for the next episode.", op:"insert", at:"end", options:["When it works, tag us."]}]
 };
 const FLOW_PROMPT = `You are the Flow & gaps desk for OAS Shorts. You read a finished draft and find what's missing or out of order. You do not rewrite the script.
 
@@ -4268,8 +4286,8 @@ function applyGap(s, g, text){
 function tabGaps(e){
   if (!ES.checkedV) return `<div class="panel"><div class="panel-b note">No check yet. In the Script step, click <b>Done, check it</b>.</div></div>`;
   const G = gapList(), st = ES.gapState || {}, open = G.filter(g => !st[g.id]).length, pos = n => ES.layout.indexOf(n) + 1;
-  return `<div class="callout" style="margin-bottom:14px;align-items:center"><span style="flex:1"><b>Checked v${ES.checkedV}.</b> ${G.length} suggestion${G.length === 1 ? "" : "s"}; ${open} open. The desk suggests, it never rewrites. Your words stay unless you pick an option.</span>${ES.opusAsked ? `<span class="pill info">Opus added its notes</span>` : `<button class="btn sm" data-askopus>Ask Opus too</button>`}</div>
-  <div class="panel"><div class="panel-h"><h2 class="grow">Flow & gaps</h2><span class="model">DeepSeek V4.1 Flash${ES.opusAsked ? " + Opus 5.5" : ""}</span></div><div class="rc-list">
+  return `<div class="callout" style="margin-bottom:14px;align-items:center"><span style="flex:1"><b>Checked v${ES.checkedV}.</b> ${G.length} suggestion${G.length === 1 ? "" : "s"}; ${open} open. The desk suggests, it never rewrites. Your words stay unless you pick an option.</span>${ES.opusAsked ? `<span class="pill info">Sonnet added its notes</span>` : `<button class="btn sm" data-askopus>Ask Sonnet too</button>`}</div>
+  <div class="panel"><div class="panel-h"><h2 class="grow">Flow & gaps</h2><span class="model">DeepSeek V4.1 Flash${ES.opusAsked ? " + Sonnet 5.5" : ""}</span></div><div class="rc-list">
   ${G.map(g => { const v = st[g.id], inLayout = ES.layout.includes(g.block);
     return `<div class="rc"><div><div class="rc-top">${inLayout ? `<button class="linkish key" data-phase="script" data-jumpafter="${g.block}">Block ${pos(g.block)}</button>` : `<span class="key">Block removed</span>`}<span class="pill ${g.type === "Proof" ? "warn" : g.type === "Order" || g.type === "Flow" ? "info" : "acc"}">${esc(g.type)}</span><span class="pill">${esc(g.desk)}</span>${v ? `<span class="pill ${v === "kept" ? "ok" : "acc"}">${{used:"Suggestion used", own:"Your version", kept:"Kept yours"}[v]}</span>` : ""}</div>
       <h3 class="rc-h">${esc(g.issue)}</h3><p class="why" style="margin-top:0">${esc(g.why)}${g.note ? ` <span style="color:var(--warn)">${esc(g.note)}</span>` : ""}</p>
@@ -4716,7 +4734,7 @@ function tabBlocks(e){ const fr = FRAMES.find(f => f.id === planFrame(e)), picke
   const changed = !ES.made || planKey(P) !== ES.writtenFrom, auto = CHANNEL.autoScript;
   const okBtn = !ES.made ? `<button class="btn primary" data-writeok>OK, write the script</button>` : changed ? `<button class="btn primary" data-writeok>OK, write v${ES.version + 1}</button>` : `<span class="pill ok">Script v${ES.version} matches these blocks</span><button class="btn" data-phase="script">Open Script</button>`;
   return `<div class="panel"><div class="panel-h"><h2 class="grow">Blocks · ${esc(fr.name)}</h2><span class="note">${P.length} blocks · expected ${est ? "≈" : "~"}${tcode(total / WPS)}</span></div>
-    <div class="panel-b bp-bar"><div class="form-tog" style="flex:1"><div><b>Write the script automatically</b><small>${auto ? "On: the Writer writes as soon as the blocks are set, and a new version each time you change them." : "Off: the Writer waits for your OK."} Channel setting, like Ask Opus.</small></div><button class="switch" role="switch" aria-checked="${auto}" aria-label="Write the script automatically from Blocks" data-autoscript></button></div>${auto && changed ? `<span class="note">Writing in a moment…</span>` : okBtn}</div>
+    <div class="panel-b bp-bar"><div class="form-tog" style="flex:1"><div><b>Write the script automatically</b><small>${auto ? "On: the Writer writes as soon as the blocks are set, and a new version each time you change them." : "Off: the Writer waits for your OK."} Channel setting, like Ask Sonnet.</small></div><button class="switch" role="switch" aria-checked="${auto}" aria-label="Write the script automatically from Blocks" data-autoscript></button></div>${auto && changed ? `<span class="note">Writing in a moment…</span>` : okBtn}</div>
     ${storyTodo().length ? `<div class="panel-b" style="padding-top:0"><p class="note" style="margin:0"><b>Story isn't finished</b> (${storyTodo().length} open). This is the skeleton so far; you can shape it now.</p></div>` : ""}${picked ? "" : `<div class="panel-b" style="padding-top:0"><p class="note" style="margin:0">Laid out from the recommended story order, <b>${esc(fr.name)}</b>. Pick another in <button class="linkish" data-phase="story">Story</button> and the blocks follow it.</p></div>`}
     <div class="panel-b"><p class="note" style="margin:0 0 6px">One block per beat of your story order: ${esc((FRAME_BEATS[fr.id] || []).map(x => x[0]).join(" → "))}. Your approved lines sit in their beat unchanged. Each logline says what will be said; the Writer writes from it. Expected timeline is spoken words at ~155 a minute${est ? " (blocks to write counted at ~30 words)" : ""}; set the final timing in your NLE.</p>
       <ol class="bp-list">${rows}</ol>
@@ -5134,19 +5152,19 @@ function itemInfo(k){
   if (kind === "title") return {desk:"Packaging desk", title:"Title option " + (+id + 1), body:PACK.titles[+id][0]};
   if (kind === "struct") { const o = [...FRAMES, ...DEVICES].find(x => x.id === id); return {desk:"Structure desk", title:o.name, body:o.order + " " + ((STRUCT_OPTS[state.ep] || {})[id] || [,""])[1]}; }
   if (kind === "culture") { const c = list("culture").find(x => x.id === id); return {desk:"Culture scout", title:c.ref, body:c.why + " Use: " + c.use + "."}; }
-  if (kind === "craft") { const c = OPUS.craft[+id]; return {desk:"Final review · Opus", title:"Shorts craft · " + c[0], body:c[2]}; }
-  if (kind === "opus") return {desk:"Final review · Opus", title:"Note on block " + OPUS.notes[+id][0], body:OPUS.notes[+id][1]};
+  if (kind === "craft") { const c = OPUS.craft[+id]; return {desk:"Final review · Sonnet", title:"Shorts craft · " + c[0], body:c[2]}; }
+  if (kind === "opus") return {desk:"Final review · Sonnet", title:"Note on block " + OPUS.notes[+id][0], body:OPUS.notes[+id][1]};
   const [g, n] = id.split("-"); const row = QA[g][+n];
   return {desk:"QA desk", title:{six:"Six-field gate",copy:"Copy score",mdea:"MDEA gate",oas:state.ch + " voice gate",green:"Greenlight",mech:"Code checks"}[g] + " · " + row[0], body:row[0] + (typeof row[2] === "string" ? ". " + row[2] : "")};
 }
-const initials = w => w === "You" ? "You" : w.includes("Opus") ? "O" : w.split(/\s+/).filter(x => /^[A-Za-z]/.test(x)).slice(0,2).map(x => x[0].toUpperCase()).join("");
+const initials = w => w === "You" ? "You" : w.includes("Sonnet") ? "O" : w.split(/\s+/).filter(x => /^[A-Za-z]/.test(x)).slice(0,2).map(x => x[0].toUpperCase()).join("");
 function drawerHTML(){
   const k = state.thread, info = itemInfo(k), st = ES.reviews[k], th = ES.threads[k] || [];
   const stP = st ? `<span class="pill ${{approved:"ok",rejected:"bad",changes:"warn"}[st]}">${{approved:"Approved",rejected:"Rejected",changes:"Changes requested"}[st]}</span>` : `<span class="pill">No decision yet</span>`;
   return `<aside class="drawer" aria-label="Review thread">
     <div class="drawer-h"><div style="flex:1;min-width:0"><span class="note">${esc(info.desk)}</span><h2>${esc(info.title)}</h2></div><button class="icon-btn" data-close aria-label="Close thread">×</button></div>
     <div class="drawer-b"><div class="quote">${esc(info.body)}</div><div>${stP}</div>
-      ${th.map(m => `<div class="msg"><span class="av ${m.who === "You" ? "you" : m.who.includes("Opus") ? "opus" : ""}">${initials(m.who)}</span><div><b>${esc(m.who)}</b><time>${esc(m.t)}</time><p>${esc(m.text)}</p></div></div>`).join("") || `<p class="note" style="margin:0">No comments yet.</p>`}
+      ${th.map(m => `<div class="msg"><span class="av ${m.who === "You" ? "you" : m.who.includes("Sonnet") ? "opus" : ""}">${initials(m.who)}</span><div><b>${esc(m.who)}</b><time>${esc(m.t)}</time><p>${esc(m.text)}</p></div></div>`).join("") || `<p class="note" style="margin:0">No comments yet.</p>`}
     </div>
     <div class="drawer-f"><label for="reply" style="font-weight:500">Reply<textarea id="reply" placeholder="Comment, or tell the desk what to change" style="min-height:70px"></textarea></label>
       <div class="acts"><button class="btn sm ok" data-act="approved" aria-pressed="${st === "approved"}">Approve</button><button class="btn sm warn" data-act="changes" aria-pressed="${st === "changes"}">Request change</button><button class="btn sm bad" data-act="rejected" aria-pressed="${st === "rejected"}">Reject</button><button class="btn sm primary" data-act="reply" style="margin-left:auto">Reply</button></div>
@@ -5201,7 +5219,7 @@ function renderChannel(){
     <div class="panel"><div class="panel-h"><h2>Who we talk to</h2></div><div class="panel-b"><ul>${(c.icp || []).map(i => `<li>${esc(i)}</li>`).join("")}</ul><p class="note" style="margin:10px 0 4px">Not for</p><ul class="note">${(c.notIcp || []).map(i => `<li>${esc(i)}</li>`).join("")}</ul></div></div>
     <div class="panel"><div class="panel-h"><h2>Voice</h2></div><div class="panel-b"><p style="margin:0">${esc(c.voice)}</p></div></div>
     <div class="panel"><div class="panel-h"><h2>CTAs</h2></div><div class="panel-b">${(c.ctas || []).map(([j,t]) => `<div class="check"><span>${esc(t)}</span><span class="pill acc">${j}</span></div>`).join("")}</div></div>
-    <div class="panel" style="grid-column:1/-1"><div class="panel-h"><h2 class="grow">Automation</h2></div><div class="panel-b"><div class="form-tog"><div><b>Ask Opus automatically in Check</b><small>Off: the Flow & gaps desk runs on DeepSeek, and Opus gives a second opinion only when you click “Ask Opus too”. On: Opus runs with every check. Opus is the costly pass, so it's off by default.</small></div><button class="switch" role="switch" aria-checked="${c.autoOpus}" aria-label="Ask Opus automatically in Check" data-autoopus></button></div></div></div>
+    <div class="panel" style="grid-column:1/-1"><div class="panel-h"><h2 class="grow">Automation</h2></div><div class="panel-b"><div class="form-tog"><div><b>Ask Sonnet automatically in Check</b><small>Off: the Flow & gaps desk runs on DeepSeek, and Sonnet gives a second opinion only when you click “Ask Sonnet too”. On: Sonnet runs with every check. Sonnet is the costly pass, so it's off by default.</small></div><button class="switch" role="switch" aria-checked="${c.autoOpus}" aria-label="Ask Sonnet automatically in Check" data-autoopus></button></div></div></div>
     ${icpLibraryPanel()}
     ${renderMemory()}
     <div class="panel" style="grid-column:1/-1"><div class="panel-h"><h2 class="grow">Formulas</h2><span class="note">Locked ones can't be switched off</span></div><div class="panel-b">${forms}</div></div>
@@ -5455,7 +5473,7 @@ function channelRunBar(){ const open = EPISODES.filter(e => e.progress < DESKS.l
       <button data-run="playall" ${!open.length ? "disabled" : ""} class="${running ? "on" : ""}" aria-label="Play all: run every open episode to its next turn" title="Play all: run every open episode to its next turn">▶ All</button>
       <button data-run="pauseall" ${!running ? "disabled" : ""} aria-label="Pause all" title="Pause all">⏸</button>
       <button data-run="stopall" ${!R.some(r => ["running","pausing","paused","waiting"].includes(r.status)) ? "disabled" : ""} aria-label="Stop all" title="Stop all">⏹</button></div>
-    <div class="rb-live" aria-live="polite"><span class="rb-dot ${running ? "running" : ""}"></span><b>${running ? running + " running" : "Nothing running"} · ${waiting} waiting on you</b><small>${usd(cost)} spent this session · ${open.length} open episode${open.length === 1 ? "" : "s"} · Opus never runs from Play all</small></div>
+    <div class="rb-live" aria-live="polite"><span class="rb-dot ${running ? "running" : ""}"></span><b>${running ? running + " running" : "Nothing running"} · ${waiting} waiting on you</b><small>${usd(cost)} spent this session · ${open.length} open episode${open.length === 1 ? "" : "s"} · Sonnet never runs from Play all</small></div>
     <select data-redosel="__all" aria-label="Step to redo all open episodes from">${redoOpts(DESKS.length)}</select><button class="btn sm" data-run="redoall">↻ Redo all</button></div>`; }
 setInterval(() => document.querySelectorAll("[data-vcrclock]").forEach(el => { el.textContent = hms(Date.now() - Number(el.dataset.vcrclock)); }), 1000);
 setInterval(() => document.querySelectorAll("[data-runclock]").forEach(el => { const r = RUN[el.dataset.runclock]; if (r?.desk) el.textContent = fmtS(Date.now() - r.deskStart); }), 1000);
@@ -5563,7 +5581,7 @@ document.addEventListener("change", ev => {
   else { if (v === (BOARD.context[id] || "")) return; BOARD.context[id] = v; boardSaved(id, "Context"); }
 });
 document.addEventListener("click", ev => {
-  const t = ev.target.closest("[data-stageredo],[data-stagenote],[data-toangle],[data-briefwrite],[data-bw],[data-startres],[data-chedit],[data-r2redo],[data-refresh],[data-dos],[data-doswrite],[data-dosok],[data-writescript],[data-gapres],[data-gaprew],[data-inputread],[data-inputsend],[data-spreview],[data-cbsave],[data-cbpreview],[data-go],[data-ep],[data-tab],[data-lib],[data-pick],[data-abuild],[data-abuse],[data-cite],[data-toast],[data-sw],[data-rv],[data-hist],[data-undo],[data-redo],[data-act],[data-close],[data-savev],[data-smode],[data-jump],[data-phase],[data-struct],[data-structgo],[data-flag],[data-flagundo],[data-flagown],[data-totab],[data-promote],[data-reset],[data-opusrun],[data-opusskip],[data-opusagain],[data-autoopus],[data-rerun],[data-ch],[data-go-ep],[data-edit],[data-restore],[data-rescout],[data-sel],[data-selall],[data-storyrec],[data-makescript],[data-asset],[data-rung],[data-scrollto],[data-findorig],[data-blk],[data-run],[data-parpick],[data-toblocks],[data-writeok],[data-autoscript],[data-bp],[data-plan],[data-jumpid],[data-jumpcard],[data-myver],[data-pc],[data-libadd],[data-sug],[data-sugadd],[data-sugoff],[data-libsrc],[data-libclose],[data-findask],[data-goasset],[data-addfile],[data-mdopen],[data-checkit],[data-askopus],[data-gap],[data-gapown],[data-gapundo],[data-toassets],[data-asel],[data-aselall],[data-askassets],[data-addasset],[data-tofinal],[data-export],[data-finalsave],[data-approve],[data-lencap],[data-trim],[data-useteach],[data-askact],#create");
+  const t = ev.target.closest("[data-stageredo],[data-stagenote],[data-toangle],[data-briefwrite],[data-bw],[data-startres],[data-chedit],[data-r2redo],[data-refresh],[data-dos],[data-doswrite],[data-dosok],[data-writescript],[data-gapres],[data-gaprew],[data-inputread],[data-inputsend],[data-spreview],[data-cbsave],[data-cbpreview],[data-go],[data-ep],[data-tab],[data-lib],[data-pick],[data-abuild],[data-abuse],[data-cite],[data-toast],[data-sw],[data-rv],[data-hist],[data-undo],[data-redo],[data-act],[data-close],[data-savev],[data-smode],[data-jump],[data-phase],[data-struct],[data-structgo],[data-flag],[data-flagundo],[data-flagown],[data-totab],[data-promote],[data-reset],[data-opusrun],[data-opusskip],[data-opusagain],[data-autoopus],[data-rerun],[data-ch],[data-go-ep],[data-edit],[data-restore],[data-rescout],[data-sel],[data-selall],[data-storyrec],[data-makescript],[data-asset],[data-rung],[data-scrollto],[data-findorig],[data-blk],[data-run],[data-parpick],[data-toblocks],[data-writeok],[data-autoscript],[data-bp],[data-plan],[data-jumpid],[data-jumpcard],[data-myver],[data-pc],[data-libadd],[data-sug],[data-sugadd],[data-sugoff],[data-libsrc],[data-libclose],[data-findask],[data-goasset],[data-addfile],[data-mdopen],[data-checkit],[data-askopus],[data-gap],[data-gapown],[data-gapundo],[data-toassets],[data-asel],[data-aselall],[data-askassets],[data-addasset],[data-tofinal],[data-export],[data-finalsave],[data-approve],[data-lencap],[data-trim],[data-useteach],[data-askact],[data-tbskip],#create");
   if (!ev.target.closest(".pop") && !ev.target.closest("[data-cite]")) document.querySelector(".pop")?.remove();
   if (!t) return;
   if (t.dataset.go) { state.thread = null; go(t.dataset.go); }
@@ -5577,10 +5595,10 @@ document.addEventListener("click", ev => {
     const e = EPISODES.find(x => x.key === state.ep), v = ES.version + 1;
     commit(`v${v} · sent to check`, "You", s => { s.version = v; s.checkedV = v; s.gapState = {}; s.gapPrev = {}; s.opusAsked = !!CHANNEL.autoOpus; }, `v${v} · You`);
     e.progress = deskIdx("gaps"); e.stage = "qa"; e.gate = "run"; state.phase = "check"; state.tab = "gaps"; render();
-    toast(`v${v} saved and sent to the Flow & gaps desk${CHANNEL.autoOpus ? " and Opus" : ""}.`); advance(e, deskIdx("youcheck"));
+    toast(`v${v} saved and sent to the Flow & gaps desk${CHANNEL.autoOpus ? " and Sonnet" : ""}.`); advance(e, deskIdx("youcheck"));
   }
-  else if (t.hasAttribute("data-askopus")) { commit("Asked Opus for a second opinion", "You", s => {}); toast("Opus is reading it.");
-    timers.push(setTimeout(() => commit("Opus added its notes", "Final review · Opus", s => { s.opusAsked = true; }), 1400)); }
+  else if (t.hasAttribute("data-askopus")) { commit("Asked Sonnet for a second opinion", "You", s => {}); toast("Sonnet is reading it.");
+    timers.push(setTimeout(() => commit("Sonnet added its notes", "Final review · Sonnet", s => { s.opusAsked = true; }), 1400)); }
   else if (t.dataset.gap) {
     const [id, how, k] = t.dataset.gap.split("|"), g = gapList().find(x => x.id === id);
     const text = how === "used" ? g.options[+k || 0] : how === "own" ? document.getElementById("owng-" + id).value.trim() : null;
@@ -5713,13 +5731,20 @@ document.addEventListener("click", ev => {
   else if (t.dataset.scrollto) { document.getElementById(t.dataset.scrollto)?.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"start"}); }
   else if (t.dataset.refresh) refreshDesk(EPISODES.find(x => x.key === state.ep), t.dataset.refresh);
   else if (t.hasAttribute("data-r2redo")) { const e = EPISODES.find(x => x.key === state.ep); runRedo(e, "research2"); toast("Research 2 runs again with your new input. Your picks stay."); }
+  else if (t.dataset.tbskip) {
+    const e = EPISODES.find(x => x.key === state.ep), skip = t.dataset.tbon === "1", k = e.key + "|" + t.dataset.tbtab + "|" + e.progress;
+    t.disabled = true;
+    fetch(`/api/episodes/${e.key}/tabbrief?ch=OAS`, {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({keys:[t.dataset.tbskip], skip, label:t.dataset.tblabel})})
+      .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); const c = TB[k]; for (const x of [...(c?.brief?.items || []), ...(c?.brief?.videos || [])]) if (x.key === t.dataset.tbskip) x.skip = skip; render(); setTimeout(() => document.querySelector("[data-tb]")?.setAttribute("open", ""), 0); })
+      .catch(x => { t.disabled = false; toast(String(x.message || x)); });
+  }
   else if (t.dataset.askact) {
     const e = EPISODES.find(x => x.key === state.ep), act = t.dataset.askact, text = (document.getElementById("ask-text")?.value || "").trim();
     if (act === "add" && !text) return toast("Write your data in the box first.");
     t.disabled = true;
     fetch(`/api/episodes/${e.key}/askanjay?ch=OAS`, {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({desk:t.dataset.askdesk, action:act, text})})
       .then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "HTTP " + r.status); return j; })
-      .then(j => { delete ASK[e.key]; toast(act === "skip" ? "Skipped. Nothing changed in the run." : act === "research" ? `Found ${(j.items || []).length} items. Running the desk again.` : "Running the desk again."); if (act !== "skip" && window.askAnjayAfter) window.askAnjayAfter(e); else render(); })
+      .then(j => { delete ASK[e.key]; toast(act === "skip" ? "Skipped. Moving on to the next desk." : act === "research" ? `Found ${(j.items || []).length} items. Running the desk again.` : "Running the desk again."); if (act === "skip") { e.progress = (e.progress || 0) + 1; } if (j.id && window.askAnjayAfter) window.askAnjayAfter(e); else { delete e._fail; render(); } })
       .catch(x => { t.disabled = false; toast(String(x.message || x)); });
   }
   else if (t.dataset.inputsend) {
@@ -5796,16 +5821,16 @@ document.addEventListener("click", ev => {
     e.progress = deskIdx("writer"); state.phase = "script"; state.tab = "script"; render();
     toast("The Writer is drafting in your structure.");
   }
-  else if (t.hasAttribute("data-autoopus")) { CHANNEL.autoOpus = !CHANNEL.autoOpus; render(); toast(CHANNEL.autoOpus ? "Opus now runs automatically after QA and Packaging on OAS episodes." : "Opus now waits for your click."); }
+  else if (t.hasAttribute("data-autoopus")) { CHANNEL.autoOpus = !CHANNEL.autoOpus; render(); toast(CHANNEL.autoOpus ? "Sonnet now runs automatically after QA and Packaging on OAS episodes." : "Sonnet now waits for your click."); }
   else if (t.hasAttribute("data-opusrun")) {
     const e = EPISODES.find(x => x.key === state.ep); e.opusGo = true;
-    commit("Ran the Opus final review", "You", s => {}); state.phase = "approve"; state.tab = "review";
-    toast("Opus is reviewing the script."); advance(e, deskIdx("you2"));
+    commit("Ran the Sonnet final review", "You", s => {}); state.phase = "approve"; state.tab = "review";
+    toast("Sonnet is reviewing the script."); advance(e, deskIdx("you2"));
   }
-  else if (t.hasAttribute("data-opusskip")) { const e = EPISODES.find(x => x.key === state.ep); commit("Skipped the Opus review", "You", s => {}); e.progress = deskIdx("you2"); state.phase = "approve"; state.tab = "script"; render(); }
+  else if (t.hasAttribute("data-opusskip")) { const e = EPISODES.find(x => x.key === state.ep); commit("Skipped the Sonnet review", "You", s => {}); e.progress = deskIdx("you2"); state.phase = "approve"; state.tab = "script"; render(); }
   else if (t.hasAttribute("data-opusagain")) {
-    commit(`Ran Opus on v${ES.version}`, "You", s => {}); toast("Opus is reviewing this version.");
-    timers.push(setTimeout(() => commit(`Final review · Opus on v${ES.version}`, "Final review · Opus", s => { (s.threads["opus-0"] ||= []).push({who:"Final review · Opus", t:now(), text:"In the live app the new review replaces the scores and notes here, and the old one stays in History."}); }), 1500));
+    commit(`Ran Sonnet on v${ES.version}`, "You", s => {}); toast("Sonnet is reviewing this version.");
+    timers.push(setTimeout(() => commit(`Final review · Sonnet on v${ES.version}`, "Final review · Sonnet", s => { (s.threads["opus-0"] ||= []).push({who:"Final review · Sonnet", t:now(), text:"In the live app the new review replaces the scores and notes here, and the old one stays in History."}); }), 1500));
   }
   else if (t.dataset.reset) { const [k, id] = t.dataset.reset.split("|"); commit(`${id} back to the channel profile`, "You", s => { delete s.edit[ek(k, id)]; }); }
   else if (t.dataset.promote) {
