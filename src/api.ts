@@ -29,6 +29,7 @@ import { CARDS } from "./newsroom/cards";
 import { dossierKey, linksOf, STAGE_ORDER, TABS } from "./newsroom/dossier";
 import { approveTab, startTab } from "./newsroom/tabs";
 import { briefForPage, setSkips } from "./tabbrief";
+import { changesSince, readReapply, saveReapply } from "./reapply2";
 import { event as runEvent } from "./store";
 import { closeCard, fileFounderAnswer, getCard, openCards, researchForCard } from "./askanjay";
 import { approveTab1, boardKey, resolveMismatch, startTab1, type Tab1Inputs } from "./newsroom/tab1";
@@ -65,9 +66,9 @@ function row(e: Record<string, any>) {
 }
 
 /** Starts a fresh run from the episode's progress (or one desk again with `only`). */
-async function start(env: Env, key: string, extra: { only?: DeskId; note?: string; opus?: boolean; focus?: Focus } = {}) {
+async function start(env: Env, key: string, extra: { only?: DeskId; note?: string; opus?: boolean; focus?: Focus; reapply?: { change: string } } = {}) {
   const inst = await env.RUN.create({ params: { key, ...extra } });
-  await setRun(env, key, { run_id: inst.id, run_status: "running", run_note: extra.focus ? `${extra.only}: researching ${extra.focus.id}` : extra.only ? `${extra.only} again` : "Starting" });
+  await setRun(env, key, { run_id: inst.id, run_status: "running", run_note: extra.reapply ? "Re-applying your change: finding what it reaches" : extra.focus ? `${extra.only}: researching ${extra.focus.id}` : extra.only ? `${extra.only} again` : "Starting" });
   return inst.id;
 }
 async function kill(env: Env, id: string | null) {
@@ -137,7 +138,7 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
     return json({ key, airtable });
   }
 
-  const em = p.match(/^\/api\/episodes\/([A-Z]{2,5}-\d+)(?:\/(history|run|status|rescout|anglebuild|assetfiles|assetfile|sample|find|final|approve|inputread|briefwrite|leadread|research|memory|learn|learnloop|www|restart|attention|stability|icpcard|parkroute|usage|tab1|blocks|asks|dossier|links|newsroom|progress|newsfinal|askanjay|tabbrief))?$/);
+  const em = p.match(/^\/api\/episodes\/([A-Z]{2,5}-\d+)(?:\/(history|run|status|rescout|anglebuild|assetfiles|assetfile|sample|find|final|approve|inputread|briefwrite|leadread|research|memory|learn|learnloop|www|restart|attention|stability|icpcard|parkroute|usage|tab1|blocks|asks|dossier|links|newsroom|progress|newsfinal|askanjay|tabbrief|reapply))?$/);
   if (em) {
     const [, key, sub] = em;
     const e = await getEpisode(env, key);
@@ -355,6 +356,26 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
     }
     // Ask Anjay (OAS): the card a failed desk leaves, and the founder's answer (retry / add / research / skip).
     // OAS: the Helium brief of a tab, with the founder's Use/Skip on each item (skipped items never reach a desk).
+    if (sub === "reapply" && m === "GET") return json({ reapply: await readReapply(env, key), changes: await changesSince(env, key) });
+    if (sub === "reapply" && m === "POST") {
+      const b = await body<{ note?: string; decide?: string; action?: string; text?: string }>(req);
+      // A decision on one mismatch card: accept the fix (optionally in the founder's words) or keep as is.
+      if (b.decide) {
+        const r = await readReapply(env, key); const mm = r?.mismatches.find((x) => x.id === b.decide);
+        if (!r || !mm) return json({ error: "No such mismatch card." }, 404);
+        if (!["accept", "keep"].includes(String(b.action))) return json({ error: "action must be accept or keep" }, 400);
+        mm.status = b.action === "accept" ? "accepted" : "kept"; if (String(b.text ?? "").trim()) mm.note = String(b.text).trim();
+        r.state = r.mismatches.some((x) => x.status === "open") ? "review" : "done";
+        await saveReapply(env, key, r);
+        return json({ reapply: r });
+      }
+      if (e.run_status === "running" || e.run_status === "pausing") return json({ error: "The episode is running. Wait for it to stop first." }, 409);
+      const change = [await changesSince(env, key), String(b.note ?? "").trim() && `The founder's note: ${String(b.note).trim()}`].filter(Boolean).join("\n");
+      if (!change) return json({ error: "Nothing changed since Research 2 ran. Change a card or write a note first." }, 400);
+      const r = { at: new Date().toISOString(), change, desks: [], mismatches: [], state: "running" } as const;
+      await saveReapply(env, key, r as any);
+      return json({ reapply: r, id: await start(env, key, { reapply: { change } }) });
+    }
     if (sub === "tabbrief" && m === "GET") return json({ brief: await briefForPage(env, key, String(url.searchParams.get("tab") || "brief")) });
     if (sub === "tabbrief" && m === "POST") {
       const b = await body<{ keys?: string[]; skip?: boolean; label?: string }>(req);

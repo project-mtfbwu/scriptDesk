@@ -1,4 +1,5 @@
 import { prepTabBrief } from "./tabbrief";
+import { impact, mismatchCheck, openMismatches, readReapply, saveBaseline, saveReapply } from "./reapply2";
 // One episode run as a Cloudflare Workflow: each desk is a step (it retries on its own, and a re-run picks up where
 // it was). The run stops at the first "your turn" step, or after this desk when you press Pause.
 // `only` re-runs one desk ("Ask again" with your note) without moving the episode.
@@ -10,7 +11,7 @@ import { runDesk, runFocus, type Focus } from "./run";
 import { runInputRead } from "./inputread";
 import { event, getChannel, getEpisode, getOutput, setRun } from "./store";
 
-export type RunParams = { key: string; only?: DeskId; note?: string; opus?: boolean; focus?: Focus };
+export type RunParams = { key: string; only?: DeskId; note?: string; opus?: boolean; focus?: Focus; reapply?: { change: string } };
 const STEP = { retries: { limit: 2, delay: "20 seconds", backoff: "exponential" }, timeout: "10 minutes" } as const;
 
 /** Desks whose findings the Fact checker turns into facts and cases: asking one again re-runs the Fact checker after it. */
@@ -78,6 +79,34 @@ export class EpisodeWorkflow extends WorkflowEntrypoint<Env, RunParams> {
     // The episode's Airtable record gets the new stage and status whenever the run stops or moves on. Never fails the run.
     const toAirtable = (tag: string) => step.do(`airtable ${tag}`, () => pushQuiet(env, key));
 
+    // OAS Research 2 re-apply: only the desks the founder's change reaches, then the mismatch check.
+    const re = ev.payload.reapply;
+    if (re) {
+      // Which Research 2 desks the change reaches (Haiku reads, no research).
+      const desks = await step.do("impact", STEP, async () => {
+        const ds = await impact(env, key, re.change);
+        await saveReapply(env, key, { at: new Date().toISOString(), change: re.change, desks: ds, mismatches: [], state: ds.length ? "running" : "nothing" });
+        await setRun(env, key, { run_note: ds.length ? `Re-applying your change: ${ds.map((d) => d.desk).join(", ")}` : "Nothing in Research 2 needed re-running" });
+        return ds.map((d) => d.desk as DeskId);
+      });
+      if (!desks.length) { await step.do("settle", async () => { const e = await getEpisode(env, key); if (e?.run_id === id) await setRun(env, key, { run_status: "idle", run_note: "Nothing in Research 2 needed re-running" }); }); return { reapply: [] }; }
+      const ran = new Set<string>();
+      for (const [n, d] of desks.entries()) {
+        if (d === "fact" && ran.has("fact")) continue;
+        await this.ask(step, key, d, `The founder changed this; redo your part so it follows the change:\n${re.change}`, false, `r${n}`);
+        ran.add(d); if (FEEDS_FACTS.includes(d)) ran.add("fact");
+      }
+      await step.do("mismatch check", STEP, async () => {
+        const r = await readReapply(env, key);
+        const mismatches = await mismatchCheck(env, key, [...ran], re.change);
+        if (r) await saveReapply(env, key, { ...r, mismatches, state: mismatches.length ? "review" : "done" });
+        await saveBaseline(env, key);
+        return mismatches.length;
+      });
+      await step.do("settle", async () => { const e = await getEpisode(env, key); if (e?.run_id === id) await setRun(env, key, { run_status: "idle", run_note: "Re-applied your change" }); });
+      return { reapply: [...ran] };
+    }
+
     if (only) {
       await this.ask(step, key, only, note, opus, "", focus);
       await step.do("settle", async () => { const e = await getEpisode(env, key); if (e?.run_id === id && !((e.meta as any).askq ?? []).length) await setRun(env, key, { run_status: "idle", run_note: `${only} asked again` }); });
@@ -111,6 +140,11 @@ export class EpisodeWorkflow extends WorkflowEntrypoint<Env, RunParams> {
       if (desk.startsWith("you") || desk === "writer") { await step.do(`wait ${desk}`, async () => { await setRun(env, key, { run_status: "waiting", run_note: desk }); await env.DB.prepare("UPDATE episodes SET meta = json_remove(meta, '$.runNote', '$.boost') WHERE key = ?").bind(key).run(); }); await toAirtable(`wait ${desk}`); return { waiting: desk }; }
       if (!SERVER.includes(desk)) { await step.do(`later ${desk}`, () => setRun(env, key, { run_status: "paused", run_note: `${desk} comes in stage 3` })); await toAirtable(`later ${desk}`); return { later: desk }; }
 
+      // OAS: the Dossier waits until every mismatch card from a Research 2 re-apply is decided.
+      if (desk === "news" && key.startsWith("OAS-")) {
+        const open = await step.do(`mismatches ${i}`, async () => (await openMismatches(env, key)).length);
+        if (open) { await step.do(`wait mismatches ${i}`, () => setRun(env, key, { run_status: "waiting", run_note: `Decide the ${open} mismatch card${open > 1 ? "s" : ""} in Research 2 first` })); return { waiting: "mismatches" }; }
+      }
       await step.do(`${desk} start`, async () => { await setRun(env, key, { run_note: desk }); await event(env, key, desk, "started"); });
       try {
         // OAS: the tab's Helium brief (and the mother) gets its own step and 10-minute budget, so the desk's step never shares it
@@ -133,6 +167,8 @@ export class EpisodeWorkflow extends WorkflowEntrypoint<Env, RunParams> {
         // The channel switch "Ask Opus automatically in Check" adds Opus's notes to every Flow & gaps run.
         // Anjay input: the Input reader says back what it understood and the way forward, once the angles exist. Never fails the run.
         if (desk === "angle") await step.do("input reader", async () => { try { const r = await runInputRead(env, key); return r.took.length ? "read back" : "no input"; } catch (e) { console.warn("input reader", String(e)); return "skipped"; } });
+        // OAS: what Research 2 has seen becomes the baseline for the next re-apply.
+        if (desk === "fact" && key.startsWith("OAS-")) await step.do(`research 2 baseline ${i}`, () => saveBaseline(env, key).catch((e) => console.warn("baseline", String(e))));
         await step.do(`${desk} done`, async () => {
           await event(env, key, desk, "done", sum);
           const e = await getEpisode(env, key);

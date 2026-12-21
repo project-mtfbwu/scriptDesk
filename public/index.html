@@ -1740,6 +1740,26 @@ function tabBriefPanel(e, phase){
   return `<details class="panel" data-tb style="margin-bottom:14px"${["brief","research"].includes(tab) ? " open" : ""}><summary style="cursor:pointer;padding:10px 14px"><b>${tab === "brief" ? "Mother dossier (Tab 1 homework)" : "This tab's Helium brief"}</b> <span class="note">· ${b.items.length} items · ${b.videos.length} videos${sk ? ` · ${sk} skipped` : ""} · every desk here reads it; Skip keeps an item out</span></summary>
     <div class="panel-b"><p><b>So what:</b> ${esc(b.so_what || "")}</p>${(b.blocks || []).map(k => `<section style="margin:10px 0;padding:8px 10px;border:1px solid var(--line);border-radius:6px"><b>${esc(k.name)}</b> <span class="note">· ${esc(k.status)}</span><div class="note"><b>North Star:</b> ${esc(k.north_star)}</div>${readable(k.analysis)}<div><b>Recommendation:</b> ${readable(k.recommendation)}</div><div class="note">Stands on: ${esc((k.items || []).join(", "))}</div></section>`).join("")}${items}${vids ? `<p style="margin-top:10px"><b>Videos</b></p>${vids}` : ""}${b.gaps?.length ? `<p style="margin-top:10px"><b>Still open</b></p><ul>${b.gaps.map(g => `<li>${esc(g)}</li>`).join("")}</ul>` : ""}</div></details>`;
 }
+/* Research 2 re-apply (OAS): only the desks a change reaches run again, then mismatch cards the founder decides. */
+const RA = {};
+function reapplyPanel(e){
+  if (state.ch !== "OAS" || !e) return "";
+  const k = e.key + "|" + e.run_status + "|" + e.progress, c = RA[e.key];
+  if (!c || c.k !== k) { if (!c?.loading) { RA[e.key] = {k, loading:true}; fetch(`/api/episodes/${e.key}/reapply?ch=OAS`).then(r => r.json()).then(j => { RA[e.key] = {k, r:j.reapply, changes:j.changes || ""}; render(); }).catch(() => { RA[e.key] = {k}; }); } return ""; }
+  const r = c.r, busy = e.run_status === "running" || e.run_status === "pausing";
+  const cards = (r?.mismatches || []).map(m => `<div class="panel" style="padding:8px 10px;margin:6px 0${m.status !== "open" ? ";opacity:.6" : ""}"><b>${esc(m.id)} · ${esc(m.where)}</b> <span class="note">${esc(m.status)}</span>
+      <div><b>Clash:</b> ${readable(m.clash)}</div><div><b>Proposed fix:</b> ${readable(m.fix)}</div>
+      ${m.status === "open" ? `<textarea data-ranote="${esc(m.id)}" rows="2" style="width:100%" placeholder="Your own fix (optional, used instead of the proposed one)"></textarea>
+      <span style="display:flex;gap:8px"><button class="btn sm primary" data-radecide="${esc(m.id)}" data-raact="accept">Accept fix</button><button class="btn sm" data-radecide="${esc(m.id)}" data-raact="keep">Keep as is</button></span>` : m.note ? `<div class="note">Your fix: ${esc(m.note)}</div>` : ""}</div>`).join("");
+  const open = (r?.mismatches || []).filter(m => m.status === "open").length;
+  return `<details class="panel" data-ra style="margin-bottom:14px"${open || c.changes ? " open" : ""}><summary style="cursor:pointer;padding:10px 14px"><b>Re-apply your changes</b> <span class="note">· only the Research 2 desks your change reaches run again${open ? ` · ${open} mismatch card${open > 1 ? "s" : ""} to decide before the Dossier` : ""}</span></summary>
+    <div class="panel-b">
+      ${c.changes ? `<p><b>Changed since Research 2 ran:</b></p>${readable(c.changes)}` : `<p class="note">No changes since Research 2 ran. Change a card, or write what you want changed below.</p>`}
+      <textarea id="ra-note" rows="2" style="width:100%" placeholder="Anything else to change (optional)"></textarea>
+      <button class="btn sm primary" data-rago ${busy ? "disabled" : ""}>Re-apply only what this touches</button>
+      ${r ? `<p style="margin-top:10px"><b>Last re-apply</b> <span class="note">${esc(new Date(r.at).toLocaleString())} · ${esc(r.state === "nothing" ? "nothing needed re-running" : r.state)}</span></p>${(r.desks || []).map(d => `<div>• <b>${esc(d.desk)}</b>: ${esc(d.why)}</div>`).join("")}${cards}` : ""}
+    </div></details>`;
+}
 /* Ask Anjay (OAS): a failed desk leaves a card; the founder answers it here. Cached per episode, refetched after an action. */
 const ASK = {};
 function askCard(e){
@@ -1827,7 +1847,7 @@ function renderEpisode(){
   } else if (e.part === 2 && ["brief","premise","research","angles","culture","structure"].includes(state.tab)) {
     body = `<div class="callout ok" style="margin-bottom:14px"><b>Shared</b><span>Part 2 uses the same brief, dossier, angle and culture research as <button class="linkish" data-ep="OAS-101">OAS-101</button>. Reviews here apply to both parts.</span></div>` + body;
   }
-  body = tabBriefPanel(e, p?.id) + body;
+  body = tabBriefPanel(e, p?.id) + (p?.id === "research2" ? reapplyPanel(e) : "") + body;
   if (e._fail && p.desks?.includes(DESKS[e.progress]?.id)) { const ac = askCard(e), fc = ac ? ac + (["limit","handoff","pattern"].includes(failWhy(e._fail).kind) ? failCard(e) : "") : failCard(e); body = body.includes("data-idle") ? fc : fc + body; }
   const repair = scopeRepair(e);
   if (repair) {
@@ -5620,7 +5640,7 @@ document.addEventListener("change", ev => {
   else { if (v === (BOARD.context[id] || "")) return; BOARD.context[id] = v; boardSaved(id, "Context"); }
 });
 document.addEventListener("click", ev => {
-  const t = ev.target.closest("[data-stageredo],[data-stagenote],[data-toangle],[data-briefwrite],[data-bw],[data-startres],[data-chedit],[data-r2redo],[data-refresh],[data-dos],[data-doswrite],[data-dosok],[data-writescript],[data-gapres],[data-gaprew],[data-inputread],[data-inputsend],[data-spreview],[data-cbsave],[data-cbpreview],[data-go],[data-ep],[data-tab],[data-lib],[data-pick],[data-abuild],[data-abuse],[data-cite],[data-toast],[data-sw],[data-rv],[data-hist],[data-undo],[data-redo],[data-act],[data-close],[data-savev],[data-smode],[data-jump],[data-phase],[data-struct],[data-structgo],[data-flag],[data-flagundo],[data-flagown],[data-totab],[data-promote],[data-reset],[data-opusrun],[data-opusskip],[data-opusagain],[data-autoopus],[data-rerun],[data-ch],[data-go-ep],[data-edit],[data-restore],[data-rescout],[data-sel],[data-selall],[data-storyrec],[data-makescript],[data-asset],[data-rung],[data-scrollto],[data-findorig],[data-blk],[data-run],[data-parpick],[data-toblocks],[data-writeok],[data-autoscript],[data-bp],[data-plan],[data-jumpid],[data-jumpcard],[data-myver],[data-pc],[data-libadd],[data-sug],[data-sugadd],[data-sugoff],[data-libsrc],[data-libclose],[data-findask],[data-goasset],[data-addfile],[data-mdopen],[data-checkit],[data-askopus],[data-gap],[data-gapown],[data-gapundo],[data-toassets],[data-asel],[data-aselall],[data-askassets],[data-addasset],[data-tofinal],[data-export],[data-finalsave],[data-approve],[data-lencap],[data-trim],[data-useteach],[data-askact],[data-tbskip],#create");
+  const t = ev.target.closest("[data-stageredo],[data-stagenote],[data-toangle],[data-briefwrite],[data-bw],[data-startres],[data-chedit],[data-r2redo],[data-refresh],[data-dos],[data-doswrite],[data-dosok],[data-writescript],[data-gapres],[data-gaprew],[data-inputread],[data-inputsend],[data-spreview],[data-cbsave],[data-cbpreview],[data-go],[data-ep],[data-tab],[data-lib],[data-pick],[data-abuild],[data-abuse],[data-cite],[data-toast],[data-sw],[data-rv],[data-hist],[data-undo],[data-redo],[data-act],[data-close],[data-savev],[data-smode],[data-jump],[data-phase],[data-struct],[data-structgo],[data-flag],[data-flagundo],[data-flagown],[data-totab],[data-promote],[data-reset],[data-opusrun],[data-opusskip],[data-opusagain],[data-autoopus],[data-rerun],[data-ch],[data-go-ep],[data-edit],[data-restore],[data-rescout],[data-sel],[data-selall],[data-storyrec],[data-makescript],[data-asset],[data-rung],[data-scrollto],[data-findorig],[data-blk],[data-run],[data-parpick],[data-toblocks],[data-writeok],[data-autoscript],[data-bp],[data-plan],[data-jumpid],[data-jumpcard],[data-myver],[data-pc],[data-libadd],[data-sug],[data-sugadd],[data-sugoff],[data-libsrc],[data-libclose],[data-findask],[data-goasset],[data-addfile],[data-mdopen],[data-checkit],[data-askopus],[data-gap],[data-gapown],[data-gapundo],[data-toassets],[data-asel],[data-aselall],[data-askassets],[data-addasset],[data-tofinal],[data-export],[data-finalsave],[data-approve],[data-lencap],[data-trim],[data-useteach],[data-askact],[data-tbskip],[data-rago],[data-radecide],#create");
   if (!ev.target.closest(".pop") && !ev.target.closest("[data-cite]")) document.querySelector(".pop")?.remove();
   if (!t) return;
   if (t.dataset.go) { state.thread = null; go(t.dataset.go); }
@@ -5770,6 +5790,20 @@ document.addEventListener("click", ev => {
   else if (t.dataset.scrollto) { document.getElementById(t.dataset.scrollto)?.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"start"}); }
   else if (t.dataset.refresh) refreshDesk(EPISODES.find(x => x.key === state.ep), t.dataset.refresh);
   else if (t.hasAttribute("data-r2redo")) { const e = EPISODES.find(x => x.key === state.ep); runRedo(e, "research2"); toast("Research 2 runs again with your new input. Your picks stay."); }
+  else if (t.dataset.rago !== undefined) {
+    const e = EPISODES.find(x => x.key === state.ep); t.disabled = true;
+    fetch(`/api/episodes/${e.key}/reapply?ch=OAS`, {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({note:document.getElementById("ra-note")?.value || ""})})
+      .then(r => r.json().then(j => { if (!r.ok) throw new Error(j.error || "HTTP " + r.status); return j; }))
+      .then(j => { delete RA[e.key]; toast("Finding which Research 2 desks your change reaches, then re-running only those."); if (j.id) window.askAnjayAfter?.(e); else render(); })
+      .catch(x => { t.disabled = false; toast(String(x.message || x)); });
+  }
+  else if (t.dataset.radecide) {
+    const e = EPISODES.find(x => x.key === state.ep), id = t.dataset.radecide; t.disabled = true;
+    fetch(`/api/episodes/${e.key}/reapply?ch=OAS`, {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({decide:id, action:t.dataset.raact, text:document.querySelector(`[data-ranote="${id}"]`)?.value || ""})})
+      .then(r => r.json().then(j => { if (!r.ok) throw new Error(j.error || "HTTP " + r.status); return j; }))
+      .then(j => { RA[e.key] = {...RA[e.key], r:j.reapply}; render(); })
+      .catch(x => { t.disabled = false; toast(String(x.message || x)); });
+  }
   else if (t.dataset.tbskip) {
     const e = EPISODES.find(x => x.key === state.ep), skip = t.dataset.tbon === "1", k = e.key + "|" + t.dataset.tbtab + "|" + e.progress;
     t.disabled = true;
