@@ -26,7 +26,8 @@ import { ICP_FIELDS, ICP_STATUS, cleanConflicts, cleanFields, deleteSheet, draft
 import { ICP_BUDGET, researchSheet } from "./icpresearch";
 import { answerAsk, assemblePacket, runBlock } from "./newsroom/engine";
 import { CARDS } from "./newsroom/cards";
-import { dossierKey, linksOf, TABS } from "./newsroom/dossier";
+import { dossierKey, linksOf, STAGE_ORDER, TABS } from "./newsroom/dossier";
+import { approveTab, startTab } from "./newsroom/tabs";
 import { approveTab1, boardKey, resolveMismatch, startTab1, type Tab1Inputs } from "./newsroom/tab1";
 import { afterApproval, decideProposal, listProposals, proposeIcpUpdates } from "./learnloop";
 import { freshDays, freshMonths, listLibrary, removeLibraryItem } from "./libraries";
@@ -133,7 +134,7 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
     return json({ key, airtable });
   }
 
-  const em = p.match(/^\/api\/episodes\/([A-Z]{2,5}-\d+)(?:\/(history|run|status|rescout|anglebuild|assetfiles|assetfile|sample|find|final|approve|inputread|briefwrite|leadread|research|memory|learn|learnloop|www|restart|attention|stability|icpcard|parkroute|usage|tab1|blocks|asks|dossier|links))?$/);
+  const em = p.match(/^\/api\/episodes\/([A-Z]{2,5}-\d+)(?:\/(history|run|status|rescout|anglebuild|assetfiles|assetfile|sample|find|final|approve|inputread|briefwrite|leadread|research|memory|learn|learnloop|www|restart|attention|stability|icpcard|parkroute|usage|tab1|blocks|asks|dossier|links|newsroom))?$/);
   if (em) {
     const [, key, sub] = em;
     const e = await getEpisode(env, key);
@@ -176,9 +177,22 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
       const b: any = await req.json().catch(() => ({}));
       const stage = String(b.stage || "research1");
       if (!TABS[stage]) return json({ error: `No tab head for ${stage}.` }, 404);
-      const v = await env.DB.prepare("SELECT MAX(version) AS v FROM block_runs WHERE episode = ? AND block = ?").bind(key, `${stage}:head`).first<{ v: number | null }>();
-      const inst = await env.TAB1.create({ params: { key, version: (v?.v ?? 0) + 1, dossier: stage, note: b.note ? String(b.note).slice(0, 4000) : undefined } });
-      return json({ started: inst.id, version: (v?.v ?? 0) + 1 });
+      // op "approve": the founder approves the tab (files what its blocks used into the library) and the next tab starts.
+      if (b.op === "approve") { try { return json(await approveTab(env, key, stage)); } catch (x) { return json({ error: String((x as Error).message ?? x) }, 409); } }
+      // Default: run the tab (its head, then its blocks on Haiku).
+      return json({ started: await startTab(env, key, stage, b.note ? String(b.note).slice(0, 4000) : undefined) });
+    }
+    // The newsroom at a glance: each tab's head and blocks, and the open Ask Anjay cards.
+    if (sub === "newsroom" && m === "GET") {
+      const { results } = await env.DB.prepare("SELECT stage, block, version, status, step, ROUND(usd, 4) AS usd, updated_at FROM block_runs WHERE episode = ? ORDER BY id").bind(key).all<any>();
+      const tabs = ["parent", ...STAGE_ORDER].map((stage) => {
+        const heads = results.filter((r) => r.stage === stage && r.block === `${stage}:head`);
+        const head = heads.sort((x, y) => y.version - x.version)[0] ?? null;
+        const blocks = head ? results.filter((r) => r.stage === stage && r.block !== `${stage}:head` && r.version === head.version) : [];
+        return { stage, head, blocks, usd: +[head, ...blocks].reduce((t, r) => t + (r?.usd ?? 0), 0).toFixed(4) };
+      });
+      const { results: asks } = await env.DB.prepare("SELECT id, stage, block, version, step, card, created_at FROM asks WHERE episode = ? AND status = 'open' ORDER BY id").bind(key).all<any>();
+      return json({ tabs, asks: asks.map((r) => { const { _resume, ...card } = parseOr(r.card); return { ...r, card }; }) });
     }
     if (sub === "links" && m === "GET") return json({ links: await linksOf(env, e.channel, key) });
     if (sub === "asks" && m === "GET") {
@@ -190,7 +204,13 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
       if (!Number.isInteger(Number(b.id))) return json({ error: "An ask id is needed." }, 400);
       if (!(await env.DB.prepare("SELECT 1 FROM asks WHERE id = ? AND episode = ?").bind(Number(b.id), key).first())) return json({ error: "No such ask for this episode." }, 404);
       const r = await answerAsk(env, Number(b.id), { action: String(b.action ?? ""), text: b.text == null ? "" : String(b.text) });
-      return r.status === "error" ? json({ error: r.error }, 400) : json(r);
+      if (r.status === "error") return json({ error: r.error }, 400);
+      // A settled block lets the blocks waiting on it run, and the tab move on if nothing is left open.
+      if (["passed", "skipped"].includes(r.status)) {
+        const a = await env.DB.prepare("SELECT stage FROM asks WHERE id = ?").bind(Number(b.id)).first<{ stage: string }>();
+        if (a?.stage && STAGE_ORDER.includes(a.stage)) await env.TAB1.create({ params: { key, version: 0, settle: a.stage } });
+      }
+      return json(r);
     }
 
     // V3 Tab 1, the home tab (src/newsroom/tab1.ts): runs, the board, the founder's locks and notes, approval.

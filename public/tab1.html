@@ -179,6 +179,64 @@ function decide(item,action,note){
   post({op:"decide",version:d.version,item:item,action:action,note:note||""});
 }
 
+/* ---------- newsroom: tabs, blocks and Ask Anjay ---------- */
+var NR={data:null,timer:null,open:{}};
+function api2(method,sub,body){
+  var url="/api/episodes/"+encodeURIComponent(EP)+"/"+sub+"?ch="+encodeURIComponent(CH);
+  var o={method:method,headers:{"content-type":"application/json"}};
+  if(body)o.body=JSON.stringify(body);
+  return fetch(url,o).then(function(r){return r.json().catch(function(){return{error:"Bad response ("+r.status+")"}}).then(function(j){
+    if(!r.ok||(j&&j.error))throw new Error((j&&j.error)||("HTTP "+r.status));return j})});
+}
+function nrLoad(){
+  return api2("GET","newsroom").then(function(d){NR.data=d;render();nrSchedule()}).catch(function(e){S.err=e.message;render()});
+}
+function nrBusy(){var d=NR.data;return !!d&&arr(d.tabs).some(function(t){return(t.head&&t.head.status==="running")||arr(t.blocks).some(function(b){return b.status==="running"})})}
+function nrSchedule(){clearTimeout(NR.timer);if(nrBusy())NR.timer=setTimeout(nrLoad,6000)}
+function nrAct(p){S.busy=true;render();return p.then(function(){S.busy=false;S.err="";return nrLoad()}).catch(function(e){S.busy=false;S.err=e.message;render()})}
+var TABNAME={parent:"Parent dossier",research1:"Research 1",research2:"Research 2",story:"Story",assets:"Assets"};
+function renderAsk(a){
+  var c=a.card||{},id="ask-"+a.id;
+  var text=h("textarea",{id:id,placeholder:"Your data, or what to search for"});
+  function send(action){
+    var t=text.value.trim();
+    if((action==="add"||action==="research")&&!t){S.err="Write your data or a search first.";render();return}
+    nrAct(api2("POST","asks",{id:a.id,action:action,text:t}));
+  }
+  return h("div",{class:"card ask"},
+    h("h3",null,"Ask Anjay \u2014 "+(TABNAME[a.stage]||a.stage)+" \u00b7 "+a.block),
+    c.failed?h("p",null,h("b",null,"What failed: "),str(c.failed)):null,
+    c.why_it_matters?h("p",null,h("b",null,"Why it matters: "),str(c.why_it_matters)):null,
+    c.tried&&(arr(c.tried.queries).length||c.tried.attempt)?h("details",null,h("summary",null,"What was tried"),
+      arr(c.tried.queries).length?h("p",{class:"small"},"Searches: "+arr(c.tried.queries).join("; ")):null,
+      c.tried.attempt?h("p",{class:"small"},"Attempt: "+str(c.tried.attempt)):null):null,
+    arr(c.have).length?h("details",null,h("summary",null,"What it has ("+arr(c.have).length+")"),h("ul",{class:"tight"},arr(c.have).map(function(x){return h("li",{class:"small"},str(x.fid)+" "+str(x.claim))}))):null,
+    c.missing?h("p",null,h("b",null,"Missing: "),str(c.missing)):null,
+    c.suggested?h("p",{class:"small"},h("b",null,"Suggested: "),str(c.suggested.action)+" \u2014 "+str(c.suggested.why)):null,
+    arr(c.options).length?h("ul",{class:"tight"},arr(c.options).map(function(o){return h("li",{class:"small"},str(o.label)+(o.consequence?" \u2014 "+str(o.consequence):"")+(o.query?" (search: "+str(o.query)+")":""))})):null,
+    h("label",{for:id},"Your answer"),text,
+    h("div",{class:"row"},
+      h("button",{type:"button",class:"primary",disabled:S.busy,onclick:function(){send("approve")}},"Approve as is"),
+      h("button",{type:"button",disabled:S.busy,onclick:function(){send("add")}},"Add my data"),
+      h("button",{type:"button",disabled:S.busy,onclick:function(){send("research")}},"Research this"),
+      h("button",{type:"button",class:"danger",disabled:S.busy,onclick:function(){send("skip")}},"Skip")));
+}
+function renderNewsroom(){
+  var d=NR.data;if(!d)return null;
+  var rows=arr(d.tabs).filter(function(t){return t.head}).map(function(t){
+    var head=t.head,open=arr(t.blocks).filter(function(b){return["passed","skipped"].indexOf(b.status)<0});
+    var canApprove=t.stage==="research1"&&head.status==="passed"&&head.step!=="approved by founder"&&t.blocks.length&&!open.length;
+    return h("div",{class:"card"},
+      h("h3",null,(TABNAME[t.stage]||t.stage)+" v"+head.version+" ",statusChip(head.status),h("span",{class:"muted small"}," "+money(t.usd))),
+      head.step?h("p",{class:"small muted"},str(head.step)):null,
+      arr(t.blocks).length?h("ul",{class:"tight"},arr(t.blocks).map(function(b){return h("li",null,b.block+" ",statusChip(b.status),h("span",{class:"small muted"}," "+str(b.step)+" \u00b7 "+money(b.usd)))})):null,
+      canApprove?h("button",{type:"button",class:"primary",disabled:S.busy,onclick:function(){nrAct(api2("POST","dossier",{stage:"research1",op:"approve"}))}},"Approve Research 1 and start Research 2"):null);
+  });
+  var asks=arr(d.asks).map(renderAsk);
+  if(!rows.length&&!asks.length)return null;
+  return section("Newsroom"+(asks.length?" \u2014 "+asks.length+" waiting on you":""),h("div",null,asks,rows));
+}
+
 /* ---------- rendering ---------- */
 function statusChip(s){
   var c={ready:"ok",approved:"ok",running:"warn",checking:"warn",review:"warn",failed:"bad",stopped:"bad"}[s]||"";
@@ -416,6 +474,7 @@ function render(){
   if(S.err)app.appendChild(h("div",{class:"banner err",role:"alert"},S.err));
   if(!d){if(!S.err)app.appendChild(h("p",{class:"muted"},EP?"Loading\u2026":"Missing ?ep= parameter."));updateBar();return}
   app.appendChild(renderHeader(d));
+  var nr=renderNewsroom();if(nr)add(app,nr);
   var st=status();
   if(st==="running"||st==="checking"){
     app.appendChild(h("div",{class:"banner live"},
@@ -484,7 +543,7 @@ function updateBar(){
 }
 
 if(!EP){S.err="Missing ?ep= parameter (e.g. ?ep=OAS-123).";render()}
-else load(null);
+else{load(null);nrLoad()}
 })();
 </script>
 </body>

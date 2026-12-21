@@ -25,7 +25,7 @@ const LIMITS = { searches: 24, reads: 18 };
 
 export type Tab1Inputs = { angle?: string; message?: string; cta?: string; pains?: string; data?: string; format?: string; note?: string };
 /** `block` set: run that one newsroom block (engine.ts) as a workflow, so it outlives an HTTP request. */
-export type Tab1Params = { key: string; version: number; block?: string; note?: string; dossier?: string; dossierModel?: string; probe?: string[]; raw?: { model: string; body: unknown }[]; enrich?: string; trial?: boolean; effort?: "low" | "medium" | "high" };
+export type Tab1Params = { key: string; version: number; block?: string; note?: string; dossier?: string; dossierModel?: string; probe?: string[]; raw?: { model: string; body: unknown }[]; enrich?: string; trial?: boolean; effort?: "low" | "medium" | "high"; tab?: string; settle?: string };
 type State = { messages: any[]; usd: number; turns: number; counts: { searches: number; reads: number }; pages: Record<string, string>; nudged?: boolean; done?: boolean;
   /** "targeted": a re-apply that may only change `open` (impact analysis + links); "full": a first run. */
   mode: "full" | "targeted"; change?: string; open?: string[]; impact?: Impact };
@@ -335,7 +335,49 @@ export class Tab1Workflow extends WorkflowEntrypoint<Env, Tab1Params> {
         const { enrichDossier } = await import("./enrich");
         return enrichDossier(env, key, stage, version);
       });
-      return { ...made, enrich: more };
+      // Then Research 1 starts on its own (its head, then its blocks); it stops at the founder's gate.
+      const r1 = await step.do("start research1", async () => {
+        const { startTab } = await import("./tabs");
+        return startTab(env, key, "research1").catch((err) => `not started: ${String(err).slice(0, 200)}`);
+      });
+      return { ...made, enrich: more, research1: r1 };
+    }
+    // After an Ask Anjay answer: run the blocks that were waiting, then move the tab on if nothing is left open.
+    if (ev.payload.settle) {
+      const stage = ev.payload.settle;
+      const { waitingBlocks } = await import("./tabs");
+      const w = await step.do(`waiting in ${stage}`, async () => waitingBlocks(env, key, stage));
+      const blocks: unknown[] = [];
+      for (const id of w.blocks) blocks.push(await step.do(`block ${id}`, { retries: { limit: 0, delay: "1 second" }, timeout: "10 minutes" }, async () => {
+        const { runTabBlock } = await import("./tabs");
+        return runTabBlock(env, key, stage, w.version, id).catch((err) => ({ block: id, status: "failed", error: String(err).slice(0, 300) }));
+      }));
+      const next = await step.do(`after ${stage}`, async () => {
+        const { nextTab } = await import("./tabs");
+        return nextTab(env, key, stage).catch((err) => `not started: ${String(err).slice(0, 200)}`);
+      });
+      return JSON.parse(JSON.stringify({ blocks, next }));
+    }
+    // A tab: its head writes the dossier, then each block reorganises its slice on Haiku, in order.
+    if (ev.payload.tab) {
+      const stage = ev.payload.tab;
+      const head = await step.do(`head ${stage}`, { retries: { limit: 0, delay: "1 second" }, timeout: "30 minutes" }, async () => {
+        const { runDossier } = await import("./dossier");
+        return runDossier(env, key, stage, version, ev.payload.note);
+      });
+      const { cardsFor } = await import("./cards");
+      const blocks: unknown[] = [];
+      for (const c of cardsFor(stage)) {
+        blocks.push(await step.do(`block ${c.id}`, { retries: { limit: 0, delay: "1 second" }, timeout: "10 minutes" }, async () => {
+          const { runTabBlock } = await import("./tabs");
+          return runTabBlock(env, key, stage, version, c.id).catch((err) => ({ block: c.id, status: "failed", error: String(err).slice(0, 300) }));
+        }));
+      }
+      const next = await step.do(`after ${stage}`, async () => {
+        const { nextTab } = await import("./tabs");
+        return nextTab(env, key, stage).catch((err) => `not started: ${String(err).slice(0, 200)}`);
+      });
+      return JSON.parse(JSON.stringify({ head, blocks, next }));
     }
     if (ev.payload.block) {
       const id = ev.payload.block;

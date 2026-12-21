@@ -55,7 +55,38 @@ export const TABS: Record<string, Tab> = {
     blocks: R1_BLOCKS,
     limits: { reads: 6, web: 4, maps: 2 },
   },
+  // Gap-only (MASTER-FORMULA stage 4): reads Research 1's open gaps; with none left it is a simple pass and calls no model.
+  research2: {
+    name: "Research 2", prefix: "R2-D", maxOut: 24000, perBlock: "4 to 10", videos: 4,
+    job: "Close only what Research 1 left open (its gaps, unverified leads the script leans on, the founder's open questions), add the sceptic's case and the hardest proof. Nothing Research 1 already settled is researched again.",
+    blocks: [
+      { id: "R2.1", name: "Counter-arguments and risks", needs: "where the opportunity fails or is overstated, who it doesn't suit, honest limits, and what a sceptic would say, with sources" },
+      { id: "R2.2", name: "Deeper proof", needs: "official, academic and industry data that settles Research 1's open gaps and makes the strongest claims hard to dispute, India first" },
+    ],
+    limits: { reads: 4, web: 4, maps: 0 },
+  },
+  story: {
+    name: "Story", prefix: "ST-D", maxOut: 24000, perBlock: "6 to 12", videos: 4,
+    job: "Material for the story, built on the research conclusions: the scenes, people, moments, hooks and headline lines that carry the opportunity to this viewer. Facts only from the research; the story is how we tell them.",
+    blocks: [
+      { id: "ST.1", name: "Story material", needs: "lived moments, human stories, founder stories, before/after scenes, memorable quotes, each tied to a research conclusion; real names where public" },
+      { id: "ST.2", name: "Headline and hook material", needs: "opportunity hooks and headline lines for this viewer (current existence → desire → missing knowledge → useful discovery), each backed by a research item" },
+    ],
+    limits: { reads: 2, web: 2, maps: 0 },
+  },
+  assets: {
+    name: "Assets", prefix: "AS-D", maxOut: 20000, perBlock: "6 to 12", videos: 6,
+    job: "Everything the edit can show or name, with where to get it: screens, documents, news, brands, people, places, b-roll and reference videos, each tied to the research item or story beat it supports.",
+    blocks: [
+      { id: "AS.1", name: "Mentions and visuals", needs: "brands, people, places, news stories, screens and documents the script can name or show, each with where to find it" },
+      { id: "AS.2", name: "B-roll and references", needs: "b-roll to shoot or source, reference videos and links, each tied to a beat or research item, with its source and any rights note" },
+    ],
+    limits: { reads: 2, web: 2, maps: 0 },
+  },
 };
+
+/** Tabs in order: each tab's handoff carries the conclusions of the tabs before it. */
+export const STAGE_ORDER = ["research1", "research2", "story", "assets"];
 
 type Item = { replaces?: string; block: string; kind: string; claim: string; source?: string; source_hint?: string; url?: string; confidence?: string; verify?: boolean; why?: string };
 type Video = { channel?: string; title?: string; year?: string; url?: string; said?: string; angle?: string; reuse?: string };
@@ -92,7 +123,44 @@ export async function runDossier(env: Env, episode: string, stage: string, versi
   const mine = new Set(tab.blocks.map((b) => b.id));
   const pItems: any[] = (parent?.filings ?? []).filter((f: any) => (f.tags ?? []).some((t: string) => mine.has(t)) || (f.tags ?? []).includes("video"));
   const update = pItems.length > 0;
-  const handoff = `EPISODE ${episode} (${e.channel}): ${e.title}\nContext: ${cut(e.context, 3000)}\n\nLOCK (from Tab 1): ${cut(j(packet.lock), 3000)}\nDECISIONS: ${cut(j(packet.decisions), 1500)}\nOPEN GAPS: ${cut(j(packet.gaps), 1500)}\nALREADY FILED (don't repeat; build on): ${packet.filings.slice(0, 60).map((f) => `${f.fid} [${f.grade}] ${cut(f.claim, 140)}`).join(" | ") || "none"}${note ? `\n\nFOUNDER NOTE: ${cut(note, 2000)}` : ""}${update ? `\n\nPARENT DOSSIER (v${parent.version}, ${parent.model ?? "parent model"}) for your blocks:\nCONTEXT: ${cut(j(parent.context), 2500)}\n${pItems.map((f) => `${f.id} [${f.grade}${(f.tags ?? []).includes("verify") ? ", verify" : ""}] {${(f.tags ?? []).filter((t: string) => mine.has(t) || t === "video").join(",")}} ${cut(f.claim, 260)}${f.url ? ` <${f.url}>` : ""}`).join("\n")}` : ""}`;
+  // Earlier tabs' conclusions (their chain records), so each tab builds on what was settled before it.
+  const before = STAGE_ORDER.slice(0, Math.max(0, STAGE_ORDER.indexOf(stage)));
+  const { results: prevRuns } = before.length ? await env.DB.prepare(`SELECT stage, block, chain, status FROM block_runs WHERE episode = ? AND stage IN (${before.map(() => "?").join(",")}) AND block NOT LIKE '%:head' ORDER BY id`).bind(episode, ...before).all<any>() : { results: [] as any[] };
+  const latest = new Map<string, any>(); for (const r of prevRuns) latest.set(r.block, r);
+  const prev = [...latest.values()].map((r) => ({ ...r, chain: JSON.parse(r.chain || "{}") }));
+  // Research 2 is gap-only: what Research 1 left as a gap or lead, the founder's open asks, and the tab head's own gaps.
+  let r2gaps: string[] = [];
+  if (stage === "research2") {
+    const rv = await env.DB.prepare("SELECT MAX(version) AS v FROM block_runs WHERE episode = ? AND block = 'research1:head' AND status = 'passed'").bind(episode).first<{ v: number | null }>();
+    const r1 = rv?.v ? await env.FILES.get(dossierKey(episode, "research1", rv.v)).then((o) => o?.json<any>()).catch(() => null) : null;
+    r2gaps = [
+      ...prev.filter((r) => r.stage === "research1" && (r.status === "asked" || ["gap", "lead"].includes(r.chain?.confidence))).map((r) => `${r.block} (${r.status === "asked" ? "waiting on the founder" : r.chain.confidence}): ${cut(r.chain?.conclusion, 300)}`),
+      ...(r1?.gaps ?? []).map((g: unknown) => `Research 1 dossier gap: ${cut(g, 300)}`),
+    ];
+    if (!r2gaps.length) {
+      const dossier = { stage, version, simple_pass: true, note: "Research 1 left no gaps or leads: nothing to research again.", blocks: Object.fromEntries(tab.blocks.map((b) => [b.id, []])), filings: [], usd: 0 };
+      if (!trial) { await env.FILES.put(dossierKey(episode, stage, version), JSON.stringify(dossier)); await row("passed", "simple pass", dossier); }
+      return { status: "passed", usd: 0, filed: 0, simple_pass: true };
+    }
+  }
+  // The library: what earlier episodes of this channel already approved (founder knowledge, facts, cases, links), reused first.
+  let library = "";
+  if (stage === "parent") {
+    try {
+      const { embed } = await import("./tools");
+      const vec = await embed(env, `${e.title}. ${cut(e.context, 1200)}`);
+      const r = vec.length && env.REFS ? await env.REFS.query(vec, { topK: 40, returnMetadata: "all" }) : { matches: [] as any[] };
+      const rows: string[] = [];
+      for (const m of r.matches) {
+        const md = (m.metadata ?? {}) as Record<string, unknown>;
+        if (md.channel !== e.channel || md.episode === episode || m.score < 0.55 || !String(m.id).startsWith("kb:")) continue;
+        const f = await env.DB.prepare("SELECT episode, fid, kind, claim, url, expires FROM kb_filings WHERE vector_id = ? AND status = 'approved'").bind(m.id).first<any>();
+        if (f && rows.length < 25) rows.push(`${f.episode}/${f.fid} [${f.kind}${f.expires && f.expires < new Date().toISOString().slice(0, 10) ? ", stale: refresh" : ""}] ${cut(f.claim, 260)}${f.url ? ` <${f.url}>` : ""}`);
+      }
+      library = rows.join("\n");
+    } catch (err) { console.warn("library lookup failed", String(err).slice(0, 120)); }
+  }
+  const handoff = `EPISODE ${episode} (${e.channel}): ${e.title}\nContext: ${cut(e.context, 3000)}\n\nLOCK (from Tab 1): ${cut(j(packet.lock), 3000)}\nDECISIONS: ${cut(j(packet.decisions), 1500)}\nOPEN GAPS: ${cut(j(packet.gaps), 1500)}\nALREADY FILED (don't repeat; build on): ${packet.filings.slice(0, 60).map((f) => `${f.fid} [${f.grade}] ${cut(f.claim, 140)}`).join(" | ") || "none"}${note ? `\n\nFOUNDER NOTE: ${cut(note, 2000)}` : ""}${prev.length ? `\n\nEARLIER TABS' CONCLUSIONS (settled; build on them, don't redo them):\n${prev.map((r) => `${r.block} [${r.status === "passed" ? r.chain?.confidence ?? "" : r.status}] ${cut(r.chain?.conclusion, 400)}`).join("\n")}` : ""}${r2gaps.length ? `\n\nRESEARCH 1 LEFT THESE OPEN (close only these; nothing else is researched again):\n${r2gaps.map((g) => `- ${g}`).join("\n")}` : ""}${library ? `\n\nFROM OUR LIBRARY (approved in earlier episodes of this channel; reuse and update these instead of researching them again; cite the id in "source"):\n${library}` : ""}${update ? `\n\nPARENT DOSSIER (v${parent.version}, ${parent.model ?? "parent model"}) for your blocks:\nCONTEXT: ${cut(j(parent.context), 2500)}\n${pItems.map((f) => `${f.id} [${f.grade}${(f.tags ?? []).includes("verify") ? ", verify" : ""}] {${(f.tags ?? []).filter((t: string) => mine.has(t) || t === "video").join(",")}} ${cut(f.claim, 260)}${f.url ? ` <${f.url}>` : ""}`).join("\n")}` : ""}`;
 
   // 1–2 The homework: one Sonnet recall for the whole tab. The plan comes first so a long answer never cuts it off.
   await row("running", "recall");

@@ -14,7 +14,7 @@ import { boardKey } from "./tab1";
 export type BlockCard = {
   id: string; stage: string; north_star: string; job: string; pass_tests: string[]; think_hints: string;
   gather: { max_searches: number; max_reads: number; maps?: boolean };
-  analyse_focus: string; output_schema: string; consumes: string[]; model: "sonnet" | "opus"; gate?: boolean;
+  analyse_focus: string; output_schema: string; consumes: string[]; model: "sonnet" | "opus" | "haiku"; gate?: boolean;
 };
 export type Chain = {
   block: string; conclusion: string; because: string[]; confidence: "finding" | "lead" | "gap";
@@ -30,10 +30,13 @@ type Step = "think" | "gather" | "analyse";
 export type RunResult = { status: "passed" | "asked" | "failed"; usd: number; chain?: Chain; output?: any; askId?: number };
 type Resume = { card: BlockCard; packet: Packet; plan: Plan; gathered: string; failures: Failure[]; urls: string[]; queries: string[]; recall?: Filing[]; thought?: string };
 
-const MODEL = { sonnet: "anthropic/claude-sonnet-5.5", opus: "anthropic/claude-opus-5.5" } as const;
 const HAIKU = "anthropic/claude-haiku-5.5";
+const MODEL = { sonnet: "anthropic/claude-sonnet-5.5", opus: "anthropic/claude-opus-5.5", haiku: HAIKU } as const;
 /** Per-block cap. Recall is the main research now (about $0.07 on Sonnet), so the cap leaves room for gather and analyse. */
-const CAP = { sonnet: 0.25, opus: 0.35 } as const;
+// A Haiku block only reorganises its tab's dossier (founder's design, 2026-12-21): a few cents at most.
+const CAP = { sonnet: 0.25, opus: 0.35, haiku: 0.05 } as const;
+/** A dossier block: the tab head's items for this block (ids as filed) and the tab's context. No recall, no search. */
+export type DossierSlice = { items: Filing[]; context: string };
 const MAX_RETRIES = 2;
 const j = (v: unknown) => JSON.stringify(v ?? null);
 const cut = (v: unknown, n: number) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, n);
@@ -211,7 +214,7 @@ async function callB(s: S) {
   const prefix = `${card.id}-F`;
   const b = await askJson<{ output?: any; chain?: Chain; filings?: Filing[] }>(s.env, {
     episode: s.episode, what: `${card.id}: analyse and hand on`, model: MODEL[card.model], maxTokens: 10000, effort: "medium", whole: true,
-    system: `You are finishing block ${card.id}. NORTH STAR: ${card.north_star}\nJob: ${card.job}\nPass tests:\n${card.pass_tests.map((t, i) => `(${i + 1}) ${t}`).join("\n")}\nAnalyse: pattern match, triangulate, segment, mechanism, exception, so what for this viewer. Focus: ${card.analyse_focus}\nUse the RECALL fully: patterns, mechanisms, behaviour and parallels from your trained knowledge can carry the reasoning directly (cite their K ids). Specific numbers, quotes and named cases the script will state must be confirmed by the gathered evidence; if they weren\'t, keep them but mark them "recall, unverified" so the founder sees it. Every claim you rely on needs a filing or K id; label vendor claims. If something is truly missing, say so (confidence "gap") rather than inventing it. Keep it tight: the whole answer under about 1,800 words; one line per point, no repetition between output, chain and filings.\nOutput shape: ${card.output_schema}\nAnswer only with JSON: {"output":<per the shape>,"chain":{"block":"${card.id}","conclusion":"","because":["${prefix}01"],"confidence":"finding|lead|gap","ruled_out":[{"what":"","why":""}],"opens":[{"to":"next block id","task":"what that block must do"}]},"filings":[{"id":"${prefix}01","kind":"fact|case|parallel|objection|owner_voice|customer_voice|canon","claim":"","excerpt":"","url":"","source_tier":"primary|research|press|vendor|forum|llm|canon|library","grade":"finding|lead","verified":false,"tags":[],"category":"","expires_months":null}]}. Filing ids must start with ${prefix}. "because" lists filing ids (yours, or ids from the inherited context).`,
+    system: `You are finishing block ${card.id}. NORTH STAR: ${card.north_star}\nJob: ${card.job}\nPass tests:\n${card.pass_tests.map((t, i) => `(${i + 1}) ${t}`).join("\n")}\nAnalyse: pattern match, triangulate, segment, mechanism, exception, so what for this viewer. Focus: ${card.analyse_focus}\n${card.model === "haiku" ? `Work only from the DOSSIER the tab head wrote for this block, the inherited chains and the founder's notes: reorganise them to satisfy the North Star and cite the dossier ids. Do not add facts, figures, names or links that are not there. An item graded "lead" (not checked) can be used, but say "unverified" next to its number. If the dossier cannot satisfy a pass test, say so in the chain (confidence "gap") rather than filling it in. Your own filings are only conclusions you derive from dossier items (grade "lead").` : `Use the RECALL fully: patterns, mechanisms, behaviour and parallels from your trained knowledge can carry the reasoning directly (cite their K ids). Specific numbers, quotes and named cases the script will state must be confirmed by the gathered evidence; if they weren\'t, keep them but mark them "recall, unverified" so the founder sees it.`} Every claim you rely on needs a filing or K id; label vendor claims. If something is truly missing, say so (confidence "gap") rather than inventing it. Keep it tight: the whole answer under about 1,800 words; one line per point, no repetition between output, chain and filings.\nOutput shape: ${card.output_schema}\nAnswer only with JSON: {"output":<per the shape>,"chain":{"block":"${card.id}","conclusion":"","because":["${prefix}01"],"confidence":"finding|lead|gap","ruled_out":[{"what":"","why":""}],"opens":[{"to":"next block id","task":"what that block must do"}]},"filings":[{"id":"${prefix}01","kind":"fact|case|parallel|objection|owner_voice|customer_voice|canon","claim":"","excerpt":"","url":"","source_tier":"primary|research|press|vendor|forum|llm|canon|library","grade":"finding|lead","verified":false,"tags":[],"category":"","expires_months":null}]}. Filing ids must start with ${prefix}. "because" lists filing ids (yours, or ids from the inherited context).`,
     user: `${s.inherited}\n\nGATHERED:\n${s.gathered || "(nothing gathered)"}${s.failures.length ? `\n\nA PREVIOUS ATTEMPT FAILED THESE CHECKS; fix them:\n${s.failures.map((f) => `- ${f.test}: ${f.why}`).join("\n")}` : ""}`,
   });
   s.output = b.output ?? {};
@@ -255,7 +258,7 @@ async function check(s: S): Promise<{ pass: boolean; failures: Failure[] }> {
 
 /* ---------------- the loop ---------------- */
 
-export async function runBlock(env: Env, o: { episode: string; channel: string; version: number; card: BlockCard; packet: Packet; note?: string; from?: Step; resume?: Resume; extraPlan?: Plan }): Promise<RunResult> {
+export async function runBlock(env: Env, o: { episode: string; channel: string; version: number; card: BlockCard; packet: Packet; note?: string; from?: Step; resume?: Resume; extraPlan?: Plan; dossier?: DossierSlice }): Promise<RunResult> {
   const { card } = o;
   const s: S = {
     env, episode: o.episode, channel: o.channel, version: o.version, card, packet: o.packet, start: await costOf(env, o.episode),
@@ -269,7 +272,14 @@ export async function runBlock(env: Env, o: { episode: string; channel: string; 
     await save(s, "running", "inherit");
     s.inherited = await inherit(s);
     if (o.resume?.thought) { s.recall = o.resume.recall ?? []; s.thought = o.resume.thought; s.inherited += s.thought; }
-    const from = o.from ?? "think";
+    // A Haiku block starts from its tab's dossier: the dossier is its recall, so it goes straight to Analyse.
+    if (o.dossier && !o.resume?.thought) {
+      s.recall = o.dossier.items;
+      s.thought = `\n\nTAB CONTEXT: ${cut(o.dossier.context, 2500)}\n\nDOSSIER FOR ${card.id} (ids as filed; [grade] claim <link>):\n${o.dossier.items.map((f) => `${f.id} [${f.grade}${f.verified ? ", checked" : ""}] ${cut(f.claim, 420)}${f.url ? ` <${f.url}>` : ""}`).join("\n") || "(empty: say so)"}`;
+      s.inherited += s.thought;
+    }
+    const haiku = card.model === "haiku";
+    const from = haiku && (o.from ?? "think") === "think" ? "analyse" : o.from ?? "think";
     if (from === "think") { await save(s, "running", "think"); await callA(s); if (await over()) return halt("think", "budget"); }
     if (from === "think" || from === "gather") {
       await save(s, "running", "gather");
@@ -285,7 +295,9 @@ export async function runBlock(env: Env, o: { episode: string; channel: string; 
       if (res.pass) { await save(s, "passed", "done"); return { status: "passed", usd: await spent(s), chain: s.chain!, output: s.output }; }
       s.failures = res.failures;
       if (await over()) return halt(res.failures[0].step, "budget");
-      if (s.tries >= MAX_RETRIES) return halt(res.failures[0].step, "failed");
+      if (s.tries >= (haiku ? 1 : MAX_RETRIES)) return halt(res.failures[0].step, "failed");
+      // A dossier block never searches: missing evidence goes to the founder at once; only a bad analysis is retried.
+      if (haiku && res.failures.some((f) => f.step !== "analyse")) return halt(res.failures.find((f) => f.step !== "analyse")!.step, "failed");
       s.tries++;
       // redo only the failed step
       if (res.failures.some((f) => f.step === "gather")) {
@@ -320,7 +332,7 @@ async function ask(s: S, step: Step, reason: string): Promise<RunResult> {
   const { card } = s;
   const fails = s.failures.length ? s.failures : [{ test: "block", step, why: reason }];
   const note = await askJson<{ missing?: string; why_it_matters?: string; suggested?: { action?: string; why?: string }; query?: string }>(s.env, {
-    episode: s.episode, what: `${card.id}: ask anjay`, model: HAIKU, maxTokens: 800,
+    episode: s.episode, what: `${card.id}: ask anjay`, model: HAIKU, maxTokens: 2500,
     system: `A research block could not pass its checks. In plain words for the founder: say exactly what is missing, why it matters downstream, and which option you suggest (approve|add|research|skip) and why. Also give one web search query that might close the gap. Answer only with JSON: {"missing":"","why_it_matters":"","suggested":{"action":"approve|add|research|skip","why":""},"query":""}`,
     user: `North Star: ${card.north_star}\nJob: ${card.job}\nStopped because: ${reason === "budget" ? "the block's cost cap was reached" : reason}\nFailures:\n${fails.map((f) => `- [${f.step}] ${f.test}: ${f.why}`).join("\n")}\nConclusion so far: ${s.chain?.conclusion ?? "none"}\nFilings: ${s.filings.map((f) => `${f.id} ${cut(f.claim, 100)}`).join(" | ") || "none"}`,
   }).catch(() => ({}) as any);
@@ -330,7 +342,7 @@ async function ask(s: S, step: Step, reason: string): Promise<RunResult> {
     failed: reason === "budget" ? `budget: the block reached its cap ($${CAP[card.model]}; spent $${usd})` : fails.map((f) => `${f.test}: ${f.why}`).join(" · "),
     tried: { queries: s.queries, urls: s.urls, attempt: cut(s.chain?.conclusion ?? j(s.output), 600) },
     have: s.filings.map((f) => ({ fid: f.id, claim: cut(f.claim, 160) })),
-    missing: cut(note.missing, 400) || fails[0].why,
+    missing: cut(note.missing, 700) || fails[0].why,
     why_it_matters: cut(note.why_it_matters, 400),
     options: [
       { action: "approve", label: "Approve as is", consequence: `${card.id} goes forward with what it has; its confidence stays ${s.chain?.confidence || "lead"}.` },
@@ -407,6 +419,13 @@ export async function assemblePacket(env: Env, episode: string, stage: string, v
   const channel = e?.channel ?? "";
   const { results: runs } = await env.DB.prepare("SELECT block, chain, status FROM block_runs WHERE episode = ? AND stage = ? AND version = ? AND status IN ('passed','skipped')").bind(episode, stage, version).all<any>();
   const chains: Chain[] = runs.map((r) => JSON.parse(r.chain)).filter((c) => c?.block);
+  // Earlier tabs' settled conclusions too (latest passed run per block), so a block can consume a block from a tab before it.
+  const order = ["research1", "research2", "story", "assets"], before = order.slice(0, Math.max(0, order.indexOf(stage)));
+  if (before.length) {
+    const { results: prev } = await env.DB.prepare(`SELECT block, chain FROM block_runs WHERE episode = ? AND stage IN (${before.map(() => "?").join(",")}) AND status IN ('passed','skipped') AND block NOT LIKE '%:head' ORDER BY id`).bind(episode, ...before).all<any>();
+    const last = new Map<string, Chain>(); for (const r of prev) { const c = JSON.parse(r.chain || "{}"); if (c?.block) last.set(c.block, c); }
+    for (const c of last.values()) if (!chains.some((x) => x.block === c.block)) chains.push(c);
+  }
   const tv = await env.DB.prepare("SELECT MAX(version) AS v FROM tab1_runs WHERE episode = ? AND status IN ('ready','approved')").bind(episode).first<{ v: number | null }>();
   const board = tv?.v ? await env.FILES.get(boardKey(episode, tv.v)).then((o) => o?.json<any>()).catch(() => null) : null;
   const { results: fil } = await env.DB.prepare("SELECT fid, claim, grade, url FROM kb_filings WHERE channel = ? AND episode = ? AND status != 'removed'").bind(channel, episode).all<any>();
