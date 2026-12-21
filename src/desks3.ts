@@ -1,4 +1,5 @@
 import { linksOf } from "./newsroom/dossier";
+import { assetRefs } from "./tabbrief";
 // Stage 3: the Assets lab. Haiku reads your script, your // notes and the references you marked Use, and lists what
 // each block needs. Things that can be found are searched on Serper (web, images, videos); things only you can make
 // stay "To shoot" or "To make". Found images and clips are someone else's work: every one says so until you check rights.
@@ -210,6 +211,14 @@ JSON only: {"wants":[{"block": id, "need": what it shows in a few words, "kind":
   }
   // Every link and video the newsroom tabs filed (tab-head dossiers, block reads) joins the assets, so references are never lost.
   const have = new Set(items.map((a) => a.src));
+  if (c.ep.key.startsWith("OAS-")) {
+    // OAS: the links and videos of the Helium tab briefs and the founder's own data; the top videos are watched first.
+    for (const l of await assetRefs(c.env, c.ep.key).catch(() => [])) {
+      if (have.has(l.src)) continue;
+      have.add(l.src);
+      items.push({ id: `N-${hash(l.src)}`, kind: l.kind, title: l.title, for: "Research", status: "From research (to check)", src: l.src, why: l.why, rec: "optional" });
+    }
+  } else
   for (const l of await linksOf(c.env, c.ep.channel, c.ep.key).catch(() => [])) {
     if (have.has(l.src) || l.dead || l.kind === "maps") continue;
     items.push({ id: `N-${l.id}`, kind: l.kind === "video" ? "video" : "link", title: l.title, for: "Research", status: l.verified ? "From research (verified)" : "From research (to check)", src: l.src, why: `Filed by the research tabs as ${l.id}`, rec: "optional" });

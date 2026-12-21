@@ -121,3 +121,16 @@ export async function enrichDossier(env: Env, episode: string, stage: string, ve
   await env.FILES.put(dossierKey(episode, stage, version), JSON.stringify(d));
   return { status: "passed", ...d.enrich };
 }
+
+/** Gemini watches one YouTube video (same settings as enrichDossier) and returns a short takeaway: hook, points, angle. "" if it can't. */
+export async function watchVideo(env: Env, episode: string, topic: string, url: string): Promise<string> {
+  const r = await run(env, episode, "assets: Gemini watches a video", GEMINI, {
+    contents: [{ role: "user", parts: [
+      { file_data: { file_uri: url, mime_type: "video/*" }, video_metadata: { fps: 0.2, end_offset: `${ENRICH.videoSeconds}s` } },
+      { text: `We are researching "${topic}" for a short video. Watch this video and reply only with JSON: {"hook":"what the first 5 seconds say or show","said":["main points with any numbers"],"angle":"their angle in one line","reuse":"what we can reuse or do better"}` },
+    ] }],
+    generationConfig: { maxOutputTokens: 1500, mediaResolution: "MEDIA_RESOLUTION_LOW", responseMimeType: "application/json" },
+  }).catch(() => null);
+  const v = jsonOf<{ hook: string; said: string[]; angle: string; reuse: string }>(textOf(r));
+  return v?.said?.length ? cut(`Hook: ${v.hook} Said: ${v.said.join("; ")} Angle: ${v.angle} Reuse: ${v.reuse}`, 900) : "";
+}

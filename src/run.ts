@@ -11,6 +11,8 @@ import { RUN_CTX } from "./util";
 import { getChannel, getEpisode, getOutput, saveOutput } from "./store";
 import { syncRegister } from "./evidence";
 import { harvest } from "./libraries";
+import { ensureTabBrief, tabOf } from "./tabbrief";
+import { askAnjay } from "./askanjay";
 
 /** Research desks whose items get evidence ids (E001…) in Stability mode. */
 const EVIDENCE_DESKS = ["data", "buyer", "pain", "official", "case", "culture", "parallel", "counter", "fact"];
@@ -110,10 +112,20 @@ export async function runDesk(env: Env, key: string, desk: DeskId, note = "", op
     requireCurrentHandoff(initialBrief,{scopeBrief:snap.scriptScopeBrief,handoffVersion:snap.scriptHandoffVersion},"Script");
   }
   let out: any;
+  const oas = key.startsWith("OAS-");
   try {
+    // OAS: the tab's Helium brief (and the mother it builds on) is ready before the desk starts.
+    if (oas && !desk.startsWith("you")) {
+      const tab = tabOf(desk);
+      if (tab) { if (tab !== "brief") await ensureTabBrief(env, key, "brief"); await ensureTabBrief(env, key, tab); }
+    }
     if (checkHandoff) await assertResearch2Handoff(context);
     out = await RUN_CTX.run({ episode: key, desk }, () => fn(context));
     if (checkHandoff) await assertResearch2Handoff(context);
+  } catch (e) {
+    // Ask Anjay card with full context; the error goes on exactly as before.
+    if (oas) await askAnjay(env, key, desk, String(e)).catch(() => {});
+    throw e;
   } finally { BOOST.delete(key); }
   if (["data","buyer","pain","case","culture","parallel","counter"].includes(desk)) {
     const [previous,snapshot] = await Promise.all([context.get(desk),snapOf(context)]);

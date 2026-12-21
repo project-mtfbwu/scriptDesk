@@ -1,0 +1,144 @@
+// OAS only: one Helium "homework" brief per tab, built on the Tab 1 mother dossier, plus the handover packet every desk reads.
+// R2: episodes/<key>/tabbrief/<tab>.json (TabBrief) and founder.json ({ items: TabItem[] }, written by Ask Anjay / "Research this").
+
+import { askJson, newsroomRules } from "./ai";
+import { RUN_CTX } from "./util";
+import { getEpisode, getOutput } from "./store";
+
+export type TabItem = { id: string; kind: "fact" | "study" | "case" | "quote" | "video" | "link" | "parallel" | "objection" | "gap"; claim: string; source?: string; url?: string; year?: string; confidence: "high" | "medium" | "lead" };
+export type TabBrief = { tab: string; at: string; model: string; inputHash: string; items: TabItem[]; videos: { title: string; channel?: string; url?: string; takeaway: string }[]; gaps: string[]; so_what: string; usd?: number };
+
+export const TAB_OF_DESK: Record<string, string> = {
+  brief: "brief", youwww: "brief", premise: "brief", youbrief: "brief", teach: "draft", youdraft: "draft", data: "research", buyer: "research",
+  youinput: "input", plan: "research2", pain: "research2", official: "research2", case: "research2", culture: "research2", parallel: "research2", counter: "research2", fact: "research2", your2: "research2",
+  news: "dossier", youdossier: "dossier", angle: "story", you1: "story", struct: "story", you3: "story", assets: "assets", youassets: "assets", writer: "script", youedit: "script", pack: "approve", you2: "approve",
+};
+const ORDER = ["brief", "draft", "research", "research2", "dossier", "story", "assets", "script", "approve"];
+const GROUNDED = new Set(["brief", "research", "research2"]); // the only tabs where Google is allowed
+const JOB: Record<string, string> = {
+  brief: "the mother dossier: the whole homework for the episode",
+  draft: "what the viewer must understand to act",
+  research: "prove the shift/why now, the opportunity gap, the customer before→after path",
+  research2: "close what Research 1 left open: pain in their words, official data, cases, parallels, counterarguments",
+  dossier: "organise the approved evidence",
+  story: "angles, story order, hooks from the approved dossier",
+  assets: "visuals, b-roll and the reference videos per beat",
+  script: "the full-length script from the story and dossier",
+  approve: "headlines, thumbnails, hooks",
+};
+export const tabOf = (desk: string) => TAB_OF_DESK[desk] ?? "";
+const brKey = (key: string, tab: string) => `episodes/${key}/tabbrief/${tab}.json`;
+const cut = (v: unknown, n: number) => String(v ?? "").replace(/\s+/g, " ").trim().slice(0, n);
+const hash = (s: string) => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return (h >>> 0).toString(36); };
+const readJson = <T>(env: Env, k: string) => env.FILES.get(k).then((o) => o?.json<T>() ?? null).catch(() => null);
+// approve reuses the script brief
+const storedTab = (tab: string) => (tab === "approve" ? "script" : tab);
+const readBrief = (env: Env, key: string, tab: string) => readJson<TabBrief>(env, brKey(key, storedTab(tab)));
+
+/** Compact text of a brief: items, videos, gaps. */
+function compact(b: TabBrief, max: number): string {
+  const items = b.items.map((i) => `[${i.id}|${i.kind}|${i.confidence}] ${i.claim}${i.source ? ` (${i.source}${i.year ? " " + i.year : ""})` : ""}${i.url ? ` <${i.url}>` : ""}`).join("\n");
+  const vids = b.videos.map((v) => `VIDEO ${v.title}${v.channel ? " / " + v.channel : ""}${v.url ? " <" + v.url + ">" : ""}: ${v.takeaway}`).join("\n");
+  return `${items}\n${vids}\nGAPS: ${b.gaps.join("; ")}\nSO WHAT: ${b.so_what}`.slice(0, max);
+}
+
+/** The handover packet for a tab: what is already decided and known, from data that already exists. Capped ~8k chars. */
+export async function handoverFor(env: Env, key: string, tab: string): Promise<string> {
+  try {
+    const ep = await getEpisode(env, key);
+    const { snapOf } = await import("./desks2");
+    const s: any = await snapOf({ env, ep: { key } } as any).catch(() => ({}));
+    const rowOf = async (l: string) => ((await getOutput<any>(env, key, "brief").catch(() => null))?.rows ?? []).find((r: string[]) => r[0] === l)?.[1] ?? "";
+    const logline = s.approvedBrief?.logline || await rowOf("Logline"), core = await rowOf("Core message");
+    const star = [`Episode: ${ep?.title ?? key}`, ep?.context && `Context: ${cut(ep.context, 700)}`, logline && `Logline: ${cut(logline, 400)}`, core && `Core message: ${cut(core, 400)}`].filter(Boolean).join("\n");
+    const hyp = (s.research1Approval?.cards ?? []).map((c: any) => `${c.id} ${cut(c.text, 200)}`).join("\n");
+    const used = Object.entries(s.sel ?? {}).filter(([, v]) => v === "use").map(([k]) => k).slice(0, 60).join(", ");
+    const edits = Object.entries(s.edit ?? {}).slice(0, 12).map(([k, v]) => `${k}: ${cut(JSON.stringify(v), 160)}`).join("\n");
+    const decisions = [s.approvedBrief?.md && `Approved brief:\n${cut(s.approvedBrief.md, 1800)}`, s.approvedDraft && `Approved draft:\n${cut((s.approvedDraft as any).md ?? (s.approvedDraft as any).text ?? JSON.stringify(s.approvedDraft), 1200)}`,
+      hyp && `Research 1 approved hypotheses:\n${hyp}`, used && `Marked Use: ${used}`, edits && `Founder edits:\n${edits}`].filter(Boolean).join("\n");
+    const before = ORDER.slice(0, Math.max(0, ORDER.indexOf(tab)));
+    // the mother's own handover never reads the mother, or its hash would change after every build
+    const [mother, ...earlier] = await Promise.all((tab === "brief" ? [] : ["brief", ...before.filter((t) => t !== "brief")]).map(async (t) => [t, await readBrief(env, key, t)] as const));
+    const m = mother?.[1];
+    const gaps = [m, ...earlier.map((e) => e[1])].flatMap((b) => b?.gaps ?? []).slice(0, 25).map((g) => `- ${cut(g, 200)}`).join("\n");
+    const concl = earlier.filter((e) => e[1]?.so_what).map(([t, b]) => `${t}: ${cut(b!.so_what, 300)}`).join("\n");
+    const fo = (await readJson<{ items?: TabItem[] }>(env, brKey(key, "founder")))?.items ?? [];
+    const own = fo.slice(0, 25).map((i) => `[${i.id}|${i.kind}] ${cut(i.claim, 240)}${i.url ? ` <${i.url}>` : ""}`).join("\n");
+    const notes = await env.DB.prepare("SELECT desk, note FROM run_events WHERE episode = ? AND note != '' AND what LIKE '%note%' ORDER BY id DESC LIMIT 6").bind(key).all<{ desk: string; note: string }>().then((r) => r.results.map((x) => `${x.desk}: ${cut(x.note, 200)}`).join("\n")).catch(() => "");
+    return [`NORTH STAR\n${star}`, decisions && `FOUNDER DECISIONS\n${decisions}${notes ? `\nFounder notes:\n${notes}` : ""}`, gaps && `OPEN GAPS\n${gaps}`, concl && `EARLIER TABS CONCLUDED\n${concl}`, own && `FOUNDER'S OWN DATA\n${own}`].filter(Boolean).join("\n\n").slice(0, 8000);
+  } catch (e) { console.warn("handoverFor", key, tab, String(e).slice(0, 200)); return ""; }
+}
+
+const inflight = new Map<string, Promise<TabBrief | null>>();
+/** Builds (or returns the stored, still-fresh) brief for a tab. One Helium call; never throws. */
+export function ensureTabBrief(env: Env, key: string, tab: string): Promise<TabBrief | null> {
+  const t = storedTab(tab);
+  if (!JOB[t]) return Promise.resolve(null); // input (founder only) gets none
+  const k = `${key}|${t}`;
+  let p = inflight.get(k);
+  if (!p) { p = build(env, key, t).finally(() => inflight.delete(k)); inflight.set(k, p); }
+  return p;
+}
+
+async function build(env: Env, key: string, tab: string): Promise<TabBrief | null> {
+  const stored = await readBrief(env, key, tab);
+  try {
+    const handover = await handoverFor(env, key, tab);
+    const mother = tab === "brief" ? null : await readBrief(env, key, "brief");
+    // the mother rebuilds only when the episode itself or the founder's own data changes, not on every later pick
+    const fo = tab === "brief" ? JSON.stringify((await readJson<any>(env, brKey(key, "founder")))?.items ?? []) : "";
+    const ep0 = tab === "brief" ? await getEpisode(env, key) : null;
+    const inputHash = hash(tab === "brief" ? `${ep0?.title}|${ep0?.context}|${fo}` : handover + (mother?.at ?? ""));
+    if (stored?.inputHash === inputHash) return stored;
+    const ep = await getEpisode(env, key);
+    const grounded = GROUNDED.has(tab);
+    const system = `${newsroomRules()}\n\nYou are the Helium homework desk for the tab "${tab}" of one episode. Return ONLY JSON: {"items":[{"id":"short id","kind":"fact|study|case|quote|video|link|parallel|objection|gap","claim":"","source":"publisher","url":"","year":"","confidence":"high|medium|lead"}],"videos":[{"title":"","channel":"","url":"","takeaway":""}],"gaps":["what is still open"],"so_what":"one line: what this means for the episode"}. Never invent a URL or a figure; unsure = confidence "lead". Keep every claim short.`;
+    const user = tab === "brief"
+      ? `EPISODE: ${ep?.title ?? key}\n${cut(ep?.context, 2500)}\n\n${handover}\n\nYOUR JOB: ${JOB.brief}.\nFIRST write everything you already know from pre-training about this topic for this ICP: real studies/reports with publisher+year, Indian cases first, figures, objections, parallels, and the top 5 YouTube videos (Shorts or long form) other creators made on this topic with what each said; give links when known; never invent a URL or figure; unsure = confidence "lead".\nTHEN use Google to verify and update the key figures and find missing links.\nReturn the TabBrief JSON (items, videos, gaps, so_what = one line on what this means for the episode).`
+      : `EPISODE: ${ep?.title ?? key}\n\nMOTHER DOSSIER (Tab 1 homework):\n${mother ? compact(mother, 14000) : "(not built)"}\n\nHANDOVER PACKET:\n${handover}\n\nYOUR JOB for tab ${tab}: ${JOB[tab]}.\nUPDATE the mother dossier for this job: add what this tab needs, correct what is wrong, and mark what is still open in gaps. Do not start from zero and do not drop mother items this tab still needs.${grounded ? " Use Google to verify figures and find missing links." : " Do not search: reorganise and recall from what is already known."}\nReturn the TabBrief JSON.`;
+    const r = await RUN_CTX.run({ episode: key, desk: "tabbrief" }, () => askJson<Partial<TabBrief>>(env, { episode: key, what: `${tab} brief`, system, user, model: "google/gemini-helium", fallback: "anthropic/claude-haiku-5.5", maxTokens: 16000, grounding: grounded }));
+    const b: TabBrief = { tab, at: new Date().toISOString(), model: "google/gemini-helium", inputHash, items: (r.items ?? []).filter((i) => i?.claim).slice(0, 80).map((i, n) => ({ ...i, id: String(i.id || `${tab[0].toUpperCase()}${n + 1}`), confidence: (["high", "medium"] as const).find((c) => c === i.confidence) ?? "lead" })),
+      videos: (r.videos ?? []).filter((v) => v?.title).slice(0, 10), gaps: (r.gaps ?? []).map(String).slice(0, 30), so_what: cut(r.so_what, 400) };
+    await env.FILES.put(brKey(key, tab), JSON.stringify(b), { httpMetadata: { contentType: "application/json" } });
+    return b;
+  } catch (e) { console.warn("ensureTabBrief", key, tab, String(e).slice(0, 300)); return stored; }
+}
+
+const ctxCache = new Map<string, { at: number; text: string }>();
+/** What complete() appends for an OAS desk: handover, this tab's brief, and the mother's so_what and gaps. Cached ≤60s; reads only. */
+export async function briefContextFor(env: Env, key: string, desk: string): Promise<string> {
+  const tab = tabOf(desk);
+  if (!tab || !JOB[tab]) return "";
+  const ck = `${key}|${tab}`, hit = ctxCache.get(ck);
+  if (hit && Date.now() - hit.at < 60000) return hit.text;
+  const [handover, b, mother] = await Promise.all([handoverFor(env, key, tab), readBrief(env, key, tab), tab === "brief" ? null : readBrief(env, key, "brief")]);
+  const text = [handover && `HANDOVER PACKET\n${handover}`, b && `THIS TAB'S BRIEF (Helium homework; reorganise and use it before searching)\n${compact(b, 12000)}`,
+    mother && `MOTHER DOSSIER, what it concluded and left open\nSO WHAT: ${mother.so_what}\nGAPS: ${mother.gaps.join("; ")}`].filter(Boolean).join("\n\n");
+  ctxCache.set(ck, { at: Date.now(), text });
+  return text;
+}
+
+/** Assets: links and videos from every stored tab brief plus the founder's own data, de-duplicated by url. Watches the top 5 YouTube videos first. */
+export async function assetRefs(env: Env, key: string): Promise<{ kind: "video" | "link"; title: string; src: string; why: string }[]> {
+  const briefs = (await Promise.all([...ORDER.filter((t) => t !== "approve"), "founder"].map((t) => readJson<any>(env, brKey(key, t)).then((b) => [t, b] as const)))).filter((x) => x[1]);
+  const yt = (u?: string) => !!u && /youtube\.com\/(watch|shorts)|youtu\.be\//.test(u);
+  const tops = briefs.flatMap(([, b]) => (b.videos ?? []) as TabBrief["videos"]).filter((v) => yt(v.url)).filter((v, i, a) => a.findIndex((x) => x.url === v.url) === i).slice(0, 5);
+  const { watchVideo } = await import("./newsroom/enrich");
+  const ep = await getEpisode(env, key);
+  // each video is watched once per episode; later asset runs reuse the stored takeaway
+  const seen = (await readJson<Record<string, string>>(env, brKey(key, "watched"))) ?? {};
+  for (const v of tops) {
+    const t = seen[v.url!] || await watchVideo(env, key, ep?.title ?? key, v.url!).catch(() => "");
+    if (t) { v.takeaway = t; seen[v.url!] = t; }
+  }
+  await env.FILES.put(brKey(key, "watched"), JSON.stringify(seen)).catch(() => {});
+  // takeaways go back into the assets tab brief
+  const a = briefs.find(([t]) => t === "assets")?.[1] as TabBrief | undefined;
+  if (a) { for (const v of a.videos ?? []) { const w = tops.find((x) => x.url === v.url); if (w?.takeaway) v.takeaway = w.takeaway; } await env.FILES.put(brKey(key, "assets"), JSON.stringify(a)).catch(() => {}); }
+  const out = new Map<string, { kind: "video" | "link"; title: string; src: string; why: string }>();
+  for (const [, b] of briefs) {
+    for (const v of (b.videos ?? []) as TabBrief["videos"]) if (v.url && !out.has(v.url)) out.set(v.url, { kind: "video", title: v.title, src: v.url, why: cut(tops.find((x) => x.url === v.url)?.takeaway || v.takeaway, 400) });
+    for (const i of (b.items ?? []) as TabItem[]) if (i.url && !out.has(i.url)) out.set(i.url, { kind: i.kind === "video" ? "video" : "link", title: cut(`${i.source ? i.source + ": " : ""}${i.claim}`, 140), src: i.url, why: cut(i.claim, 300) });
+  }
+  return [...out.values()];
+}

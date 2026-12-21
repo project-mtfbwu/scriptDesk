@@ -123,6 +123,12 @@ function newsroomFor(desk: string): string {
   return `${deskDocs.rules}\n\n## Your desk: ${desk}\n${deskDocs.desks[desk] ?? ""}`;
 }
 
+/** The shared newsroom rules text (no desk section), for the tab briefs. */
+export const newsroomRules = (): string => { newsroomFor("brief"); return deskDocs!.rules; };
+
+/** Tabs where Google is allowed (founder, 2026-12-21): the mother (brief) and the two research tabs only. */
+const GOOGLE_DESKS = new Set(["data", "buyer", "pain", "official", "case", "culture", "parallel", "counter"]);
+
 /** Grounded answers cite vertexaisearch redirect links; swap each for the page it points to (same pattern as realLinks in newsroom/tab1.ts). */
 async function realUrls(text: string): Promise<string> {
   const links = [...new Set(text.match(/https:\/\/vertexaisearch\.cloud\.google\.com\/grounding-api-redirect\/[^\s"'<>)\]\\]+/g) ?? [])].slice(0, 40);
@@ -145,10 +151,21 @@ export async function complete(env: Env, a00: Ask): Promise<{ text: string; mode
       const lib = ep ? await libraryMatches(env, ep, a00.episode, 12) : "";
       if (lib) system += `\n\nLIBRARY CROSS-CHECK (approved research from earlier episodes; use it to confirm, deepen or contradict what this episode found — cite as episode/id, e.g. OAS-110/F3):\n${lib}`;
     }
+    // The handover packet, this tab's Helium brief and the mother's gaps (src/tabbrief.ts); a failure never blocks the desk.
+    const epKey = a00.episode ?? RUN_CTX.getStore()!.episode;
+    const { briefContextFor } = await import("./tabbrief");
+    const bc = await briefContextFor(env, epKey, desk).catch(() => "");
+    if (bc) system += `\n\n${bc}`;
+    if (desk === "struct" || desk === "writer") {
+      const { getEpisode } = await import("./store"), { pastBeats } = await import("./newsroom/dossier");
+      const ep = await getEpisode(env, epKey).catch(() => null);
+      const beats = ep ? await pastBeats(env, ep.channel, epKey, `${ep.title}. ${ep.context.slice(0, 1200)}`, 10) : "";
+      if (beats) system += `\n\nHOW EARLIER EPISODES TOLD SIMILAR BEATS (reuse the pattern, not the words):\n${beats}`;
+    }
     a0 = { ...a00, system };
     if (!a00.tools?.length) {
       helium = role === "research";
-      a0 = { ...a0, model: helium ? HELIUM : role === "write" ? SONNET : HAIKU, fallback: HAIKU, ...(helium ? { grounding: true, maxTokens: Math.max(a00.maxTokens ?? 0, 8000) } : {}) };
+      a0 = { ...a0, model: helium ? HELIUM : role === "write" ? SONNET : HAIKU, fallback: HAIKU, ...(helium ? { ...(GOOGLE_DESKS.has(desk) ? { grounding: true } : {}), maxTokens: Math.max(a00.maxTokens ?? 0, 8000) } : {}) };
     }
   }
   // No Opus anywhere (founder, 2026-12-21): the old Opus spots (Ask Opus on Flow & gaps, Pattern Builder, deep ICP research)
