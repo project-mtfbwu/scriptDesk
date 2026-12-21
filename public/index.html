@@ -1798,7 +1798,7 @@ function renderEpisode(){
   } else if (e.part === 2 && ["brief","premise","research","angles","culture","structure"].includes(state.tab)) {
     body = `<div class="callout ok" style="margin-bottom:14px"><b>Shared</b><span>Part 2 uses the same brief, dossier, angle and culture research as <button class="linkish" data-ep="OAS-101">OAS-101</button>. Reviews here apply to both parts.</span></div>` + body;
   }
-  if (e._fail && p.desks?.includes(DESKS[e.progress]?.id)) { const fc = askCard(e) || failCard(e); body = body.includes("data-idle") ? fc : fc + body; }
+  if (e._fail && p.desks?.includes(DESKS[e.progress]?.id)) { const ac = askCard(e), fc = ac ? ac + (["limit","handoff","pattern"].includes(failWhy(e._fail).kind) ? failCard(e) : "") : failCard(e); body = body.includes("data-idle") ? fc : fc + body; }
   const repair = scopeRepair(e);
   if (repair) {
     if (["story","dossier","assets","script","approve"].includes(state.phase)) body = repair.html;

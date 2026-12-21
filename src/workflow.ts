@@ -1,3 +1,4 @@
+import { prepTabBrief } from "./tabbrief";
 // One episode run as a Cloudflare Workflow: each desk is a step (it retries on its own, and a re-run picks up where
 // it was). The run stops at the first "your turn" step, or after this desk when you press Pause.
 // `only` re-runs one desk ("Ask again" with your note) without moving the episode.
@@ -52,6 +53,7 @@ export class EpisodeWorkflow extends WorkflowEntrypoint<Env, RunParams> {
       return;
     }
     for (const d of (FEEDS_FACTS.includes(only) ? [only, "fact"] : [only]) as DeskId[]) {
+      if (key.startsWith("OAS-")) await step.do(`${d} tab brief${tag}`, STEP, () => prepTabBrief(env, key, d));
       const res = await step.do(`${d} again${tag}`, STEP, async () => {
         await event(env, key, d, "started", d === only ? (note ? `Asked again: ${note}` : "Asked again") : `Checking what the ${only} desk found`);
         try {
@@ -111,6 +113,8 @@ export class EpisodeWorkflow extends WorkflowEntrypoint<Env, RunParams> {
 
       await step.do(`${desk} start`, async () => { await setRun(env, key, { run_note: desk }); await event(env, key, desk, "started"); });
       try {
+        // OAS: the tab's Helium brief (and the mother) gets its own step and 10-minute budget, so the desk's step never shares it
+        if (key.startsWith("OAS-")) await step.do(`${desk} tab brief`, STEP, () => prepTabBrief(env, key, desk));
         const result = await step.do(desk, STEP, async () => {
           const ep = await getEpisode(env, key);
           try {

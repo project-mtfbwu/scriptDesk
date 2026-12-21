@@ -145,3 +145,12 @@ export async function assetRefs(env: Env, key: string): Promise<{ kind: "video" 
   }
   return [...out.values()];
 }
+
+/** Builds the mother and this desk's tab brief ahead of the desk (its own workflow step). Returns a short status; never throws. */
+export async function prepTabBrief(env: Env, key: string, desk: string): Promise<string> {
+  const tab = tabOf(desk);
+  if (!tab || /^you/.test(desk) || !JOB[storedTab(tab)]) return "no brief";
+  if (tab !== "brief") await ensureTabBrief(env, key, "brief");
+  const b = await ensureTabBrief(env, key, tab);
+  return b ? `${tab} brief ${b.at}` : "no brief";
+}
