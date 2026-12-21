@@ -83,6 +83,7 @@ textarea{min-height:58px;resize:vertical}
 .hidden{display:none!important}
 .del{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
 .was{color:var(--bad);text-decoration:line-through}.now{color:var(--ok)}
+.kv{display:grid;grid-template-columns:minmax(90px,max-content) 1fr;gap:4px 12px;margin:4px 0}.kv dt{color:#666;font-size:12px;text-transform:capitalize}.kv dd{margin:0}
 </style>
 </head>
 <body>
@@ -108,6 +109,10 @@ textarea{min-height:58px;resize:vertical}
 "use strict";
 var qs=new URLSearchParams(location.search);
 var EP=qs.get("ep")||"", CH=qs.get("ch")||"OAS";
+/* view: one tab of the locked workflow, shown inside the episode page (brief|dossier|research|input|research2|story|assets|script|approve). */
+var VIEW=qs.get("view")||"", EMBED=qs.get("embed")==="1";
+var STAGE_OF={dossier:"parent",research:"research1",research2:"research2",story:"story",assets:"assets",script:"story"};
+var SV={blocks:null,dossier:null,final:null,loading:false};
 var S={edit:null,data:null,v:null,err:"",busy:false,timer:null,formOpen:false};
 var app=document.getElementById("app");
 
@@ -235,6 +240,94 @@ function renderNewsroom(){
   var asks=arr(d.asks).map(renderAsk);
   if(!rows.length&&!asks.length)return null;
   return section("Newsroom"+(asks.length?" \u2014 "+asks.length+" waiting on you":""),h("div",null,asks,rows));
+}
+
+/* ---------- one tab of the workflow ---------- */
+function isUrl(x){return typeof x==="string"&&/^https?:\/\//.test(x)}
+function val(x,depth){
+  depth=depth||0;
+  if(x==null||x==="")return h("span",{class:"muted"},"\u2014");
+  if(isUrl(x)){var u=safeUrl(x);return u?h("a",{href:u,target:"_blank",rel:"noopener"},host(u)):h("span",null,x)}
+  if(typeof x!=="object")return h("span",null,str(x));
+  if(Array.isArray(x)){if(!x.length)return h("span",{class:"muted"},"\u2014");
+    if(x.every(function(i){return typeof i!=="object"}))return h("ul",{class:"tight"},x.map(function(i){return h("li",null,val(i,depth+1))}));
+    return h("div",null,x.map(function(i,n){return h("div",{class:"card",style:"margin:6px 0;padding:8px 10px"},val(i,depth+1))}))}
+  return h("dl",{class:"kv"},Object.keys(x).map(function(k){return[h("dt",null,k.replace(/_/g," ")),h("dd",null,val(x[k],depth+1))]}));
+}
+function svLoad(){
+  var stage=STAGE_OF[VIEW];SV.loading=true;
+  var q=function(sub){return fetch("/api/episodes/"+encodeURIComponent(EP)+"/"+sub+(sub.indexOf("?")>=0?"&":"?")+"ch="+encodeURIComponent(CH)).then(function(r){return r.json()}).catch(function(){return{}})};
+  var p=[];
+  if(stage&&VIEW!=="script")p.push(q("dossier?stage="+stage).then(function(j){SV.dossier=j.dossier||null}));
+  if(stage&&stage!=="parent")p.push(q("blocks?stage="+stage).then(function(j){SV.blocks=arr(j.blocks)}));
+  if(VIEW==="approve")p.push(q("newsfinal").then(function(j){SV.final=j}));
+  return Promise.all(p.concat([nrLoad()])).then(function(){SV.loading=false;render();clearTimeout(SV.timer);if(nrBusy())SV.timer=setTimeout(svLoad,8000)});
+}
+function tabOf(stage){return arr(NR.data&&NR.data.tabs).filter(function(t){return t.stage===stage})[0]||null}
+function stageCard(stage){
+  var t=tabOf(stage);
+  if(!t||!t.head)return h("div",{class:"card"},h("h3",null,(TABNAME[stage]||stage)+" has not started"),
+    h("p",{class:"muted"},stage==="parent"?"It starts when you approve the Tab 1 board (Brief).":"It starts when you approve the tab before it."));
+  var head=t.head,open=arr(t.blocks).filter(function(b){return["passed","skipped"].indexOf(b.status)<0});
+  var approved=head.step==="approved by founder";
+  var canApprove=head.status==="passed"&&!approved&&!open.length;
+  var next={parent:"Research 1",research1:"Research 2",research2:"Story",story:"Assets",assets:"Final"}[stage];
+  return h("div",{class:"card"},
+    h("h3",null,(TABNAME[stage]||stage)+" v"+head.version+" ",statusChip(head.status),h("span",{class:"muted small"}," "+money(t.usd))),
+    head.step?h("p",{class:"small muted"},approved?"Approved by you":str(head.step)):null,
+    arr(t.blocks).length?h("ul",{class:"tight"},arr(t.blocks).map(function(b){return h("li",null,b.block+" ",statusChip(b.status),h("span",{class:"small muted"}," "+str(b.step)+" \u00b7 "+money(b.usd)))})):null,
+    open.length&&head.status==="passed"?h("p",{class:"small"},"Answer the Ask Anjay cards below (or in Anjay input) before approving."):null,
+    canApprove?h("button",{type:"button",class:"primary",disabled:S.busy,onclick:function(){S.busy=true;render();api2("POST","dossier",{stage:stage,op:"approve"}).then(function(){S.busy=false;svLoad();if(EMBED)parent.postMessage({nrchange:true,ep:EP},"*")}).catch(function(e){S.busy=false;S.err=e.message;render()})}},"Approve "+(TABNAME[stage]||stage)+(next?" and start "+next:"")):null);
+}
+function dossierView(d){
+  if(!d)return null;
+  var fil=arr(d.filings),vids=fil.filter(function(f){return /video/.test(str(f.kind))||arr(f.tags).indexOf("video")>=0||/youtube\.com|youtu\.be/.test(str(f.url))});
+  var rest=fil.filter(function(f){return vids.indexOf(f)<0});
+  var row=function(f){var u=safeUrl(f.url);return h("li",null,h("span",{class:"chip id"},str(f.id))," ",h("span",{class:"chip"},str(f.kind)),f.grade?h("span",{class:"chip"},str(f.grade)):null," ",str(f.claim),u?[" ",h("a",{href:u,target:"_blank",rel:"noopener"},host(u))]:null)};
+  return h("div",null,
+    d.tab_job?section("What this tab is for",h("p",null,str(d.tab_job))):null,
+    section("Items ("+rest.length+", "+rest.filter(function(f){return safeUrl(f.url)}).length+" with links)",h("ul",{class:"tight"},rest.map(row))),
+    vids.length?section("Videos ("+vids.length+")",h("ul",{class:"tight"},vids.map(row))):null,
+    arr(d.gaps).length?section("Open gaps",val(d.gaps)):null,
+    d.model?h("p",{class:"small muted"},"Made by "+str(d.model)+" \u00b7 "+money(d.usd)):null);
+}
+function blocksView(list,only){
+  var rows=arr(list).filter(function(b){return !/:head$/.test(b.block)&&(!only||b.block===only)});
+  var latest={};rows.forEach(function(b){if(!latest[b.block]||b.version>latest[b.block].version||b.id>latest[b.block].id)latest[b.block]=b});
+  return Object.keys(latest).sort().map(function(k){var b=latest[k];
+    return h("details",{class:"card",open:true},h("summary",null,h("b",null,b.block)," ",statusChip(b.status)," ",h("span",{class:"small muted"},money(b.usd))),
+      b.chain&&b.chain.north_star?h("p",{class:"small"},h("b",null,"North Star: "),str(b.chain.north_star)):null,
+      val(b.output))});
+}
+function scriptView(list){
+  var st=arr(list).filter(function(b){return b.block==="ST.3"}).sort(function(a,b){return b.version-a.version||b.id-a.id})[0];
+  if(!st||!st.output)return h("p",{class:"muted"},"The script is written in Story (ST.3). It shows here once Story has run.");
+  var o=st.output;
+  return h("div",null,h("h2",null,str(o.title)),o.headline?h("p",null,h("b",null,"Headline: "),str(o.headline)):null,
+    arr(o.beats).map(function(b,i){return h("div",{class:"card"},h("h3",null,(i+1)+". "+str(b.beat).toUpperCase()),h("p",{style:"white-space:pre-wrap"},str(b.line)),
+      b.on_screen?h("p",{class:"small"},h("i",null,"On screen: "),str(b.on_screen)):null,arr(b.rests_on).length?h("p",{class:"small muted"},"Rests on: "+arr(b.rests_on).join(", ")):null)}),
+    h("p",{class:"small muted"},"Status: "+str(st.status)+" \u00b7 full length; the cut to Short length is a separate final step."));
+}
+function renderStageView(){
+  app.textContent="";
+  if(S.err)app.appendChild(h("div",{class:"banner err",role:"alert"},S.err));
+  if(!NR.data){app.appendChild(h("p",{class:"muted"},"Loading\u2026"));return}
+  var stage=STAGE_OF[VIEW],asks=arr(NR.data.asks).filter(function(a){return VIEW==="input"||a.stage===stage});
+  if(VIEW==="input"){
+    add(app,section("Anjay input"+(asks.length?" \u2014 "+asks.length+" waiting on you":""),asks.length?h("div",null,asks.map(renderAsk)):h("p",{class:"muted"},"Nothing is waiting on you. Cards appear here whenever a block in any tab needs your data or decision.")));
+    return;
+  }
+  if(VIEW==="approve"){
+    var f=SV.final||{};
+    add(app,section("Final",f.md?h("pre",{style:"white-space:pre-wrap;font:inherit"},str(f.md)):h("p",{class:"muted"},"The final script is filed here when you approve Assets.")));
+    if(f.assets)add(app,section("Assets",val(f.assets)));
+    return;
+  }
+  add(app,stageCard(stage));
+  if(asks.length)add(app,section("Ask Anjay \u2014 "+asks.length+" waiting on you",h("div",null,asks.map(renderAsk))));
+  if(VIEW==="script"){add(app,scriptView(SV.blocks));return}
+  if(SV.blocks&&SV.blocks.length)add(app,section("What each block produced",h("div",null,blocksView(SV.blocks))));
+  if(SV.dossier)add(app,section(stage==="parent"?"The dossier (the mother)":"This tab's dossier",dossierView(SV.dossier)));
 }
 
 /* ---------- rendering ---------- */
@@ -469,12 +562,13 @@ function renderHandoff(b){
 }
 
 function render(){
+  if(VIEW&&VIEW!=="brief"){renderStageView();document.getElementById("bar").classList.add("hidden");if(EMBED)parent.postMessage({nrh:document.documentElement.scrollHeight,ep:EP},"*");return}
   var d=S.data;
   app.textContent="";
   if(S.err)app.appendChild(h("div",{class:"banner err",role:"alert"},S.err));
   if(!d){if(!S.err)app.appendChild(h("p",{class:"muted"},EP?"Loading\u2026":"Missing ?ep= parameter."));updateBar();return}
   app.appendChild(renderHeader(d));
-  var nr=renderNewsroom();if(nr)add(app,nr);
+  var nr=VIEW==="brief"?null:renderNewsroom();if(nr)add(app,nr);
   var st=status();
   if(st==="running"||st==="checking"){
     app.appendChild(h("div",{class:"banner live"},
@@ -495,6 +589,7 @@ function render(){
       .forEach(function(fn){var n=fn(b);if(n)add(app,n)});
   }
   updateBar();
+  if(EMBED)parent.postMessage({nrh:document.documentElement.scrollHeight,ep:EP},"*");
 }
 
 /* ---------- bar + form ---------- */
@@ -524,7 +619,7 @@ document.getElementById("approve").addEventListener("click",function(){
   var d=S.data;if(!d||status()!=="ready")return;
   if(!confirm("Approve board v"+d.version+"? Filings will be approved."))return;
   post({op:"approve",version:d.version},function(j){
-    return load(S.v).then(function(){S.err="";document.getElementById("barmsg").textContent="Approved. "+(j&&j.approved_filings!=null?j.approved_filings+" filings approved.":"")});
+    if(EMBED)parent.postMessage({nrchange:true,ep:EP},"*");return load(S.v).then(function(){S.err="";document.getElementById("barmsg").textContent="Approved. "+(j&&j.approved_filings!=null?j.approved_filings+" filings approved.":"")});
   });
 });
 function updateBar(){
@@ -543,7 +638,7 @@ function updateBar(){
 }
 
 if(!EP){S.err="Missing ?ep= parameter (e.g. ?ep=OAS-123).";render()}
-else{load(null);nrLoad()}
+else if(VIEW&&VIEW!=="brief"){svLoad()}else{load(null);nrLoad()}
 })();
 </script>
 </body>

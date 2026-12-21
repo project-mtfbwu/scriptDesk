@@ -9,7 +9,7 @@
 import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep } from "cloudflare:workers";
 import house from "../../docs/prompts/newsroom-tab1.md";
 import example from "../../docs/prompts/newsroom-tab1-example.md";
-import { LENS, PRICES, STANCE } from "../ai";
+import { costOf, LENS, PRICES, STANCE, usageOf } from "../ai";
 import { Reader } from "../reader";
 import { getChannel, getEpisode } from "../store";
 import { istDay, RUN_CTX } from "../util";
@@ -18,7 +18,9 @@ import { applyFix, impactOf, mergeUpdate, mismatchesOf, targetedOpening, type Im
 
 type AnyAI = { run: (model: string, input: unknown, opts?: unknown) => Promise<any> };
 
-export const TAB1_MODEL = "anthropic/claude-opus-5.5";
+// Founder, 2026-12-21: Tab 1 runs on Gemini Helium (not Opus), with Google Search grounding next to the newsroom's tools.
+export const TAB1_MODEL = "google/gemini-helium";
+const isGemini = (m: string) => m.startsWith("google/");
 export const TAB1_CAP_USD = 3;
 const MAX_TURNS = 40;
 const LIMITS = { searches: 24, reads: 18 };
@@ -151,16 +153,18 @@ export async function turn(env: Env, key: string, version: number): Promise<{ do
     ...fixed(),
     messages: st.messages,
   };
-  const r = await (env.AI as unknown as AnyAI).run(TAB1_MODEL, body, { gateway: { id: env.AI_GATEWAY_ID } });
-  const usd = usdOf(r?.usage);
+  const g = isGemini(TAB1_MODEL) ? await geminiTurn(env, st) : null;
+  const r = g ? g.raw : await (env.AI as unknown as AnyAI).run(TAB1_MODEL, body, { gateway: { id: env.AI_GATEWAY_ID } });
+  const usd = g ? g.usd : usdOf(r?.usage);
   await env.DB.prepare("INSERT INTO ai_usage (day, episode, model, what, input_tokens, output_tokens, usd) VALUES (?, ?, ?, ?, ?, ?, ?)")
     .bind(istDay(), key, TAB1_MODEL, `Tab 1 editor v${version}`, Number(r?.usage?.input_tokens ?? 0) + Number(r?.usage?.cache_read_input_tokens ?? 0) + Number(r?.usage?.cache_creation_input_tokens ?? 0), Number(r?.usage?.output_tokens ?? 0), usd).run().catch(() => {});
   st.usd += usd; st.turns++;
-  if (r?.stop_reason === "refusal") throw new Error("The model declined this request [no retry]");
-  const content: any[] = Array.isArray(r?.content) ? r.content : [];
-  st.messages.push({ role: "assistant", content });          // unchanged, thinking blocks included
+  if (g ? g.refused : r?.stop_reason === "refusal") throw new Error("The model declined this request [no retry]");
+  const content: any[] = g ? [] : Array.isArray(r?.content) ? r.content : [];
+  if (g) st.messages.push(g.content);                         // Gemini's turn, unchanged (thought signatures included)
+  else st.messages.push({ role: "assistant", content });     // unchanged, thinking blocks included
 
-  const uses = content.filter((b) => b?.type === "tool_use");
+  const uses: any[] = g ? g.uses : content.filter((b) => b?.type === "tool_use");
   const results: any[] = [];
   let board: any = null;
   const ctx: ToolCtx = { env, channel: e.channel, episode: key, version, reader: new Reader(env, key), pages: new Map(Object.entries(st.pages)), counts: st.counts, limits: LIMITS };
@@ -183,16 +187,42 @@ export async function turn(env: Env, key: string, version: number): Promise<{ do
     // Ended without the board: ask once, then give up.
     if (st.nudged) throw new Error("The editor stopped without submitting a board [no retry]");
     st.nudged = true;
+    const nudge = `Please submit now with ${st.mode === "targeted" ? "submit_update (only the open items)" : "submit_board"} (put anything unfinished in gaps).`;
+    if (g) { st.messages.push({ role: "user", parts: [{ text: nudge }] }); } else
     st.messages.push({ role: "user", content: `Please submit now with ${st.mode === "targeted" ? "submit_update (only the open items)" : "submit_board"} (put anything unfinished in gaps).` });
   } else {
     const nearCap = st.usd >= TAB1_CAP_USD * 0.8 || st.turns >= MAX_TURNS - 2;
     if (nearCap) results.push({ type: "text", text: `Budget note: $${st.usd.toFixed(2)} of $${TAB1_CAP_USD} used, turn ${st.turns} of ${MAX_TURNS}. File what you have and submit the board now; put the rest in gaps.` });
-    st.messages.push({ role: "user", content: results });
+    st.messages.push(g ? { role: "user", parts: results.map((x) => x.type === "text" ? { text: x.text }
+      : { functionResponse: { name: uses.find((u) => u.id === x.tool_use_id)?.name ?? "tool", ...(String(x.tool_use_id).startsWith("fc:") ? {} : { id: x.tool_use_id }), response: { result: x.content } } }) } : { role: "user", content: results });
   }
   await env.FILES.put(stateKey(key, version), JSON.stringify(st));
   await env.DB.prepare("UPDATE tab1_runs SET turns = ?, usd = ?, updated_at = datetime('now') WHERE episode = ? AND version = ?").bind(st.turns, st.usd, key, version).run();
   if (!st.done && (st.usd >= TAB1_CAP_USD * 1.15 || st.turns >= MAX_TURNS)) throw new Error(`Stopped at the cap ($${st.usd.toFixed(2)}, ${st.turns} turns) without a board [no retry]`);
   return { done: !!st.done, usd: st.usd, turns: st.turns };
+}
+
+/** One Helium turn in Gemini's own shape: the newsroom's tools as function declarations, plus Google Search grounding. */
+async function geminiTurn(env: Env, st: State) {
+  const f = fixed();
+  const decls = f.tools.map((t: any) => ({ name: t.name, description: t.description, parametersJsonSchema: t.input_schema }));
+  const contents = st.messages.map((m: any) => m.parts ? m : { role: m.role === "assistant" ? "model" : "user", parts: [{ text: typeof m.content === "string" ? m.content : JSON.stringify(m.content) }] });
+  st.messages = contents;
+  const body = (grounded: boolean) => ({
+    systemInstruction: { parts: [{ text: f.system.map((x: any) => x.text).join("\n\n") }] },
+    contents,
+    tools: [{ functionDeclarations: decls }, ...(grounded ? [{ google_search: {} }] : [])],
+    generationConfig: { maxOutputTokens: 32000, thinkingConfig: { thinkingLevel: "high" } },
+  });
+  const ai = env.AI as unknown as AnyAI, opts = { gateway: { id: env.AI_GATEWAY_ID } };
+  let raw: any;
+  try { raw = await ai.run(TAB1_MODEL, body(true), opts); }
+  catch (x) { console.warn("tab1 helium: grounding with tools refused, retrying without", String(x).slice(0, 200)); raw = await ai.run(TAB1_MODEL, body(false), opts); }
+  const cand = raw?.candidates?.[0], parts: any[] = cand?.content?.parts ?? [];
+  const uses = parts.filter((p) => p?.functionCall).map((p, i) => ({ id: p.functionCall.id ?? `fc:${i}`, name: p.functionCall.name, input: p.functionCall.args ?? {} }));
+  const u = usageOf(raw);
+  return { raw: { usage: u }, usd: costOf(TAB1_MODEL, u).usd, refused: ["SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST"].includes(cand?.finishReason),
+    content: { role: "model", parts: parts.length ? parts : [{ text: "" }] }, uses };
 }
 
 async function saveBoard(env: Env, key: string, version: number, board: any, st: State) {
@@ -335,12 +365,8 @@ export class Tab1Workflow extends WorkflowEntrypoint<Env, Tab1Params> {
         const { enrichDossier } = await import("./enrich");
         return enrichDossier(env, key, stage, version);
       });
-      // Then Research 1 starts on its own (its head, then its blocks); it stops at the founder's gate.
-      const r1 = await step.do("start research1", async () => {
-        const { startTab } = await import("./tabs");
-        return startTab(env, key, "research1").catch((err) => `not started: ${String(err).slice(0, 200)}`);
-      });
-      return { ...made, enrich: more, research1: r1 };
+      // Locked workflow (founder, 2026-12-21): the Dossier is its own tab. It stops here; approving it starts Research 1.
+      return { ...made, enrich: more };
     }
     let settleStage = ev.payload.settle;
     // Start a Tab 1 run (the same as Run on the page), for an episode started outside the page.

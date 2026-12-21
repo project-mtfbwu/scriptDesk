@@ -136,7 +136,7 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
     return json({ key, airtable });
   }
 
-  const em = p.match(/^\/api\/episodes\/([A-Z]{2,5}-\d+)(?:\/(history|run|status|rescout|anglebuild|assetfiles|assetfile|sample|find|final|approve|inputread|briefwrite|leadread|research|memory|learn|learnloop|www|restart|attention|stability|icpcard|parkroute|usage|tab1|blocks|asks|dossier|links|newsroom|progress))?$/);
+  const em = p.match(/^\/api\/episodes\/([A-Z]{2,5}-\d+)(?:\/(history|run|status|rescout|anglebuild|assetfiles|assetfile|sample|find|final|approve|inputread|briefwrite|leadread|research|memory|learn|learnloop|www|restart|attention|stability|icpcard|parkroute|usage|tab1|blocks|asks|dossier|links|newsroom|progress|newsfinal))?$/);
   if (em) {
     const [, key, sub] = em;
     const e = await getEpisode(env, key);
@@ -211,6 +211,11 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
         ...blocks.map((r) => ({ step: `${r.stage} · ${r.block}`, ...r, saved: r.block.endsWith(":head") ? `R2 episodes/${key}/${r.stage}/dossier-v${r.version}.json` : "D1 block_runs" })),
       ];
       return json({ steps, byModel, total: +Object.values(byModel).reduce((t, u) => t + u, 0).toFixed(4), calls, final: `R2 final/${e.channel}/${key}/`, library: `Vectorize oas-script-refs (namespace ${e.channel})` });
+    }
+    if (sub === "newsfinal" && m === "GET") {
+      const dir = `final/${e.channel}/${key}/`;
+      const [md, assets] = await Promise.all([env.FILES.get(dir + "script.md").then((o) => o?.text() ?? null), env.FILES.get(dir + "assets.json").then((o) => o?.json<any>() ?? null)]);
+      return json({ md, assets, dir });
     }
     if (sub === "links" && m === "GET") return json({ links: await linksOf(env, e.channel, key) });
     if (sub === "asks" && m === "GET") {

@@ -61,11 +61,11 @@ function textOf(r: any): string {
 }
 
 /** Gemini's native answers report usage differently: put it in the shape costOf reads, with its grounded queries. */
-const usageOf = (r: any) => r?.usage ?? (r?.usageMetadata ? { input_tokens: Number(r.usageMetadata.promptTokenCount ?? 0),
+export const usageOf = (r: any) => r?.usage ?? (r?.usageMetadata ? { input_tokens: Number(r.usageMetadata.promptTokenCount ?? 0),
   output_tokens: Number(r.usageMetadata.candidatesTokenCount ?? 0) + Number(r.usageMetadata.thoughtsTokenCount ?? 0),
   grounding_queries: (r.candidates?.[0]?.groundingMetadata?.webSearchQueries ?? []).length } : undefined);
 
-function costOf(model: string, usage: any): { input: number; output: number; usd: number; searches: number } {
+export function costOf(model: string, usage: any): { input: number; output: number; usd: number; searches: number } {
   const plain = Number(usage?.input_tokens ?? usage?.prompt_tokens ?? 0);
   const cached = Number(usage?.prompt_tokens_details?.cached_tokens ?? 0);
   const read = Number(usage?.cache_read_input_tokens ?? cached), write = Number(usage?.cache_creation_input_tokens ?? 0);
