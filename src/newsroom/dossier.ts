@@ -38,14 +38,15 @@ export const TABS: Record<string, { name: string; prefix: string; job: string; b
   },
 };
 
-type Item = { block: string; kind: string; claim: string; source_hint?: string; url?: string; confidence?: string; verify?: boolean; why?: string };
+type Item = { block: string; kind: string; claim: string; source?: string; source_hint?: string; url?: string; confidence?: string; verify?: boolean; why?: string };
 type Video = { channel?: string; title?: string; year?: string; url?: string; said?: string; angle?: string; reuse?: string };
 type Check = { kind: "read" | "web" | "maps"; query: string; need: string; for?: string[] };
 type Recall = { tab_job?: string; check_plan?: Check[]; videos?: Video[]; context?: { icp?: string; environment?: string; stability?: string; tokens?: string }; items?: Item[]; gaps?: string[] };
 
 export const dossierKey = (episode: string, stage: string, v: number) => `episodes/${episode}/${stage}/dossier-v${v}.json`;
 
-export async function runDossier(env: Env, episode: string, stage: string, version: number, note?: string) {
+/** `model`: the tab head (default Sonnet at high effort). Any model the AI binding accepts can be tried, e.g. a GPT or Gemini model. */
+export async function runDossier(env: Env, episode: string, stage: string, version: number, note?: string, model = SONNET) {
   const tab = TABS[stage];
   const e = await getEpisode(env, episode);
   if (!tab || !e) throw new Error(`No tab ${stage} or episode ${episode}`);
@@ -63,7 +64,7 @@ export async function runDossier(env: Env, episode: string, stage: string, versi
   // 1–2 The homework: one Sonnet recall for the whole tab. The plan comes first so a long answer never cuts it off.
   await row("running", "recall");
   const r = await askJson<Recall>(env, {
-    episode, what: `${tab.name}: tab head recall`, model: SONNET, maxTokens: 16000, effort: "medium",
+    episode, what: `${tab.name}: tab head recall`, model, maxTokens: 20000, effort: "high", fallback: model,
     system: `You are the research head of the ${tab.name} tab. Your job is the tab's homework, done once, so that the blocks under you only reorganise it and never research again.
 TAB JOB: ${tab.job}
 THE BLOCKS YOU SUPPLY (each needs material from you):
@@ -71,17 +72,34 @@ ${tab.blocks.map((b) => `- ${b.id} ${b.name}: ${b.needs}`).join("\n")}
 
 You are the experienced hire. You were trained on a vast amount of research, reports, business cases, YouTube videos, forum talk and human behaviour: that knowledge is the main research source. Read the handoff, then write down everything you know that the blocks need, through the founder lens (stability, token exchange, pattern selling, observation and doing, opportunity grab, shift and FOMO, pre-aware viewers), India first and specific to this segment and city.
 1. CHECK PLAN (first): the few checks worth paying for, shared by all blocks. Only (a) numbers, quotes and named cases that will go on screen, (b) what may have changed since your training, (c) what you don't know and a block needs. "read" = a link you remember and want opened; "web" = a search; "maps" = a Google Maps sample, written as a plain 2–5 word search like "furniture showroom Coimbatore" (no brackets or notes), to measure typical shops against the leaders. At most ${tab.limits.reads} reads, ${tab.limits.web} web, ${tab.limits.maps} maps.
-2. VIDEOS: up to 8 YouTube Shorts or long-form videos you actually remember on this topic or close to it (India first): channel, title, year, link as you remember it (empty rather than invented), what they said or showed (main points, figures, examples), their angle, and what we can reuse, answer or do better.
+2. VIDEOS: up to 8 YouTube Shorts or long-form videos you actually remember on this topic or close to it (India first; local-business, retail, D2C, furniture, Google Maps and marketing channels count): the exact channel name and video title so it can be looked up, year, the link only if you are sure, what they said or showed (main points, figures, examples), their angle, and what we can reuse, answer or do better.
 3. CONTEXT: one paragraph each on the ICP (owner and end customer), the environment now, what stability means for them, and the token exchange at stake.
-4. ITEMS: for each block, the studies (publisher, year), figures, cases, patterns, mechanisms, behaviour, objections (in the owner's words), parallels and steps you know. Each claim in at most 45 words, with the link you remember for it (empty rather than invented), your confidence, and verify=true for specific numbers, quotes and named cases. 6 to 12 items per block, the most useful first.
+4. ITEMS: for each block, the studies (publisher, year), figures, cases, patterns, mechanisms, behaviour, objections (in the owner's words), parallels and steps you know. Each claim in at most 45 words. Name its source precisely in "source" (publisher, exact report, article or page title, year) so it can be looked up; give "url" only when you are sure of it. Your confidence, and verify=true for specific numbers, quotes and named cases. 8 to 14 items per block, the most useful first; go deep: real names, real figures, real cases, Indian and global.
 5. GAPS: what no one knows yet that a block needs.
-Answer only with JSON, keys in this order: {"tab_job":"","check_plan":[{"kind":"read|web|maps","query":"url or search","need":"the figure or quote","for":["R1.x"]}],"videos":[{"channel":"","title":"","year":"","url":"","said":"","angle":"","reuse":""}],"context":{"icp":"","environment":"","stability":"","tokens":""},"items":[{"block":"R1.x","kind":"study|figure|case|pattern|mechanism|behaviour|objection|parallel|step","claim":"","source_hint":"publisher, year","url":"","confidence":"high|medium|low","verify":true,"why":"what it does for the block"}],"gaps":[""]}`,
+Answer only with JSON, keys in this order: {"tab_job":"","check_plan":[{"kind":"read|web|maps","query":"url or search","need":"the figure or quote","for":["R1.x"]}],"videos":[{"channel":"","title":"","year":"","url":"","said":"","angle":"","reuse":""}],"context":{"icp":"","environment":"","stability":"","tokens":""},"items":[{"block":"R1.x","kind":"study|figure|case|pattern|mechanism|behaviour|objection|parallel|step","claim":"","source":"publisher, exact title, year","url":"","confidence":"high|medium|low","verify":true,"why":"what it does for the block"}],"gaps":[""]}`,
     user: handoff,
   });
   const items = (Array.isArray(r.items) ? r.items : []).filter((x) => x?.claim).slice(0, 80);
   // A video counts only if the model names its channel: generic "various channels" entries are not videos we can use.
   const videos = (Array.isArray(r.videos) ? r.videos : []).filter((v) => v?.title && cut(v.channel, 80).length > 1 && !/various|several|e\.g\./i.test(`${v.channel} ${v.title}`)).slice(0, 8);
   const plan = (Array.isArray(r.check_plan) ? r.check_plan : []).filter((p) => p?.query && ["read", "web", "maps"].includes(p.kind));
+
+  // 2b Source lookup: the model names its sources; code finds the real page with one search each, so every link is real.
+  await row("running", "find sources");
+  const found = new Map<string, string>(); // key → url
+  const words = (t: string) => t.toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter((w) => w.length > 3);
+  const match = (want: string, got: string) => { const w = words(want); if (!w.length) return false; const g = new Set(words(got)); return w.filter((x) => g.has(x)).length / w.length >= 0.5; };
+  const asks: { key: string; q: string; want: string }[] = [
+    ...items.map((x, i) => ({ key: `i${i}`, q: cut(x.source ?? x.source_hint, 160), want: cut(x.source ?? x.source_hint, 160), skip: !!fullUrlOf(x.url) || !cut(x.source ?? x.source_hint, 160) || /founder lens|method|behaviour pattern|practitioner/i.test(String(x.source ?? x.source_hint)) })).filter((a) => !a.skip),
+    ...videos.map((v, i) => ({ key: `v${i}`, q: `site:youtube.com ${cut(v.channel, 60)} ${cut(v.title, 120)}`, want: `${v.title ?? ""}`, skip: !!fullUrlOf(v.url) })).filter((a) => !a.skip),
+  ].slice(0, 30);
+  for (let i = 0; i < asks.length; i += 6) await Promise.all(asks.slice(i, i + 6).map(async (a) => {
+    const res = await serperWebFull(env, a.q).catch(() => null);
+    const hit = res?.results.find((x) => match(a.want, `${x.title} ${x.snippet}`) && (!a.key.startsWith("v") || /youtube\.com|youtu\.be/.test(x.url)));
+    if (hit) found.set(a.key, hit.url);
+  }));
+  items.forEach((x, i) => { if (!fullUrlOf(x.url) && found.get(`i${i}`)) x.url = found.get(`i${i}`); });
+  videos.forEach((v, i) => { if (!fullUrlOf(v.url) && found.get(`v${i}`)) v.url = found.get(`v${i}`); });
 
   // 3 One shared check. Remembered links first (free), then the plan, within the tab's limits.
   await row("running", "check links");
@@ -122,7 +140,7 @@ Answer only with JSON, keys in this order: {"tab_job":"","check_plan":[{"kind":"
   const rec = toCheck.length && read.length ? await askJson<{ updates?: { i: number; status: "verified" | "corrected" | "unconfirmed"; claim?: string; url?: string; quote?: string }[]; new_facts?: { block: string; claim: string; url: string; quote: string }[] }>(env, {
     episode, what: `${tab.name}: reconcile`, model: HAIKU, maxTokens: 4000, effort: "low",
     system: `You reconcile a research dossier with pages that were just read. For each numbered item, if a page states it, mark "verified" (give the url and the exact quote); if a page gives a different figure or fact, mark "corrected" and rewrite the claim to match the page (url and quote); otherwise "unconfirmed". Also list up to 8 new facts the pages state about the topic that a block could use (exact quote and url). Never list notes about what a page does not contain. Use only what the pages say. JSON only: {"updates":[{"i":0,"status":"verified|corrected|unconfirmed","claim":"","url":"","quote":""}],"new_facts":[{"block":"R1.x","claim":"","url":"","quote":""}]}`,
-    user: `ITEMS:\n${toCheck.map(({ i, x }) => `${i}. [${x.block}] ${x.claim} (${x.source_hint ?? ""})`).join("\n")}\n\nPAGES READ:\n${read.join("\n\n").slice(0, 24000)}`,
+    user: `ITEMS:\n${toCheck.map(({ i, x }) => `${i}. [${x.block}] ${x.claim} (${x.source ?? x.source_hint ?? ""})`).join("\n")}\n\nPAGES READ:\n${read.join("\n\n").slice(0, 24000)}`,
   }).catch(() => ({ updates: [], new_facts: [] })) : { updates: [], new_facts: [] };
   const upd = new Map((rec.updates ?? []).map((u) => [Number(u.i), u]));
 
@@ -135,7 +153,7 @@ Answer only with JSON, keys in this order: {"tab_job":"","check_plan":[{"kind":"
     const u = upd.get(i), url = fullUrlOf(u?.url) || fullUrlOf(x.url);
     const ok = u?.status === "verified" || u?.status === "corrected";
     filed.push({ id: id(), kind: ["case", "parallel", "objection"].includes(x.kind) ? x.kind : x.kind === "behaviour" ? "customer_voice" : "fact",
-      claim: cut(`${u?.status === "corrected" && u.claim ? u.claim : x.claim}${x.source_hint ? ` (${x.source_hint})` : ""}`, 600),
+      claim: cut(`${u?.status === "corrected" && u.claim ? u.claim : x.claim}${(x.source ?? x.source_hint) ? ` (${x.source ?? x.source_hint})` : ""}`, 600),
       excerpt: ok ? cut(u?.quote, 1000) : url ? (live.get(url) ? "link checked: live" : "link checked: dead or moved") : "",
       url, source_tier: ok ? (tierOf(url) <= 1 ? "research" : tierOf(url) === 2 ? "press" : "vendor") : "llm", grade: ok ? "finding" : "lead", verified: ok,
       tags: ["dossier", stage, x.block, x.kind, `confidence:${x.confidence ?? "medium"}`, u?.status ?? (x.verify ? "verify" : "reasoning")] });

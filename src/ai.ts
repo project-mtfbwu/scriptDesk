@@ -33,7 +33,7 @@ export const WEB_SEARCH_USD = 0.01;
 function requestFor(model: string, system: string, user: string, maxTokens: number, thinking?: "disabled", tools?: unknown[], effort?: Effort): Record<string, unknown> {
   if (model.startsWith("anthropic/")) return { max_tokens: maxTokens, ...(effort ? { output_config: { effort } } : {}), ...(tools?.length ? { tools } : {}), ...(thinking && model === "anthropic/claude-haiku-5.5" ? { thinking: { type: thinking } } : {}), system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }], messages: [{ role: "user", content: user }] };
   const messages = [{ role: "system", content: system }, { role: "user", content: user }];
-  if (!model.startsWith("@cf/")) return { max_completion_tokens: maxTokens, messages, ...(model === LUNA ? { reasoning_effort: "low" } : {}) };
+  if (!model.startsWith("@cf/")) return { max_completion_tokens: maxTokens, messages, ...(effort ? { reasoning_effort: effort } : model === LUNA ? { reasoning_effort: "low" } : {}) };
   return { max_tokens: maxTokens, messages, ...(EFFORT[model] ? { reasoning_effort: EFFORT[model] } : {}) };
 }
 

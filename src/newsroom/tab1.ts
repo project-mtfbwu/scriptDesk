@@ -25,7 +25,7 @@ const LIMITS = { searches: 24, reads: 18 };
 
 export type Tab1Inputs = { angle?: string; message?: string; cta?: string; pains?: string; data?: string; format?: string; note?: string };
 /** `block` set: run that one newsroom block (engine.ts) as a workflow, so it outlives an HTTP request. */
-export type Tab1Params = { key: string; version: number; block?: string; note?: string; dossier?: string };
+export type Tab1Params = { key: string; version: number; block?: string; note?: string; dossier?: string; dossierModel?: string; probe?: string[] };
 type State = { messages: any[]; usd: number; turns: number; counts: { searches: number; reads: number }; pages: Record<string, string>; nudged?: boolean; done?: boolean;
   /** "targeted": a re-apply that may only change `open` (impact analysis + links); "full": a first run. */
   mode: "full" | "targeted"; change?: string; open?: string[]; impact?: Impact };
@@ -286,11 +286,27 @@ export class Tab1Workflow extends WorkflowEntrypoint<Env, Tab1Params> {
   async run(ev: WorkflowEvent<Tab1Params>, step: WorkflowStep) {
     const { key, version } = ev.payload, env = this.env;
     const STEP = { retries: { limit: 2, delay: "15 seconds", backoff: "exponential" }, timeout: "8 minutes" } as const;
+    // Model probe: which model ids the AI binding accepts, with their token use (no prices: those come from the catalog).
+    if (ev.payload.probe?.length) {
+      return step.do("probe models", { retries: { limit: 0, delay: "1 second" }, timeout: "5 minutes" }, async () => {
+        const out: Record<string, string> = {};
+        for (const model of ev.payload.probe!.slice(0, 20)) {
+          const t = Date.now();
+          try {
+            const body = model.startsWith("anthropic/") ? { max_tokens: 60, messages: [{ role: "user", content: "Reply with the single word OK." }] }
+              : { max_completion_tokens: 400, messages: [{ role: "user", content: "Reply with the single word OK." }] };
+            const r: any = await (env.AI as any).run(model, body, model.startsWith("@cf/") ? undefined : { gateway: { id: env.AI_GATEWAY_ID } });
+            out[model] = JSON.stringify({ ok: true, ms: Date.now() - t, usage: r?.usage ?? null, text: String(r?.choices?.[0]?.message?.content ?? r?.response ?? JSON.stringify(r?.content ?? "")).slice(0, 40) });
+          } catch (e) { out[model] = JSON.stringify({ ok: false, error: String((e as Error)?.message ?? e).slice(0, 300) }); }
+        }
+        return out;
+      });
+    }
     if (ev.payload.dossier) {
       const stage = ev.payload.dossier;
       return step.do(`dossier ${stage}`, { retries: { limit: 0, delay: "1 second" }, timeout: "15 minutes" }, async () => {
         const { runDossier } = await import("./dossier");
-        return runDossier(env, key, stage, version, ev.payload.note);
+        return runDossier(env, key, stage, version, ev.payload.note, ev.payload.dossierModel);
       });
     }
     if (ev.payload.block) {
