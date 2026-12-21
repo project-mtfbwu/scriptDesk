@@ -45,6 +45,37 @@ A child block inherits only the opens addressed to it, the lock and the decision
 contradiction is a mismatch for the founder. Packets are versioned; a later parent change follows the opens links into
 the child blocks that consumed them (targeted re-apply).
 
+## 1d. Ask Anjay (every failure, with context)
+
+When a step still fails after its fall back, the block does not guess and does not skip silently. It raises an
+**Ask Anjay** card and the stage waits on that block only (independent blocks carry on):
+
+- **Where:** stage, block, the step that failed (Think / Gather / Analyse / Check), the block's North Star.
+- **What failed:** the pass test that failed, in one line.
+- **What was tried:** queries run, pages read, the model's best attempt.
+- **What we have / what's missing:** the filings found, and the exact missing piece.
+- **Why it matters:** which H-part, KPI or beat depends on it, and what happens downstream if it's skipped.
+- **Options:** approve as is · add data or your answer (free text, a link, a file) · research more (with the proposed
+  query) · skip (with the stated consequence). A suggested default with its reason.
+
+The founder's answer is filed as **founder knowledge** (kind `founder_insight`, approved at once, embedded in the
+channel's library) and the block re-enters its loop at the failed step. Later runs read founder knowledge first, so
+the system learns the founder's experience over time.
+
+## 1e. The founder lens (every prompt, every model)
+
+Models already hold the broad data; the lens tells them how to use it (docs/prompts/founder-lens.md, short version
+for Haiku and DeepSeek). It holds the ICP, their silent doubts, India-first, and the founder's theories (stability,
+token exchange, pattern selling, observation and doing, desire to glory, opportunity grab, shift and FOMO, pre-aware).
+It is prepended to every system prompt by the shared AI helper, after the stance, so no desk or block runs without it.
+
+## 1f. Model roles
+
+The founder plus the headline = owner. **Opus = architect:** Tab 1 only, one review of the whole chain before the
+final, and the last escalation. **Sonnet = team lead:** every other block, from Opus's handoff. **Haiku = reporters:**
+reading, extraction, checks, handovers. Escalation: Sonnet → Ask Anjay → Opus. Target about $1–1.3 for a first run,
+hard stop at $2.
+
 ## 2. Stages and their blocks (the parent → child chain)
 
 **Stage 1. Tab 1 Home (the parent).** Built.

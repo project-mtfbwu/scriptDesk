@@ -9,7 +9,7 @@
 import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep } from "cloudflare:workers";
 import house from "../../docs/prompts/newsroom-tab1.md";
 import example from "../../docs/prompts/newsroom-tab1-example.md";
-import { PRICES, STANCE } from "../ai";
+import { LENS, PRICES, STANCE } from "../ai";
 import { Reader } from "../reader";
 import { getChannel, getEpisode } from "../store";
 import { istDay, RUN_CTX } from "../util";
@@ -94,7 +94,7 @@ function fixed() {
   return {
     tools: [...TOOLS, SUBMIT, SUBMIT_UPDATE],
     system: [
-      { type: "text", text: `${STANCE}\n\n${house}` },
+      { type: "text", text: `${STANCE}\n\n${LENS}\n\n${house}` },
       { type: "text", text: example, cache_control: { type: "ephemeral" } },
     ],
   };

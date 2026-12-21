@@ -3,6 +3,12 @@
 // Every answer's tokens and cost go to ai_usage with the episode, so each episode shows what it cost.
 
 import { istDay, liveStep } from "./util";
+import LENS from "../docs/prompts/founder-lens.md";
+import LENS_SHORT from "../docs/prompts/founder-lens-short.md";
+
+export { LENS, LENS_SHORT };
+/** The founder lens for a model: the full text for Sonnet and Opus, the short one for everything else (cached either way). */
+export const lensFor = (model: string) => /sonnet|opus/.test(model) ? LENS : LENS_SHORT;
 
 type AnyAI = { run: (model: string, input: unknown, opts?: unknown) => Promise<any> };
 
@@ -72,7 +78,9 @@ export const STANCE = `The founder's storytelling stance (every channel, every d
 
 /** Asks the desk's model; if it fails, Haiku (MODEL_CHECK) once, so one provider's outage can't stop a run. */
 export async function complete(env: Env, a0: Ask): Promise<{ text: string; model: string; cut: boolean; room: number; blocks?: any[]; searches?: number; usd?: number }> {
-  const a: Ask = { ...a0, system: `${STANCE}\n\n${a0.system}` };
+  // Every desk, every model: the stance, then the founder lens, then the desk's own prompt.
+  const lensed = (m: string) => `${STANCE}\n\n${lensFor(m)}\n\n${a0.system}`;
+  const a: Ask = { ...a0, system: lensed(a0.model ?? env.MODEL_CHECK) };
   const chain = [...new Set([a.model ?? env.MODEL_CHECK, a.tools?.length ? a.model ?? env.MODEL_CHECK : a.fallback ?? env.MODEL_CHECK])];
   let last: unknown;
   for (const [i, model] of chain.entries()) {
