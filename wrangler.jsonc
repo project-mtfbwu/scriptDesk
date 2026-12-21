@@ -60,10 +60,12 @@
     "MODEL_RESEARCH": "anthropic/claude-haiku-5.5",
     "AI_GATEWAY_ID": "default",
     "INR_PER_USD": "88",
-    // The Board syncs with this table (Season 1) unless the channel has its own link. Needs AIRTABLE_TOKEN (secret).
+    // The Board syncs with this table ("OAS First 4 Weeks & KPI War Room") unless the channel has its own link.
+    // Needs AIRTABLE_TOKEN (secret). The Season 1 table (tbl9BuukDzcrZ8NJu) was retired on 2026-12-21; episodes that were
+    // linked to it keep the old record id in meta.retired_airtable.
     // Columns are matched by name; AIRTABLE_MAP (JSON, e.g. {"title":"Hook"}) overrides any of them.
     "AIRTABLE_BASE": "app69UAupdQgWv3UH",
-    "AIRTABLE_TABLE": "tbl9BuukDzcrZ8NJu",
+    "AIRTABLE_TABLE": "tblbT3eOeeqGSTcKi",
     "AIRTABLE_MAP": ""
   },
   // One run per episode: each desk is a step, and the run stops at every "your turn" step.
