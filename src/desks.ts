@@ -346,7 +346,7 @@ async function brief(c: Ctx) {
   // Stability mode only: the ICP Reality card is made alongside the Brief (its own call, so the Brief prompt stays as it was).
   const card = (c.ep.meta as any).stability ? stabilityCard(c) : null;
   const r = await askJson<{ rows: [string, string][] }>(c.env, {
-    episode: c.ep.key, what: "brief", model: c.env.MODEL_WRITE, maxTokens: 1800,
+    episode: c.ep.key, what: "brief", model: c.env.MODEL_WRITE, maxTokens: c.ch.key === "OAS" ? 12000 : 1800,
     system: `You are the Brief desk of a short-video script desk. Turn the headline, the founder's context and the channel profile into the episode brief. The persona defaults to the channel ICP. ${TRUTH} ${PLAIN}
 Return JSON {"rows": [[label, value], …] with exactly these labels in this order: ${labels.map((l) => `"${l}"`).join(", ")}, ${WWW_RULES}}.
 - Logline: one sentence: for whom, what they learn, what they get.

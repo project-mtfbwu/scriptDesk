@@ -1737,7 +1737,7 @@ function tabBriefPanel(e, phase){
   const link = u => u ? ` <a href="${esc(u)}" target="_blank" rel="noopener" class="note">link</a>` : "";
   const items = b.items.map(i => row(i, i.claim, ` <span class="note">${esc([i.kind, i.confidence, i.source, i.year].filter(Boolean).join(" · "))}</span>${link(i.url)}`)).join("");
   const vids = b.videos.map(v => row(v, v.title, ` <span class="note">${esc(v.channel || "")} ${esc(v.takeaway || "")}</span>${link(v.url)}`)).join("");
-  return `<details class="panel" data-tb style="margin-bottom:14px"><summary style="cursor:pointer;padding:10px 14px"><b>${tab === "brief" ? "Mother dossier (Tab 1 homework)" : "This tab's Helium brief"}</b> <span class="note">· ${b.items.length} items · ${b.videos.length} videos${sk ? ` · ${sk} skipped` : ""} · every desk here reads it; Skip keeps an item out</span></summary>
+  return `<details class="panel" data-tb style="margin-bottom:14px"${tab === "brief" ? " open" : ""}><summary style="cursor:pointer;padding:10px 14px"><b>${tab === "brief" ? "Mother dossier (Tab 1 homework)" : "This tab's Helium brief"}</b> <span class="note">· ${b.items.length} items · ${b.videos.length} videos${sk ? ` · ${sk} skipped` : ""} · every desk here reads it; Skip keeps an item out</span></summary>
     <div class="panel-b"><p><b>So what:</b> ${esc(b.so_what || "")}</p>${items}${vids ? `<p style="margin-top:10px"><b>Videos</b></p>${vids}` : ""}${b.gaps?.length ? `<p style="margin-top:10px"><b>Still open</b></p><ul>${b.gaps.map(g => `<li>${esc(g)}</li>`).join("")}</ul>` : ""}</div></details>`;
 }
 /* Ask Anjay (OAS): a failed desk leaves a card; the founder answers it here. Cached per episode, refetched after an action. */
@@ -1863,7 +1863,7 @@ function readable(v){
     for (let i = 0; i < sents.length; i += 2) out.push(sents.slice(i, i + 2).join("").trim());
     return out.filter(Boolean);
   });
-  const mark = h => h
+  const mark = h0 => { const U = []; const h1 = h0.replace(/https?:\/\/[^\s<>"')\]]+/g, u => { U.push(u); return "\u0001" + String.fromCharCode(65 + U.length - 1) + "\u0002"; }); return h1
     .replace(/^([A-Z][A-Za-z0-9'’ ()\/&;-]{1,48}?)(:|\s=)(?=\s)/, '<b class="rd-k">$1$2</b>')
     .replace(/\(?\b(H[0-6])\b\)?/g, '<span class="rd-h">$1</span>')
     .replace(/\(([^()]{0,80}\bto[- ]verify\b[^()]{0,80})\)|\bto[- ]verify\b/gi, m => `<span class="rd-v">${m}</span>`)
@@ -1871,14 +1871,16 @@ function readable(v){
     .replace(/(=(?:<\/b>)?\s*)(medium-strong|strong|STRONG)\b/g, '$1<span class="rd-strong">$2</span>')
     .replace(/(=(?:<\/b>)?\s*)(moderate|medium|hypothesis)\b/g, '$1<span class="rd-mid">$2</span>')
     .replace(/(?<![&#\w-])((?:[₹$]|US\$|Rs\.?\s?)?\d[\d,.]*(?:\s?(?:%|percent|million|billion|crore|lakh|[BMK]\b|x\b))?)(?![\w;])/g, '<span class="rd-n">$1</span>')
-    .replace(/(→|-&gt;)/g, '<span class="rd-arrow">→</span>');
+    .replace(/(→|-&gt;)/g, '<span class="rd-arrow">→</span>')
+    .replace(/\u0001([\s\S])\u0002/g, (m, c) => { const u = U[c.charCodeAt(0) - 65]; return u ? `<a href="${u}" target="_blank" rel="noopener">link</a>` : m; }); };
   return `<div class="rd">${paras.map(x => `<p>${mark(esc(x))}</p>`).join("")}</div>`;
 }
 const PENCIL = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16Z"/><path d="m13.5 6.5 4 4"/></svg>';
 const BRIEF_GROUPS = [
   ["Who we're talking to", ["Persona","Awareness","Owner's desire","Buyer's desire"]],
   ["What we say", ["Core message","Angle","Connection"]],
-  ["What we know", ["What's happening","Premise check"]],
+  ["PMF hypothesis and GTM", ["PMF hypothesis","GTM (how we tell it)"]],
+  ["What we know", ["What's happening","Premise check","What the research says","Videos already on this"]],
   ["What we ask for", ["Strategy job","Offer","CTA"]]
 ];
 /* The Brief writer turns your Use / Skip / edits / comments on Brief and Premise into the episode brief every later desk reads. */
