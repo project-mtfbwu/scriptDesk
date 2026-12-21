@@ -19,6 +19,32 @@ written for a single tab that isn't the loop applied to its blocks.
 Every change the founder makes re-enters the loop through **targeted re-apply** (already built for Tab 1): impact →
 only the touched blocks re-run → mismatch check → the founder resolves → only then does the next stage start.
 
+## 1b. Every level runs the loop, each with its own North Star
+
+A tab runs the loop at tab level (its North Star, its blocks in dependency order, its own check and fall back), and
+each block inside it runs the same loop for its own North Star. A block's prompt = the house pack + the block card
+(North Star, job, pass tests, think hints, gather plan, analysis focus, output) + the chain records it inherits. The
+check is done by a separate checker that sees only the block's North Star, its pass tests and its output.
+
+## 1c. Handover (approved 2026-12-21)
+
+A small packet is pushed to the next tab; the detail is pulled on demand. Code assembles it from the chain records
+(no AI summary), except a 5-line editor's memo.
+
+1. The lock, word for word.
+2. One chain record per block: conclusion · because (filing ids) · confidence · ruled out (+why) · opens (each
+   addressed to a named next block).
+3. The founder's decisions with reasons, notes, added data, locks.
+4. Open gaps (what, how to close, who).
+5. Filings index (id, one-line claim, grade); full excerpts stay in the library.
+6. Coverage: queries run and pages read, so nothing is searched twice.
+7. Editor's memo: what we believe, the strongest and weakest link, what the next tab must not do.
+
+A child block inherits only the opens addressed to it, the lock and the decisions on its items; it pulls detail with
+`read_filing` / `read_parent_block`. Inherit test: the child restates the parent conclusions it relies on; a
+contradiction is a mismatch for the founder. Packets are versioned; a later parent change follows the opens links into
+the child blocks that consumed them (targeted re-apply).
+
 ## 2. Stages and their blocks (the parent → child chain)
 
 **Stage 1. Tab 1 Home (the parent).** Built.
