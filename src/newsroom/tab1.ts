@@ -25,7 +25,7 @@ const LIMITS = { searches: 24, reads: 18 };
 
 export type Tab1Inputs = { angle?: string; message?: string; cta?: string; pains?: string; data?: string; format?: string; note?: string };
 /** `block` set: run that one newsroom block (engine.ts) as a workflow, so it outlives an HTTP request. */
-export type Tab1Params = { key: string; version: number; block?: string; note?: string; dossier?: string; dossierModel?: string; probe?: string[]; raw?: { model: string; body: unknown }[]; enrich?: string; trial?: boolean; effort?: "low" | "medium" | "high"; tab?: string; settle?: string };
+export type Tab1Params = { key: string; version: number; block?: string; note?: string; dossier?: string; dossierModel?: string; probe?: string[]; raw?: { model: string; body: unknown }[]; enrich?: string; trial?: boolean; effort?: "low" | "medium" | "high"; tab?: string; settle?: string; answer?: { id: number; action: string; text?: string }; approve?: string };
 type State = { messages: any[]; usd: number; turns: number; counts: { searches: number; reads: number }; pages: Record<string, string>; nudged?: boolean; done?: boolean;
   /** "targeted": a re-apply that may only change `open` (impact analysis + links); "full": a first run. */
   mode: "full" | "targeted"; change?: string; open?: string[]; impact?: Impact };
@@ -342,9 +342,26 @@ export class Tab1Workflow extends WorkflowEntrypoint<Env, Tab1Params> {
       });
       return { ...made, enrich: more, research1: r1 };
     }
+    let settleStage = ev.payload.settle;
+    // A test run (no page): approve a tab, or answer an Ask Anjay card as "claude-test" and settle its tab.
+    if (ev.payload.approve) {
+      const stage = ev.payload.approve;
+      return step.do(`approve ${stage}`, async () => { const { approveTab } = await import("./tabs"); return approveTab(env, key, stage).catch((err) => ({ error: String(err).slice(0, 300) })); });
+    }
+    if (ev.payload.answer) {
+      const a = ev.payload.answer;
+      const r = await step.do(`answer ask ${a.id}`, async () => {
+        const { answerAsk } = await import("./engine");
+        const res = await answerAsk(env, a.id, { action: a.action, text: a.text ?? "", by: "claude-test" });
+        const row = await env.DB.prepare("SELECT stage FROM asks WHERE id = ?").bind(a.id).first<{ stage: string }>();
+        return { ...res, stage: row?.stage ?? "" };
+      });
+      if (!["passed", "skipped"].includes(r.status)) return r;
+      settleStage = r.stage;
+    }
     // After an Ask Anjay answer: run the blocks that were waiting, then move the tab on if nothing is left open.
-    if (ev.payload.settle) {
-      const stage = ev.payload.settle;
+    if (settleStage) {
+      const stage = settleStage;
       const { waitingBlocks } = await import("./tabs");
       const w = await step.do(`waiting in ${stage}`, async () => waitingBlocks(env, key, stage));
       const blocks: unknown[] = [];
@@ -361,6 +378,11 @@ export class Tab1Workflow extends WorkflowEntrypoint<Env, Tab1Params> {
     // A tab: its head writes the dossier, then each block reorganises its slice on Haiku, in order.
     if (ev.payload.tab) {
       const stage = ev.payload.tab;
+      // A tab run always takes the next version, so later steps (settle, approve) find it as the latest.
+      const version = await step.do(`version ${stage}`, async () => {
+        const v = await env.DB.prepare("SELECT MAX(version) AS v FROM block_runs WHERE episode = ? AND block = ?").bind(key, `${stage}:head`).first<{ v: number | null }>();
+        return Math.max(ev.payload.version || 0, (v?.v ?? 0) + (ev.payload.version ? 0 : 1));
+      });
       const head = await step.do(`head ${stage}`, { retries: { limit: 0, delay: "1 second" }, timeout: "30 minutes" }, async () => {
         const { runDossier } = await import("./dossier");
         return runDossier(env, key, stage, version, ev.payload.note);

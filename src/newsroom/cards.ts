@@ -148,6 +148,24 @@ const LATER: BlockCard[] = [
     output_schema: `{"candidates":[{"line":"","kind":"headline|hook","promise":"","backed_by":["id"]}],"pick":"","why":""}`,
     consumes: ["R1.2", "ST.1"],
   }),
+  {
+    ...card({
+      id: "ST.3", stage: "story",
+      north_star: "Write the script that sells this viewer the opportunity: why now, what they are missing, proof it works, the answer to their objection, how to do it, and the next step with OAS.",
+      job: "Write the spoken short-video script from the settled research and the story blocks: the picked hook (ST.2), the scenes (ST.1), the shift as the why-now (R1.1), the opportunity gap (R1.2), a parallel or case as proof, one objection answered (R1.4), the how (do it yourself, or what to ask of whoever you hire), then the OAS call to action.",
+      pass_tests: [
+        "(a) Beats in order: hook, shift (why now), gap (what they are missing), proof (case or parallel), objection answered, how, call to action; each beat with its spoken line, what is on screen, and the research ids it rests on.",
+        "(b) The North Star holds: it leads with the opportunity, not fear; the shift is the reason to act now; the call to action follows from the how.",
+        "(c) No number, name or case is spoken unless a research id carries it; an unverified figure is either left out or said as an estimate.",
+        "(d) 150 to 220 spoken words, in plain spoken Indian English a shop owner uses; no jargon.",
+      ],
+      analyse_focus: "Write for the ear: short lines, one idea a line, the viewer's own words; every claim traced to an id.",
+      output_schema: `{"title":"","headline":"","beats":[{"beat":"hook|shift|gap|proof|objection|how|cta","line":"spoken words","on_screen":"","rests_on":["id"]}],"spoken_words":0,"labels":[""]}`,
+      consumes: ["R1.1", "R1.2", "R1.4", "R1.6", "ST.1", "ST.2"],
+    }),
+    // The writer is the team lead (founder's roles): Sonnet, from the Story dossier, with no search.
+    model: "sonnet",
+  },
   card({
     id: "AS.1", stage: "assets",
     north_star: "List everything the script can name or show, with where to get it.",
@@ -158,7 +176,7 @@ const LATER: BlockCard[] = [
     ],
     analyse_focus: "One row per asset; prefer screens the viewer recognises and documents that prove a number.",
     output_schema: `{"assets":[{"what":"","show":"screen|document|news|brand|person|place","source":"","supports":"id or beat","rights":""}]}`,
-    consumes: ["ST.1"],
+    consumes: ["ST.1", "ST.3"],
   }),
   card({
     id: "AS.2", stage: "assets",
@@ -170,7 +188,7 @@ const LATER: BlockCard[] = [
     ],
     analyse_focus: "Match each beat with the cheapest real visual; mark what must be shot.",
     output_schema: `{"broll":[{"what":"","shoot_or_source":"","from":"","supports":""}],"references":[{"title":"","url":"","take":""}]}`,
-    consumes: ["ST.1", "AS.1"],
+    consumes: ["ST.1", "ST.3", "AS.1"],
   }),
 ];
 

@@ -279,7 +279,8 @@ export async function runBlock(env: Env, o: { episode: string; channel: string; 
       s.inherited += s.thought;
     }
     const haiku = card.model === "haiku";
-    const from = haiku && (o.from ?? "think") === "think" ? "analyse" : o.from ?? "think";
+    // A block given its tab's dossier starts at analyse: the tab head did the recall and the checks.
+    const from = (haiku || o.dossier) && (o.from ?? "think") === "think" ? "analyse" : o.from ?? "think";
     if (from === "think") { await save(s, "running", "think"); await callA(s); if (await over()) return halt("think", "budget"); }
     if (from === "think" || from === "gather") {
       await save(s, "running", "gather");

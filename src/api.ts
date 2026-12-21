@@ -203,7 +203,7 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
       const b: any = await req.json().catch(() => ({}));
       if (!Number.isInteger(Number(b.id))) return json({ error: "An ask id is needed." }, 400);
       if (!(await env.DB.prepare("SELECT 1 FROM asks WHERE id = ? AND episode = ?").bind(Number(b.id), key).first())) return json({ error: "No such ask for this episode." }, 404);
-      const r = await answerAsk(env, Number(b.id), { action: String(b.action ?? ""), text: b.text == null ? "" : String(b.text) });
+      const r = await answerAsk(env, Number(b.id), { action: String(b.action ?? ""), text: b.text == null ? "" : String(b.text), by: b.by === "claude-test" ? "claude-test" : "founder" });
       if (r.status === "error") return json({ error: r.error }, 400);
       // A settled block lets the blocks waiting on it run, and the tab move on if nothing is left open.
       if (["passed", "skipped"].includes(r.status)) {

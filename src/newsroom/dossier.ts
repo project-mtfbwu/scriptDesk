@@ -71,8 +71,10 @@ export const TABS: Record<string, Tab> = {
     blocks: [
       { id: "ST.1", name: "Story material", needs: "lived moments, human stories, founder stories, before/after scenes, memorable quotes, each tied to a research conclusion; real names where public" },
       { id: "ST.2", name: "Headline and hook material", needs: "opportunity hooks and headline lines for this viewer (current existence → desire → missing knowledge → useful discovery), each backed by a research item" },
+      { id: "ST.3", name: "Script draft", needs: "the research items the spoken script will state: the figures, cases, parallels and objection answers that carry each beat, with their exact wording and source" },
     ],
-    limits: { reads: 2, web: 2, maps: 0 },
+    // No Google search after Research 2 (founder, 2026-12-21): Story and Assets work from what the research found.
+    limits: { reads: 2, web: 0, maps: 0 },
   },
   assets: {
     name: "Assets", prefix: "AS-D", maxOut: 20000, perBlock: "6 to 12", videos: 6,
@@ -81,11 +83,13 @@ export const TABS: Record<string, Tab> = {
       { id: "AS.1", name: "Mentions and visuals", needs: "brands, people, places, news stories, screens and documents the script can name or show, each with where to find it" },
       { id: "AS.2", name: "B-roll and references", needs: "b-roll to shoot or source, reference videos and links, each tied to a beat or research item, with its source and any rights note" },
     ],
-    limits: { reads: 2, web: 2, maps: 0 },
+    limits: { reads: 2, web: 0, maps: 0 },
   },
 };
 
 /** Tabs in order: each tab's handoff carries the conclusions of the tabs before it. */
+/** The tab heads that may search Google. */
+export const GROUNDED = new Set(["parent", "research1", "research2"]);
 export const STAGE_ORDER = ["research1", "research2", "story", "assets"];
 
 type Item = { replaces?: string; block: string; kind: string; claim: string; source?: string; source_hint?: string; url?: string; confidence?: string; verify?: boolean; why?: string };
@@ -101,7 +105,9 @@ export async function runDossier(env: Env, episode: string, stage: string, versi
   const tab = TABS[stage];
   // Founder's choices (2026-12-21): Helium writes the parent dossier and heads Research 1 (trial: more usable material than
   // Sonnet at about the same cost). Other tab heads stay on Sonnet until tried. Helium runs at medium: high timed out.
-  const model = model0 || (["parent", "research1"].includes(stage) ? HELIUM : SONNET);
+  // Google Search only where research happens (founder, 2026-12-21): the parent dossier, Research 1 and Research 2
+  // run on Gemini Helium with grounding; Story and Assets run on Sonnet with no search.
+  const model = model0 || (GROUNDED.has(stage) ? HELIUM : SONNET);
   if (model === HELIUM && !effort0) effort0 = "medium";
   const e = await getEpisode(env, episode);
   if (!tab || !e) throw new Error(`No tab ${stage} or episode ${episode}`);
@@ -167,7 +173,7 @@ export async function runDossier(env: Env, episode: string, stage: string, versi
   const r = await askJson<Recall>(env, {
     episode, what: `${tab.name}: ${update ? "tab head update" : "tab head recall"}`, model, maxTokens: update ? 12000 : tab.maxOut, effort: effort0 ?? (update ? "medium" : "high"), fallback: model,
     // Gemini checks itself against live Google Search while it writes (founder's instruction, 2026-12-21).
-    grounding: model.startsWith("google/"),
+    grounding: model.startsWith("google/") && GROUNDED.has(stage),
     system: update ? `You are the research head of the ${tab.name} tab. The PARENT DOSSIER in the handoff, written once for the whole script, already holds the homework for your blocks. Do not repeat it. Your job is to UPDATE it for this tab, so the blocks under you only reorganise it.
 TAB JOB: ${tab.job}
 THE BLOCKS YOU SUPPLY:
