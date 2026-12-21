@@ -28,7 +28,7 @@ type Plan = { why: string; kind: "library" | "canon" | "web" | "maps"; query: st
 type Failure = { test: string; step: "think" | "gather" | "analyse"; why: string };
 type Step = "think" | "gather" | "analyse";
 export type RunResult = { status: "passed" | "asked" | "failed"; usd: number; chain?: Chain; output?: any; askId?: number };
-type Resume = { card: BlockCard; packet: Packet; plan: Plan; gathered: string; failures: Failure[]; urls: string[]; queries: string[] };
+type Resume = { card: BlockCard; packet: Packet; plan: Plan; gathered: string; failures: Failure[]; urls: string[]; queries: string[]; recall?: Filing[]; thought?: string };
 
 const MODEL = { sonnet: "anthropic/claude-sonnet-5.5", opus: "anthropic/claude-opus-5.5" } as const;
 const HAIKU = "anthropic/claude-haiku-5.5";
@@ -43,7 +43,7 @@ const CONF = ["finding", "lead", "gap"];
 type S = {
   env: Env; episode: string; channel: string; version: number; card: BlockCard; packet: Packet; ctx: ToolCtx;
   start: number;                       // episode spend when this run began (usd for the block = spent − start)
-  inherited: string; plan: Plan; gathered: string; filings: Filing[]; output: any; chain: Chain | null;
+  inherited: string; plan: Plan; gathered: string; filings: Filing[]; output: any; chain: Chain | null; recall?: Filing[]; thought?: string;
   failures: Failure[]; tries: number; queries: string[]; urls: string[]; intlUsed: boolean; extraNeed: string[]; founder: string;
 };
 const spent = async (s: S) => (await costOf(s.env, s.episode)) - s.start;
@@ -92,17 +92,35 @@ async function inherit(s: S): Promise<string> {
 
 /* ---------------- step 1+2: Call A ---------------- */
 
+type Recalled = { kind: string; claim: string; source_hint?: string; confidence?: "high" | "medium" | "low"; verify?: boolean; why_it_matters?: string };
+
+/** Steps 1+2: Job, Recall and Think in one call. Recall is research: the model's own trained knowledge, aimed by the
+ *  block's North Star and the founder lens (studies, figures with source and year, cases, patterns, mechanisms,
+ *  behaviours, objections, parallels). The gather plan then verifies only what the script will lean on. */
 async function callA(s: S) {
   const { card } = s;
-  const a = await askJson<{ job?: string; expectation?: string; gather_plan?: Plan }>(s.env, {
-    episode: s.episode, what: `${card.id}: job and think`, model: MODEL[card.model], maxTokens: 2500,
-    system: `You run one block of a research tab. Block ${card.id}. NORTH STAR (the only thing this block must satisfy): ${card.north_star}\nJob: ${card.job}\nPass tests:\n${card.pass_tests.map((t, i) => `(${i + 1}) ${t}`).join("\n")}\nThink hints: ${card.think_hints}\n\nFirst state the job against the North Star, then your expectation (hypothesis from reasoning, patterns and the founder's canon) BEFORE any search, then a short gather plan for only what the expectation needs. Order: library, canon, then web or maps. At most ${card.gather.max_searches + card.gather.max_reads} items${card.gather.maps ? "" : "; maps is not allowed for this block"}. Answer only with JSON: {"job":"","expectation":"","gather_plan":[{"why":"","kind":"library|canon|web|maps","query":"","need":"what figure or quote you need"}]}`,
+  const a = await askJson<{ job?: string; recall?: Recalled[]; expectation?: string; gather_plan?: Plan }>(s.env, {
+    episode: s.episode, what: `${card.id}: job, recall and think`, model: MODEL[card.model], maxTokens: 6000,
+    system: `You run one block of a research tab. Block ${card.id}. NORTH STAR (the only thing this block must satisfy): ${card.north_star}\nJob: ${card.job}\nPass tests:\n${card.pass_tests.map((t, i) => `(${i + 1}) ${t}`).join("\n")}\nThink hints: ${card.think_hints}
+
+1. State the job against the North Star.
+2. RECALL: you were trained on a vast amount of research, data, business cases and human behaviour. That knowledge is a research source in its own right. Write down everything you know that serves this North Star, through the founder lens: named studies and reports (with publisher and year), figures, cases of real businesses, patterns, mechanisms, how these buyers and owners actually behave, their objections, parallels from other domains. Be specific to India and this segment where you can. For each item give your confidence and whether it must be verified before the script states it (specific numbers, quotes and named cases: yes; patterns, mechanisms and behaviour you are sure of: no). Up to 15 items, the most useful first.
+3. EXPECTATION: from the recall and the inherited handoff, what you expect this block to conclude, and why.
+4. GATHER PLAN: only to verify the recall items the script will lean on, and to fill what recall can't. Order: library, canon, then web or maps. At most ${card.gather.max_searches + card.gather.max_reads} items${card.gather.maps ? "" : "; maps is not allowed for this block"}.
+Answer only with JSON: {"job":"","recall":[{"kind":"study|figure|case|pattern|mechanism|behaviour|objection|parallel","claim":"","source_hint":"publisher, year","confidence":"high|medium|low","verify":true,"why_it_matters":""}],"expectation":"","gather_plan":[{"why":"","kind":"library|canon|web|maps","query":"","need":"what figure or quote you need"}]}`,
     user: `${s.inherited}\n\nQueries already run (don't repeat): ${s.packet.coverage.queries.slice(-30).join(" | ") || "none"}`,
   });
   s.plan = (Array.isArray(a.gather_plan) ? a.gather_plan : [])
     .filter((p) => p?.query && ["library", "canon", "web", "maps"].includes(p.kind) && (p.kind !== "maps" || card.gather.maps))
     .slice(0, card.gather.max_searches + card.gather.max_reads);
-  s.inherited += `\n\nJOB: ${cut(a.job, 600)}\nEXPECTATION (before searching): ${cut(a.expectation, 1200)}`;
+  const recall = (Array.isArray(a.recall) ? a.recall : []).filter((r) => r?.claim).slice(0, 15);
+  // Recall items are filed like any evidence (tier "llm"), so the board can point to them and later episodes reuse them once approved.
+  s.recall = recall.map((r, i) => ({ id: `${card.id}-K${String(i + 1).padStart(2, "0")}`, kind: ["case", "parallel", "objection"].includes(r.kind) ? r.kind : r.kind === "behaviour" ? "customer_voice" : "fact",
+    claim: cut(`${r.claim}${r.source_hint ? ` (${r.source_hint})` : ""}`, 600), source_tier: "llm", grade: "lead", verified: false,
+    tags: ["recall", r.kind, `confidence:${r.confidence ?? "medium"}`, r.verify ? "verify" : "reasoning"] } as Filing));
+  for (const f of s.recall) await fileIt(s.ctx, f);
+  s.thought = `\n\nJOB: ${cut(a.job, 600)}\nRECALL (your trained knowledge; ids ${card.id}-K..):\n${recall.map((r, i) => `${card.id}-K${String(i + 1).padStart(2, "0")} [${r.kind}, ${r.confidence ?? "medium"}${r.verify ? ", verify" : ""}] ${cut(r.claim, 300)}${r.source_hint ? ` (${cut(r.source_hint, 80)})` : ""}`).join("\n") || "(none)"}\nEXPECTATION (before searching): ${cut(a.expectation, 1200)}`;
+  s.inherited += s.thought;
 }
 
 /* ---------------- step 3: Gather ---------------- */
@@ -159,7 +177,7 @@ async function callB(s: S) {
   const prefix = `${card.id}-F`;
   const b = await askJson<{ output?: any; chain?: Chain; filings?: Filing[] }>(s.env, {
     episode: s.episode, what: `${card.id}: analyse and hand on`, model: MODEL[card.model], maxTokens: 7000, whole: true,
-    system: `You are finishing block ${card.id}. NORTH STAR: ${card.north_star}\nJob: ${card.job}\nPass tests:\n${card.pass_tests.map((t, i) => `(${i + 1}) ${t}`).join("\n")}\nAnalyse: pattern match, triangulate, segment, mechanism, exception, so what for this viewer. Focus: ${card.analyse_focus}\nEvery number or claim you rely on needs a filing; label vendor claims; a lead is a lead. If evidence is missing, say so (confidence "gap") rather than inventing it.\nOutput shape: ${card.output_schema}\nAnswer only with JSON: {"output":<per the shape>,"chain":{"block":"${card.id}","conclusion":"","because":["${prefix}01"],"confidence":"finding|lead|gap","ruled_out":[{"what":"","why":""}],"opens":[{"to":"next block id","task":"what that block must do"}]},"filings":[{"id":"${prefix}01","kind":"fact|case|parallel|objection|owner_voice|customer_voice|canon","claim":"","excerpt":"","url":"","source_tier":"primary|research|press|vendor|forum|llm|canon|library","grade":"finding|lead","verified":false,"tags":[],"category":"","expires_months":null}]}. Filing ids must start with ${prefix}. "because" lists filing ids (yours, or ids from the inherited context).`,
+    system: `You are finishing block ${card.id}. NORTH STAR: ${card.north_star}\nJob: ${card.job}\nPass tests:\n${card.pass_tests.map((t, i) => `(${i + 1}) ${t}`).join("\n")}\nAnalyse: pattern match, triangulate, segment, mechanism, exception, so what for this viewer. Focus: ${card.analyse_focus}\nUse the RECALL fully: patterns, mechanisms, behaviour and parallels from your trained knowledge can carry the reasoning directly (cite their K ids). Specific numbers, quotes and named cases the script will state must be confirmed by the gathered evidence; if they weren\'t, keep them but mark them "recall, unverified" so the founder sees it. Every claim you rely on needs a filing or K id; label vendor claims. If something is truly missing, say so (confidence "gap") rather than inventing it.\nOutput shape: ${card.output_schema}\nAnswer only with JSON: {"output":<per the shape>,"chain":{"block":"${card.id}","conclusion":"","because":["${prefix}01"],"confidence":"finding|lead|gap","ruled_out":[{"what":"","why":""}],"opens":[{"to":"next block id","task":"what that block must do"}]},"filings":[{"id":"${prefix}01","kind":"fact|case|parallel|objection|owner_voice|customer_voice|canon","claim":"","excerpt":"","url":"","source_tier":"primary|research|press|vendor|forum|llm|canon|library","grade":"finding|lead","verified":false,"tags":[],"category":"","expires_months":null}]}. Filing ids must start with ${prefix}. "because" lists filing ids (yours, or ids from the inherited context).`,
     user: `${s.inherited}\n\nGATHERED:\n${s.gathered || "(nothing gathered)"}${s.failures.length ? `\n\nA PREVIOUS ATTEMPT FAILED THESE CHECKS; fix them:\n${s.failures.map((f) => `- ${f.test}: ${f.why}`).join("\n")}` : ""}`,
   });
   s.output = b.output ?? {};
@@ -185,7 +203,7 @@ async function callB(s: S) {
 async function check(s: S): Promise<{ pass: boolean; failures: Failure[] }> {
   const { card, chain } = s;
   const failures: Failure[] = [];
-  const known = new Set([...s.filings.map((f) => f.id), ...s.packet.filings.map((f) => f.fid)]);
+  const known = new Set([...s.filings.map((f) => f.id), ...(s.recall ?? []).map((f) => f.id), ...s.packet.filings.map((f) => f.fid)]);
   const missing = (chain?.because ?? []).filter((id) => !known.has(id));
   if (missing.length) failures.push({ test: "chain: because ids exist", step: "analyse", why: `no filing for ${missing.join(", ")}` });
   if (!chain?.conclusion) failures.push({ test: "chain: conclusion", step: "analyse", why: "the chain has no conclusion" });
@@ -194,7 +212,7 @@ async function check(s: S): Promise<{ pass: boolean; failures: Failure[] }> {
   const r = await askJson<{ pass?: boolean; failures?: Failure[] }>(s.env, {
     episode: s.episode, what: `${card.id}: check`, model: HAIKU, maxTokens: 1500,
     system: `You are a strict checker. You see only a block's North Star, its pass tests and its output. Judge each pass test true or false from the output alone; a test passes only if the output shows it. For each failure name the step to redo: "think" (wrong idea or expectation), "gather" (evidence missing or thin), "analyse" (evidence there but concluded badly). Answer only with JSON: {"pass":true,"failures":[{"test":"","step":"think|gather|analyse","why":"one line"}]}`,
-    user: `NORTH STAR: ${card.north_star}\nPASS TESTS:\n${card.pass_tests.map((t, i) => `(${i + 1}) ${t}`).join("\n")}\n\nOUTPUT:\n${cut(j(s.output), 7000)}\n\nCHAIN:\n${j(chain)}\n\nFILINGS: ${s.filings.map((f) => `${f.id} [${f.grade}] ${cut(f.claim, 120)}`).join(" | ")}`,
+    user: `NORTH STAR: ${card.north_star}\nPASS TESTS:\n${card.pass_tests.map((t, i) => `(${i + 1}) ${t}`).join("\n")}\n\nOUTPUT:\n${cut(j(s.output), 7000)}\n\nCHAIN:\n${j(chain)}\n\nFILINGS: ${[...(s.recall ?? []), ...s.filings].map((f) => `${f.id} [${f.source_tier === "llm" ? "recall" : f.grade}] ${cut(f.claim, 120)}`).join(" | ")}`,
   }).catch((e) => ({ pass: false, failures: [{ test: "the checker ran", step: "analyse" as Step, why: `checker error: ${cut((e as Error)?.message, 120)}` }] }));
   for (const f of r.failures ?? []) if (f?.test) failures.push({ test: cut(f.test, 200), step: (["think", "gather", "analyse"].includes(f.step) ? f.step : "analyse") as Step, why: cut(f.why, 300) });
   if (!r.pass && !failures.length) failures.push({ test: "pass tests", step: "analyse", why: "the checker said no without naming a test" });
@@ -216,6 +234,7 @@ export async function runBlock(env: Env, o: { episode: string; channel: string; 
   try {
     await save(s, "running", "inherit");
     s.inherited = await inherit(s);
+    if (o.resume?.thought) { s.recall = o.resume.recall ?? []; s.thought = o.resume.thought; s.inherited += s.thought; }
     const from = o.from ?? "think";
     if (from === "think") { await save(s, "running", "think"); await callA(s); if (await over()) return halt("think", "budget"); }
     if (from === "think" || from === "gather") {
@@ -286,7 +305,7 @@ async function ask(s: S, step: Step, reason: string): Promise<RunResult> {
       { action: "skip", label: "Skip this block", consequence: `${card.id} is left out; anything that opens to it (${(s.chain?.opens ?? []).map((x) => x.to).join(", ") || "later blocks"}) works without it.` },
     ],
     suggested: { action: ["approve", "add", "research", "skip"].includes(String(note.suggested?.action)) ? note.suggested!.action : "add", why: cut(note.suggested?.why, 300) || "Your experience closes this faster than a search." },
-    _resume: { card, packet: s.packet, plan: s.plan, gathered: s.gathered, failures: fails, urls: s.urls, queries: s.queries } satisfies Resume,
+    _resume: { card, packet: s.packet, plan: s.plan, gathered: s.gathered, failures: fails, urls: s.urls, queries: s.queries, recall: s.recall, thought: s.thought } satisfies Resume,
   };
   const id = await raiseAsk(s.env, { episode: s.episode, stage: card.stage, block: card.id, version: s.version, step, card: c });
   await save(s, "asked", step);
