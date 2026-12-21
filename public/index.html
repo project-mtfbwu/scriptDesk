@@ -38,6 +38,18 @@
   --ok:#94e6b1; --ok-soft:#203b33; --warn:#ffcb82; --warn-soft:#433525; --bad:#ffacb5; --bad-soft:#482b39;
   --info:#d1c5ff; --info-soft:#39315e; --focus:#c9bfff; --shadow:0 2px 4px #10111c35; color-scheme:dark
 }
+/* The middle reading area in VS Code Light+ colours (founder, 2026-12-21); the retro frame around it stays. */
+.view{--bg:#f3f3f3;--surface:#ffffff;--sunk:#f3f3f3;--fg:#1f1f1f;--muted:#3b3b3b;--faint:#616161;--line:#c8c8c8;--hair:#e5e5e5;
+  --accent:#005fb8;--accent-soft:#e5effa;--on-accent:#fff;--ok:#098658;--ok-soft:#e3f4ea;--warn:#795e26;--warn-soft:#fff3d1;
+  --bad:#a31515;--bad-soft:#fde8e8;--info:#267f99;--info-soft:#e2f2f7;--focus:#005fb8;--shadow:0 1px 2px #0000001a;color-scheme:light;color:var(--fg);
+  background:#f3f3f3 !important}
+/* Long desk text, made readable: short paragraphs, labels in bold, figures and hypotheses marked. */
+.rd p{margin:0 0 8px;line-height:1.6}.rd p:last-child{margin-bottom:0}
+.rd .rd-k{font-weight:650;color:#001080}.rd .rd-n{background:#fff3c4;color:#098658;font-weight:600;padding:0 2px;border-radius:3px}
+.rd .rd-h{display:inline-block;font-family:var(--f-mono);font-size:12px;font-weight:700;color:#fff;background:#005fb8;border-radius:4px;padding:0 5px;margin-right:3px}
+.rd .rd-v{color:#795e26;background:#fff3d1;border-radius:3px;padding:0 3px;font-size:.92em}
+.rd .rd-weak{color:#a31515;font-weight:700}.rd .rd-strong{color:#098658;font-weight:700}.rd .rd-mid{color:#795e26;font-weight:700}
+.rd .rd-arrow{color:#005fb8;font-weight:700}
 *{box-sizing:border-box}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-ui);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
@@ -1838,6 +1850,30 @@ function partialBrief(e){
   const rows = [["Headline", e.title], ["Strategy job", e.job], ["Awareness", e.aware], ["Logline", e.progress > 0 ? "Written by the Brief desk (shown in full on OAS-101)" : "Brief desk is writing it"]];
   return `<div class="panel"><div class="panel-h"><h2 class="grow">Brief</h2><span class="note">From the Airtable record + your context</span></div><div class="panel-b"><dl class="fields" style="grid-template-columns:130px minmax(0,1fr)">${rows.map(([k,v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl></div></div>`;
 }
+/* Long desk text, made readable (founder: "I can't read wall of text"): breaks it into short paragraphs at its
+   own markers (H0–H6, "Owner =", "Channel rule:" …) and every two sentences, bolds the leading label, marks figures,
+   hypotheses, to-verify notes and weak/strong verdicts. Objects (e.g. the www field) are shown as label: value lines. */
+function readable(v){
+  if (v && typeof v === "object") v = Array.isArray(v) ? v.map(x => typeof x === "object" ? JSON.stringify(x) : x).join("\n") : Object.entries(v).map(([k, x]) => `${k}: ${typeof x === "object" ? (Array.isArray(x) ? x.join("; ") : JSON.stringify(x)) : x}`).join("\n");
+  let t = String(v ?? "").trim(); if (!t) return "";
+  t = t.replace(/\s+(?=(?:H[0-6]\s*\(|North Star\b|Channel rule:|Myth broken:|People in the room:|Owner =|End customer =|In scope:|Parked |After watching:|Hypothesis check|Note:|Lock status:|Brand promise:|Token exchanges|Even in-store|KPI:|Why:|How:|What:))/g, "\n");
+  const paras = t.split(/\n+/).flatMap(par => {
+    if (par.length < 300) return [par];
+    const sents = par.match(/[^.!?]+(?:[.!?]+(?=\s|$)|$)/g) || [par], out = [];
+    for (let i = 0; i < sents.length; i += 2) out.push(sents.slice(i, i + 2).join("").trim());
+    return out.filter(Boolean);
+  });
+  const mark = h => h
+    .replace(/^([A-Z][A-Za-z0-9'’ ()\/&;-]{1,48}?)(:|\s=)(?=\s)/, '<b class="rd-k">$1$2</b>')
+    .replace(/\(?\b(H[0-6])\b\)?/g, '<span class="rd-h">$1</span>')
+    .replace(/\(([^()]{0,80}\bto[- ]verify\b[^()]{0,80})\)|\bto[- ]verify\b/gi, m => `<span class="rd-v">${m}</span>`)
+    .replace(/(=(?:<\/b>)?\s*)(WEAKEST(?: #\d)?|WEAK|weakest|weak)\b/g, '$1<span class="rd-weak">$2</span>')
+    .replace(/(=(?:<\/b>)?\s*)(medium-strong|strong|STRONG)\b/g, '$1<span class="rd-strong">$2</span>')
+    .replace(/(=(?:<\/b>)?\s*)(moderate|medium|hypothesis)\b/g, '$1<span class="rd-mid">$2</span>')
+    .replace(/(?<![&#\w-])((?:[₹$]|US\$|Rs\.?\s?)?\d[\d,.]*(?:\s?(?:%|percent|million|billion|crore|lakh|[BMK]\b|x\b))?)(?![\w;])/g, '<span class="rd-n">$1</span>')
+    .replace(/(→|-&gt;)/g, '<span class="rd-arrow">→</span>');
+  return `<div class="rd">${paras.map(x => `<p>${mark(esc(x))}</p>`).join("")}</div>`;
+}
 const PENCIL = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16Z"/><path d="m13.5 6.5 4 4"/></svg>';
 const BRIEF_GROUPS = [
   ["Who we're talking to", ["Persona","Awareness","Owner's desire","Buyer's desire"]],
@@ -2838,7 +2874,7 @@ function tabBrief(e){
   const used = new Set(["Logline"]);
   const item = b => { used.add(b.id);
     const tag = !b.channel ? you("brief", b.id) : b._you ? `<span class="tag-you">Set for this episode</span>` : `<span class="tag-ch">From channel profile</span>`;
-    const val = b.channel && !b._you ? `<ul class="bf-ul">${CHANNEL.icp.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : `<p>${esc(b.value)}</p>`;
+    const val = b.channel && !b._you ? `<ul class="bf-ul">${CHANNEL.icp.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : readable(b.value);
     const reset = b.channel && b._you ? `<button class="ed" data-reset="brief|${esc(b.id)}" style="margin-left:auto">Use channel profile</button>` : "";
     return `<div class="bf-item ${selCls("brief", b)}"><div class="bf-l"><span>${esc(b.id)}</span>${tag}${selBtns("brief", b)}<button class="bf-ed" data-edit="brief|${esc(b.id)}" aria-label="Edit ${esc(b.id)}" title="${b.channel ? "Narrow it for this episode" : "Edit"}">${PENCIL}</button>${reset}</div>${val}</div>`; };
   const groups = BRIEF_GROUPS.map(([name, keys]) => { const items = keys.map(get).filter(Boolean); return items.length ? `<section class="panel bf-group"><h3>${name}</h3>${items.map(item).join("")}</section>` : ""; }).join("");
@@ -2846,7 +2882,7 @@ function tabBrief(e){
   const log = get("Logline");
   return `<div class="panel bf-hero ${log ? selCls("brief", log) : ""}"><div class="bf-l"><span>Logline</span>${log ? you("brief", "Logline") + selBtns("brief", log) : ""}${log ? `<button class="bf-ed" data-edit="brief|Logline" aria-label="Edit logline" title="Edit">${PENCIL}</button>` : ""}<span class="note" style="margin-left:auto">Brief desk · from your headline and context</span></div>
       <p>${esc(log?.value || "")}</p>
-      ${e.context ? `<div class="bf-ctx"><b>Your context</b> ${esc(e.context)}</div>` : ""}</div>
+      ${e.context ? `<div class="bf-ctx"><b>Your context</b> ${readable(e.context)}</div>` : ""}</div>
     <div class="bf-grid">${groups}${rest.length ? `<section class="panel bf-group"><h3>Other</h3>${rest.map(item).join("")}</section>` : ""}</div>
     ${icpCardSection(e)}
     <section class="panel" style="margin:14px 0"><div class="panel-h"><h2>Your knowledge</h2></div><div class="panel-b">
@@ -2885,7 +2921,7 @@ function premiseSection(){
   const groups = [["reject","Rejected","Can't be used anywhere in the script."],["evidence","Needs evidence","Usable only as a hypothesis until proven."],["ok","Supported","Backed by a dossier source."]];
   const sec = groups.map(([v, name, hint]) => { const items = all.filter(p => p.verdict === v); if (!items.length) return "";
     return `<div class="rc-sec"><h3>${name} <span>${items.length}</span></h3><p class="note">${hint}</p></div>
-      ${items.map(p => `<div class="rc ${selCls("premise", p)}"><div><div class="rc-top"><span class="key">${p.id}</span>${verdict(p.verdict)}${you("premise", p.id)}</div><p class="main">${esc(p.text)}</p><p class="why">${esc(p.why)}</p></div>${selActs("premise", p, "premise-" + p.id)}</div>`).join("")}`; }).join("");
+      ${items.map(p => `<div class="rc ${selCls("premise", p)}"><div><div class="rc-top"><span class="key">${p.id}</span>${verdict(p.verdict)}${you("premise", p.id)}</div><div class="main">${readable(p.text)}</div><div class="why">${readable(p.why)}</div></div>${selActs("premise", p, "premise-" + p.id)}</div>`).join("")}`; }).join("");
   return `<div class="panel"><div class="panel-h"><h2 class="grow">Use the ones that are right. Rejected ones become "never claim" rules.</h2>${secTools("premise")}</div>${scoutThread("premise")}<div class="rc-list">${sec}</div></div>`;
 }
 const selActs = (kind, x, rvKey) => `<div class="rc-side">${x._drop ? "" : selBtns(kind, x)}${acts(kind, x.id, rvKey)}</div>`;
