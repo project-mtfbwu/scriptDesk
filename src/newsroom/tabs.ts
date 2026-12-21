@@ -69,6 +69,8 @@ export async function nextTab(env: Env, episode: string, stage: string): Promise
 }
 
 export async function startTab(env: Env, episode: string, stage: string, note?: string): Promise<string> {
+  // A new run of a tab replaces the old one: its open Ask Anjay cards no longer apply.
+  await env.DB.prepare("UPDATE asks SET status = 'superseded' WHERE episode = ? AND stage = ? AND status = 'open'").bind(episode, stage).run();
   const v = await env.DB.prepare("SELECT MAX(version) AS v FROM block_runs WHERE episode = ? AND block = ?").bind(episode, `${stage}:head`).first<{ v: number | null }>();
   const inst = await env.TAB1.create({ params: { key: episode, version: (v?.v ?? 0) + 1, tab: stage, ...(note ? { note } : {}) } });
   return inst.id;

@@ -25,7 +25,7 @@ const LIMITS = { searches: 24, reads: 18 };
 
 export type Tab1Inputs = { angle?: string; message?: string; cta?: string; pains?: string; data?: string; format?: string; note?: string };
 /** `block` set: run that one newsroom block (engine.ts) as a workflow, so it outlives an HTTP request. */
-export type Tab1Params = { key: string; version: number; block?: string; note?: string; dossier?: string; dossierModel?: string; probe?: string[]; raw?: { model: string; body: unknown }[]; enrich?: string; trial?: boolean; effort?: "low" | "medium" | "high"; tab?: string; settle?: string; answer?: { id: number; action: string; text?: string }; approve?: string };
+export type Tab1Params = { key: string; version: number; block?: string; note?: string; dossier?: string; dossierModel?: string; probe?: string[]; raw?: { model: string; body: unknown }[]; enrich?: string; trial?: boolean; effort?: "low" | "medium" | "high"; tab?: string; settle?: string; answer?: { id: number; action: string; text?: string }; approve?: string; rerun?: { stage: string; block: string } };
 type State = { messages: any[]; usd: number; turns: number; counts: { searches: number; reads: number }; pages: Record<string, string>; nudged?: boolean; done?: boolean;
   /** "targeted": a re-apply that may only change `open` (impact analysis + links); "full": a first run. */
   mode: "full" | "targeted"; change?: string; open?: string[]; impact?: Impact };
@@ -343,6 +343,17 @@ export class Tab1Workflow extends WorkflowEntrypoint<Env, Tab1Params> {
       return { ...made, enrich: more, research1: r1 };
     }
     let settleStage = ev.payload.settle;
+    // Re-run one block of a tab's latest version (e.g. after its card changed), then move the tab on if it can.
+    if (ev.payload.rerun) {
+      const { stage, block } = ev.payload.rerun;
+      const r = await step.do(`rerun ${block}`, { retries: { limit: 0, delay: "1 second" }, timeout: "15 minutes" }, async () => {
+        const { runTabBlock } = await import("./tabs");
+        const v = await env.DB.prepare("SELECT MAX(version) AS v FROM block_runs WHERE episode = ? AND block = ?").bind(key, `${stage}:head`).first<{ v: number | null }>();
+        return runTabBlock(env, key, stage, v?.v ?? 0, block).catch((err) => ({ block, status: "failed", error: String(err).slice(0, 300) }));
+      });
+      const next = await step.do(`after ${stage}`, async () => { const { nextTab } = await import("./tabs"); return nextTab(env, key, stage).catch((err) => `not started: ${String(err).slice(0, 200)}`); });
+      return JSON.parse(JSON.stringify({ rerun: r, next }));
+    }
     // A test run (no page): approve a tab, or answer an Ask Anjay card as "claude-test" and settle its tab.
     if (ev.payload.approve) {
       const stage = ev.payload.approve;
