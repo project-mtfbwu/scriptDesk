@@ -14,6 +14,7 @@ import { Reader } from "../reader";
 import { getChannel, getEpisode } from "../store";
 import { istDay, RUN_CTX } from "../util";
 import { TOOLS, runTool, type ToolCtx } from "./tools";
+import { applyFix, impactOf, mergeUpdate, mismatchesOf, targetedOpening, type Impact, type Mismatch } from "./reapply";
 
 type AnyAI = { run: (model: string, input: unknown, opts?: unknown) => Promise<any> };
 
@@ -24,7 +25,9 @@ const LIMITS = { searches: 24, reads: 18 };
 
 export type Tab1Inputs = { angle?: string; message?: string; cta?: string; pains?: string; data?: string; format?: string; note?: string };
 export type Tab1Params = { key: string; version: number };
-type State = { messages: any[]; usd: number; turns: number; counts: { searches: number; reads: number }; pages: Record<string, string>; nudged?: boolean; done?: boolean };
+type State = { messages: any[]; usd: number; turns: number; counts: { searches: number; reads: number }; pages: Record<string, string>; nudged?: boolean; done?: boolean;
+  /** "targeted": a re-apply that may only change `open` (impact analysis + links); "full": a first run. */
+  mode: "full" | "targeted"; change?: string; open?: string[]; impact?: Impact };
 
 const stateKey = (key: string, v: number) => `episodes/${key}/tab1/v${v}-state.json`;
 export const boardKey = (key: string, v: number) => `episodes/${key}/tab1/v${v}.json`;
@@ -64,10 +67,32 @@ const SUBMIT = {
   },
 };
 
+const SUBMIT_UPDATE = {
+  name: "submit_update",
+  description: "Targeted re-apply only: submit the items you were told are open, and nothing else (anything else is ignored). Parallels and objections carry their id (P2, O1). Include `changes` (what moved and why) and the full current `gaps`.",
+  input_schema: {
+    type: "object",
+    properties: {
+      lock: SUBMIT.input_schema.properties.lock,
+      hypothesis: SUBMIT.input_schema.properties.hypothesis,
+      kpis: SUBMIT.input_schema.properties.kpis,
+      parallels: { type: "array", items: { type: "object", properties: { id: { type: "string" }, ...SUBMIT.input_schema.properties.parallels.items.properties } } },
+      objections: { type: "array", items: { type: "object", properties: { id: { type: "string" }, ...SUBMIT.input_schema.properties.objections.items.properties } } },
+      fomo_chain: SUBMIT.input_schema.properties.fomo_chain,
+      before_after: SUBMIT.input_schema.properties.before_after,
+      opportunity_headlines: SUBMIT.input_schema.properties.opportunity_headlines,
+      gaps: SUBMIT.input_schema.properties.gaps,
+      changes: SUBMIT.input_schema.properties.changes,
+      handoff: SUBMIT.input_schema.properties.handoff,
+    },
+    required: ["changes"],
+  },
+};
+
 /** The fixed part of every request: tools + house pack + worked example. Byte-identical across turns and episodes, so it is cached. */
 function fixed() {
   return {
-    tools: [...TOOLS, SUBMIT],
+    tools: [...TOOLS, SUBMIT, SUBMIT_UPDATE],
     system: [
       { type: "text", text: `${STANCE}\n\n${house}` },
       { type: "text", text: example, cache_control: { type: "ephemeral" } },
@@ -81,28 +106,30 @@ function usdOf(u: any): number {
   return ((plain + 0.05 * read + 1.25 * write) * pi + Number(u?.output_tokens ?? 0) * po) / 1e6;
 }
 
-/** The first message: the episode, the channel, the founder's inputs, and (on re-apply) the earlier board with its locks. */
-export async function opening(env: Env, key: string, version: number, inputs: Tab1Inputs): Promise<string> {
+/** The first message of a full run: the episode, the channel and the founder's inputs. */
+export async function opening(env: Env, key: string, inputs: Tab1Inputs): Promise<string> {
   const e = await getEpisode(env, key);
   if (!e) throw new Error(`No episode ${key}`);
   const ch = await getChannel(env, e.channel);
-  const prev = version > 1 ? await env.FILES.get(boardKey(key, version - 1)).then((o) => o?.json<any>()).catch(() => null) : null;
-  const locked = prev ? Object.entries(prev.decisions ?? {}).filter(([, d]: any) => d?.locked).map(([k]) => k) : [];
-  const notes = prev ? Object.entries(prev.decisions ?? {}).filter(([, d]: any) => d?.note).map(([k, d]: any) => `${k}: ${d.note}`) : [];
   const ins = Object.entries(inputs).filter(([, v]) => String(v ?? "").trim()).map(([k, v]) => `- ${k}: ${String(v).trim().slice(0, 2000)}`);
-  const parts = [
+  return [
     `Episode ${key} (channel ${e.channel}${ch.name ? `, ${ch.name}` : ""}). Today is ${istDay()}.`,
     `Headline / topic: ${e.title}`,
     e.context ? `The founder's context:\n${e.context.slice(0, 4000)}` : "",
     ch.about || ch.icp ? `The channel:\n${String(ch.about ?? "").slice(0, 1500)}\n${String(ch.icp ?? "").slice(0, 1500)}` : "",
-    ins.length ? `The founder's inputs for this version:\n${ins.join("\n")}` : "",
-    prev ? `This is a re-apply (version ${version}). The earlier board is below. Keep these items exactly as they are (locked): ${locked.join(", ") || "none"}.` +
-      (notes.length ? `\nThe founder's notes on items:\n${notes.join("\n")}` : "") +
-      `\nRe-think only what the change touches, reuse the earlier filings (their ids stay valid), and list what moved in \`changes\`.\n<earlier_board>\n${JSON.stringify({ ...prev, filings: undefined, decisions: undefined }).slice(0, 30000)}\n</earlier_board>` : "",
-    `Do Tab 1: lock the North Star, state H0–H6, answer the KPIs that test them using the data ladder, file the evidence, choose parallels, and submit the board. Budget: about $${TAB1_CAP_USD} and ${LIMITS.searches} searches / ${LIMITS.reads} page reads. Library and canon first.`,
-  ];
-  return parts.filter(Boolean).join("\n\n");
+    ins.length ? `The founder's inputs:\n${ins.join("\n")}` : "",
+    `Do Tab 1: lock the North Star, state H0–H6, answer the KPIs that test them using the data ladder, file the evidence, choose parallels, and submit the board with submit_board. Budget: about $${TAB1_CAP_USD} and ${LIMITS.searches} searches / ${LIMITS.reads} page reads. Library and canon first.`,
+  ].filter(Boolean).join("\n\n");
 }
+
+/** What the founder changed, in words: their new inputs and their notes on items. */
+function changeText(inputs: Tab1Inputs, prev: any): string {
+  const ins = Object.entries(inputs).filter(([, v]) => String(v ?? "").trim()).map(([k, v]) => `- ${k}: ${String(v).trim().slice(0, 2000)}`);
+  const notes = Object.entries<any>(prev?.decisions ?? {}).filter(([, d]) => d?.note).map(([k, d]) => `- note on ${k}: ${d.note}`);
+  return [...ins, ...notes].join("\n") || "(no new inputs: re-check the board as it stands)";
+}
+
+const lockedOf = (b: any) => Object.entries<any>(b?.decisions ?? {}).filter(([, d]) => d?.locked).map(([k]) => k);
 
 /** One model turn plus the tools it asked for. Returns true when the board is in. */
 export async function turn(env: Env, key: string, version: number): Promise<{ done: boolean; usd: number; turns: number }> {
@@ -137,7 +164,10 @@ export async function turn(env: Env, key: string, version: number): Promise<{ do
   let board: any = null;
   const ctx: ToolCtx = { env, channel: e.channel, episode: key, version, reader: new Reader(env, key), pages: new Map(Object.entries(st.pages)), counts: st.counts, limits: LIMITS };
   for (const u of uses) {
-    if (u.name === "submit_board") { board = u.input; results.push({ type: "tool_result", tool_use_id: u.id, content: "Board received." }); continue; }
+    if (u.name === "submit_board" || u.name === "submit_update") {
+      if ((u.name === "submit_update") !== (st.mode === "targeted")) { results.push({ type: "tool_result", tool_use_id: u.id, content: `Use ${st.mode === "targeted" ? "submit_update" : "submit_board"} for this run.`, is_error: true }); continue; }
+      board = u.input; results.push({ type: "tool_result", tool_use_id: u.id, content: "Received." }); continue;
+    }
     await note(env, key, version, `${u.name}: ${String(u.input?.query ?? u.input?.url ?? u.input?.id ?? "").slice(0, 90)}`);
     const out = await RUN_CTX.run({ episode: key, desk: "tab1" }, () => runTool(ctx, u.name, u.input));
     results.push({ type: "tool_result", tool_use_id: u.id, content: typeof out === "string" ? out.slice(0, 20000) : out });
@@ -146,13 +176,13 @@ export async function turn(env: Env, key: string, version: number): Promise<{ do
   st.pages = Object.fromEntries([...ctx.pages].slice(-24).map(([u, t]) => [u, t.slice(0, 80000)]));
 
   if (board) {
-    await saveBoard(env, key, version, board, st);
+    if (st.mode === "targeted") await saveTargeted(env, key, version, board, st); else await saveBoard(env, key, version, board, st);
     st.done = true;
   } else if (!uses.length) {
     // Ended without the board: ask once, then give up.
     if (st.nudged) throw new Error("The editor stopped without submitting a board [no retry]");
     st.nudged = true;
-    st.messages.push({ role: "user", content: "Please submit the board now with submit_board (put anything unfinished in gaps)." });
+    st.messages.push({ role: "user", content: `Please submit now with ${st.mode === "targeted" ? "submit_update (only the open items)" : "submit_board"} (put anything unfinished in gaps).` });
   } else {
     const nearCap = st.usd >= TAB1_CAP_USD * 0.8 || st.turns >= MAX_TURNS - 2;
     if (nearCap) results.push({ type: "text", text: `Budget note: $${st.usd.toFixed(2)} of $${TAB1_CAP_USD} used, turn ${st.turns} of ${MAX_TURNS}. File what you have and submit the board now; put the rest in gaps.` });
@@ -191,6 +221,62 @@ async function saveBoard(env: Env, key: string, version: number, board: any, st:
   await env.DB.prepare("UPDATE tab1_runs SET status = 'ready', note = 'Board ready for the meeting', updated_at = datetime('now') WHERE episode = ? AND version = ?").bind(key, version).run();
 }
 
+/** A targeted update: merge only the open items into the earlier board; locks come back as they were. Status "checking" until the mismatch step. */
+async function saveTargeted(env: Env, key: string, version: number, upd: any, st: State) {
+  const prev = await env.FILES.get(boardKey(key, version - 1)).then((o) => o!.json<any>());
+  const locked = new Set(lockedOf(prev));
+  const { board, ignored } = mergeUpdate(prev, upd, (st.open ?? []).filter((id) => !locked.has(id)));
+  const changed = (st.open ?? []).filter((id) => !locked.has(id));
+  const diff: any[] = [];
+  for (const list of ["hypothesis", "kpis"]) for (const x of board[list] ?? []) {
+    const was = (prev[list] ?? []).find((y: any) => y.id === x.id);
+    if (!was) diff.push({ item: x.id, was: "(new)", now: x.status ?? x.grade ?? "" });
+    else if ((was.status ?? was.grade) !== (x.status ?? x.grade) || was.claim !== x.claim || was.answer !== x.answer) diff.push({ item: x.id, was: `${was.status ?? was.grade}: ${String(was.claim ?? was.answer ?? "").slice(0, 160)}`, now: `${x.status ?? x.grade}: ${String(x.claim ?? x.answer ?? "").slice(0, 160)}` });
+  }
+  const full = { ...board, diff, reapply: { change: st.change, impact: st.impact?.touched ?? [], open: changed, untouched_kept: true, ignored, note: st.impact?.note ?? "" }, mismatches: [],
+    meta: { version, usd: +st.usd.toFixed(3), turns: st.turns, searches: st.counts.searches, reads: st.counts.reads, at: new Date().toISOString(), mode: "targeted" } };
+  await env.FILES.put(boardKey(key, version), JSON.stringify(full), { httpMetadata: { contentType: "application/json" } });
+  await env.DB.prepare("UPDATE tab1_runs SET status = 'checking', note = 'Checking the update against the rest of the board', updated_at = datetime('now') WHERE episode = ? AND version = ?").bind(key, version).run();
+}
+
+/** Step 3 of a targeted re-apply: list the clashes; the board waits in "review" until the founder resolves them. */
+async function checkMismatches(env: Env, key: string, version: number): Promise<number> {
+  const o = await env.FILES.get(boardKey(key, version));
+  const board = await o!.json<any>();
+  const locked = new Set(lockedOf(board));
+  const found = await mismatchesOf(env, key, board, board.reapply?.open ?? [], TAB1_MODEL);
+  // A fix to a locked item is never applied: it is shown as kept, with the problem, so the founder sees it.
+  const mm: Mismatch[] = found.map((m) => locked.has(m.item) ? { ...m, status: "kept", final: "(locked)" } : m);
+  board.mismatches = mm;
+  await env.FILES.put(boardKey(key, version), JSON.stringify(board), { httpMetadata: { contentType: "application/json" } });
+  const open = mm.filter((m) => m.status === "open").length;
+  await env.DB.prepare("UPDATE tab1_runs SET status = ?, note = ?, updated_at = datetime('now') WHERE episode = ? AND version = ?")
+    .bind(open ? "review" : "ready", open ? `${open} mismatch${open > 1 ? "es" : ""} to resolve before the brief` : "Update checked: no mismatches", key, version).run();
+  return open;
+}
+
+/** The founder resolves one mismatch: accept the proposed fix, keep the board as it is, or write their own value. */
+export async function resolveMismatch(env: Env, key: string, version: number, n: number, action: string, text = ""): Promise<{ open: number }> {
+  const o = await env.FILES.get(boardKey(key, version));
+  if (!o) throw new Error("No board for that version.");
+  const board = await o.json<any>(), m: Mismatch | undefined = board.mismatches?.[n];
+  if (!m) throw new Error("No such mismatch.");
+  if (m.status !== "open") throw new Error("Already resolved.");
+  if (action === "accept" || action === "edit") {
+    const value = action === "accept" ? m.fix : text.trim();
+    if (!value) throw new Error("Write the new text first.");
+    if (!applyFix(board, m.item, m.field, value)) throw new Error(`Can't change ${m.item}.${m.field} here; edit it with a note and re-apply.`);
+    m.status = action === "accept" ? "accepted" : "edited"; m.final = value;
+  } else if (action === "keep") { m.status = "kept"; m.final = "(kept as it is)"; }
+  else throw new Error("action is accept, edit or keep");
+  const saved = await env.FILES.put(boardKey(key, version), JSON.stringify(board), { onlyIf: { etagMatches: o.etag }, httpMetadata: { contentType: "application/json" } });
+  if (!saved) throw new Error("The board changed meanwhile. Reload.");
+  const open = board.mismatches.filter((x: Mismatch) => x.status === "open").length;
+  await env.DB.prepare("UPDATE tab1_runs SET status = ?, note = ?, updated_at = datetime('now') WHERE episode = ? AND version = ? AND status = 'review'")
+    .bind(open ? "review" : "ready", open ? `${open} mismatch${open > 1 ? "es" : ""} to resolve before the brief` : "All mismatches resolved: ready for the brief", key, version).run();
+  return { open };
+}
+
 async function note(env: Env, key: string, version: number, text: string) {
   await env.DB.prepare("UPDATE tab1_runs SET note = ?, updated_at = datetime('now') WHERE episode = ? AND version = ?").bind(text.slice(0, 200), key, version).run().catch(() => {});
 }
@@ -200,13 +286,45 @@ export class Tab1Workflow extends WorkflowEntrypoint<Env, Tab1Params> {
     const { key, version } = ev.payload, env = this.env;
     const STEP = { retries: { limit: 2, delay: "15 seconds", backoff: "exponential" }, timeout: "8 minutes" } as const;
     try {
+      // Targeted re-apply, step 1: what does the change touch? Builds the opening message from that.
+      const impact = await step.do("impact", STEP, async () => {
+        const st = await env.FILES.get(stateKey(key, version)).then((o) => o!.json<State>());
+        if (st.mode !== "targeted" || st.messages.length) return { mode: st.mode, open: st.open ?? [] };
+        await note(env, key, version, "Impact: which items does your change touch?");
+        const prev = await env.FILES.get(boardKey(key, version - 1)).then((o) => o!.json<any>());
+        const imp = await impactOf(env, key, prev, st.change ?? "", TAB1_MODEL);
+        const locked = new Set(lockedOf(prev));
+        imp.expanded = imp.expanded.filter((id) => !locked.has(id));
+        const e = await getEpisode(env, key);
+        const { results: filings } = await env.DB.prepare("SELECT fid, kind, claim, excerpt, url, grade FROM kb_filings WHERE channel = ? AND episode = ?").bind(e!.channel, key).all<any>();
+        st.impact = imp; st.open = imp.expanded;
+        if (!imp.expanded.length) { st.done = true; await env.FILES.put(stateKey(key, version), JSON.stringify(st)); return { mode: st.mode, open: [] }; }
+        st.messages = [{ role: "user", content: targetedOpening(prev, st.change ?? "", imp, filings, Object.keys(st.pages)) }];
+        await env.FILES.put(stateKey(key, version), JSON.stringify(st));
+        await note(env, key, version, `Impact: updating ${imp.expanded.join(", ")}; the rest stays as it is`);
+        return { mode: st.mode, open: imp.expanded };
+      });
+      if (impact.mode === "targeted" && !impact.open.length) {
+        await step.do("nothing to change", async () => {
+          const prev = await env.FILES.get(boardKey(key, version - 1)).then((o) => o!.json<any>());
+          await env.FILES.put(boardKey(key, version), JSON.stringify({ ...prev, changes: ["The change doesn't touch any item on the board; nothing was re-done."], diff: [], mismatches: [], reapply: { open: [], impact: [] }, meta: { ...prev.meta, version, usd: 0, turns: 0, mode: "targeted" } }));
+          await env.DB.prepare("UPDATE tab1_runs SET status = 'ready', note = 'Your change touches no item; board unchanged' WHERE episode = ? AND version = ?").bind(key, version).run();
+        });
+        return { done: true };
+      }
       for (let i = 0; i < MAX_TURNS; i++) {
         const r = await step.do(`turn ${i + 1}`, STEP, async () => {
           try { return await turn(env, key, version); }
           catch (e) { if (/\[no retry\]/.test(String(e))) return { done: true, usd: 0, turns: 0, failed: String((e as Error).message ?? e).slice(0, 200) }; throw e; }
         });
         if ((r as any).failed) { await fail(env, key, version, (r as any).failed); return { failed: true }; }
-        if (r.done) return { done: true };
+        if (r.done) {
+          if (impact.mode === "targeted") await step.do("mismatch check", STEP, async () => {
+            const run = await env.DB.prepare("SELECT status FROM tab1_runs WHERE episode = ? AND version = ?").bind(key, version).first<{ status: string }>();
+            if (run?.status === "checking") await checkMismatches(env, key, version);
+          });
+          return { done: true };
+        }
       }
       await fail(env, key, version, "Turn limit reached without a board");
     } catch (e) {
@@ -226,8 +344,16 @@ export async function startTab1(env: Env, key: string, inputs: Tab1Inputs): Prom
   const busy = await env.DB.prepare("SELECT version FROM tab1_runs WHERE episode = ? AND status = 'running'").bind(key).first();
   if (busy) throw new Error("Tab 1 is already running for this episode. Stop it first.");
   const version = (last?.v ?? 0) + 1;
-  const text = await opening(env, key, version, inputs);
-  await env.FILES.put(stateKey(key, version), JSON.stringify({ messages: [{ role: "user", content: text }], usd: 0, turns: 0, counts: { searches: 0, reads: 0 }, pages: {} } satisfies State));
+  // The latest board to build on: the newest version that has one (a failed or stopped run has none).
+  let prevV = 0, prev: any = null;
+  for (let v = version - 1; v >= 1 && !prev; v--) { prev = await env.FILES.get(boardKey(key, v)).then((o) => o?.json<any>()).catch(() => null); if (prev) prevV = v; }
+  if (prev && (prev.mismatches ?? []).some((m: any) => m.status === "open")) throw new Error(`Version ${prevV} still has mismatches to resolve. Resolve them first.`);
+  if (prev && prevV !== version - 1) await env.FILES.put(boardKey(key, version - 1), JSON.stringify(prev));   // so "previous" is always version - 1
+  const prevState = prev ? await env.FILES.get(stateKey(key, prevV)).then((o) => o?.json<State>()).catch(() => null) : null;
+  const st: State = prev
+    ? { mode: "targeted", change: changeText(inputs, prev), messages: [], usd: 0, turns: 0, counts: { searches: 0, reads: 0 }, pages: prevState?.pages ?? {} }
+    : { mode: "full", messages: [{ role: "user", content: await opening(env, key, inputs) }], usd: 0, turns: 0, counts: { searches: 0, reads: 0 }, pages: {} };
+  await env.FILES.put(stateKey(key, version), JSON.stringify(st));
   await env.DB.prepare("INSERT INTO tab1_runs (episode, version, status, note, inputs) VALUES (?, ?, 'running', 'Starting', ?)").bind(key, version, JSON.stringify(inputs)).run();
   await env.TAB1.create({ id: `${key}-tab1-v${version}-${Date.now()}`, params: { key, version } });
   return version;
@@ -239,6 +365,8 @@ export async function approveTab1(env: Env, key: string, version: number): Promi
   if (!e) throw new Error(`No episode ${key}`);
   const board = await env.FILES.get(boardKey(key, version)).then((o) => o?.json<any>());
   if (!board) throw new Error("No board for that version.");
+  const run = await env.DB.prepare("SELECT status FROM tab1_runs WHERE episode = ? AND version = ?").bind(key, version).first<{ status: string }>();
+  if (run?.status !== "ready" && run?.status !== "approved") throw new Error(run?.status === "review" ? "Resolve the mismatches first: the brief only starts from a board that holds together." : `This version is ${run?.status ?? "missing"}, not ready.`);
   // Only filings the board actually points to are approved; the rest stay pending (never reused).
   const used = new Set<string>();
   for (const list of ["hypothesis", "kpis", "parallels", "objections"]) for (const x of board[list] ?? []) for (const f of x.filings ?? []) used.add(String(f));

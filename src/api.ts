@@ -24,7 +24,7 @@ import { channelExists, costOf, createEpisode, getChannel, getEpisode, getOutput
 import { cleanOffers, planOf, planText } from "./channelplan";
 import { ICP_FIELDS, ICP_STATUS, cleanConflicts, cleanFields, deleteSheet, draftSheet, getSheet, listSheets, saveSheet, stabilityRules } from "./icp";
 import { ICP_BUDGET, researchSheet } from "./icpresearch";
-import { approveTab1, boardKey, startTab1, type Tab1Inputs } from "./newsroom/tab1";
+import { approveTab1, boardKey, resolveMismatch, startTab1, type Tab1Inputs } from "./newsroom/tab1";
 import { afterApproval, decideProposal, listProposals, proposeIcpUpdates } from "./learnloop";
 import { freshDays, freshMonths, listLibrary, removeLibraryItem } from "./libraries";
 import { cleanSpine } from "./spine";
@@ -149,13 +149,13 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
     // V3 Tab 1, the home tab (src/newsroom/tab1.ts): runs, the board, the founder's locks and notes, approval.
     if (sub === "tab1" && m === "GET") {
       const { results: runs } = await env.DB.prepare("SELECT version, status, note, turns, ROUND(usd, 3) AS usd, created_at, updated_at FROM tab1_runs WHERE episode = ? ORDER BY version DESC").bind(key).all<any>();
-      const want = Number(url.searchParams.get("v")) || (runs.find((r) => r.status === "ready" || r.status === "approved") ?? runs[0])?.version || null;
+      const want = Number(url.searchParams.get("v")) || (runs.find((r) => ["ready", "approved", "review", "checking"].includes(r.status)) ?? runs[0])?.version || null;
       let board: any = want ? await env.FILES.get(boardKey(key, want)).then((o) => o?.json<any>()).catch(() => null) : null;
       if (board) {
         const { results: filings } = await env.DB.prepare("SELECT fid, kind, claim, excerpt, url, source_tier, grade, verified, tags, expires, status FROM kb_filings WHERE channel = ? AND episode = ? ORDER BY fid").bind(e.channel, key).all();
         board = { ...board, filings };
       }
-      return json({ episode: { key, title: e.title, context: e.context }, runs, version: want, board, live: runs[0]?.status === "running" ? { t: runs[0].note } : null });
+      return json({ episode: { key, title: e.title, context: e.context }, runs, version: want, board, live: ["running", "checking"].includes(runs[0]?.status) ? { t: runs[0].note } : null });
     }
     if (sub === "tab1" && m === "POST") {
       const b = await body<{ op?: string; inputs?: Tab1Inputs; version?: number; item?: string; action?: string; note?: string }>(req);
@@ -181,7 +181,11 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
         if (!v) return json({ error: "Which version?" }, 400);
         try { return json({ ok: true, approved_filings: await approveTab1(env, key, v) }); } catch (x) { return json({ error: String((x as Error).message ?? x) }, 409); }
       }
-      return json({ error: "op is run, stop, decide or approve" }, 400);
+      if (b.op === "resolve") {
+        const n = Number((b as any).n);
+        try { return json({ ok: true, ...await resolveMismatch(env, key, v, n, String(b.action ?? ""), String((b as any).text ?? "")) }); } catch (x) { return json({ error: String((x as Error).message ?? x) }, 409); }
+      }
+      return json({ error: "op is run, stop, decide, resolve or approve" }, 400);
     }
 
     if (sub === "usage" && m === "GET") {
