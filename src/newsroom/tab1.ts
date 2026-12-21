@@ -202,6 +202,17 @@ export async function turn(env: Env, key: string, version: number): Promise<{ do
   return { done: !!st.done, usd: st.usd, turns: st.turns };
 }
 
+/** Google grounding cites vertexaisearch redirect links: swap each for the page it points to, so filings carry real sources. */
+async function realLinks(x: any): Promise<any> {
+  if (typeof x === "string") {
+    if (!/^https:\/\/vertexaisearch\.cloud\.google\.com\/grounding-api-redirect\//.test(x)) return x;
+    try { const r = await fetch(x, { redirect: "manual" }); return r.headers.get("location") || x; } catch { return x; }
+  }
+  if (Array.isArray(x)) return Promise.all(x.map(realLinks));
+  if (x && typeof x === "object") return Object.fromEntries(await Promise.all(Object.entries(x).map(async ([k, v]) => [k, await realLinks(v)])));
+  return x;
+}
+
 /** One Helium turn in Gemini's own shape: the newsroom's tools as function declarations, plus Google Search grounding. */
 async function geminiTurn(env: Env, st: State) {
   const f = fixed();
@@ -219,7 +230,7 @@ async function geminiTurn(env: Env, st: State) {
   try { raw = await ai.run(TAB1_MODEL, body(true), opts); }
   catch (x) { console.warn("tab1 helium: grounding with tools refused, retrying without", String(x).slice(0, 200)); raw = await ai.run(TAB1_MODEL, body(false), opts); }
   const cand = raw?.candidates?.[0], parts: any[] = cand?.content?.parts ?? [];
-  const uses = parts.filter((p) => p?.functionCall).map((p, i) => ({ id: p.functionCall.id ?? `fc:${i}`, name: p.functionCall.name, input: p.functionCall.args ?? {} }));
+  const uses = await Promise.all(parts.filter((p) => p?.functionCall).map(async (p, i) => ({ id: p.functionCall.id ?? `fc:${i}`, name: p.functionCall.name, input: await realLinks(p.functionCall.args ?? {}) })));
   const u = usageOf(raw);
   return { raw: { usage: u }, usd: costOf(TAB1_MODEL, u).usd, refused: ["SAFETY", "PROHIBITED_CONTENT", "BLOCKLIST"].includes(cand?.finishReason),
     content: { role: "model", parts: parts.length ? parts : [{ text: "" }] }, uses };
