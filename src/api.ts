@@ -28,6 +28,7 @@ import { answerAsk, assemblePacket, runBlock } from "./newsroom/engine";
 import { CARDS } from "./newsroom/cards";
 import { dossierKey, linksOf, STAGE_ORDER, TABS } from "./newsroom/dossier";
 import { approveTab, startTab } from "./newsroom/tabs";
+import { closeCard, fileFounderAnswer, fileFounderInput, getCard, openCards, researchForCard } from "./askanjay";
 import { approveTab1, boardKey, resolveMismatch, startTab1, type Tab1Inputs } from "./newsroom/tab1";
 import { afterApproval, decideProposal, listProposals, proposeIcpUpdates } from "./learnloop";
 import { freshDays, freshMonths, listLibrary, removeLibraryItem } from "./libraries";
@@ -134,7 +135,7 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
     return json({ key, airtable });
   }
 
-  const em = p.match(/^\/api\/episodes\/([A-Z]{2,5}-\d+)(?:\/(history|run|status|rescout|anglebuild|assetfiles|assetfile|sample|find|final|approve|inputread|briefwrite|leadread|research|memory|learn|learnloop|www|restart|attention|stability|icpcard|parkroute|usage|tab1|blocks|asks|dossier|links|newsroom|progress|newsfinal))?$/);
+  const em = p.match(/^\/api\/episodes\/([A-Z]{2,5}-\d+)(?:\/(history|run|status|rescout|anglebuild|assetfiles|assetfile|sample|find|final|approve|inputread|briefwrite|leadread|research|memory|learn|learnloop|www|restart|attention|stability|icpcard|parkroute|usage|tab1|blocks|asks|dossier|links|newsroom|progress|newsfinal|askanjay))?$/);
   if (em) {
     const [, key, sub] = em;
     const e = await getEpisode(env, key);
@@ -291,6 +292,8 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
       const onlyIf = existing ? { etagMatches:existing.etag } : new Headers({ "if-none-match":"*" });
       const saved = await env.FILES.put(histKey(key), JSON.stringify({ HIST: b.HIST, cur: b.cur ?? b.HIST.length - 1, at: new Date().toISOString(), by: me }), { onlyIf, httpMetadata: { contentType: "application/json" } });
       if (!saved) return json({ error: "This episode changed while you were saving. Reload the episode before trying again." }, 409);
+      // OAS: the founder's Anjay input goes to the library (once per distinct text).
+      if (key.startsWith("OAS-")) { const snapIn = (b.HIST[b.cur ?? b.HIST.length - 1] as { snap?: { input?: unknown } } | undefined)?.snap?.input; if (typeof snapIn === "string" && snapIn.trim()) ctx.waitUntil(fileFounderInput(env, key, snapIn)); }
       // Your decisions move the episode (e.g. picking the angle). Never while desks are running.
       const busy = e.run_status === "running" || e.run_status === "pausing";
       if (!busy && Number.isInteger(b.progress) && b.progress! >= 0 && b.progress! <= (e.progress === DESK_IDS.length ? DESK_IDS.length : DESK_IDS.length - 1)) await setRun(env, key, { progress: b.progress! });
@@ -349,6 +352,33 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
       if (!leads.length) return json({ error: "No leads to read." }, 400);
       const ch = await getChannel(env, e.channel);
       return json({ reads: await readLeads({ env, ep: e, ch, note: "", get: (d) => getOutput(env, key, d) }, leads) });
+    }
+    // Ask Anjay (OAS): the card a failed desk leaves, and the founder's answer (retry / add / research / skip).
+    if (sub === "askanjay" && m === "GET") return json({ cards: await openCards(env, key) });
+    if (sub === "askanjay" && m === "POST") {
+      const b = await body<{ desk?: string; action?: string; text?: string }>(req);
+      const desk = String(b.desk ?? "") as DeskId, action = String(b.action ?? ""), text = String(b.text ?? "").trim().slice(0, 4000);
+      if (!(DESK_IDS as readonly string[]).includes(desk)) return json({ error: "Unknown desk." }, 400);
+      if (!["retry", "add", "research", "skip"].includes(action)) return json({ error: "action must be retry, add, research or skip" }, 400);
+      const card = await getCard(env, key, desk);
+      if (!card) return json({ error: "No Ask Anjay card for that desk." }, 404);
+      if (action === "skip") { await closeCard(env, key, desk, "skipped", action, text); return json({ ok: true, status: "skipped" }); }
+      if (e.run_status === "running" || e.run_status === "pausing") return json({ error: "The episode is running. Wait for it to stop first." }, 409);
+      if (action === "add" && !text) return json({ error: "Write your data first." }, 400);
+      let note: string | undefined, items: unknown[] = [];
+      if (action === "add") { await fileFounderAnswer(env, key, text, "Ask Anjay: " + desk); note = `The founder added this for ${desk}: ${text}`.slice(0, 1200); }
+      if (action === "research") {
+        try { items = await researchForCard(env, key, text || card.card?.research_query || card.error); } catch (x) { return json({ error: "Research failed: " + String((x as Error).message ?? x).slice(0, 300) }, 502); }
+        if (!items.length) return json({ error: "The research found nothing new. Add your own data or retry." }, 409);
+        note = `New research was added to the founder's data: ${(items as { id: string }[]).map((i) => i.id).join(", ")}. Use it.`;
+      }
+      await closeCard(env, key, desk, "answered", action, text);
+      // same as the old Rerun button: go back to the failed desk and carry on through the tab, the note read by every desk until the next gate
+      const from = DESK_IDS.indexOf(desk);
+      await kill(env, e.run_id);
+      await setRun(env, key, { progress: from, run_status: "idle" });
+      await env.DB.prepare("UPDATE episodes SET meta = json_remove(json_set(meta, '$.runNote', ?), '$.boost') WHERE key = ?").bind(note ?? "", key).run();
+      return json({ ok: true, status: "answered", items, id: SERVER.includes(desk) ? await start(env, key) : null });
     }
     if (sub === "inputread" && m === "POST") return json({ read: await runInputRead(env, key) });
     // Start over: back up the history and every desk's output, clear them, and run again from the Brief.
@@ -577,6 +607,7 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
       }
       if (!edition || e.progress !== DESK_IDS.length && !b.files) return json({ error: "Save an approved production edition first." }, 409);
       if (b.edition && b.edition !== edition.id) return json({ error: "A newer edition is approved. Reload to sync it." }, 409);
+      if (key.startsWith("OAS-") && b.files) await fileFinalScript(env, key, e.channel).catch(x => console.warn("final script library failed", key, String(x)));
       const at = await writeApproval(env, {key, link:link(edition.id), date:istDay(new Date(edition.at)), titles:edition.titles}).catch(x => ({ok:false,note:"Airtable failed: " + String(x).slice(0,160)}));
       await env.DB.prepare("UPDATE episodes SET meta = json_set(meta, '$.production.synced', json(?)) WHERE key = ? AND json_extract(meta, '$.production.id') = ?").bind(JSON.stringify(at.ok),key,edition.id).run();
       return json({ok:true,airtable:at,edition:{id:edition.id,version:edition.version,url:link(edition.id)}});
@@ -826,3 +857,23 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
 }
 
 const parseOr = (t: string) => { try { return JSON.parse(t); } catch { return {}; } };
+
+/** OAS: the approved script goes to R2 (final/<channel>/<key>/script.md + script.json) and each block into the vector library. */
+async function fileFinalScript(env: Env, key: string, channel: string): Promise<void> {
+  const o = await env.FILES.get(histKey(key));
+  const h = o ? await o.json<{ HIST?: { snap: Snap }[]; cur?: number }>() : null;
+  const snap = h?.HIST?.[h.cur ?? h.HIST.length - 1]?.snap;
+  if (!snap) return;
+  const sc = scriptText(snap);
+  const blocks = sc.blocks.filter(r => r.md.trim());
+  if (!blocks.length) return;
+  const dir = "final/" + channel + "/" + key + "/";
+  await env.FILES.put(dir + "script.md", sc.text, { httpMetadata: { contentType: "text/markdown; charset=utf-8" } });
+  await env.FILES.put(dir + "script.json", JSON.stringify({ key, blocks }, null, 1), { httpMetadata: { contentType: "application/json" } });
+  for (let i = 0; i < blocks.length; i += 20) {
+    const chunk = blocks.slice(i, i + 20);
+    const emb: any = await env.AI.run("@cf/baai/bge-base-en-v1.5" as any, { text: chunk.map(r => `${r.name}: ${r.md}`.slice(0, 2000)) } as any);
+    await env.REFS.upsert(chunk.map((r, j) => ({ id: `script:${channel}:${key}:${i + j + 1}`, values: emb.data[j], namespace: channel,
+      metadata: { channel, episode: key, kind: "script_beat", beat: r.name, category: "script", text: r.md.slice(0, 3000) } })));
+  }
+}

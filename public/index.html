@@ -1711,6 +1711,31 @@ function failCard(e){ const d = DESKS[e.progress], w = failWhy(e._fail), boost =
     : `<button class="btn sm primary" data-failrerun="1">Rerun ${esc(d?.name || "it")}</button>`;
   return `<div class="callout bad" data-fail style="margin-bottom:14px;flex-wrap:wrap;align-items:center"><span style="flex:1;min-width:220px"><b>${esc(d?.name || "A desk")} stopped: ${esc(w.title.toLowerCase())}</b><br>${esc(w.text)}${w.kind === "limit" && boost > 1 ? ` It already ran with ${boost}× the limit.` : ""}</span><span style="display:flex;gap:8px;flex-wrap:wrap">${btns}</span>
     <details style="flex-basis:100%;margin-top:6px"><summary class="note" style="cursor:pointer">What the desk said</summary><p class="note" style="margin:6px 0 0;word-break:break-word">${esc(e._fail || "")}</p></details></div>`; }
+/* Ask Anjay (OAS): a failed desk leaves a card; the founder answers it here. Cached per episode, refetched after an action. */
+const ASK = {};
+function askCard(e){
+  if (state.ch !== "OAS") return "";
+  const d = DESKS[e.progress]; if (!d) return "";
+  const c = ASK[e.key];
+  if (!c || c.fail !== e._fail) {
+    if (!c || !c.loading) {
+      const slot = ASK[e.key] = {loading:true, fail:e._fail, cards:[]};
+      fetch(`/api/episodes/${e.key}/askanjay?ch=OAS`).then(r => r.json()).then(j => { slot.cards = j.cards || []; slot.loading = false; render(); }).catch(() => { slot.loading = false; });
+    }
+    return "";
+  }
+  const r = c.cards.find(x => x.desk === d.id); if (!r || !r.card) return "";
+  const k = r.card, sug = k.suggested || {}, mk = (a, label) => `<button class="btn sm${sug.action === a ? " primary" : ""}" data-askact="${a}" data-askdesk="${esc(d.id)}">${label}</button>`;
+  return `<div class="callout bad" data-fail data-ask style="margin-bottom:14px;flex-direction:column;align-items:stretch;gap:8px"><b>Ask Anjay · ${esc(d.name)} needs you</b>
+    <div><b>What failed:</b> ${esc(k.failed)}</div>
+    <div><b>Why it matters here:</b> ${esc(k.why_it_matters)}</div>
+    <div><b>What it tried:</b> ${esc(k.tried)}</div>
+    <div><b>What it has:</b> ${esc(k.have)}</div>
+    <div><b>What is missing:</b> ${esc(k.missing)}</div>
+    <div class="note"><b>Suggested: ${esc(sug.action || "retry")}</b> · ${esc(sug.why || "")}${k.research_query ? ` · Search: ${esc(k.research_query)}` : ""}</div>
+    <textarea id="ask-text" rows="3" placeholder="Your data or facts to add, or what to research (blank = use the suggested search)" style="width:100%"></textarea>
+    <span style="display:flex;gap:8px;flex-wrap:wrap">${mk("retry","Retry")}${mk("add","Add my data")}${mk("research","Research this")}${mk("skip","Skip")}</span>
+    <details><summary class="note" style="cursor:pointer">What the desk said</summary><p class="note" style="margin:6px 0 0;word-break:break-word">${esc(e._fail || "")}</p></details></div>`; }
 /* Live progress while desks work: which desk, what it's doing right now, and what finished in this run. live.js refreshes it. */
 const ago = ms => { const s_ = Math.max(0, Math.round(ms / 1000)); return s_ < 60 ? `${s_}s` : `${Math.floor(s_ / 60)}m ${s_ % 60}s`; };
 function liveBar(e){
@@ -1773,7 +1798,7 @@ function renderEpisode(){
   } else if (e.part === 2 && ["brief","premise","research","angles","culture","structure"].includes(state.tab)) {
     body = `<div class="callout ok" style="margin-bottom:14px"><b>Shared</b><span>Part 2 uses the same brief, dossier, angle and culture research as <button class="linkish" data-ep="OAS-101">OAS-101</button>. Reviews here apply to both parts.</span></div>` + body;
   }
-  if (e._fail && p.desks?.includes(DESKS[e.progress]?.id)) body = body.includes("data-idle") ? failCard(e) : failCard(e) + body;
+  if (e._fail && p.desks?.includes(DESKS[e.progress]?.id)) { const fc = askCard(e) || failCard(e); body = body.includes("data-idle") ? fc : fc + body; }
   const repair = scopeRepair(e);
   if (repair) {
     if (["story","dossier","assets","script","approve"].includes(state.phase)) body = repair.html;
@@ -5538,7 +5563,7 @@ document.addEventListener("change", ev => {
   else { if (v === (BOARD.context[id] || "")) return; BOARD.context[id] = v; boardSaved(id, "Context"); }
 });
 document.addEventListener("click", ev => {
-  const t = ev.target.closest("[data-stageredo],[data-stagenote],[data-toangle],[data-briefwrite],[data-bw],[data-startres],[data-chedit],[data-r2redo],[data-refresh],[data-dos],[data-doswrite],[data-dosok],[data-writescript],[data-gapres],[data-gaprew],[data-inputread],[data-inputsend],[data-spreview],[data-cbsave],[data-cbpreview],[data-go],[data-ep],[data-tab],[data-lib],[data-pick],[data-abuild],[data-abuse],[data-cite],[data-toast],[data-sw],[data-rv],[data-hist],[data-undo],[data-redo],[data-act],[data-close],[data-savev],[data-smode],[data-jump],[data-phase],[data-struct],[data-structgo],[data-flag],[data-flagundo],[data-flagown],[data-totab],[data-promote],[data-reset],[data-opusrun],[data-opusskip],[data-opusagain],[data-autoopus],[data-rerun],[data-ch],[data-go-ep],[data-edit],[data-restore],[data-rescout],[data-sel],[data-selall],[data-storyrec],[data-makescript],[data-asset],[data-rung],[data-scrollto],[data-findorig],[data-blk],[data-run],[data-parpick],[data-toblocks],[data-writeok],[data-autoscript],[data-bp],[data-plan],[data-jumpid],[data-jumpcard],[data-myver],[data-pc],[data-libadd],[data-sug],[data-sugadd],[data-sugoff],[data-libsrc],[data-libclose],[data-findask],[data-goasset],[data-addfile],[data-mdopen],[data-checkit],[data-askopus],[data-gap],[data-gapown],[data-gapundo],[data-toassets],[data-asel],[data-aselall],[data-askassets],[data-addasset],[data-tofinal],[data-export],[data-finalsave],[data-approve],[data-lencap],[data-trim],[data-useteach],#create");
+  const t = ev.target.closest("[data-stageredo],[data-stagenote],[data-toangle],[data-briefwrite],[data-bw],[data-startres],[data-chedit],[data-r2redo],[data-refresh],[data-dos],[data-doswrite],[data-dosok],[data-writescript],[data-gapres],[data-gaprew],[data-inputread],[data-inputsend],[data-spreview],[data-cbsave],[data-cbpreview],[data-go],[data-ep],[data-tab],[data-lib],[data-pick],[data-abuild],[data-abuse],[data-cite],[data-toast],[data-sw],[data-rv],[data-hist],[data-undo],[data-redo],[data-act],[data-close],[data-savev],[data-smode],[data-jump],[data-phase],[data-struct],[data-structgo],[data-flag],[data-flagundo],[data-flagown],[data-totab],[data-promote],[data-reset],[data-opusrun],[data-opusskip],[data-opusagain],[data-autoopus],[data-rerun],[data-ch],[data-go-ep],[data-edit],[data-restore],[data-rescout],[data-sel],[data-selall],[data-storyrec],[data-makescript],[data-asset],[data-rung],[data-scrollto],[data-findorig],[data-blk],[data-run],[data-parpick],[data-toblocks],[data-writeok],[data-autoscript],[data-bp],[data-plan],[data-jumpid],[data-jumpcard],[data-myver],[data-pc],[data-libadd],[data-sug],[data-sugadd],[data-sugoff],[data-libsrc],[data-libclose],[data-findask],[data-goasset],[data-addfile],[data-mdopen],[data-checkit],[data-askopus],[data-gap],[data-gapown],[data-gapundo],[data-toassets],[data-asel],[data-aselall],[data-askassets],[data-addasset],[data-tofinal],[data-export],[data-finalsave],[data-approve],[data-lencap],[data-trim],[data-useteach],[data-askact],#create");
   if (!ev.target.closest(".pop") && !ev.target.closest("[data-cite]")) document.querySelector(".pop")?.remove();
   if (!t) return;
   if (t.dataset.go) { state.thread = null; go(t.dataset.go); }
@@ -5688,6 +5713,15 @@ document.addEventListener("click", ev => {
   else if (t.dataset.scrollto) { document.getElementById(t.dataset.scrollto)?.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"start"}); }
   else if (t.dataset.refresh) refreshDesk(EPISODES.find(x => x.key === state.ep), t.dataset.refresh);
   else if (t.hasAttribute("data-r2redo")) { const e = EPISODES.find(x => x.key === state.ep); runRedo(e, "research2"); toast("Research 2 runs again with your new input. Your picks stay."); }
+  else if (t.dataset.askact) {
+    const e = EPISODES.find(x => x.key === state.ep), act = t.dataset.askact, text = (document.getElementById("ask-text")?.value || "").trim();
+    if (act === "add" && !text) return toast("Write your data in the box first.");
+    t.disabled = true;
+    fetch(`/api/episodes/${e.key}/askanjay?ch=OAS`, {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({desk:t.dataset.askdesk, action:act, text})})
+      .then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "HTTP " + r.status); return j; })
+      .then(j => { delete ASK[e.key]; toast(act === "skip" ? "Skipped. Nothing changed in the run." : act === "research" ? `Found ${(j.items || []).length} items. Running the desk again.` : "Running the desk again."); if (act !== "skip" && window.askAnjayAfter) window.askAnjayAfter(e); else render(); })
+      .catch(x => { t.disabled = false; toast(String(x.message || x)); });
+  }
   else if (t.dataset.inputsend) {
     const e = EPISODES.find(x => x.key === state.ep), how = t.dataset.inputsend, v = how === "skip" ? "" : (document.getElementById("anjay-input")?.value || "").trim();
     delete INPUT_DRAFT[e.key]; draftKeep(e.key, null);

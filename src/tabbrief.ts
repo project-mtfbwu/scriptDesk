@@ -99,6 +99,9 @@ async function build(env: Env, key: string, tab: string): Promise<TabBrief | nul
     const r = await RUN_CTX.run({ episode: key, desk: "tabbrief" }, () => askJson<Partial<TabBrief>>(env, { episode: key, what: `${tab} brief`, system, user, model: "google/gemini-helium", fallback: "anthropic/claude-haiku-5.5", maxTokens: 16000, grounding: grounded }));
     const b: TabBrief = { tab, at: new Date().toISOString(), model: "google/gemini-helium", inputHash, items: (r.items ?? []).filter((i) => i?.claim).slice(0, 80).map((i, n) => ({ ...i, id: String(i.id || `${tab[0].toUpperCase()}${n + 1}`), confidence: (["high", "medium"] as const).find((c) => c === i.confidence) ?? "lead" })),
       videos: (r.videos ?? []).filter((v) => v?.title).slice(0, 10), gaps: (r.gaps ?? []).map(String).slice(0, 30), so_what: cut(r.so_what, 400) };
+    // a Google redirect link that did not resolve is useless to the founder: try once more, else leave the url empty
+    const fix = async (u?: string) => !u || !u.includes("vertexaisearch.cloud.google.com") ? u : await fetch(u, { redirect: "manual" }).then((r) => r.headers.get("location") || "").catch(() => "");
+    await Promise.all([...b.items, ...b.videos].map(async (x) => { x.url = await fix(x.url); }));
     await env.FILES.put(brKey(key, tab), JSON.stringify(b), { httpMetadata: { contentType: "application/json" } });
     return b;
   } catch (e) { console.warn("ensureTabBrief", key, tab, String(e).slice(0, 300)); return stored; }

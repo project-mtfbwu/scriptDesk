@@ -261,6 +261,8 @@
     if (state.ep === e.key) commit(`Redo from ${ph.name}${note ? ` with my note: ${note.slice(0, 60)}` : ""}`, "You", () => {}); else render();
     flush(e.key).then(() => api(`/episodes/${e.key}/run`, { method: "POST", body: { op: "redo", from, note: note || "" } })).then((d) => { if (d.id) poll(e); else later(e); }).catch(fail);
   };
+  /** Ask Anjay answered: the server started the desk again, so show it running and follow it. */
+  window.askAnjayAfter = (e) => { delete e._fail; setRunState(e, "running"); render(); poll(e); };
   /** The failure card's rerun: from the desk that failed, with 2× or 3× the length limit when that was the reason. */
   function failRerun(e, boost) {
     const from = e.progress, d = DESKS[from];
