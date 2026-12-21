@@ -186,3 +186,6 @@ export async function prepTabBrief(env: Env, key: string, desk: string): Promise
   const b = await ensureTabBrief(env, key, tab);
   return b ? `${tab} brief ${b.at}` : "no brief";
 }
+
+/** The mother dossier's items as the desks see them (without what the founder skipped). */
+export async function motherItems(env: Env, key: string): Promise<TabItem[]> { return (await readBrief(env, key, "brief"))?.items ?? []; }

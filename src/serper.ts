@@ -24,12 +24,25 @@ async function call(env: Env, kind: "search" | "news" | "maps" | "images" | "vid
   return d;
 }
 
-/** OAS brief, premise and teach use the mother dossier, not Google (founder, 2026-12-21): their searches come back empty. */
+/** OAS brief, premise and teach use the mother dossier, not Google (founder, 2026-12-21): their searches return its sourced items. */
 function blockedForDesk(): boolean {
   const c = RUN_CTX.getStore();
   if (!c?.episode.startsWith("OAS-") || !["brief", "premise", "teach"].includes(c.desk ?? "")) return false;
   console.info(`serper skipped: ${c.desk} on ${c.episode} uses the mother dossier`);
   return true;
+}
+
+/** In place of Google for those desks: the mother dossier's sourced items (already checked on Google when it was built),
+ *  best matches to the search first, in the search-result shape so the desks cite them exactly as before ([W1], sources). */
+async function motherResults(env: Env, q: string): Promise<WebResult[]> {
+  const ep = RUN_CTX.getStore()?.episode;
+  if (!ep) return [];
+  const { motherItems } = await import("./tabbrief");
+  const items = (await motherItems(env, ep).catch(() => [])).filter((i) => i.url && /^https?:\/\//.test(i.url));
+  const words = new Set(q.toLowerCase().split(/\W+/).filter((w) => w.length > 3));
+  const score = (t: string) => t.toLowerCase().split(/\W+/).filter((w) => words.has(w)).length;
+  return items.map((i) => ({ i, n: score(`${i.claim} ${i.source ?? ""}`) })).sort((a, b) => b.n - a.n).slice(0, 6)
+    .map(({ i }) => ({ title: `${i.source ?? "Source"}${i.year ? ` (${i.year})` : ""}`, url: i.url!, snippet: i.claim, ...(i.year ? { date: String(i.year) } : {}) }));
 }
 
 export type WebResult = { title: string; url: string; snippet: string; date?: string; source?: string };
@@ -39,7 +52,7 @@ export type WebFull = { results: WebResult[]; peopleAlsoAsk: { question: string;
 /** Google web results plus what Serper returns for free alongside them: "People also ask" and related searches
  *  (how people phrase the question: audience wording, a lead and never evidence). `tbs` "qdr:w" or "qdr:m" limits to the last week or month. */
 export async function serperWebFull(env: Env, q: string, tbs?: string, page = 1, deadline = Infinity, gl?: string): Promise<WebFull> {
-  if (blockedForDesk()) return { results: [], peopleAlsoAsk: [], relatedSearches: [] };
+  if (blockedForDesk()) return { results: await motherResults(env, q), peopleAlsoAsk: [], relatedSearches: [] };
   const d = await call(env, "search", { q: q.slice(0, 400), num: 10, page, ...(tbs ? { tbs } : {}), ...(gl ? { gl } : {}) }, deadline);
   return {
     results: ((d.organic ?? []) as Hit[]).filter((h) => h.title && h.link).map((h) => ({ title: String(h.title).trim(), url: h.link, snippet: String(h.snippet ?? "").trim(), date: h.date })),
