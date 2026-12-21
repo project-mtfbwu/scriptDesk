@@ -1,3 +1,4 @@
+import { linksOf } from "./newsroom/dossier";
 // Stage 3: the Assets lab. Haiku reads your script, your // notes and the references you marked Use, and lists what
 // each block needs. Things that can be found are searched on Serper (web, images, videos); things only you can make
 // stay "To shoot" or "To make". Found images and clips are someone else's work: every one says so until you check rights.
@@ -206,6 +207,12 @@ JSON only: {"wants":[{"block": id, "need": what it shows in a few words, "kind":
     rejected = candidates.filter(a=>!keep.has(a.id)).map(a=>({id:a.id,title:a.title,reason:review.reject?.find(x=>x.id===a.id)?.reason || "Source does not establish the requested visual."}));
     const dropped = new Set(rejected.map(a=>a.id));
     for (let i=items.length-1;i>=0;i--) if (dropped.has(items[i].id)) items.splice(i,1);
+  }
+  // Every link and video the newsroom tabs filed (tab-head dossiers, block reads) joins the assets, so references are never lost.
+  const have = new Set(items.map((a) => a.src));
+  for (const l of await linksOf(c.env, c.ep.channel, c.ep.key).catch(() => [])) {
+    if (have.has(l.src) || l.dead || l.kind === "maps") continue;
+    items.push({ id: `N-${l.id}`, kind: l.kind === "video" ? "video" : "link", title: l.title, for: "Research", status: l.verified ? "From research (verified)" : "From research (to check)", src: l.src, why: `Filed by the research tabs as ${l.id}`, rec: "optional" });
   }
   return { items, rejected, version: s.version ?? 1, from: st ? "story" : "script", histAt: s._at, log, ...(c.env.SERPER_API_KEY ? {} : { skipped: "SERPER_API_KEY isn't set, so the official sites weren't searched." }) };
 }

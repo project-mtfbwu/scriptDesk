@@ -26,6 +26,7 @@ import { ICP_FIELDS, ICP_STATUS, cleanConflicts, cleanFields, deleteSheet, draft
 import { ICP_BUDGET, researchSheet } from "./icpresearch";
 import { answerAsk, assemblePacket, runBlock } from "./newsroom/engine";
 import { CARDS } from "./newsroom/cards";
+import { dossierKey, linksOf, TABS } from "./newsroom/dossier";
 import { approveTab1, boardKey, resolveMismatch, startTab1, type Tab1Inputs } from "./newsroom/tab1";
 import { afterApproval, decideProposal, listProposals, proposeIcpUpdates } from "./learnloop";
 import { freshDays, freshMonths, listLibrary, removeLibraryItem } from "./libraries";
@@ -132,7 +133,7 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
     return json({ key, airtable });
   }
 
-  const em = p.match(/^\/api\/episodes\/([A-Z]{2,5}-\d+)(?:\/(history|run|status|rescout|anglebuild|assetfiles|assetfile|sample|find|final|approve|inputread|briefwrite|leadread|research|memory|learn|learnloop|www|restart|attention|stability|icpcard|parkroute|usage|tab1|blocks|asks))?$/);
+  const em = p.match(/^\/api\/episodes\/([A-Z]{2,5}-\d+)(?:\/(history|run|status|rescout|anglebuild|assetfiles|assetfile|sample|find|final|approve|inputread|briefwrite|leadread|research|memory|learn|learnloop|www|restart|attention|stability|icpcard|parkroute|usage|tab1|blocks|asks|dossier|links))?$/);
   if (em) {
     const [, key, sub] = em;
     const e = await getEpisode(env, key);
@@ -164,6 +165,22 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
       const packet = await assemblePacket(env, key, card.stage, version);
       return json(await runBlock(env, { episode: key, channel: e.channel, version, card, packet, note: b.note ? String(b.note).slice(0, 4000) : undefined }));
     }
+    // The tab head's master research dossier (latest version for a stage), and every link and video filed for the episode.
+    if (sub === "dossier" && m === "GET") {
+      const stage = url.searchParams.get("stage") || "research1";
+      const v = await env.DB.prepare("SELECT MAX(version) AS v FROM block_runs WHERE episode = ? AND block = ?").bind(key, `${stage}:head`).first<{ v: number | null }>();
+      const d = v?.v ? await env.FILES.get(dossierKey(key, stage, v.v)).then((o) => o?.json<any>()).catch(() => null) : null;
+      return json({ dossier: d });
+    }
+    if (sub === "dossier" && m === "POST") {
+      const b: any = await req.json().catch(() => ({}));
+      const stage = String(b.stage || "research1");
+      if (!TABS[stage]) return json({ error: `No tab head for ${stage}.` }, 404);
+      const v = await env.DB.prepare("SELECT MAX(version) AS v FROM block_runs WHERE episode = ? AND block = ?").bind(key, `${stage}:head`).first<{ v: number | null }>();
+      const inst = await env.TAB1.create({ params: { key, version: (v?.v ?? 0) + 1, dossier: stage, note: b.note ? String(b.note).slice(0, 4000) : undefined } });
+      return json({ started: inst.id, version: (v?.v ?? 0) + 1 });
+    }
+    if (sub === "links" && m === "GET") return json({ links: await linksOf(env, e.channel, key) });
     if (sub === "asks" && m === "GET") {
       const { results } = await env.DB.prepare("SELECT id, stage, block, version, step, card, created_at FROM asks WHERE episode = ? AND status = 'open' ORDER BY id").bind(key).all<any>();
       return json({ asks: results.map((r) => { const { _resume, ...card } = parseOr(r.card); return { ...r, card }; }) });

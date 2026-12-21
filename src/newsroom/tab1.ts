@@ -25,7 +25,7 @@ const LIMITS = { searches: 24, reads: 18 };
 
 export type Tab1Inputs = { angle?: string; message?: string; cta?: string; pains?: string; data?: string; format?: string; note?: string };
 /** `block` set: run that one newsroom block (engine.ts) as a workflow, so it outlives an HTTP request. */
-export type Tab1Params = { key: string; version: number; block?: string; note?: string };
+export type Tab1Params = { key: string; version: number; block?: string; note?: string; dossier?: string };
 type State = { messages: any[]; usd: number; turns: number; counts: { searches: number; reads: number }; pages: Record<string, string>; nudged?: boolean; done?: boolean;
   /** "targeted": a re-apply that may only change `open` (impact analysis + links); "full": a first run. */
   mode: "full" | "targeted"; change?: string; open?: string[]; impact?: Impact };
@@ -286,6 +286,13 @@ export class Tab1Workflow extends WorkflowEntrypoint<Env, Tab1Params> {
   async run(ev: WorkflowEvent<Tab1Params>, step: WorkflowStep) {
     const { key, version } = ev.payload, env = this.env;
     const STEP = { retries: { limit: 2, delay: "15 seconds", backoff: "exponential" }, timeout: "8 minutes" } as const;
+    if (ev.payload.dossier) {
+      const stage = ev.payload.dossier;
+      return step.do(`dossier ${stage}`, { retries: { limit: 0, delay: "1 second" }, timeout: "15 minutes" }, async () => {
+        const { runDossier } = await import("./dossier");
+        return runDossier(env, key, stage, version, ev.payload.note);
+      });
+    }
     if (ev.payload.block) {
       const id = ev.payload.block;
       return step.do(`block ${id}`, { retries: { limit: 0, delay: "1 second" }, timeout: "15 minutes" }, async () => {

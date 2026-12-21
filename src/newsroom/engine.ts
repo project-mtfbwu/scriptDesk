@@ -179,13 +179,13 @@ async function gather(s: S, plan: Plan, force = false) {
   s.gathered = [s.gathered, ...parts].filter(Boolean).join("\n\n").slice(-14000);
 }
 
-function fullUrlOf(u?: string): string {
+export function fullUrlOf(u?: string): string {
   const t = String(u ?? "").trim();
   return /^https?:\/\/[^\s]+\.[^\s]+/.test(t) ? t : "";
 }
 
 /** A remembered link is live when it answers 2xx/3xx (HEAD, then GET for servers that refuse HEAD). Free: no search. */
-async function linkLive(u: string): Promise<boolean> {
+export async function linkLive(u: string): Promise<boolean> {
   for (const method of ["HEAD", "GET"]) {
     const r = await fetch(u, { method, redirect: "follow", signal: AbortSignal.timeout(6000), headers: { "user-agent": "Mozilla/5.0" } }).catch(() => null);
     if (r && r.status < 400) return true;
@@ -195,7 +195,7 @@ async function linkLive(u: string): Promise<boolean> {
 }
 
 /** Lower is better: government and regulators, then research and journals, then established press; vendors, blogs and forums last. */
-function tierOf(url: string): number {
+export function tierOf(url: string): number {
   const h = hostOf(url);
   if (/\.gov\.in$|\.nic\.in$|\.gov$|rbi\.org\.in|mospi|data\.gov|worldbank|imf\.org|oecd/.test(h)) return 0;
   if (/\.edu|\.ac\.in|jstor|springer|sciencedirect|sagepub|wiley|informs|nber|ssrn|doi\.org|nielsen|kantar|deloitte|mckinsey|bcg|pwc|kpmg|ey\.com|bain|redseer|mintel|gwi|statista|ibef/.test(h)) return 1;
