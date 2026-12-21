@@ -37,7 +37,13 @@ const EFFORT: Record<string, string> = { [DEEPSEEK]: "low" };
 /** Anthropic's web search fee, USD per search (usage.server_tool_use.web_search_requests). Not part of the token prices. */
 export const WEB_SEARCH_USD = 0.01;
 
-function requestFor(model: string, system: string, user: string, maxTokens: number, thinking?: "disabled", tools?: unknown[], effort?: Effort): Record<string, unknown> {
+/** Google's search fee per grounded query (Gemini, measured from the gateway: 9 queries cost $0.126). */
+export const GROUNDING_USD = 0.014;
+
+function requestFor(model: string, system: string, user: string, maxTokens: number, thinking?: "disabled", tools?: unknown[], effort?: Effort, grounding?: boolean): Record<string, unknown> {
+  // Gemini with Google Search grounding: Gemini's own request shape (the OpenAI-style one has no search tool).
+  if (grounding && model.startsWith("google/")) return { systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [{ text: user }] }],
+    tools: [{ google_search: {} }], generationConfig: { maxOutputTokens: maxTokens, ...(effort ? { thinkingConfig: { thinkingLevel: effort } } : {}) } };
   if (model.startsWith("anthropic/")) return { max_tokens: maxTokens, ...(effort ? { output_config: { effort } } : {}), ...(tools?.length ? { tools } : {}), ...(thinking && model === "anthropic/claude-haiku-5.5" ? { thinking: { type: thinking } } : {}), system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }], messages: [{ role: "user", content: user }] };
   const messages = [{ role: "system", content: system }, { role: "user", content: user }];
   if (!model.startsWith("@cf/")) return { max_completion_tokens: maxTokens, messages, ...(effort ? { reasoning_effort: effort } : model === LUNA ? { reasoning_effort: "low" } : {}) };
@@ -50,8 +56,14 @@ function textOf(r: any): string {
   if (Array.isArray(r?.content)) return r.content.filter((c: any) => c?.type === "text").map((c: any) => c.text).join("");
   if (r?.choices?.[0]?.message?.content) return r.choices[0].message.content;
   if (typeof r?.output_text === "string") return r.output_text;
+  if (Array.isArray(r?.candidates)) return (r.candidates[0]?.content?.parts ?? []).filter((p: any) => !p?.thought).map((p: any) => p?.text ?? "").join("");
   return "";
 }
+
+/** Gemini's native answers report usage differently: put it in the shape costOf reads, with its grounded queries. */
+const usageOf = (r: any) => r?.usage ?? (r?.usageMetadata ? { input_tokens: Number(r.usageMetadata.promptTokenCount ?? 0),
+  output_tokens: Number(r.usageMetadata.candidatesTokenCount ?? 0) + Number(r.usageMetadata.thoughtsTokenCount ?? 0),
+  grounding_queries: (r.candidates?.[0]?.groundingMetadata?.webSearchQueries ?? []).length } : undefined);
 
 function costOf(model: string, usage: any): { input: number; output: number; usd: number; searches: number } {
   const plain = Number(usage?.input_tokens ?? usage?.prompt_tokens ?? 0);
@@ -59,15 +71,18 @@ function costOf(model: string, usage: any): { input: number; output: number; usd
   const read = Number(usage?.cache_read_input_tokens ?? cached), write = Number(usage?.cache_creation_input_tokens ?? 0);
   const output = Number(usage?.output_tokens ?? usage?.completion_tokens ?? 0);
   const [pi, po] = PRICES[model] ?? [0, 0];
-  const searches = Number(usage?.server_tool_use?.web_search_requests ?? 0) || 0;
-  return { input: plain + read + write - cached, output, searches, usd: ((plain - cached + (model === DEEPSEEK ? 0.02 : 0.1) * read + 1.25 * write) * pi + output * po) / 1e6 + searches * WEB_SEARCH_USD };
+  const grounded = Number(usage?.grounding_queries ?? 0) || 0;
+  const searches = (Number(usage?.server_tool_use?.web_search_requests ?? 0) || 0) + grounded;
+  return { input: plain + read + write - cached, output, searches, usd: ((plain - cached + (model === DEEPSEEK ? 0.02 : 0.1) * read + 1.25 * write) * pi + output * po) / 1e6 + (searches - grounded) * WEB_SEARCH_USD + grounded * GROUNDING_USD };
 }
 
 /** How hard a Claude model thinks. Thinking is billed as output, the costly side, so routine calls run lower. */
 export type Effort = "low" | "medium" | "high";
 export type Ask = { effort?: Effort; episode: string; what: string; system: string; user: string; model?: string; maxTokens?: number; whole?: boolean; thinking?: "disabled"; fallback?: string; accepts?: (text: string, cut: boolean) => boolean; exact?: boolean;
   /** Provider server tools (Research v2: Claude's web_search). A call with tools makes one attempt and never falls back to another model, so a search is never paid twice. */
-  tools?: unknown[] };
+  tools?: unknown[];
+  /** Gemini only: Google Search grounding, so the model checks itself against live search while it writes. */
+  grounding?: boolean };
 
 /** "Rerun with 2× / 3× limit": the run sets a multiplier per episode while its desk works (run.ts). */
 export const BOOST = new Map<string, number>();
@@ -78,8 +93,8 @@ const roomFor = (a: Ask) => Math.min(Math.round((a.maxTokens ?? 4000) * (a.exact
 
 /** True when the model stopped because it hit the length limit. */
 function wasCut(r: any): boolean {
-  const why = r?.stop_reason ?? r?.choices?.[0]?.finish_reason ?? r?.finish_reason;
-  return why === "max_tokens" || why === "length";
+  const why = r?.stop_reason ?? r?.choices?.[0]?.finish_reason ?? r?.finish_reason ?? r?.candidates?.[0]?.finishReason;
+  return why === "max_tokens" || why === "length" || why === "MAX_TOKENS";
 }
 
 /** The founder's storytelling stance. Fixed for every channel (only the viewer changes: students and parents, brand
@@ -101,10 +116,10 @@ export async function complete(env: Env, a0: Ask): Promise<{ text: string; model
       let r: any;
       for (let attempt = 0; attempt < 2; attempt++) {
         const room = Math.min(roomFor(a) * (attempt + 1), MAX_OUT);
-        const run = (effort?: Effort) => (env.AI as unknown as AnyAI).run(model, requestFor(model, a.system, a.user, room, a.thinking, a.tools, effort), third ? { gateway: { id: env.AI_GATEWAY_ID } } : undefined);
+        const run = (effort?: Effort) => (env.AI as unknown as AnyAI).run(model, requestFor(model, a.system, a.user, room, a.thinking, a.tools, effort, a.grounding), third ? { gateway: { id: env.AI_GATEWAY_ID } } : undefined);
         // If the gateway refuses the effort setting, the same call runs once without it.
         r = a.effort ? await run(a.effort).catch(() => run()) : await run();
-        const cost = costOf(model, r?.usage);
+        const cost = costOf(model, usageOf(r));
         await env.DB.prepare("INSERT INTO ai_usage (day, episode, model, what, input_tokens, output_tokens, usd) VALUES (?, ?, ?, ?, ?, ?, ?)")
           .bind(istDay(), a.episode, model, a.what.slice(0, 80), cost.input, cost.output, cost.usd).run().catch(() => {});
         if (textOf(r).trim() || !wasCut(r) || a.tools?.length) break;

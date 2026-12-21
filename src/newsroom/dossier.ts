@@ -98,6 +98,8 @@ export async function runDossier(env: Env, episode: string, stage: string, versi
   await row("running", "recall");
   const r = await askJson<Recall>(env, {
     episode, what: `${tab.name}: ${update ? "tab head update" : "tab head recall"}`, model, maxTokens: update ? 12000 : tab.maxOut, effort: effort0 ?? (update ? "medium" : "high"), fallback: model,
+    // Gemini checks itself against live Google Search while it writes (founder's instruction, 2026-12-21).
+    grounding: model.startsWith("google/"),
     system: update ? `You are the research head of the ${tab.name} tab. The PARENT DOSSIER in the handoff, written once for the whole script, already holds the homework for your blocks. Do not repeat it. Your job is to UPDATE it for this tab, so the blocks under you only reorganise it.
 TAB JOB: ${tab.job}
 THE BLOCKS YOU SUPPLY:
