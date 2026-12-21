@@ -1,6 +1,6 @@
 import { samples } from "./pain-samples.mjs"
 import { priorities } from '../src/icp-priorities.ts'
-import { readFileSync, readdirSync, writeFileSync, mkdtempSync } from 'node:fs'
+import { readFileSync, readdirSync, writeFileSync, mkdirSync, mkdtempSync } from 'node:fs'
 import { join } from 'node:path'
 
 // Explicit editorial leads only. Never assign a general sector's evidence to a narrower ICP.
@@ -71,6 +71,7 @@ if (import.meta.main) {
     .flatMap(f=>JSON.parse(readFileSync(join(folder,f),'utf8')))
   if(!rows.length) throw Error('No Airtable snapshots')
   const data=assemble(rows)
+  mkdirSync('runs',{recursive:true,mode:0o700})
   const out=mkdtempSync('runs/find-')
   const json=JSON.stringify(data).replaceAll('<','\\u003c')
   const page=readFileSync('pain-view.html','utf8').replace('/*BRIEF*/',()=>brief.toString())
