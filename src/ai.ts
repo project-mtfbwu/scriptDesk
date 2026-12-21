@@ -151,6 +151,13 @@ export async function complete(env: Env, a00: Ask): Promise<{ text: string; mode
       a0 = { ...a0, model: helium ? HELIUM : role === "write" ? SONNET : HAIKU, fallback: HAIKU, ...(helium ? { grounding: true, maxTokens: Math.max(a00.maxTokens ?? 0, 8000) } : {}) };
     }
   }
+  // No Opus anywhere (founder, 2026-12-21): the old Opus spots (Ask Opus on Flow & gaps, Pattern Builder, deep ICP research)
+  // run on Helium with Google for research (ICP) and on Sonnet for everything else.
+  if (/claude-opus/.test(a0.model ?? "") && !a0.tools?.length) {
+    const icp = RUN_CTX.getStore()?.desk === "icp";
+    a0 = { ...a0, model: icp ? HELIUM : SONNET, ...(icp ? { grounding: true } : {}) };
+  }
+  if (/claude-opus/.test(a0.fallback ?? "")) a0 = { ...a0, fallback: HAIKU };
   // Every desk, every model: the stance, then the founder lens, then the desk's own prompt.
   const lensed = (m: string) => `${STANCE}\n\n${lensFor(m)}\n\n${a0.system}`;
   const a: Ask = { ...a0, system: lensed(a0.model ?? env.MODEL_CHECK) };

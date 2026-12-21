@@ -583,7 +583,7 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
     }
 
     // The page's own model calls (Writer drafts, Polish, parallel check, loglines) come here instead of the artifact's sampler.
-    // The Fact checker's prompts go to Haiku, "complex" to Opus, everything else to DeepSeek (the Writer). Cost lands on the episode.
+    // The Fact checker's prompts go to Haiku, everything else to the desk models below (no Opus). Cost lands on the episode.
     if (sub === "sample" && m === "POST") {
       const b = await body<{ prompt?: string; tier?: string; json?: boolean }>(req);
       const prompt = String(b.prompt ?? "");
