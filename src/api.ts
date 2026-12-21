@@ -30,7 +30,7 @@ import { dossierKey, linksOf, STAGE_ORDER, TABS } from "./newsroom/dossier";
 import { approveTab, startTab } from "./newsroom/tabs";
 import { briefForPage, setSkips } from "./tabbrief";
 import { event as runEvent } from "./store";
-import { closeCard, fileFounderAnswer, fileFounderInput, getCard, openCards, researchForCard } from "./askanjay";
+import { closeCard, fileFounderAnswer, getCard, openCards, researchForCard } from "./askanjay";
 import { approveTab1, boardKey, resolveMismatch, startTab1, type Tab1Inputs } from "./newsroom/tab1";
 import { afterApproval, decideProposal, listProposals, proposeIcpUpdates } from "./learnloop";
 import { freshDays, freshMonths, listLibrary, removeLibraryItem } from "./libraries";
@@ -294,8 +294,6 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
       const onlyIf = existing ? { etagMatches:existing.etag } : new Headers({ "if-none-match":"*" });
       const saved = await env.FILES.put(histKey(key), JSON.stringify({ HIST: b.HIST, cur: b.cur ?? b.HIST.length - 1, at: new Date().toISOString(), by: me }), { onlyIf, httpMetadata: { contentType: "application/json" } });
       if (!saved) return json({ error: "This episode changed while you were saving. Reload the episode before trying again." }, 409);
-      // OAS: the founder's Anjay input goes to the library (once per distinct text).
-      if (key.startsWith("OAS-")) { const snapIn = (b.HIST[b.cur ?? b.HIST.length - 1] as { snap?: { input?: unknown } } | undefined)?.snap?.input; if (typeof snapIn === "string" && snapIn.trim()) ctx.waitUntil(fileFounderInput(env, key, snapIn)); }
       // Your decisions move the episode (e.g. picking the angle). Never while desks are running.
       const busy = e.run_status === "running" || e.run_status === "pausing";
       if (!busy && Number.isInteger(b.progress) && b.progress! >= 0 && b.progress! <= (e.progress === DESK_IDS.length ? DESK_IDS.length : DESK_IDS.length - 1)) await setRun(env, key, { progress: b.progress! });
@@ -892,5 +890,20 @@ async function fileFinalScript(env: Env, key: string, channel: string): Promise<
     const emb: any = await env.AI.run("@cf/baai/bge-base-en-v1.5" as any, { text: chunk.map(r => `${r.name}: ${r.md}`.slice(0, 2000)) } as any);
     await env.REFS.upsert(chunk.map((r, j) => ({ id: `script:${channel}:${key}:${i + j + 1}`, values: emb.data[j], namespace: channel,
       metadata: { channel, episode: key, kind: "script_beat", beat: r.name, category: "script", text: r.md.slice(0, 3000) } })));
+  }
+  // The facts the founder kept (Use) in this episode's research go to the reusable library, approved, once per fact id.
+  const f = await getOutput<{ facts?: { id: string; status?: string; finding: string; src?: string }[] }>(env, key, "fact").catch(() => null);
+  const sel: Record<string, string> = (snap as any).sel ?? {};
+  const kept = (f?.facts ?? []).filter(x => sel[`facts:${x.id}`] === "use" && !snap.drop?.[`facts:${x.id}`] && x.status !== "Dropped");
+  for (const x of kept.slice(0, 80)) {
+    const fid = `K-${x.id}`, claim = String(x.finding).slice(0, 2000);
+    const r = await env.DB.prepare(`INSERT INTO kb_filings (channel, episode, fid, kind, layer, category, claim, excerpt, url, source_tier, grade, verified, tags, expires, status)
+        VALUES (?, ?, ?, 'kept_fact', 'episode', 'research', ?, ?, ?, 'research', 'finding', ?, '[]', NULL, 'approved') ON CONFLICT (channel, episode, fid) DO NOTHING`)
+      .bind(channel, key, fid, claim, String(x.status ?? ""), String(x.src ?? "").slice(0, 500), x.status === "Verified" ? 1 : 0).run();
+    if (!r.meta.changes) continue;
+    const emb: any = await env.AI.run("@cf/baai/bge-base-en-v1.5" as any, { text: [`kept_fact: ${claim}`] } as any);
+    const vid = `kb:${channel}:${key}:${fid}`;
+    await env.REFS.upsert([{ id: vid, values: emb.data[0], namespace: channel, metadata: { channel, episode: key, kind: "kept_fact", category: "research" } }]);
+    await env.DB.prepare("UPDATE kb_filings SET vector_id = ? WHERE channel = ? AND episode = ? AND fid = ?").bind(vid, channel, key, fid).run();
   }
 }

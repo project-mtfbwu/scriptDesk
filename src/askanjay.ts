@@ -165,7 +165,7 @@ export async function researchForCard(env: Env, key: string, query: string): Pro
     id: `F-R${++n}`, kind: short(i.kind || "fact", 20), claim: short(i.claim, 600), source: short(i.source, 200), url: short(i.url, 500), year: i.year, confidence: short(i.confidence || "medium", 10) }));
   if (items.length) {
     await appendFounderItems(env, key, items);
-    for (const i of items) await fileFounderAnswer(env, key, `${i.claim} (${i.source}${i.year ? ", " + i.year : ""}${i.url ? " " + i.url : ""})`, "Ask Anjay research", true).catch(() => {});
+    // not filed to the library: nobody has checked these yet; they reach the library only once the founder keeps them
   }
   return items;
 }

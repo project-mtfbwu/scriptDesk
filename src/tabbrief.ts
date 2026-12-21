@@ -71,7 +71,8 @@ export async function handoverFor(env: Env, key: string, tab: string): Promise<s
     const hyp = (s.research1Approval?.cards ?? []).map((c: any) => `${c.id} ${cut(c.text, 200)}`).join("\n");
     const used = Object.entries(s.sel ?? {}).filter(([, v]) => v === "use").map(([k]) => k).slice(0, 60).join(", ");
     const edits = Object.entries(s.edit ?? {}).slice(0, 12).map(([k, v]) => `${k}: ${cut(JSON.stringify(v), 160)}`).join("\n");
-    const decisions = [s.approvedBrief?.md && `Approved brief:\n${cut(s.approvedBrief.md, 1800)}`, s.approvedDraft && `Approved draft:\n${cut((s.approvedDraft as any).md ?? (s.approvedDraft as any).text ?? JSON.stringify(s.approvedDraft), 1200)}`,
+    const anjay = String(s.input ?? "").trim(), exp = String(s.knowledge?.experience ?? "").trim();
+    const decisions = [anjay && `ANJAY INPUT (the founder's own research and direction; it leads, research follows it):\n${cut(anjay, 2500)}`, exp && `Founder's firsthand experience:\n${cut(exp, 800)}`, s.approvedBrief?.md && `Approved brief:\n${cut(s.approvedBrief.md, 1800)}`, s.approvedDraft && `Approved draft:\n${cut((s.approvedDraft as any).md ?? (s.approvedDraft as any).text ?? JSON.stringify(s.approvedDraft), 1200)}`,
       hyp && `Research 1 approved hypotheses:\n${hyp}`, used && `Marked Use: ${used}`, edits && `Founder edits:\n${edits}`].filter(Boolean).join("\n");
     const before = ORDER.slice(0, Math.max(0, ORDER.indexOf(tab)));
     // the mother's own handover never reads the mother, or its hash would change after every build
@@ -80,7 +81,8 @@ export async function handoverFor(env: Env, key: string, tab: string): Promise<s
     const gaps = [m, ...earlier.map((e) => e[1])].flatMap((b) => b?.gaps ?? []).slice(0, 25).map((g) => `- ${cut(g, 200)}`).join("\n");
     const concl = earlier.filter((e) => e[1]?.so_what).map(([t, b]) => `${t}: ${cut(b!.so_what, 300)}`).join("\n");
     const fo = (await readJson<{ items?: TabItem[] }>(env, brKey(key, "founder")))?.items ?? [];
-    const own = fo.slice(0, 25).map((i) => `[${i.id}|${i.kind}] ${cut(i.claim, 240)}${i.url ? ` <${i.url}>` : ""}`).join("\n");
+    // F-A = what the founder wrote; F-R = what "Research this" found for them (not checked yet)
+    const own = fo.slice(0, 25).map((i) => `[${i.id}|${i.kind}${/^F-R/.test(i.id) ? "|research, not checked" : "|founder"}] ${cut(i.claim, 240)}${i.url ? ` <${i.url}>` : ""}`).join("\n");
     const notes = await env.DB.prepare("SELECT desk, note FROM run_events WHERE episode = ? AND note != '' AND what LIKE '%note%' ORDER BY id DESC LIMIT 6").bind(key).all<{ desk: string; note: string }>().then((r) => r.results.map((x) => `${x.desk}: ${cut(x.note, 200)}`).join("\n")).catch(() => "");
     const skipped = Object.values(await readSkips(env, key)).filter((v) => v !== "skipped").slice(0, 20).map((v) => `- ${cut(v, 160)}`).join("\n");
     return [`NORTH STAR\n${star}`, skipped && `FOUNDER SKIPPED (do not bring these back)\n${skipped}`, decisions && `FOUNDER DECISIONS\n${decisions}${notes ? `\nFounder notes:\n${notes}` : ""}`, gaps && `OPEN GAPS\n${gaps}`, concl && `EARLIER TABS CONCLUDED\n${concl}`, own && `FOUNDER'S OWN DATA\n${own}`].filter(Boolean).join("\n\n").slice(0, 8000);
@@ -133,7 +135,12 @@ export async function briefContextFor(env: Env, key: string, desk: string): Prom
   const ck = `${key}|${tab}`, hit = ctxCache.get(ck);
   if (hit && Date.now() - hit.at < 60000) return hit.text;
   const [handover, b, mother] = await Promise.all([handoverFor(env, key, tab), readBrief(env, key, tab), tab === "brief" ? null : readBrief(env, key, "brief")]);
-  const text = [handover && `HANDOVER PACKET\n${handover}`, b && `THIS TAB'S BRIEF (Helium homework; reorganise and use it before searching)\n${compact(b, 12000)}`,
+  // From the Dossier on, the facts a desk may use are only the ones the founder kept (Use) in Research 1 and 2.
+  // So those desks get the handover and what is still open, not the brief's facts, which nobody approved.
+  const approvedOnly = ["dossier", "story", "script", "approve"].includes(tab);
+  const text = [handover && `HANDOVER PACKET\n${handover}`, b && (approvedOnly
+    ? `THIS TAB'S BRIEF, conclusions only (its facts are NOT approved: state no fact in the episode that is not in the founder's kept research)\nSO WHAT: ${b.so_what}\nGAPS: ${b.gaps.join("; ")}`
+    : `THIS TAB'S BRIEF (Helium homework; reorganise and use it before searching)\n${compact(b, 12000)}`),
     mother && `MOTHER DOSSIER, what it concluded and left open\nSO WHAT: ${mother.so_what}\nGAPS: ${mother.gaps.join("; ")}`].filter(Boolean).join("\n\n");
   ctxCache.set(ck, { at: Date.now(), text });
   return text;
@@ -167,6 +174,12 @@ export async function assetRefs(env: Env, key: string): Promise<{ kind: "video" 
 
 /** Builds the mother and this desk's tab brief ahead of the desk (its own workflow step). Returns a short status; never throws. */
 export async function prepTabBrief(env: Env, key: string, desk: string): Promise<string> {
+  if (desk === "plan") {
+    // the founder has finished Anjay input: file what they wrote to the library, once per distinct text
+    const { snapOf } = await import("./desks2"), { fileFounderInput } = await import("./askanjay");
+    const s: any = await snapOf({ env, ep: { key } } as any).catch(() => ({}));
+    if (String(s.input ?? "").trim()) await fileFounderInput(env, key, String(s.input)).catch(() => {});
+  }
   const tab = tabOf(desk);
   if (!tab || /^you/.test(desk) || !JOB[storedTab(tab)]) return "no brief";
   if (tab !== "brief") await ensureTabBrief(env, key, "brief");
