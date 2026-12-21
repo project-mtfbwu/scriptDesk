@@ -185,6 +185,14 @@ export async function pull(env: Env, chKey = "OAS"): Promise<Board> {
     if (o.title !== e.title || o.context !== e.context || JSON.stringify(next) !== JSON.stringify(meta) || e.at_rec !== r.id)
       writes.push(env.DB.prepare("UPDATE episodes SET title = ?, context = ?, meta = json_patch(meta, json(?)), at_rec = ?, updated_at = datetime('now') WHERE key = ?").bind(o.title, o.context, JSON.stringify(Object.fromEntries(Object.entries(o).filter(([k,v]) => ["show","slot","type","date","job"].includes(k) && v))), r.id, e.key));
   }
+  // OAS: the KPI War Room table is the only truth. A link to any other row is retired (kept in meta.retired_airtable, data stays).
+  if (chKey === "OAS" && recs.length) {
+    const live = new Set(recs.map((r) => r.id));
+    for (const e of results) if (e.at_rec && !live.has(e.at_rec)) {
+      const meta = JSON.parse(e.meta || "{}");
+      writes.push(env.DB.prepare("UPDATE episodes SET meta = ?, at_rec = NULL, updated_at = datetime('now') WHERE key = ?").bind(JSON.stringify({ ...meta, retired_airtable: [...new Set([...(meta.retired_airtable ? [].concat(meta.retired_airtable) : []), e.at_rec])] }), e.key));
+    }
+  }
   if (writes.length) await env.DB.batch(writes);
   for (const [rec, k] of keyBack.slice(0, 20)) await patch(env, c, rec, { [map.key!]: k }).catch((x) => console.warn("key write-back", k, String(x)));
   await env.FILES.put(boardKey(chKey), JSON.stringify(b), { httpMetadata: { contentType: "application/json" } });

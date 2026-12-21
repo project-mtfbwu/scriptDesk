@@ -21,6 +21,8 @@ const NO_RETRY = /\[no retry\]/;
 
 export class EpisodeWorkflow extends WorkflowEntrypoint<Env, RunParams> {
   async run(ev: WorkflowEvent<RunParams>, step: WorkflowStep) {
+    // OAS is retired from the old desk pipeline (founder, 2026-12-21): it runs only in the newsroom.
+    if (/^OAS-/.test(ev.payload.key)) return { stopped: true, reason: "OAS runs in the newsroom" };
     const out = await this.main(ev, step);
     // "Ask … again" sent while desks were running waits in the episode's queue; run each now, in order.
     const { key } = ev.payload, env = this.env, id = ev.instanceId;

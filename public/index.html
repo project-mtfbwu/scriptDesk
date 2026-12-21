@@ -1786,8 +1786,8 @@ function renderEpisode(){
       ${boardIdentity(e)}
       <h1 class="ep-title">${esc(e.title)}</h1>
       <p class="sub">${[e.show,e.slot,e.date].filter(v => v && v !== "Not linked").map(esc).join(" · ")}</p>
-      <div class="bd-at-data"><b>Script Desk now</b> · ${esc(deskCurrentStatus(e))}</div>${airtableReadout(e)}${stabilityBar(e)}</div>
-    ${flowHTML(e)}${vcrDeck(e)}${stageHeader(e)}
+      ${state.ch === "OAS" ? `<div class="callout" style="margin-top:10px;align-items:center"><span style="flex:1"><b>This episode runs in the newsroom.</b> Tab 1 board → Helium dossier → Research 1 → Research 2 → Story → Assets. The old desks below are retired for OAS (their data is kept).</span><a class="btn sm primary" href="/tab1.html?ep=${encodeURIComponent(e.key)}&ch=OAS">Open newsroom</a></div>` : `<div class="bd-at-data"><b>Script Desk now</b> · ${esc(deskCurrentStatus(e))}</div>${airtableReadout(e)}${stabilityBar(e)}`}</div>
+    ${state.ch === "OAS" ? "" : flowHTML(e) + vcrDeck(e) + stageHeader(e)}
     <div class="ep"><div style="min-width:0">${deskDetail(e, p)}${sub}${body}</div>${rail(e)}</div>`;
 }
 function partialBrief(e){

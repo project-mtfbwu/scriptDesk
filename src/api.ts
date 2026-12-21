@@ -63,6 +63,8 @@ function row(e: Record<string, any>) {
 
 /** Starts a fresh run from the episode's progress (or one desk again with `only`). */
 async function start(env: Env, key: string, extra: { only?: DeskId; note?: string; opus?: boolean; focus?: Focus } = {}) {
+  // OAS: every old button that would start the desk pipeline starts the newsroom Tab 1 instead.
+  if (/^OAS-/.test(key)) { await startTab1(env, key, {}); return `tab1:${key}`; }
   const inst = await env.RUN.create({ params: { key, ...extra } });
   await setRun(env, key, { run_id: inst.id, run_status: "running", run_note: extra.focus ? `${extra.only}: researching ${extra.focus.id}` : extra.only ? `${extra.only} again` : "Starting" });
   return inst.id;
@@ -140,6 +142,9 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
     const e = await getEpisode(env, key);
     if (!e) return json({ error: `No episode ${key}` }, 404);
 
+    // OAS: the old desks' model routes are retired; the newsroom does this work now.
+    if (e.channel === "OAS" && m !== "GET" && ["rescout","anglebuild","sample","find","approve","inputread","briefwrite","leadread","research","learn","learnloop","www","stability","icpcard","parkroute","attention"].includes(sub ?? ""))
+      return json({ error: "Retired for OAS: this episode runs in the newsroom.", page: `/tab1.html?ep=${key}&ch=OAS` }, 409);
     if (!sub && m === "GET") return json({ episode: row({ ...e, meta: JSON.stringify(e.meta) }), outputs: (await outputsOf(env, key))[key] ?? {}, cost: await costOf(env, key) });
 
     if (sub === "status" && m === "GET") {
@@ -301,7 +306,7 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
       const busy = e.run_status === "running" || e.run_status === "pausing";
       // OAS runs only through the newsroom (founder, 2026-12-21): Run starts Tab 1, never the old desk pipeline.
       // The old desks' code and data stay; PGS still uses them.
-      if (e.channel === "OAS" && (b.op === "play" || b.op === "redo")) {
+      if (e.channel === "OAS" && b.op !== "stop") {
         try { return json({ ok: true, newsroom: true, tab1: await startTab1(env, key, {}), page: `/tab1.html?ep=${key}&ch=OAS` }); }
         catch (x) { return json({ error: String((x as Error).message ?? x) }, 409); }
       }
@@ -355,6 +360,10 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
     // Start over: back up the history and every desk's output, clear them, and run again from the Brief.
     if (sub === "restart" && m === "POST") {
       await kill(env, e.run_id);
+      if (e.channel === "OAS") { // OAS runs only in the newsroom: start over = a new Tab 1, never the old Brief desk
+        await setRun(env, key, { run_status: "stopped", run_note: "Moved to the newsroom" });
+        return json({ ok: true, newsroom: true, tab1: await startTab1(env, key, {}), page: `/tab1.html?ep=${key}&ch=OAS` });
+      }
       const stamp = new Date().toISOString().replace(/[:.]/g, "-"), h = await env.FILES.get(histKey(key));
       const { results: outs } = await env.DB.prepare("SELECT desk, data, file FROM desk_outputs WHERE episode = ?").bind(key).all<Record<string, string>>();
       const backup = `episodes/${key}/backups/${stamp}.json`;
