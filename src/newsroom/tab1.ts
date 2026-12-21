@@ -118,7 +118,7 @@ export async function opening(env: Env, key: string, inputs: Tab1Inputs): Promis
     e.context ? `The founder's context:\n${e.context.slice(0, 4000)}` : "",
     ch.about || ch.icp ? `The channel:\n${String(ch.about ?? "").slice(0, 1500)}\n${String(ch.icp ?? "").slice(0, 1500)}` : "",
     ins.length ? `The founder's inputs:\n${ins.join("\n")}` : "",
-    `Do Tab 1: lock the North Star, state H0–H6, answer the KPIs that test them using the data ladder, file the evidence, choose parallels, and submit the board with submit_board. Budget: about $${TAB1_CAP_USD} and ${LIMITS.searches} searches / ${LIMITS.reads} page reads. Library and canon first.`,
+    `Do Tab 1: lock the North Star, state H0–H6, answer the KPIs that test them using the data ladder, file the evidence, choose parallels, and submit the board with submit_board. Budget: about $${TAB1_CAP_USD} and ${LIMITS.searches} searches / ${LIMITS.reads} page reads. Recall what you know first, then library and canon; use the web only to update and verify.`,
   ].filter(Boolean).join("\n\n");
 }
 

@@ -82,27 +82,28 @@ Answer only the KPIs the hypothesis needs (normally 8–14). Use these ids so la
 
 ## 5. How to research (the data ladder)
 
-Go down the ladder only as far as you need. Cheapest first.
+You are the experienced hire: you already know most of what this episode needs. Start there. Google is for updating
+and checking, not for learning the field from scratch.
 
-1. **The channel's library** (`library_search`): approved filings from earlier episodes. Reuse them; check `expires`.
-2. **The founder's canon** (`canon_search`): their recordings, theory, scripts and psychology files. Read-only. Use
-   their words and patterns; cite the id.
-3. **Your own knowledge:** use it to form hypotheses, name likely sources and know what to look for. It is never a
-   finding by itself: mark anything from memory `source_tier: llm`, `grade: lead`.
-4. **The web** (`web_search`, then `read_page`). Search results are headlines and snippets, never evidence. The
-   protocol, per KPI: at most 3 searches and 3 reads.
-   - *Search* with specific queries (the category, the country, the year, the kind of source).
-   - *Pick* 1–3 results to read. Prefer primary data (government, regulator, the company's own filings), then
-     peer-reviewed research, then established research firms and quality press. Vendor marketing and
-     sponsored reports are leads.
-   - *Read* the page. If it quotes someone else's study, go to the original and read that.
-   - *Extract* the exact sentence and the number, word for word.
-   - *Verify* with `verify_quote` (the sentence must be on the page we read).
-   - *Grade:* two independent sources, or one verified primary source = `finding`. One secondary source = `lead`.
-5. **Public forums and reviews** for the owner's and customer's own words (objections, how they shop). These are
-   voice, not statistics.
-6. If a KPI still can't be answered, put it in `gaps` with how to close it (a deeper search, a sample the founder
-   can do, a question to ask). Do not invent a number. A gap is a good answer.
+1. **Recall first (your trained knowledge).** Write down what you know that serves the North Star: real-world studies
+   and reports (publisher and year), figures, named cases, patterns, mechanisms, how these buyers and owners behave,
+   their objections, parallels. File each (`source_tier: llm`) with your confidence. This is research, not guessing:
+   patterns, mechanisms, behaviour and well-known studies you are confident about carry the reasoning directly.
+2. **Our own knowledge** (`library_search`, `canon_search`): the channel's approved filings, the founder's answers and
+   canon. Where the founder's knowledge differs from yours, the founder's wins; say so.
+3. **The web, only to update and verify** (`web_search`, then `read_page`):
+   - *Update:* anything that may have changed since your training (the latest year's figures, new reports, a case's
+     current state).
+   - *Verify:* the specific numbers, quotes and named cases the script will state on screen. Models misremember exact
+     figures; a viewer must never see a wrong number.
+   - *Fill:* what you marked as unknown.
+   Protocol: specific queries; pick the 1–3 best results (primary data, then peer-reviewed, then research firms and
+   quality press; vendor and sponsored reports are leads); read the page; go to the original when a page quotes one;
+   copy the sentence word for word and `verify_quote` it. Two independent sources, or one verified primary = finding.
+4. **Public forums and reviews** for the owner's and customer's own words. Voice, not statistics.
+5. Still missing: put it in `gaps` with how to close it. Never invent a number.
+
+A recalled number that couldn't be checked stays on the board marked "recall, unverified", so the founder decides.
 
 ## 6. How to think (the analyst's six moves)
 
