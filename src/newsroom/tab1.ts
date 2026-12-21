@@ -25,7 +25,7 @@ const LIMITS = { searches: 24, reads: 18 };
 
 export type Tab1Inputs = { angle?: string; message?: string; cta?: string; pains?: string; data?: string; format?: string; note?: string };
 /** `block` set: run that one newsroom block (engine.ts) as a workflow, so it outlives an HTTP request. */
-export type Tab1Params = { key: string; version: number; block?: string; note?: string; dossier?: string; dossierModel?: string; probe?: string[] };
+export type Tab1Params = { key: string; version: number; block?: string; note?: string; dossier?: string; dossierModel?: string; probe?: string[]; raw?: { model: string; body: unknown }[]; enrich?: string };
 type State = { messages: any[]; usd: number; turns: number; counts: { searches: number; reads: number }; pages: Record<string, string>; nudged?: boolean; done?: boolean;
   /** "targeted": a re-apply that may only change `open` (impact analysis + links); "full": a first run. */
   mode: "full" | "targeted"; change?: string; open?: string[]; impact?: Impact };
@@ -302,12 +302,40 @@ export class Tab1Workflow extends WorkflowEntrypoint<Env, Tab1Params> {
         return out;
       });
     }
+    // Raw probe: send a hand-written request body to a model (tests provider features such as video input or search tools).
+    if (ev.payload.raw?.length) {
+      return step.do("raw probe", { retries: { limit: 0, delay: "1 second" }, timeout: "10 minutes" }, async () => {
+        const out: Record<string, string> = {};
+        for (const [i, { model, body }] of ev.payload.raw!.slice(0, 8).entries()) {
+          const t = Date.now();
+          try {
+            const r: any = await (env.AI as any).run(model, body, { gateway: { id: env.AI_GATEWAY_ID } });
+            out[`${i}:${model}`] = JSON.stringify({ ok: true, ms: Date.now() - t, r }).slice(0, 6000);
+          } catch (e) { out[`${i}:${model}`] = JSON.stringify({ ok: false, ms: Date.now() - t, error: String((e as Error)?.message ?? e).slice(0, 600) }); }
+        }
+        return JSON.stringify(out);
+      });
+    }
+    if (ev.payload.enrich) {
+      const stage = ev.payload.enrich;
+      return step.do(`enrich ${stage}`, { retries: { limit: 0, delay: "1 second" }, timeout: "15 minutes" }, async () => {
+        const { enrichDossier } = await import("./enrich");
+        return enrichDossier(env, key, stage, version);
+      });
+    }
     if (ev.payload.dossier) {
       const stage = ev.payload.dossier;
-      return step.do(`dossier ${stage}`, { retries: { limit: 0, delay: "1 second" }, timeout: "15 minutes" }, async () => {
+      const made = await step.do(`dossier ${stage}`, { retries: { limit: 0, delay: "1 second" }, timeout: "15 minutes" }, async () => {
         const { runDossier } = await import("./dossier");
         return runDossier(env, key, stage, version, ev.payload.note, ev.payload.dossierModel);
       });
+      // The parent dossier is enriched straight away: Terra finds the links, Gemini watches the top videos.
+      if (stage !== "parent") return made;
+      const more = await step.do("enrich parent", { retries: { limit: 0, delay: "1 second" }, timeout: "15 minutes" }, async () => {
+        const { enrichDossier } = await import("./enrich");
+        return enrichDossier(env, key, stage, version);
+      });
+      return { ...made, enrich: more };
     }
     if (ev.payload.block) {
       const id = ev.payload.block;
