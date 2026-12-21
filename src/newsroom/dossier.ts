@@ -96,7 +96,7 @@ export async function runDossier(env: Env, episode: string, stage: string, versi
   await row("running", "recall");
   const r = await askJson<Recall>(env, {
     episode, what: `${tab.name}: ${update ? "tab head update" : "tab head recall"}`, model, maxTokens: update ? 12000 : tab.maxOut, effort: effort0 ?? (update ? "medium" : "high"), fallback: model,
-    system: update ? `You are the research head of the ${tab.name} tab. The PARENT DOSSIER in the handoff, written by Opus for the whole script, already holds the homework for your blocks. Do not repeat it. Your job is to UPDATE it for this tab, so the blocks under you only reorganise it.
+    system: update ? `You are the research head of the ${tab.name} tab. The PARENT DOSSIER in the handoff, written once for the whole script, already holds the homework for your blocks. Do not repeat it. Your job is to UPDATE it for this tab, so the blocks under you only reorganise it.
 TAB JOB: ${tab.job}
 THE BLOCKS YOU SUPPLY:
 ${tab.blocks.map((b) => `- ${b.id} ${b.name}: ${b.needs}`).join("\n")}
