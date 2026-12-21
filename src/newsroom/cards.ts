@@ -10,8 +10,8 @@ export const EXAMPLE_CARD_OPPORTUNITY_GAP: BlockCard = {
   job: "Measure how customers in this category choose a shop today (search, maps, reviews, WhatsApp, reels) against how findable this owner is on the same routes. Serves H2.",
   pass_tests: [
     "(a) At least two customer-choice routes are measured with a number and a source each (not described).",
-    "(b) The owner's own findability is measured on the same routes, so each route has a customer figure and an owner figure.",
-    "(c) The gap is stated as customers missed, in plain words the owner would repeat, and it follows from the numbers.",
+    "(b) The owner is the TYPICAL OLD SHOWROOM in the sample city (founder's decision, 2026-12-21): from the Maps sample, the established showrooms with thin profiles against the top results. Its findability is measured on at least Maps and reviews (rating, review count, photos, website or WhatsApp link) next to the leaders; other routes may stay gaps if marked.",
+    "(c) The gap is stated in plain words the owner would repeat and follows from the numbers: how far the typical showroom sits from the shortlist (e.g. N times fewer reviews, outside the top 3), and what share of buyers that filter drops (a sourced share, proxy allowed if labelled). A count of customers missed is not required.",
     "(d) Vendor or sponsored figures are labelled, and anything unmeasured is marked a lead or a gap.",
   ],
   think_hints: "Start from how this owner's customers behave now (the shift from R1.1) and guess where the owner is least visible; expect maps and reviews to carry the biggest gap. Use the founder's canon on opportunity grab and pre-aware customers.",

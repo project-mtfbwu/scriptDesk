@@ -104,7 +104,7 @@ type Recalled = { kind: string; claim: string; source_hint?: string; url?: strin
 async function callA(s: S) {
   const { card } = s;
   const a = await askJson<{ job?: string; recall?: Recalled[]; videos?: Video[]; expectation?: string; gather_plan?: Plan }>(s.env, {
-    episode: s.episode, what: `${card.id}: job, recall and think`, model: MODEL[card.model], maxTokens: 12000,
+    episode: s.episode, what: `${card.id}: job, recall and think`, model: MODEL[card.model], maxTokens: 12000, effort: "medium",
     system: `You run one block of a research tab. Block ${card.id}. NORTH STAR (the only thing this block must satisfy): ${card.north_star}\nJob: ${card.job}\nPass tests:\n${card.pass_tests.map((t, i) => `(${i + 1}) ${t}`).join("\n")}\nThink hints: ${card.think_hints}
 
 1. State the job against the North Star.
@@ -210,7 +210,7 @@ async function callB(s: S) {
   const { card } = s;
   const prefix = `${card.id}-F`;
   const b = await askJson<{ output?: any; chain?: Chain; filings?: Filing[] }>(s.env, {
-    episode: s.episode, what: `${card.id}: analyse and hand on`, model: MODEL[card.model], maxTokens: 10000, whole: true,
+    episode: s.episode, what: `${card.id}: analyse and hand on`, model: MODEL[card.model], maxTokens: 10000, effort: "medium", whole: true,
     system: `You are finishing block ${card.id}. NORTH STAR: ${card.north_star}\nJob: ${card.job}\nPass tests:\n${card.pass_tests.map((t, i) => `(${i + 1}) ${t}`).join("\n")}\nAnalyse: pattern match, triangulate, segment, mechanism, exception, so what for this viewer. Focus: ${card.analyse_focus}\nUse the RECALL fully: patterns, mechanisms, behaviour and parallels from your trained knowledge can carry the reasoning directly (cite their K ids). Specific numbers, quotes and named cases the script will state must be confirmed by the gathered evidence; if they weren\'t, keep them but mark them "recall, unverified" so the founder sees it. Every claim you rely on needs a filing or K id; label vendor claims. If something is truly missing, say so (confidence "gap") rather than inventing it. Keep it tight: the whole answer under about 1,800 words; one line per point, no repetition between output, chain and filings.\nOutput shape: ${card.output_schema}\nAnswer only with JSON: {"output":<per the shape>,"chain":{"block":"${card.id}","conclusion":"","because":["${prefix}01"],"confidence":"finding|lead|gap","ruled_out":[{"what":"","why":""}],"opens":[{"to":"next block id","task":"what that block must do"}]},"filings":[{"id":"${prefix}01","kind":"fact|case|parallel|objection|owner_voice|customer_voice|canon","claim":"","excerpt":"","url":"","source_tier":"primary|research|press|vendor|forum|llm|canon|library","grade":"finding|lead","verified":false,"tags":[],"category":"","expires_months":null}]}. Filing ids must start with ${prefix}. "because" lists filing ids (yours, or ids from the inherited context).`,
     user: `${s.inherited}\n\nGATHERED:\n${s.gathered || "(nothing gathered)"}${s.failures.length ? `\n\nA PREVIOUS ATTEMPT FAILED THESE CHECKS; fix them:\n${s.failures.map((f) => `- ${f.test}: ${f.why}`).join("\n")}` : ""}`,
   });
@@ -244,7 +244,7 @@ async function check(s: S): Promise<{ pass: boolean; failures: Failure[] }> {
   if (!CONF.includes(String(chain?.confidence))) failures.push({ test: "chain: confidence", step: "analyse", why: "confidence must be finding, lead or gap" });
   for (const o of chain?.opens ?? []) if (!o?.to) failures.push({ test: "chain: opens", step: "analyse", why: `an open has no "to": ${cut(o?.task, 80)}` });
   const r = await askJson<{ pass?: boolean; failures?: Failure[] }>(s.env, {
-    episode: s.episode, what: `${card.id}: check`, model: HAIKU, maxTokens: 1500,
+    episode: s.episode, what: `${card.id}: check`, model: HAIKU, maxTokens: 1500, effort: "low",
     system: `You are a strict checker. You see only a block's North Star, its pass tests and its output. Judge each pass test true or false from the output alone; a test passes only if the output shows it. For each failure name the step to redo: "think" (wrong idea or expectation), "gather" (evidence missing or thin), "analyse" (evidence there but concluded badly). Answer only with JSON: {"pass":true,"failures":[{"test":"","step":"think|gather|analyse","why":"one line"}]}`,
     user: `NORTH STAR: ${card.north_star}\nPASS TESTS:\n${card.pass_tests.map((t, i) => `(${i + 1}) ${t}`).join("\n")}\n\nOUTPUT:\n${cut(j(s.output), 7000)}\n\nCHAIN:\n${j(chain)}\n\nFILINGS: ${[...(s.recall ?? []), ...s.filings].map((f) => `${f.id} [${f.source_tier === "llm" ? "recall" : f.grade}] ${cut(f.claim, 120)}`).join(" | ")}`,
   }).catch((e) => ({ pass: false, failures: [{ test: "the checker ran", step: "analyse" as Step, why: `checker error: ${cut((e as Error)?.message, 120)}` }] }));

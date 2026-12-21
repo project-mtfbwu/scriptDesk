@@ -30,8 +30,8 @@ const EFFORT: Record<string, string> = { [DEEPSEEK]: "low" };
 /** Anthropic's web search fee, USD per search (usage.server_tool_use.web_search_requests). Not part of the token prices. */
 export const WEB_SEARCH_USD = 0.01;
 
-function requestFor(model: string, system: string, user: string, maxTokens: number, thinking?: "disabled", tools?: unknown[]): Record<string, unknown> {
-  if (model.startsWith("anthropic/")) return { max_tokens: maxTokens, ...(tools?.length ? { tools } : {}), ...(thinking && model === "anthropic/claude-haiku-5.5" ? { thinking: { type: thinking } } : {}), system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }], messages: [{ role: "user", content: user }] };
+function requestFor(model: string, system: string, user: string, maxTokens: number, thinking?: "disabled", tools?: unknown[], effort?: Effort): Record<string, unknown> {
+  if (model.startsWith("anthropic/")) return { max_tokens: maxTokens, ...(effort ? { output_config: { effort } } : {}), ...(tools?.length ? { tools } : {}), ...(thinking && model === "anthropic/claude-haiku-5.5" ? { thinking: { type: thinking } } : {}), system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }], messages: [{ role: "user", content: user }] };
   const messages = [{ role: "system", content: system }, { role: "user", content: user }];
   if (!model.startsWith("@cf/")) return { max_completion_tokens: maxTokens, messages, ...(model === LUNA ? { reasoning_effort: "low" } : {}) };
   return { max_tokens: maxTokens, messages, ...(EFFORT[model] ? { reasoning_effort: EFFORT[model] } : {}) };
@@ -56,7 +56,9 @@ function costOf(model: string, usage: any): { input: number; output: number; usd
   return { input: plain + read + write - cached, output, searches, usd: ((plain - cached + (model === DEEPSEEK ? 0.02 : 0.1) * read + 1.25 * write) * pi + output * po) / 1e6 + searches * WEB_SEARCH_USD };
 }
 
-export type Ask = { episode: string; what: string; system: string; user: string; model?: string; maxTokens?: number; whole?: boolean; thinking?: "disabled"; fallback?: string; accepts?: (text: string, cut: boolean) => boolean; exact?: boolean;
+/** How hard a Claude model thinks. Thinking is billed as output, the costly side, so routine calls run lower. */
+export type Effort = "low" | "medium" | "high";
+export type Ask = { effort?: Effort; episode: string; what: string; system: string; user: string; model?: string; maxTokens?: number; whole?: boolean; thinking?: "disabled"; fallback?: string; accepts?: (text: string, cut: boolean) => boolean; exact?: boolean;
   /** Provider server tools (Research v2: Claude's web_search). A call with tools makes one attempt and never falls back to another model, so a search is never paid twice. */
   tools?: unknown[] };
 
@@ -91,7 +93,9 @@ export async function complete(env: Env, a0: Ask): Promise<{ text: string; model
       let r: any;
       for (let attempt = 0; attempt < 2; attempt++) {
         const room = Math.min(roomFor(a) * (attempt + 1), MAX_OUT);
-        r = await (env.AI as unknown as AnyAI).run(model, requestFor(model, a.system, a.user, room, a.thinking, a.tools), third ? { gateway: { id: env.AI_GATEWAY_ID } } : undefined);
+        const run = (effort?: Effort) => (env.AI as unknown as AnyAI).run(model, requestFor(model, a.system, a.user, room, a.thinking, a.tools, effort), third ? { gateway: { id: env.AI_GATEWAY_ID } } : undefined);
+        // If the gateway refuses the effort setting, the same call runs once without it.
+        r = a.effort ? await run(a.effort).catch(() => run()) : await run();
         const cost = costOf(model, r?.usage);
         await env.DB.prepare("INSERT INTO ai_usage (day, episode, model, what, input_tokens, output_tokens, usd) VALUES (?, ?, ?, ?, ?, ?, ?)")
           .bind(istDay(), a.episode, model, a.what.slice(0, 80), cost.input, cost.output, cost.usd).run().catch(() => {});
