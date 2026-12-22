@@ -26,7 +26,6 @@ interface __BaseEnv_Env {
 	AIRTABLE_TABLE: "tbl9BuukDzcrZ8NJu";
 	AIRTABLE_MAP: "";
 	RUN: Workflow<Parameters<import("./src/index").EpisodeWorkflow['run']>[0]['payload']>;
-	TAB1: Workflow<Parameters<import("./src/index").Tab1Workflow['run']>[0]['payload']>;
 }
 declare namespace Cloudflare {
 	interface GlobalProps {

@@ -77,8 +77,7 @@
   // The Board's Airtable pull.
   "triggers": { "crons": ["*/15 * * * *"] },
   "workflows": [
-    { "name": "oas-episode-run", "binding": "RUN", "class_name": "EpisodeWorkflow" },
-    // V3 Tab 1: one Opus editor run per version; each model turn is a step.
-    { "name": "oas-tab1-run", "binding": "TAB1", "class_name": "Tab1Workflow" }
+    { "name": "oas-episode-run", "binding": "RUN", "class_name": "EpisodeWorkflow" }
+    // The V3 Tab 1 board workflow (oas-tab1-run) is archived: archive/newsroom-v3/.
   ]
 }

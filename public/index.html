@@ -106,6 +106,8 @@ tr.dropped td:last-child{opacity:1;text-decoration:none}
 .bf-ctx b{color:var(--fg);font-weight:600;margin-right:6px}
 .bf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;align-items:start}
 .bf-group{padding:6px 16px 4px}
+.bf-group.bf-kpi{background:#fabd2f40;border-left:5px solid #b57614;grid-column:1/-1}
+.bf-group.bf-kpi h3{color:#9d0006}
 .bf-group h3{font-size:12px;font-weight:600;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;margin:10px 0 2px}
 .bf-item{padding:10px 0 12px;border-bottom:1px solid var(--hair)}
 .bf-item:last-child{border-bottom:0}
@@ -1897,10 +1899,11 @@ function readable(v){
 }
 const PENCIL = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16Z"/><path d="m13.5 6.5 4 4"/></svg>';
 const BRIEF_GROUPS = [
+  ["KPIs and format", ["KPIs","Format and framework"]],
   ["Who we're talking to", ["Persona","Awareness","Owner's desire","Buyer's desire"]],
   ["What we say", ["Core message","Angle","Connection"]],
   ["PMF hypothesis and GTM", ["PMF hypothesis","GTM (how we tell it)","Opportunity headlines"]],
-  ["Why now and doubts", ["FOMO chain (before → after)","KPIs","Objections"]],
+  ["Why now and doubts", ["FOMO chain (before → after)","Objections"]],
   ["What we know", ["What's happening","Premise check","What the research says","Videos already on this"]],
   ["What we ask for", ["Strategy job","Offer","CTA"]]
 ];
@@ -2900,7 +2903,8 @@ function tabBrief(e){
     const val = b.channel && !b._you ? `<ul class="bf-ul">${CHANNEL.icp.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : readable(b.value);
     const reset = b.channel && b._you ? `<button class="ed" data-reset="brief|${esc(b.id)}" style="margin-left:auto">Use channel profile</button>` : "";
     return `<div class="bf-item ${selCls("brief", b)}"><div class="bf-l"><span>${esc(b.id)}</span>${tag}${selBtns("brief", b)}<button class="bf-ed" data-edit="brief|${esc(b.id)}" aria-label="Edit ${esc(b.id)}" title="${b.channel ? "Narrow it for this episode" : "Edit"}">${PENCIL}</button>${reset}</div>${val}</div>`; };
-  const groups = BRIEF_GROUPS.map(([name, keys]) => { const items = keys.map(get).filter(Boolean); return items.length ? `<section class="panel bf-group"><h3>${name}</h3>${items.map(item).join("")}</section>` : ""; }).join("");
+  const groups = BRIEF_GROUPS.map(([name, keys]) => { const items = keys.map(get).filter(Boolean); const kpi = name === "KPIs and format";
+    return items.length ? `<section class="panel bf-group${kpi ? " bf-kpi" : ""}"><h3>${name}</h3>${kpi ? `<p class="note" style="margin:0 0 4px">Saved to R2 and the library when you approve the brief, as you left them (your edits win, Skip saves nothing). Later episodes on a close topic start from these.</p>` : ""}${items.map(item).join("")}</section>` : ""; }).join("");
   const rest = f.filter(b => !used.has(b.id));
   const log = get("Logline");
   return `<div class="panel bf-hero ${log ? selCls("brief", log) : ""}"><div class="bf-l"><span>Logline</span>${log ? you("brief", "Logline") + selBtns("brief", log) : ""}${log ? `<button class="bf-ed" data-edit="brief|Logline" aria-label="Edit logline" title="Edit">${PENCIL}</button>` : ""}<span class="note" style="margin-left:auto">Brief desk · from your headline and context</span></div>

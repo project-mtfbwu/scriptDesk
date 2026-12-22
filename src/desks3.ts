@@ -1,4 +1,4 @@
-import { linksOf } from "./newsroom/dossier";
+import { linksOf } from "./newsroom/links";
 import { assetRefs } from "./tabbrief";
 // Stage 3: the Assets lab. Haiku reads your script, your // notes and the references you marked Use, and lists what
 // each block needs. Things that can be found are searched on Serper (web, images, videos); things only you can make

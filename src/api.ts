@@ -24,15 +24,12 @@ import { channelExists, costOf, createEpisode, getChannel, getEpisode, getOutput
 import { cleanOffers, planOf, planText } from "./channelplan";
 import { ICP_FIELDS, ICP_STATUS, cleanConflicts, cleanFields, deleteSheet, draftSheet, getSheet, listSheets, saveSheet, stabilityRules } from "./icp";
 import { ICP_BUDGET, researchSheet } from "./icpresearch";
-import { answerAsk, assemblePacket, runBlock } from "./newsroom/engine";
-import { CARDS } from "./newsroom/cards";
-import { dossierKey, linksOf, STAGE_ORDER, TABS } from "./newsroom/dossier";
-import { approveTab, startTab } from "./newsroom/tabs";
+import { fileKpis } from "./kpis";
+import { linksOf } from "./newsroom/links";
 import { briefForPage, setSkips } from "./tabbrief";
 import { changesSince, readReapply, saveReapply } from "./reapply2";
 import { event as runEvent } from "./store";
 import { closeCard, fileFounderAnswer, getCard, openCards, researchForCard } from "./askanjay";
-import { approveTab1, boardKey, resolveMismatch, startTab1, type Tab1Inputs } from "./newsroom/tab1";
 import { afterApproval, decideProposal, listProposals, proposeIcpUpdates } from "./learnloop";
 import { freshDays, freshMonths, listLibrary, removeLibraryItem } from "./libraries";
 import { cleanSpine } from "./spine";
@@ -138,7 +135,7 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
     return json({ key, airtable });
   }
 
-  const em = p.match(/^\/api\/episodes\/([A-Z]{2,5}-\d+)(?:\/(history|run|status|rescout|anglebuild|assetfiles|assetfile|sample|find|final|approve|inputread|briefwrite|leadread|research|memory|learn|learnloop|www|restart|attention|stability|icpcard|parkroute|usage|tab1|blocks|asks|dossier|links|newsroom|progress|newsfinal|askanjay|tabbrief|reapply))?$/);
+  const em = p.match(/^\/api\/episodes\/([A-Z]{2,5}-\d+)(?:\/(history|run|status|rescout|anglebuild|assetfiles|assetfile|sample|find|final|approve|inputread|briefwrite|leadread|research|memory|learn|learnloop|www|restart|attention|stability|icpcard|parkroute|usage|links|progress|newsfinal|askanjay|tabbrief|reapply))?$/);
   if (em) {
     const [, key, sub] = em;
     const e = await getEpisode(env, key);
@@ -154,62 +151,15 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
     }
 
     // V2 P9: what each step of this episode cost, read from ai_usage (grouped by the step's own label). Read-only, no model calls.
-    // Block engine (src/newsroom/engine.ts): block runs and the Ask Anjay cards.
-    if (sub === "blocks" && m === "GET") {
-      const stage = url.searchParams.get("stage");
-      const { results } = await env.DB.prepare(`SELECT id, stage, block, version, status, step, tries, usd, chain, output, "check", updated_at FROM block_runs WHERE episode = ? ${stage ? "AND stage = ?" : ""} ORDER BY id`).bind(...(stage ? [key, stage] : [key])).all<any>();
-      return json({ blocks: results.map((r) => ({ ...r, chain: parseOr(r.chain), output: parseOr(r.output), check: parseOr(r.check) })) });
-    }
-    // Runs one block now (a test, or a re-run). Synchronous: a block is a few model calls.
-    if (sub === "blocks" && m === "POST") {
-      const b: any = await req.json().catch(() => ({}));
-      const card = CARDS[String(b.block ?? "")];
-      if (!card) return json({ error: `No block card ${b.block}. Known: ${Object.keys(CARDS).join(", ")}` }, 404);
-      const last = await env.DB.prepare("SELECT MAX(version) AS v FROM block_runs WHERE episode = ? AND block = ?").bind(key, card.id).first<{ v: number | null }>();
-      const version = (last?.v ?? 0) + 1;
-      const packet = await assemblePacket(env, key, card.stage, version);
-      return json(await runBlock(env, { episode: key, channel: e.channel, version, card, packet, note: b.note ? String(b.note).slice(0, 4000) : undefined }));
-    }
-    // The tab head's master research dossier (latest version for a stage), and every link and video filed for the episode.
-    if (sub === "dossier" && m === "GET") {
-      const stage = url.searchParams.get("stage") || "research1";
-      const v = await env.DB.prepare("SELECT MAX(version) AS v FROM block_runs WHERE episode = ? AND block = ?").bind(key, `${stage}:head`).first<{ v: number | null }>();
-      const d = v?.v ? await env.FILES.get(dossierKey(key, stage, v.v)).then((o) => o?.json<any>()).catch(() => null) : null;
-      return json({ dossier: d });
-    }
-    if (sub === "dossier" && m === "POST") {
-      const b: any = await req.json().catch(() => ({}));
-      const stage = String(b.stage || "research1");
-      if (!TABS[stage]) return json({ error: `No tab head for ${stage}.` }, 404);
-      // op "approve": the founder approves the tab (files what its blocks used into the library) and the next tab starts.
-      if (b.op === "approve") { try { return json(await approveTab(env, key, stage)); } catch (x) { return json({ error: String((x as Error).message ?? x) }, 409); } }
-      // Default: run the tab (its head, then its blocks on Haiku).
-      return json({ started: await startTab(env, key, stage, b.note ? String(b.note).slice(0, 4000) : undefined) });
-    }
-    // The newsroom at a glance: each tab's head and blocks, and the open Ask Anjay cards.
-    if (sub === "newsroom" && m === "GET") {
-      const { results } = await env.DB.prepare("SELECT stage, block, version, status, step, ROUND(usd, 4) AS usd, updated_at FROM block_runs WHERE episode = ? ORDER BY id").bind(key).all<any>();
-      const tabs = ["parent", ...STAGE_ORDER].map((stage) => {
-        const heads = results.filter((r) => r.stage === stage && r.block === `${stage}:head`);
-        const head = heads.sort((x, y) => y.version - x.version)[0] ?? null;
-        const blocks = head ? results.filter((r) => r.stage === stage && r.block !== `${stage}:head` && r.version === head.version) : [];
-        return { stage, head, blocks, usd: +[head, ...blocks].reduce((t, r) => t + (r?.usd ?? 0), 0).toFixed(4) };
-      });
-      const { results: asks } = await env.DB.prepare("SELECT id, stage, block, version, step, card, created_at FROM asks WHERE episode = ? AND status = 'open' ORDER BY id").bind(key).all<any>();
-      return json({ tabs, asks: asks.map((r) => { const { _resume, ...card } = parseOr(r.card); return { ...r, card }; }) });
-    }
     // Progress at a glance: every step with its status and cost, the cost by model, and where each output is saved.
     if (sub === "progress" && m === "GET") {
-      const { results: tab1 } = await env.DB.prepare("SELECT version, status, note, ROUND(usd, 4) AS usd, updated_at FROM tab1_runs WHERE episode = ? ORDER BY version").bind(key).all<any>();
-      const { results: blocks } = await env.DB.prepare("SELECT stage, block, version, status, step, ROUND(usd, 4) AS usd, updated_at FROM block_runs WHERE episode = ? ORDER BY id").bind(key).all<any>();
+      // Each desk's saved output (D1 desk_outputs, R2 file), the model calls and their cost, and the library folders.
+      const { results: outs } = await env.DB.prepare("SELECT desk, file, updated_at FROM desk_outputs WHERE episode = ?").bind(key).all<any>();
       const { results: calls } = await env.DB.prepare("SELECT model, what, COUNT(*) AS n, ROUND(SUM(usd), 4) AS usd FROM ai_usage WHERE episode = ? GROUP BY model, what ORDER BY MIN(id)").bind(key).all<any>();
       const byModel: Record<string, number> = {};
       for (const c of calls) byModel[c.model] = +((byModel[c.model] ?? 0) + (c.usd ?? 0)).toFixed(4);
-      const steps = [
-        ...tab1.map((r) => ({ step: "Tab 1 board", ...r, saved: `R2 episodes/${key}/tab1/` })),
-        ...blocks.map((r) => ({ step: `${r.stage} · ${r.block}`, ...r, saved: r.block.endsWith(":head") ? `R2 episodes/${key}/${r.stage}/dossier-v${r.version}.json` : "D1 block_runs" })),
-      ];
-      return json({ steps, byModel, total: +Object.values(byModel).reduce((t, u) => t + u, 0).toFixed(4), calls, final: `R2 final/${e.channel}/${key}/`, library: `Vectorize oas-script-refs (namespace ${e.channel})` });
+      const steps = DESK_IDS.map((d, i) => { const o = outs.find((r) => r.desk === d); return { step: d, status: i < e.progress ? "done" : i === e.progress ? e.run_status : "not yet", updated_at: o?.updated_at ?? null, saved: o ? `R2 episodes/${key}/${o.file}` : "" }; });
+      return json({ steps, byModel, total: +Object.values(byModel).reduce((t, u) => t + u, 0).toFixed(4), calls, kpis: `R2 episodes/${key}/kpis.json and library/${e.channel}/kpis/${key}.json`, final: `R2 final/${e.channel}/${key}/`, library: `Vectorize oas-script-refs (namespace ${e.channel})` });
     }
     if (sub === "newsfinal" && m === "GET") {
       const dir = `final/${e.channel}/${key}/`;
@@ -217,66 +167,6 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
       return json({ md, assets, dir });
     }
     if (sub === "links" && m === "GET") return json({ links: await linksOf(env, e.channel, key) });
-    if (sub === "asks" && m === "GET") {
-      const { results } = await env.DB.prepare("SELECT id, stage, block, version, step, card, created_at FROM asks WHERE episode = ? AND status = 'open' ORDER BY id").bind(key).all<any>();
-      return json({ asks: results.map((r) => { const { _resume, ...card } = parseOr(r.card); return { ...r, card }; }) });
-    }
-    if (sub === "asks" && m === "POST") {
-      const b: any = await req.json().catch(() => ({}));
-      if (!Number.isInteger(Number(b.id))) return json({ error: "An ask id is needed." }, 400);
-      if (!(await env.DB.prepare("SELECT 1 FROM asks WHERE id = ? AND episode = ?").bind(Number(b.id), key).first())) return json({ error: "No such ask for this episode." }, 404);
-      const r = await answerAsk(env, Number(b.id), { action: String(b.action ?? ""), text: b.text == null ? "" : String(b.text), by: b.by === "claude-test" ? "claude-test" : "founder" });
-      if (r.status === "error") return json({ error: r.error }, 400);
-      // A settled block lets the blocks waiting on it run, and the tab move on if nothing is left open.
-      if (["passed", "skipped"].includes(r.status)) {
-        const a = await env.DB.prepare("SELECT stage FROM asks WHERE id = ?").bind(Number(b.id)).first<{ stage: string }>();
-        if (a?.stage && STAGE_ORDER.includes(a.stage)) await env.TAB1.create({ params: { key, version: 0, settle: a.stage } });
-      }
-      return json(r);
-    }
-
-    // V3 Tab 1, the home tab (src/newsroom/tab1.ts): runs, the board, the founder's locks and notes, approval.
-    if (sub === "tab1" && m === "GET") {
-      const { results: runs } = await env.DB.prepare("SELECT version, status, note, turns, ROUND(usd, 3) AS usd, created_at, updated_at FROM tab1_runs WHERE episode = ? ORDER BY version DESC").bind(key).all<any>();
-      const want = Number(url.searchParams.get("v")) || (runs.find((r) => ["ready", "approved", "review", "checking"].includes(r.status)) ?? runs[0])?.version || null;
-      let board: any = want ? await env.FILES.get(boardKey(key, want)).then((o) => o?.json<any>()).catch(() => null) : null;
-      if (board) {
-        const { results: filings } = await env.DB.prepare("SELECT fid, kind, claim, excerpt, url, source_tier, grade, verified, tags, expires, status FROM kb_filings WHERE channel = ? AND episode = ? ORDER BY fid").bind(e.channel, key).all();
-        board = { ...board, filings };
-      }
-      return json({ episode: { key, title: e.title, context: e.context }, runs, version: want, board, live: ["running", "checking"].includes(runs[0]?.status) ? { t: runs[0].note } : null });
-    }
-    if (sub === "tab1" && m === "POST") {
-      const b = await body<{ op?: string; inputs?: Tab1Inputs; version?: number; item?: string; action?: string; note?: string }>(req);
-      if (b.op === "run") {
-        const inputs = Object.fromEntries(Object.entries(b.inputs ?? {}).filter(([k, v]) => ["angle", "message", "cta", "pains", "data", "format", "note"].includes(k) && typeof v === "string").map(([k, v]) => [k, String(v).slice(0, 4000)]));
-        try { return json({ version: await startTab1(env, key, inputs) }); } catch (x) { return json({ error: String((x as Error).message ?? x) }, 409); }
-      }
-      if (b.op === "stop") {
-        await env.DB.prepare("UPDATE tab1_runs SET status = 'stopped', note = 'Stopped by you', updated_at = datetime('now') WHERE episode = ? AND status = 'running'").bind(key).run();
-        return json({ ok: true });
-      }
-      const v = Number(b.version);
-      if (b.op === "decide") {
-        const item = String(b.item ?? "").slice(0, 12), o = v ? await env.FILES.get(boardKey(key, v)) : null;
-        if (!o || !item) return json({ error: "Pick a version and an item." }, 400);
-        const board = await o.json<any>(), d = board.decisions ?? (board.decisions = {}), cur = d[item] ?? (d[item] = { locked: false, note: "" });
-        if (b.action === "lock") cur.locked = true; else if (b.action === "unlock") cur.locked = false; else if (b.action === "note") cur.note = String(b.note ?? "").slice(0, 2000);
-        else return json({ error: "action is lock, unlock or note" }, 400);
-        const saved = await env.FILES.put(boardKey(key, v), JSON.stringify(board), { onlyIf: { etagMatches: o.etag }, httpMetadata: { contentType: "application/json" } });
-        return saved ? json({ ok: true }) : json({ error: "The board changed meanwhile. Reload." }, 409);
-      }
-      if (b.op === "approve") {
-        if (!v) return json({ error: "Which version?" }, 400);
-        try { return json({ ok: true, approved_filings: await approveTab1(env, key, v) }); } catch (x) { return json({ error: String((x as Error).message ?? x) }, 409); }
-      }
-      if (b.op === "resolve") {
-        const n = Number((b as any).n);
-        try { return json({ ok: true, ...await resolveMismatch(env, key, v, n, String(b.action ?? ""), String((b as any).text ?? "")) }); } catch (x) { return json({ error: String((x as Error).message ?? x) }, 409); }
-      }
-      return json({ error: "op is run, stop, decide, resolve or approve" }, 400);
-    }
-
     if (sub === "usage" && m === "GET") {
       const { results } = await env.DB.prepare("SELECT what, model, COUNT(*) AS calls, SUM(input_tokens) AS input, SUM(output_tokens) AS output, ROUND(SUM(usd), 4) AS usd FROM ai_usage WHERE episode = ? GROUP BY what, model ORDER BY MIN(id)").bind(key).all();
       return json({ episode: key, total: await costOf(env, key), rows: results });
@@ -297,7 +187,12 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
       if (!saved) return json({ error: "This episode changed while you were saving. Reload the episode before trying again." }, 409);
       // Your decisions move the episode (e.g. picking the angle). Never while desks are running.
       const busy = e.run_status === "running" || e.run_status === "pausing";
-      if (!busy && Number.isInteger(b.progress) && b.progress! >= 0 && b.progress! <= (e.progress === DESK_IDS.length ? DESK_IDS.length : DESK_IDS.length - 1)) await setRun(env, key, { progress: b.progress! });
+      if (!busy && Number.isInteger(b.progress) && b.progress! >= 0 && b.progress! <= (e.progress === DESK_IDS.length ? DESK_IDS.length : DESK_IDS.length - 1)) {
+        await setRun(env, key, { progress: b.progress! });
+        // Approving the brief (moving past "youbrief"): its KPIs and format pick go to R2 and the vector library.
+        const yb = DESK_IDS.indexOf("youbrief");
+        if (e.progress <= yb && b.progress! > yb) ctx.waitUntil(fileKpis(env, key, e.channel, e.title).catch((x) => console.warn("KPI filing failed", key, String(x))));
+      }
       if (b.meta && typeof b.meta === "object") {
         const keep = Object.fromEntries(Object.entries(b.meta).filter(([k]) => ["stage", "gate", "show", "slot", "date", "job", "aware"].includes(k)));
         await env.DB.prepare("UPDATE episodes SET meta = json_patch(meta, json(?)), updated_at = datetime('now') WHERE key = ?").bind(JSON.stringify(keep), key).run();
@@ -644,6 +539,7 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
       if (!edition || e.progress !== DESK_IDS.length && !b.files) return json({ error: "Save an approved production edition first." }, 409);
       if (b.edition && b.edition !== edition.id) return json({ error: "A newer edition is approved. Reload to sync it." }, 409);
       if (key.startsWith("OAS-") && b.files) await fileFinalScript(env, key, e.channel).catch(x => console.warn("final script library failed", key, String(x)));
+      if (b.files) await fileKpis(env, key, e.channel, e.title).catch(x => console.warn("KPI filing failed", key, String(x)));
       const at = await writeApproval(env, {key, link:link(edition.id), date:istDay(new Date(edition.at)), titles:edition.titles}).catch(x => ({ok:false,note:"Airtable failed: " + String(x).slice(0,160)}));
       await env.DB.prepare("UPDATE episodes SET meta = json_set(meta, '$.production.synced', json(?)) WHERE key = ? AND json_extract(meta, '$.production.id') = ?").bind(JSON.stringify(at.ok),key,edition.id).run();
       return json({ok:true,airtable:at,edition:{id:edition.id,version:edition.version,url:link(edition.id)}});

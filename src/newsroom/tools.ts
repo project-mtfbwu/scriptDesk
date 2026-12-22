@@ -255,3 +255,28 @@ export async function fileIt(c: ToolCtx, f: Filing): Promise<string> {
       String(f.source_tier ?? ""), grade, f.verified ? 1 : 0, JSON.stringify((f.tags ?? []).slice(0, 12)), expires).run();
   return grade === f.grade ? `Filed ${id} (${grade}).` : `Filed ${id} as a lead: a finding needs a verified excerpt (verify_quote) or the canon.`;
 }
+
+export function fullUrlOf(u?: string): string {
+  const t = String(u ?? "").trim();
+  return /^https?:\/\/[^\s]+\.[^\s]+/.test(t) ? t : "";
+}
+
+/** A remembered link is live when it answers 2xx/3xx (HEAD, then GET for servers that refuse HEAD). Free: no search. */
+export async function linkLive(u: string): Promise<boolean> {
+  for (const method of ["HEAD", "GET"]) {
+    const r = await fetch(u, { method, redirect: "follow", signal: AbortSignal.timeout(6000), headers: { "user-agent": "Mozilla/5.0" } }).catch(() => null);
+    if (r && r.status < 400) return true;
+    if (r && r.status !== 405 && r.status !== 403) return false;
+  }
+  return false;
+}
+
+/** Lower is better: government and regulators, then research and journals, then established press; vendors, blogs and forums last. */
+export function tierOf(url: string): number {
+  const h = hostOf(url);
+  if (/\.gov\.in$|\.nic\.in$|\.gov$|rbi\.org\.in|mospi|data\.gov|worldbank|imf\.org|oecd/.test(h)) return 0;
+  if (/\.edu|\.ac\.in|jstor|springer|sciencedirect|sagepub|wiley|informs|nber|ssrn|doi\.org|nielsen|kantar|deloitte|mckinsey|bcg|pwc|kpmg|ey\.com|bain|redseer|mintel|gwi|statista|ibef/.test(h)) return 1;
+  if (/economictimes|livemint|business-standard|thehindu|hindustantimes|indianexpress|moneycontrol|financialexpress|reuters|bloomberg|forbesindia|yourstory|inc42|entrackr/.test(h)) return 2;
+  if (/reddit|quora|youtube|instagram|facebook|medium|blogspot|wordpress/.test(h)) return 4;
+  return 3;
+}

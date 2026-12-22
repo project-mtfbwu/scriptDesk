@@ -15,6 +15,8 @@ import { Reader, readText } from "./reader";
 import { voicesText } from "./leadread";
 import { recallRefs } from "./library";
 import { lensFor } from "./lens";
+import { formatLibrary } from "./formats";
+import { pastKpis } from "./kpis";
 import { type Episode } from "./store";
 import { hostOf, liveStep } from "./util";
 import { snapOf, type DraftApproval, type Snap } from "./desks2";
@@ -345,6 +347,9 @@ async function brief(c: Ctx) {
   const L = lensFor(c.ch), labels = ["Logline", "Awareness", "Strategy job", "Core message", ...L.brief.map(([k]) => k)];
   // Stability mode only: the ICP Reality card is made alongside the Brief (its own call, so the Brief prompt stays as it was).
   const card = (c.ep.meta as any).stability ? stabilityCard(c) : null;
+  // The format library and the KPI/framework registry: past episodes' picks on a close topic (kinds kpi, framework).
+  const fw = labels.includes("Format and framework");
+  const past = fw ? await pastKpis(c.env, c.ep.channel, c.ep.key, `${c.ep.title}. ${c.ep.context ?? ""}`.slice(0, 1500)) : "";
   const ask = () => askJson<{ rows: [string, string][] }>(c.env, {
     episode: c.ep.key, what: "brief", model: c.env.MODEL_WRITE, maxTokens: c.ch.key === "OAS" ? 32000 : 1800,
     system: `You are the Brief desk of a short-video script desk. Turn the headline, the founder's context and the channel profile into the episode brief. The persona defaults to the channel ICP. ${TRUTH} ${PLAIN}
@@ -352,9 +357,9 @@ Return JSON {"rows": [[label, value], …] with exactly these labels in this ord
 - Logline: one sentence: for whom, what they learn, what they get.
 - Awareness: one of Unaware / Problem aware / Solution aware / Product aware / Most aware, then a colon and why. Add "Topic awareness: high/medium/low".
 - Strategy job: LEAD, SELL or SCALE → what the CTA must do. Keep the founder's job if set.
-${L.brief.filter(([, h]) => h).map(([k, h]) => `- ${k}: ${h}`).join("\n")}`,
+${L.brief.filter(([, h]) => h).map(([k, h]) => `- ${k}: ${h}`).join("\n")}${fw ? `\n\n${formatLibrary()}` : ""}`,
     // Stability mode (phase 5): an episode developed on the Headline Desk carries its intelligence record ("" otherwise).
-    user: `${channelText(c.ch)}\n\n${episodeText(c)}${(i => i ? `\n\n${i}` : "")(intelText(c.ep.meta))}`,
+    user: `${channelText(c.ch)}\n\n${episodeText(c)}${(i => i ? `\n\n${i}` : "")(intelText(c.ep.meta))}${past ? `\n\nKPIS AND FRAMEWORKS THE FOUNDER APPROVED ON PAST EPISODES WITH A CLOSE TOPIC (reuse what fits this episode, name the episode; add new KPIs where this topic needs them)\n${past}` : ""}`,
   });
   // Every label must come back: a long brief can run out of room and drop the last rows, so ask once more if any is missing.
   const missing = (x: { rows?: unknown[] }) => labels.filter((l) => !(x.rows ?? []).some((row) => Array.isArray(row) && String(row[0]).trim() === l));

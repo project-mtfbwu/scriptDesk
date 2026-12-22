@@ -130,7 +130,7 @@ export const newsroomRules = (): string => { newsroomFor("brief"); return deskDo
 /** Tabs where Google is allowed (founder, 2026-12-21): the mother (brief) and the two research tabs only. */
 const GOOGLE_DESKS = new Set(["data", "buyer", "pain", "official", "case", "culture", "parallel", "counter"]);
 
-/** Grounded answers cite vertexaisearch redirect links; swap each for the page it points to (same pattern as realLinks in newsroom/tab1.ts). */
+/** Grounded answers cite vertexaisearch redirect links; swap each for the page it points to (same pattern as realLinks in the archived archive/newsroom-v3/tab1.ts). */
 async function realUrls(text: string): Promise<string> {
   const links = [...new Set(text.match(/https:\/\/vertexaisearch\.cloud\.google\.com\/grounding-api-redirect\/[^\s"'<>)\]\\]+/g) ?? [])].slice(0, 40);
   if (!links.length) return text;
@@ -147,7 +147,7 @@ export async function complete(env: Env, a00: Ask): Promise<{ text: string; mode
     let system = `${a00.system}\n\n${newsroomFor(desk)}`;
     if (desk === "news") {
       // The library is a cross-check after the model's own knowledge and Google, not a starting point.
-      const { getEpisode } = await import("./store"), { libraryMatches } = await import("./newsroom/dossier");
+      const { getEpisode } = await import("./store"), { libraryMatches } = await import("./newsroom/links");
       const ep = await getEpisode(env, a00.episode).catch(() => null);
       const lib = ep ? await libraryMatches(env, ep, a00.episode, 12) : "";
       if (lib) system += `\n\nLIBRARY CROSS-CHECK (approved research from earlier episodes; use it to confirm, deepen or contradict what this episode found — cite as episode/id, e.g. OAS-110/F3):\n${lib}`;
@@ -158,7 +158,7 @@ export async function complete(env: Env, a00: Ask): Promise<{ text: string; mode
     const bc = await briefContextFor(env, epKey, desk).catch(() => "");
     if (bc) system += `\n\n${bc}`;
     if (desk === "struct" || desk === "writer") {
-      const { getEpisode } = await import("./store"), { pastBeats } = await import("./newsroom/dossier");
+      const { getEpisode } = await import("./store"), { pastBeats } = await import("./newsroom/links");
       const ep = await getEpisode(env, epKey).catch(() => null);
       const beats = ep ? await pastBeats(env, ep.channel, epKey, `${ep.title}. ${ep.context.slice(0, 1200)}`, 10) : "";
       if (beats) system += `\n\nHOW EARLIER EPISODES TOLD SIMILAR BEATS (reuse the pattern, not the words):\n${beats}`;
@@ -191,7 +191,7 @@ export async function complete(env: Env, a00: Ask): Promise<{ text: string; mode
       let r: any;
       for (let attempt = 0; attempt < 2; attempt++) {
         const room = Math.min(roomFor(a) * (attempt + 1), MAX_OUT);
-        const call = (effort?: Effort) => (env.AI as unknown as AnyAI).run(model, requestFor(model, a.system, a.user, room, a.thinking, a.tools, effort, a.grounding), third ? { gateway: { id: env.AI_GATEWAY_ID } } : undefined);
+        const call = (effort?: Effort) => (env.AI as unknown as AnyAI).run(model, requestFor(model, a.system, a.user, room, a.thinking, a.tools, effort, a.grounding), third ? { gateway: { id: env.AI_GATEWAY_ID, metadata: { app: "scriptdesk", episode: String(a.episode ?? "none") } } } : undefined);
         const run = (effort?: Effort) => !/helium/.test(model) ? call(effort) : Promise.race([call(effort), new Promise<never>((_, no) => setTimeout(() => no(new Error("Helium took over 4 minutes")), 240000))]);
         // If the gateway refuses the effort setting, the same call runs once without it.
         r = a.effort ? await run(a.effort).catch(() => run()) : await run();
