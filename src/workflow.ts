@@ -5,13 +5,15 @@ import { impact, mismatchCheck, openMismatches, readReapply, saveBaseline, saveR
 // `only` re-runs one desk ("Ask again" with your note) without moving the episode.
 
 import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep } from "cloudflare:workers";
-import { DESK_IDS, SERVER, research1ProofApproved, type DeskId } from "./desks";
+import { DESK_IDS, SERVER, fillBriefRows, noDraftStep, research1ProofApproved, type DeskId } from "./desks";
 import { pushQuiet } from "./airtable";
 import { runDesk, runFocus, type Focus } from "./run";
+import { snapOf } from "./desks2";
 import { runInputRead } from "./inputread";
+import { needsNiche, startOver, suggestNiches } from "./niche";
 import { event, getChannel, getEpisode, getOutput, setRun } from "./store";
 
-export type RunParams = { key: string; only?: DeskId; note?: string; opus?: boolean; focus?: Focus; reapply?: { change: string } };
+export type RunParams = { key: string; only?: DeskId; note?: string; opus?: boolean; focus?: Focus; reapply?: { change: string }; redo?: { niche: string; keep?: string[] }; fill?: string[]; fresh?: boolean };
 const STEP = { retries: { limit: 2, delay: "20 seconds", backoff: "exponential" }, timeout: "10 minutes" } as const;
 
 /** Desks whose findings the Fact checker turns into facts and cases: asking one again re-runs the Fact checker after it. */
@@ -23,6 +25,12 @@ const NO_RETRY = /\[no retry\]/;
 
 export class EpisodeWorkflow extends WorkflowEntrypoint<Env, RunParams> {
   async run(ev: WorkflowEvent<RunParams>, step: WorkflowStep) {
+    // Only add cards an older brief is missing: the run itself doesn't move.
+    const { key: k, fill, fresh } = ev.payload;
+    if (fill?.length) return step.do("fill brief cards", STEP, async () => {
+      const ep = await getEpisode(this.env, k); if (!ep) throw new Error(`no episode ${k}`);
+      return (await fillBriefRows({ env: this.env, ep, ch: await getChannel(this.env, ep.channel), note: "", get: (d) => getOutput(this.env, k, d) }, fill, fresh)).map(([x]) => x);
+    });
     const out = await this.main(ev, step);
     // "Ask … again" sent while desks were running waits in the episode's queue; run each now, in order.
     const { key } = ev.payload, env = this.env, id = ev.instanceId;
@@ -78,6 +86,12 @@ export class EpisodeWorkflow extends WorkflowEntrypoint<Env, RunParams> {
     const env = this.env, id = ev.instanceId;
     // The episode's Airtable record gets the new stage and status whenever the run stops or moves on. Never fails the run.
     const toAirtable = (tag: string) => step.do(`airtable ${tag}`, () => pushQuiet(env, key));
+    // Redo from a niche: this run takes the episode over, backs it up, clears it and starts from the Brief.
+    if (ev.payload.redo) {
+      const { niche, keep } = ev.payload.redo;
+      await step.do("take over", async () => { const e = await getEpisode(env, key); if (!e) throw new Error(`no episode ${key}`); if (e.run_id && e.run_id !== id) await (await env.RUN.get(e.run_id)).terminate().catch(() => {}); await setRun(env, key, { run_id: id, run_status: "running", run_note: "Starting over from the niche" }); });
+      await step.do("start over", () => startOver(env, key, "You", { niche, keep }));
+    }
 
     // OAS Research 2 re-apply: only the desks the founder's change reaches, then the mismatch check.
     const re = ev.payload.reapply;
@@ -122,7 +136,41 @@ export class EpisodeWorkflow extends WorkflowEntrypoint<Env, RunParams> {
       if (!at || !at.mine || at.status === "stopped") return { stopped: true };
       if (at.status === "pausing") { await step.do(`pause ${i}`, () => setRun(env, key, { run_status: "paused", run_note: "Paused" })); await toAirtable(`pause ${i}`); return { paused: true }; }
       const desk = DESK_IDS[at.progress];
+      // OAS: one episode, one niche. The founder picks it before any desk runs.
+      if (at.progress === 0 && key.startsWith("OAS-")) {
+        const need = await step.do(`niche ${i}`, STEP, async () => {
+          const e = await getEpisode(env, key);
+          if (!e || !needsNiche(e)) return false;
+          if (!((e.meta as any).niches ?? []).length) { await setRun(env, key, { run_note: "niche" }); await suggestNiches(env, key).catch((x) => console.warn("niches", key, String(x))); }
+          return true;
+        });
+        if (need) { await step.do(`wait niche ${i}`, () => setRun(env, key, { run_status: "waiting", run_note: "niche" })); await toAirtable("wait niche"); return { waiting: "niche" }; }
+      }
       if (!desk) { await step.do("finished", () => setRun(env, key, { run_status: "done", run_note: "Approved" })); await toAirtable("done"); return { done: true }; }
+      // OAS: the approved Brief is the master copy. Its sources are checked, then it goes straight to Story (founder, 2026-12-22).
+      if (at.progress >= DESK_IDS.indexOf("teach") && at.progress <= DESK_IDS.indexOf("you1")) {
+        const go = await step.do(`brief to story ${i}`, async () => {
+          const e = await getEpisode(env, key); if (!e || !noDraftStep(e)) return "no";
+          const s = await snapOf({ env, ep: e, ch: {}, note: "", get: (d) => getOutput(env, key, d) });
+          if (!s.approvedBrief?.md?.trim()) { await setRun(env, key, { progress: DESK_IDS.indexOf("youbrief") }); return "brief"; }
+          await setRun(env, key, { run_note: "fact" }); await event(env, key, "fact", "started", "Checking the brief's sources");
+          return "yes";
+        });
+        if (go === "brief") continue;
+        if (go === "yes") {
+          try {
+            const sum = await step.do("check the brief's sources", STEP, () => runDesk(env, key, "fact"));
+            await step.do("to story", async () => {
+              await event(env, key, "fact", "done", sum);
+              const e = await getEpisode(env, key); if (e?.run_id === id && e.progress === at.progress) await setRun(env, key, { progress: DESK_IDS.indexOf("struct") });
+            });
+          } catch (err) {
+            await step.do("sources failed", async () => { await event(env, key, "fact", "failed", String(err)); await setRun(env, key, { run_status: "failed", run_note: `fact: ${String(err).slice(0, 200)}` }); });
+            return { failed: "fact" };
+          }
+          continue;
+        }
+      }
       if (desk === "buyer") {
         const approved = await step.do(`research 1 approval ${i}`, async () => {
           const ep = await getEpisode(env,key);

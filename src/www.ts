@@ -3,12 +3,13 @@
 // its own knowledge, facts the founder kept in past episodes, the channel library, and a few Google searches.
 
 import { askJson } from "./ai";
-import { PLAIN, TRUTH, briefText, channelText, episodeText, founderKnowledge, exclusionRules, excludesContent, omitExcluded, type Ctx, type DeskId } from "./desks";
+import { factUsed, PLAIN, TRUTH, briefText, channelText, episodeText, founderKnowledge, exclusionRules, excludesContent, omitExcluded, type Ctx, type DeskId } from "./desks";
 import { snapOf } from "./desks2";
 import { recallRefs } from "./library";
 import { serperWeb, type WebResult } from "./serper";
 import { getChannel, getEpisode, getOutput } from "./store";
 import { hostOf } from "./util";
+import { alignToEdits, type Aligned } from "./brief-align";
 
 export type WWW = { what: string; why: string; how: string; ok?: boolean; at?: number; by?: string };
 
@@ -47,11 +48,13 @@ Never use cards the founder skipped (they are not given to you). Leave out offer
   if (!String(w.what ?? "").trim()) throw new Error("What · Why · How came back empty.");
   return { what: String(w.what).trim(), why: String(w.why ?? "").trim(), how: String(w.how ?? "").trim(), at: Date.now(), by: "desk" };
 }
-export async function runWww(env: Env, key: string): Promise<WWW> {
+export async function runWww(env: Env, key: string): Promise<Aligned> {
   const ep = await getEpisode(env, key);
   if (!ep) throw new Error(`no episode ${key}`);
   const ch = await getChannel(env, ep.channel);
-  return draftWww({ env, ep, ch, note: "", get: (d) => getOutput(env, key, d) });
+  const c: Ctx = { env, ep, ch, note: "", get: (d) => getOutput(env, key, d) };
+  // With founder edits, only what clashes with them changes; without any, it is drafted again from the kept cards.
+  return (await alignToEdits(c)) ?? { www: await draftWww(c), clashes: [] };
 }
 
 /** Facts the founder kept (Use) in this channel's other episodes. */
@@ -64,7 +67,7 @@ async function pastFacts(env: Env, ch: string, self: string): Promise<{ tag: str
     const h = await env.FILES.get(`episodes/${r.episode}/history.json`);
     let sel: Record<string, string> = {};
     if (h) { try { const j = (await h.json()) as any; sel = j.HIST?.[j.cur ?? j.HIST.length - 1]?.snap?.sel ?? {}; } catch {} }
-    for (const f of facts) if (f?.id && f.status === "Verified" && sel[`facts:${f.id}`] === "use" && f.finding) out.push({ tag: `past: ${r.episode} ${f.id}`, text: String(f.finding).slice(0, 300), src: String(f.src ?? "") });
+    for (const f of facts) if (f?.id && f.status === "Verified" && factUsed(sel, f) && f.finding) out.push({ tag: `past: ${r.episode} ${f.id}`, text: String(f.finding).slice(0, 300), src: String(f.src ?? "") });
   }
   return out.slice(0, 60);
 }
@@ -77,10 +80,12 @@ async function premise(c: Ctx) {
   // 1) The assumptions, and searches for the ones knowledge and past research may not settle.
   const a = await askJson<{ assumptions: string[]; queries: string[] }>(c.env, {
     episode: c.ep.key, what: "premise: assumptions", model: c.env.MODEL_CHECK, maxTokens: 1200,
-    system: `You are the Premise checker. List only assumptions needed by the founder-approved What · Why · How and kept brief cards. Do not generate adjacent topics or new theories. Return 4–8 short statements when supported by that scope, including claims the founder wants checked. Keep firsthand observations attributed and generate searches only for claims that go beyond what the founder observed. Then write up to 4 short Google searches that would find real evidence for the assumptions that need outside proof (numbers, trends, how the viewer does it today). Plain words, no site: operators. ${exclusionRules(s)} Return JSON {"assumptions": ["…"], "queries": ["…"]}.`,
+    system: `You are the Premise checker. List only assumptions needed by the founder-approved What · Why · How and kept brief cards. Do not generate adjacent topics or new theories. What · Why · How and every kept card are already decided by the founder: never list one again as an assumption, in the same or other words, and never question whether it is right. List only a separate factual claim they lean on (a number, a trend, how people behave) that comes with no source, plus claims the founder wants checked. Each claim once. Return up to 8 short statements; an empty list is right when everything is decided or sourced. Keep firsthand observations attributed and generate searches only for claims that go beyond what the founder observed. Then write up to 4 short Google searches that would find real evidence for the assumptions that need outside proof (numbers, trends, how the viewer does it today). Plain words, no site: operators. ${exclusionRules(s)} Return JSON {"assumptions": ["…"], "queries": ["…"]}.`,
     user: `${dir}\n\n${brief}\n\n${knowledge}`,
   });
   const assumptions = (a.assumptions ?? []).map(String).filter(x => x && !excludesContent(s,x)).slice(0, 8), queries = (a.queries ?? []).map(String).filter(x => x && !excludesContent(s,x)).slice(0, 4);
+  // Nothing left to check: every point is decided or already has its source.
+  if (!assumptions.length) return { rows: [], queries: [], sources: [], past: 0 };
   // 2) Evidence from everywhere: past kept facts, the channel library, fresh searches.
   const [past, lib] = await Promise.all([pastFacts(c.env, c.ep.channel, c.ep.key), recallRefs(c.env, `${c.ep.title}\n${dir}`, c.ep.channel, 6)]);
   const seen = new Set<string>(), hits: WebResult[] = [];

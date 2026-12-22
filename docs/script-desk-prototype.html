@@ -38,6 +38,18 @@
   --ok:#94e6b1; --ok-soft:#203b33; --warn:#ffcb82; --warn-soft:#433525; --bad:#ffacb5; --bad-soft:#482b39;
   --info:#d1c5ff; --info-soft:#39315e; --focus:#c9bfff; --shadow:0 2px 4px #10111c35; color-scheme:dark
 }
+/* The middle reading area: neutral #F1F1F1 (founder, 2026-12-22, replaces the yellow Gruvbox paper); the retro frame around it stays. */
+.view{--bg:#f1f1f1;--surface:#fff;--sunk:#e7e7e7;--fg:#2b2b2b;--muted:#4a4a4a;--faint:#666;--line:#c9c9c9;--hair:#dcdcdc;
+  --accent:#076678;--accent-soft:#dfeaed;--on-accent:#fff;--ok:#18653d;--ok-soft:#e0f0e6;--warn:#8a5200;--warn-soft:#f8ead2;
+  --bad:#9d0006;--bad-soft:#f5d6c6;--info:#427b58;--info-soft:#dfe8cf;--focus:#076678;--shadow:0 1px 2px #3c383622;color-scheme:light;color:var(--fg);
+  background:#f1f1f1 !important}
+/* Long desk text, made readable: short paragraphs, labels in bold, figures and hypotheses marked. */
+.rd p{margin:0 0 8px;line-height:1.6}.rd p:last-child{margin-bottom:0}
+.rd .rd-k{font-weight:650;color:#076678}.rd .rd-n{background:#e7e7e7;color:#8f3f71;font-weight:600;padding:0 2px;border-radius:3px}
+.rd .rd-h{display:inline-block;font-family:var(--f-mono);font-size:12px;font-weight:700;color:#fff;background:#af3a03;border-radius:4px;padding:0 5px;margin-right:3px}
+.rd .rd-v{color:#8a5200;background:#f8ead2;border-radius:3px;padding:0 3px;font-size:.92em}
+.rd .rd-weak{color:#9d0006;font-weight:700}.rd .rd-strong{color:#79740e;font-weight:700}.rd .rd-mid{color:#b57614;font-weight:700}
+.rd .rd-arrow{color:#af3a03;font-weight:700}
 *{box-sizing:border-box}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--f-ui);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased}
@@ -94,13 +106,30 @@ tr.dropped td:last-child{opacity:1;text-decoration:none}
 .bf-ctx b{color:var(--fg);font-weight:600;margin-right:6px}
 .bf-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;align-items:start}
 .bf-group{padding:6px 16px 4px}
+.bf-group.bf-kpi{background:#fff;border-left:5px solid #b57614;grid-column:1/-1}
+.bf-group.bf-kpi h3{color:#9d0006}
+/* Brief fields split into blocks. */
+.bf-group:has(.bf-split){grid-column:1/-1}
+.fpart-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:10px;margin-top:8px;align-items:start}
+.fpart{padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);min-width:0;overflow-wrap:anywhere}
+.fpart.used{border-color:var(--ok);box-shadow:inset 4px 0 0 var(--ok)}
+.fpart-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:6px}.fpart-n{font-family:var(--f-mono);font-size:12px;color:var(--faint)}
+.fpart .fpart-t{font-weight:650}.fpart textarea{width:100%;box-sizing:border-box;font:inherit;font-size:14px;line-height:1.5;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--fg);margin-bottom:8px}
+.refs{margin:14px 0}.refs h3{margin:8px 0 4px;font-size:13px}.refs ul{margin:0;padding-left:18px}.refs li{margin:6px 0;overflow-wrap:anywhere}
+.panel .callout b{white-space:normal}
+.niche{margin-bottom:14px}.niche-k{margin:6px 0 0}.niche-k b{display:block;font-size:12px}.niche .panel-h{flex-wrap:wrap}.niche .panel-h h2{min-width:min(100%,220px)}.niche-now{font-family:var(--f-display);font-size:20px;line-height:1.4;font-weight:600;margin:0;white-space:pre-line;max-width:68ch}
+.niche-l{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px;margin:12px 0;align-items:start}.niche-c{border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--surface);min-width:0}
+.niche-c b{display:block;font-size:15px;line-height:1.4;margin-bottom:4px}.niche-c p{margin:0 0 6px;font-size:13.5px;line-height:1.5}.niche-c.skipped{background:var(--sunk)}.niche-c.skipped :is(b,p){opacity:.5;text-decoration:line-through}.niche-b{display:flex;gap:6px;margin-top:8px}.niche-b .btn:nth-child(-n+2){min-width:84px;justify-content:center}
+.niche textarea{width:100%;box-sizing:border-box;font:inherit;line-height:1.5;padding:10px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--fg)}
+.fit{margin-bottom:14px}.fit .fpart .claim{font-size:15px;font-weight:600;line-height:1.45;margin:0 0 6px}.fit .fpart details{font-size:13px;color:var(--muted)}.fit .fpart summary{cursor:pointer}
+.undec{margin:14px 0;border-color:var(--warn)}.undec-l{padding:8px 16px 14px}.undec-i{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--hair)}.undec-i:last-child{border-bottom:0}.undec-i>span{min-width:0}.clash{margin:6px 0 0;padding-left:18px}.clash li{margin:4px 0}.clash s{opacity:.65}.own-data{margin:8px 0;padding:8px 10px;border-left:3px solid var(--ok);background:var(--sunk)}
+.fpart-warn{margin:4px 0 0;color:var(--warn)}
 .bf-group h3{font-size:12px;font-weight:600;color:var(--faint);text-transform:uppercase;letter-spacing:.06em;margin:10px 0 2px}
 .bf-item{padding:10px 0 12px;border-bottom:1px solid var(--hair)}
 .bf-item:last-child{border-bottom:0}
 .angle.skipped h3,.angle.skipped p,.angle.skipped .score{opacity:.45}.angle.skipped .score,.angle.skipped>p.note{display:none}
-.bf-item.skipped p,.bf-item.skipped ul,.bf-hero.skipped p{opacity:.45;text-decoration:line-through}
-.bf-item.used,.bf-hero.used{box-shadow:inset 3px 0 0 var(--accent);padding-left:10px}
-.bf-l{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.bf-l .selseg{margin-left:auto}
+.bf-item.used,.bf-hero.used{box-shadow:inset 4px 0 0 var(--ok);padding-left:12px}
+.bf-l{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .sec-h{font-size:16px;margin:22px 0 10px;display:flex;gap:10px;align-items:baseline}.sec-h .note{font-size:12.5px;font-weight:400}
 .bf-item p{margin:3px 0 0;font-size:14.5px;line-height:1.5;text-wrap:pretty}
 .bf-l{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;color:var(--muted)}
@@ -130,7 +159,7 @@ tr.dropped td:last-child{opacity:1;text-decoration:none}
 .md-help{margin:4px 0 0;font-size:12px;color:var(--muted)}
 .assets{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .asset{background:var(--surface);border:1px solid var(--hair);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
-.asset.used{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}.asset.skipped{opacity:.5}
+.asset.used{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
 .cbs{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}.angle.cb{display:flex;flex-direction:column;gap:8px}
 .cb-prev summary{cursor:pointer;font-weight:600;font-size:13px}.len-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 12px}.len-bar .len-now{font-size:13px;flex:1 1 220px}.len-bar .seg button{padding:4px 10px}
 mark.slot{background:#fff1c2;color:#6b4e00;padding:0 3px;border-radius:3px}
@@ -240,10 +269,16 @@ mark.slot{background:#fff1c2;color:#6b4e00;padding:0 3px;border-radius:3px}
 .at-menu button[aria-selected=true]{background:var(--sunk);box-shadow:inset 2px 0 0 var(--accent)}
 .ask-group{grid-column:1/-1;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:6px}.ask-group h3{font-size:13.5px;margin:0}.ask-group q{color:var(--muted);font-size:12.5px}
 .rc-side{display:flex;flex-direction:column;gap:8px;align-items:flex-end}
-.selseg button{padding:4px 12px;font-size:12.5px}
-.selseg button[aria-pressed="true"]:first-child{background:var(--accent);color:var(--on-accent)}
-.rc.skipped .main,.rc.skipped .rc-h,.rc.skipped .kv{opacity:.45}
-.rc.used{box-shadow:inset 3px 0 0 var(--accent)}
+.rc:has(>.rc-side .us){grid-template-columns:minmax(0,1fr)}.rc>.rc-side:has(.us){order:-1;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start}.rc-side .us{margin-left:0}.asset-f{flex-wrap:wrap}
+/* Use / Skip: the founder's Figma "3D Switch" (111.2 × 48, shown at 60%). Two states only: on (green) = Use, off (grey) = Skip. */
+.us.us.us{display:inline-flex;align-items:center;gap:7px;flex:none;margin:0 0 0 auto;padding:0;border:0;background:none;box-shadow:none;font:inherit;cursor:pointer;border-radius:8px}
+.rc-side .us.us.us,.us.us.us.us-lead{margin-left:0}
+.us-now{width:32px;text-align:right;font-size:13px;font-weight:700;color:var(--muted)}.us.is-use .us-now{color:var(--ok)}
+.us-track{position:relative;flex:none;width:111.2px;height:48px;zoom:.6;border-radius:40px;background:#c9c9c9;box-shadow:inset 0 4.8px 6.4px 2.4px #0000001a;transition:background .15s}
+.us.is-use .us-track{background:#76ee59}
+.us-track img{position:absolute;top:1.33px;left:2.9px;display:block;max-width:none;transition:left .15s}.us.is-use .us-track img{left:63px}
+@media (prefers-reduced-motion:reduce){.us-track,.us-track img{transition:none}}
+.rc.used{box-shadow:inset 4px 0 0 var(--ok)}
 .rec-why{margin:8px 0 0;font-size:12px;color:var(--muted);display:block}.rec-why b{font-weight:600}.rec-why .rec-use{color:var(--accent)}.rec-why .rec-hold{color:var(--bad,#b42318)}
 .vdot{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;color:var(--warn)}.vdot::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
 details.known>summary{list-style:none;cursor:pointer}details.known>summary::-webkit-details-marker{display:none}details.known>summary h2::before{content:"▸ ";color:var(--faint)}details.known[open]>summary h2::before{content:"▾ "}details.known:not([open])>summary{border-bottom:0}
@@ -663,6 +698,18 @@ ins{background:var(--ok-soft);color:var(--ok);text-decoration:none;border-radius
 .vcr-key:focus-visible{outline-color:#1b2384}
 @container desk (max-width:650px){.vcr-body{grid-template-columns:minmax(0,1fr)}}
 @media (prefers-reduced-motion:reduce){.vcr-screen.rec .vcr-mode::before,.vcr-tape i.run b,.live-dot{animation:none}.vcr-key{transition:none}}
+/* Run progress: shown only while desks work. One segment per desk until your next turn; the working one moves, because a desk can't report a percentage. */
+.runprog{position:sticky;top:-24px;z-index:20;margin:0 0 14px;padding:12px 16px;border:1px solid var(--accent);border-radius:10px;background:var(--surface);box-shadow:0 2px 8px #0002}
+.runprog-top{display:flex;gap:4px 10px;align-items:baseline;flex-wrap:wrap;font-size:14px}.runprog-top .grow{color:var(--muted);min-width:0;overflow-wrap:anywhere}
+.runprog-top [data-vcrclock]{font-family:var(--f-mono);font-size:13px}
+.runprog-track{display:flex;gap:4px;margin-top:9px}
+.runprog-track i{flex:1;height:12px;border-radius:4px;background:var(--sunk);overflow:hidden;position:relative}
+.runprog-track i.done{background:var(--accent)}
+.runprog-track i.now{background:var(--accent-soft)}
+.runprog-track i.now::after{content:"";position:absolute;inset:0;width:40%;border-radius:4px;background:var(--accent);animation:runprog-move 1.5s ease-in-out infinite alternate}
+@keyframes runprog-move{from{left:0}to{left:60%}}
+@media (prefers-reduced-motion:reduce){.runprog-track i.now::after{animation:none;width:50%}}
+.runprog-next{margin-top:7px;font-size:12.5px;color:var(--muted)}
 .live-bar{margin-bottom:14px;padding:10px 14px;border:1px solid var(--accent);border-radius:12px;background:var(--accent-soft)}
 .live-top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13.5px}
 .live-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:livepulse 1.2s ease-in-out infinite}
@@ -814,8 +861,8 @@ ins{background:var(--ok-soft);color:var(--ok);text-decoration:none;border-radius
 .pill,.tag-you,.model{font-weight:650}
 .rc{border-radius:7px;overflow-wrap:anywhere}
 .rc.used{box-shadow:inset 3px 0 0 var(--ok)}
-.rc.skipped :is(.main,.rc-h,.kv),.rc.dropped :is(.main,.rc-h,.kv p){opacity:1;color:var(--muted)}
-.angle.skipped :is(h3,p,.score),.bf-item.skipped :is(p,ul),.bf-hero.skipped p,tr.dropped td,.panel.dropped .panel-b{opacity:1;color:var(--muted)}
+.rc.dropped :is(.main,.rc-h,.kv p){opacity:1;color:var(--muted)}
+.angle.skipped :is(h3,p,.score),tr.dropped td,.panel.dropped .panel-b{opacity:1;color:var(--muted)}
 .linkish,.rc a,.panel-b a{text-underline-offset:.16em}.rc a,.panel-b a{text-decoration:underline}
 .tl-seg{opacity:1}.tl-seg.over{color:#fff;background:#8a411b}
 @container desk (max-width:870px){
@@ -849,10 +896,8 @@ ins{background:var(--ok-soft);color:var(--ok);text-decoration:none;border-radius
 .draft-tools{flex-wrap:wrap;margin-block:6px}
 .draft-skipped{background:var(--sunk)}
 .draft-skipped .note{align-self:center}
-[data-sel$="|use"][aria-pressed="true"],[data-asel$="|use"][aria-pressed="true"]{background:var(--ok-soft)!important;color:var(--ok)!important;border-color:var(--ok);font-weight:700}
-[data-sel$="|skip"][aria-pressed="true"],[data-asel$="|skip"][aria-pressed="true"],.btn.skip-choice{background:var(--bad-soft)!important;color:var(--bad)!important;border-color:var(--bad);font-weight:700}
-.rc.skipped,.draft-skipped{box-shadow:inset 3px 0 var(--bad)}
-.asset.skipped{opacity:1;border-inline-start:3px solid var(--bad)}
+.btn.skip-choice{background:var(--bad-soft)!important;color:var(--bad)!important;border-color:var(--bad);font-weight:700}
+.draft-skipped{box-shadow:inset 3px 0 var(--bad)}
 
 .handoff-path{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:0 0 12px;padding:0;list-style:none}
 .handoff-path li{display:flex;align-items:center;gap:6px}
@@ -903,7 +948,7 @@ const DESKS = [
   {id:"brief", name:"Brief desk", job:"Persona (channel ICP by default), awareness, LEAD/SELL/SCALE, one message", model:"DeepSeek V4.1 Flash", file:"01-brief.json"},
   {id:"youwww", name:"Your direction", job:"You approve or rewrite What · Why · How. The Premise check runs only after you OK it", model:"you", file:"01a-your-direction.json"},
   {id:"premise", name:"Premise checker", job:"Every assumption, judged with its own knowledge, your past kept facts, the library and Google: supported, needs evidence or reject", model:"Haiku 5.5", file:"02-premise.json"},
-  {id:"youbrief", name:"Your brief", job:"You fix the logline, persona and message and keep, fix or drop each assumption. Research 1 starts only when you say the brief is right", model:"you", file:"02a-your-brief.json"},
+  {id:"youbrief", name:"Your brief", job:"You fix the logline, persona and message and keep, fix or drop each assumption. The next step starts only when you say the brief is right", model:"you", file:"02a-your-brief.json"},
   {id:"teach", name:"First draft", job:"The lesson, written before research: the model teaches the topic from its own knowledge plus a quick Google search of the basics (what it is, who it's for, the kinds, how to do it yourself, before → after, two paths, the offer). Research then proves it and makes it real", model:"Writer model + Serper", file:"02b-first-draft.json"},
   {id:"youdraft", name:"Your first draft", job:"You read and edit the first draft, then OK it. Research 1 starts only after that, and every research desk works from the draft as you left it", model:"you", file:"02c-your-first-draft.json"},
   {id:"data", name:"Problem scout", job:"Lane 1: what owners at this stage aren't doing, with checkable evidence", model:"Haiku 5.5 + Serper", file:"03-problem.json"},
@@ -1262,7 +1307,7 @@ const STORE = {"OAS-101": {HIST, cur, ES}};
   seed("09:12","You","Shares brief, dossier, culture, angle A and structure with OAS-101", s => { s.picked = "A"; s.structure = {frame:"bab", device:"straight"}; });
   seed(now(),"You","Split from OAS-101 · blocks 6–8", s => {
     s.layout = [10,6,7,8]; s.blocks = {10:SCRIPT[9].text.slice(), 6:clone(BLOCKS_V2[6]), 7:clone(BLOCKS_V2[7]), 8:clone(BLOCKS_V2[8])};
-    s.threads["block-8"] = [{who:"Final review · Opus", t:"09:21", text:"CTA strength 4/10. “DM ONLINE” is a keyword, not a reason. Tie it to a next step OAS will really do."}]; s.from = "OAS-101"; s.version = 1;
+    s.threads["block-8"] = [{who:"Final review · Sonnet", t:"09:21", text:"CTA strength 4/10. “DM ONLINE” is a keyword, not a reason. Tie it to a next step OAS will really do."}]; s.from = "OAS-101"; s.version = 1;
   }, "v1 · Split from OAS-101");
   STORE["OAS-107"] = {HIST, cur:HIST.length - 1, ES:clone(HIST[HIST.length - 1].snap)};
   ({HIST, cur, ES} = STORE["OAS-101"]);
@@ -1326,7 +1371,7 @@ const ICONS = {
   channel:'<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.5 3.6-5.5 7-5.5s6.2 2 7 5.5"/></svg>'
 };
 const epState = e => DESKS[e.progress] ? deskStatus(e, e.progress) : "done";
-const epLabel = e => { const d = DESKS[e.progress]; return !d ? "Approved" : d.id === "youwww" ? "Your turn: set the direction" : d.id === "youdraft" ? "Your turn: OK the first draft" : d.id === "youbrief" ? "Your turn: check the brief" : d.id === "your2" ? "Your turn: pick from Research 2" : research1Review(e) ? "Your turn: pick hypotheses" : d.id === "youinput" ? "Your turn: Anjay input" : d.id === "you1" ? (e.stability ? "Your turn: approve the pattern" : "Your turn: pick the angle") : d.id === "you3" ? "Your turn: decide the story" : d.id === "youblocks" ? "Your turn: set the blocks" : d.id === "youdossier" ? "Your turn: OK the dossier" : d.id === "youedit" ? "Your turn: edit, then send to Assets lab" : d.id === "youassets" ? "Your turn: pick the assets" : d.id === "you2" ? "Final: export and approve" : PHASES.find(p => p.desks.includes(d.id)).name + " · " + d.name + (["stopped","paused"].includes(RUN[e.key]?.status) ? " · " + RUN[e.key].status : " working"); };
+const epLabel = e => { const d = DESKS[e.progress]; return !d ? "Approved" : nicheTurn(e) ? "Your turn: pick the niche" : d.id === "youwww" ? "Your turn: set the direction" : d.id === "youdraft" ? "Your turn: OK the first draft" : d.id === "youbrief" ? "Your turn: check the brief" : d.id === "your2" ? "Your turn: pick from Research 2" : research1Review(e) ? "Your turn: pick hypotheses" : d.id === "youinput" ? "Your turn: Anjay input" : d.id === "you1" ? (e.stability ? "Your turn: approve the pattern" : "Your turn: pick the angle") : d.id === "you3" ? "Your turn: decide the story" : d.id === "youblocks" ? "Your turn: set the blocks" : d.id === "youdossier" ? "Your turn: OK the dossier" : d.id === "youedit" ? "Your turn: edit, then send to Assets lab" : d.id === "youassets" ? "Your turn: pick the assets" : d.id === "you2" ? "Final: export and approve" : PHASES.find(p => p.desks.includes(d.id)).name + " · " + d.name + (["stopped","paused"].includes(RUN[e.key]?.status) ? " · " + RUN[e.key].status : " working"); };
 function renderNav(){
   const chOpen = true;
   document.getElementById("nav").innerHTML =
@@ -1346,7 +1391,7 @@ function renderEpisodes(){
   const rows = EPISODES.filter(matches).slice().sort((a,b) => order(a) - order(b)).map(e => `<button class="ep-row" data-ep="${e.key}">
       <span class="key">${e.key}</span>
       <span style="min-width:0"><b>${esc(e.title)}</b><span class="note">${esc(e.show)} · ${esc(e.slot)}</span></span>
-      <span><span class="mini" aria-hidden="true">${PHASES.map(p => `<i class="${phaseStatus(e, p)}" title="${p.name}"></i>`).join("")}</span><div class="mini-l ${epState(e)}">${esc(epLabel(e))}${(() => { const st = RUN[e.key]?.status; return st && st !== "idle" ? `<span class="row-run" title="${RUN_WORD[st]}">${{running:"▶", pausing:"⏸", paused:"⏸", stopped:"⏹", waiting:"●", done:"✓"}[st]}</span>` : ""; })()}</div></span></button>`).join("");
+      <span><span class="mini" aria-hidden="true">${phasesOf(e).map(p => `<i class="${phaseStatus(e, p)}" title="${p.name}"></i>`).join("")}</span><div class="mini-l ${epState(e)}">${esc(epLabel(e))}${(() => { const st = RUN[e.key]?.status; return st && st !== "idle" ? `<span class="row-run" title="${RUN_WORD[st]}">${{running:"▶", pausing:"⏸", paused:"⏸", stopped:"⏹", waiting:"●", done:"✓"}[st]}</span>` : ""; })()}</div></span></button>`).join("");
   return `<div class="panel"><div class="ep-rows">${rows || `<div class="panel-b note">No episodes match “${esc(state.q)}”.</div>`}</div></div>
   <p class="note" style="margin:12px 2px 0">Each bar is the 7 steps: Brief, Research, Angle, Story, Script, Check, Final review. Blue means it's waiting for you.</p>`;
 }
@@ -1397,7 +1442,7 @@ function renderBoard(){
         ${boardIdentity(e)}<span class="note">${sub("", e)}</span>${airtableReadout(e)}
         <details><summary>Context${ctx ? "" : " (empty)"}</summary><textarea data-bedit="${e.key}|context" aria-label="Context for ${e.key} (saves to Airtable)" placeholder="What to look for, your ideas, what not to assume">${esc(ctx)}</textarea></details></div>
       ${tags(e)}
-      <div class="bd-stage" role="cell"><span class="mini" aria-hidden="true">${PHASES.map(p => `<i class="${phaseStatus(e, p)}" title="${p.name}"></i>`).join("")}</span><div class="mini-l ${st(e)}">${esc(deskCurrentStatus(e))}</div></div>
+      <div class="bd-stage" role="cell"><span class="mini" aria-hidden="true">${phasesOf(e).map(p => `<i class="${phaseStatus(e, p)}" title="${p.name}"></i>`).join("")}</span><div class="mini-l ${st(e)}">${esc(deskCurrentStatus(e))}</div></div>
       <div class="bd-run" role="cell"><button data-run="play|${e.key}" class="${busy ? "on" : ""}" ${busy || fin ? "disabled" : ""} aria-label="Play ${e.key}" title="Play: run to your next turn">▶</button><button data-run="pause|${e.key}" ${s_ !== "running" ? "disabled" : ""} aria-label="Pause ${e.key}" title="Pause after this desk">⏸</button><button data-run="stop|${e.key}" ${!["running","pausing","paused","waiting"].includes(s_) ? "disabled" : ""} aria-label="Stop ${e.key}" title="Stop">⏹</button></div>
       <span class="bd-cost" role="cell">${usd(r.cost)}</span>
       <div role="cell" class="bd-open-c">${syncCell(e.key)}<button class="linkish bd-open" data-ep="${e.key}">${youTurn(e) && !fin ? "Your turn →" : "Open →"}</button></div>
@@ -1486,7 +1531,17 @@ function phaseStatus(e, p){
   if (idx.includes(e.progress)) return deskStatus(e, e.progress);
   return "wait";
 }
-const curPhase = e => PHASES.find(p => p.desks.map(deskIdx).includes(e.progress)) || PHASES[PHASES.length - 1];
+/* OAS: the approved Brief is the master copy and goes straight to Story (founder, 2026-12-22). First draft, Research 1, Anjay input,
+   Research 2 and Dossier are skipped; an older episode that already made a dossier keeps those tabs to look back at. */
+const noDraft = e => /^OAS-/.test(e?.key || "") && !e.stability;
+const SKIPPED = ["draft","research","input","research2","dossier"];
+const newRoute = e => PHASES.filter(p => !noDraft(e) || !SKIPPED.includes(p.id));
+const phasesOf = e => !noDraft(e) ? PHASES : DOSSIER[e.key]?.md ? PHASES.filter(p => p.id !== "draft") : newRoute(e);
+const inSkipped = e => noDraft(e) && e.progress > deskIdx("youbrief") && e.progress < deskIdx("struct");
+/* An episode left in a skipped step waits at the Brief, where Approve takes it to Story. */
+const settle = e => { if (e && inSkipped(e) && !e._adv && !["running","pausing"].includes(RUN[e.key]?.status)) e.progress = deskIdx("youbrief"); return e; };
+const phaseNameOf = (e, i) => noDraft(e) && i > deskIdx("youbrief") && i < deskIdx("struct") ? "Brief" : PHASES.find(p => p.desks.includes(DESKS[i]?.id))?.name || "";
+const curPhase = e => inSkipped(e) ? PHASES[0] : PHASES.find(p => p.desks.map(deskIdx).includes(e.progress)) || PHASES[PHASES.length - 1];
 /* Progress: one segment per desk, green done, blue pulsing working, blue your turn, grey waiting. Counts desks, not time. */
 const pbar = (e, ids) => `<span class="pbar" aria-hidden="true">${ids.map(id => `<i class="${deskStatus(e, deskIdx(id))}" title="${esc(DESKS[deskIdx(id)].name)}"></i>`).join("")}</span>`;
 function phProg(e, p){
@@ -1512,6 +1567,19 @@ const STAGE_NOTE = {};
    One big panel at the top of every episode: is anything running, what exactly, for how long, and the keys to
    Play, Pause, Stop and Redo. live.js refreshes it on every status poll; the counter ticks every second. */
 const hms = ms => { const t = Math.max(0, Math.floor(ms / 1000)); return [Math.floor(t / 3600), Math.floor(t / 60) % 60, t % 60].map(n => String(n).padStart(2, "0")).join(":"); };
+/* The progress bar above the stages: which desk is working, step N of M until your next turn, and for how long. */
+function runProgress(e){
+  const r = runOf(e); if (!["running","pausing"].includes(r.status)) return `<div id="runprog" hidden></div>`;
+  const L = e._live && e._live.at > (r.started || 0) - 5000 ? e._live : null, at = [L?.desk, r.desk].map(id => id ? deskIdx(id) : -1).find(i => i >= 0) ?? e.progress;
+  let a = e.progress, b = e.progress;
+  while (a > 0 && DESKS[a - 1].model !== "you") a--;
+  while (b < DESKS.length && DESKS[b].model !== "you") b++;
+  const inRun = at >= a && at < b, steps = inRun ? DESKS.slice(a, b).map((d, i) => ({d, i:a + i})) : [{d:DESKS[at], i:at}]; // one desk run again on its own
+  const n = Math.max(1, steps.findIndex(x => x.i === at) + 1), nm = d => d ? stabName(e, d.id, d.name) : "Desk", after = inRun && n < steps.length ? steps[n].d : null, turn = inRun ? DESKS[b] : null;
+  return `<section id="runprog" class="runprog" aria-label="Run progress"><div class="runprog-top"><b>${esc(phaseNameOf(e, at))} tab · ${esc(nm(DESKS[at]))} ${r.status === "pausing" ? "is finishing, then pausing" : "is working"}</b><span class="grow">${esc(L?.t || "Starting…")}</span><span>Step ${n} of ${steps.length}</span><span data-vcrclock="${r.started || Date.now()}">${hms(Date.now() - (r.started || Date.now()))}</span></div>
+    <div class="runprog-track" role="progressbar" aria-valuemin="0" aria-valuemax="${steps.length}" aria-valuenow="${n - 1}" aria-valuetext="Step ${n} of ${steps.length}">${steps.map((x, k) => `<i class="${k < n - 1 ? "done" : k === n - 1 ? "now" : ""}" title="${esc(nm(x.d))}"></i>`).join("")}</div>
+    ${after ? `<div class="runprog-next">Next: ${esc(nm(after))}</div>` : turn ? `<div class="runprog-next">Then it's your turn: ${esc(nm(turn).replace(/^you(r turn:)?\s+/i, ""))}</div>` : ""}</section>`;
+}
 function vcrDeck(e){
   const r = runOf(e), cur = DESKS[e.progress], fin = e.progress >= DESKS.length, busy = ["running","pausing"].includes(r.status);
   const p = PHASES.find(x => x.id === state.phase) || PHASES.find(x => x.desks.includes(cur?.id)) || PHASES[0];
@@ -1530,7 +1598,7 @@ function vcrDeck(e){
       <div class="vcr-desk">${esc(line2)}</div>
       ${line3 ? `<div class="vcr-step">${esc(line3)}</div>` : ""}
       ${done.length ? `<div class="vcr-log">${done.map(x => `✓ ${esc(DESKS[deskIdx(x.desk)]?.name || x.desk)}${x.note ? ` · ${esc(String(x.note).slice(0, 60))}` : ""}`).join("<br>")}</div>` : ""}
-      <div class="vcr-tape" aria-label="Where the episode is">${PHASES.map(ph => { const pct = phasePct(e, ph), on = ph.desks.includes(cur?.id); return `<i class="${pct === 100 ? "full" : on ? (busy ? "head run" : "head") : ""}" title="${esc(ph.name)} ${pct}%"><b style="width:${pct}%"></b></i>`; }).join("")}</div>
+      <div class="vcr-tape" aria-label="Where the episode is">${phasesOf(e).map(ph => { const pct = phasePct(e, ph), on = ph.desks.includes(cur?.id); return `<i class="${pct === 100 ? "full" : on ? (busy ? "head run" : "head") : ""}" title="${esc(ph.name)} ${pct}%"><b style="width:${pct}%"></b></i>`; }).join("")}</div>
       <div class="vcr-meta"><span>${esc(e.key)} · ${esc(p.name)}</span><span>${usd(r.cost || 0)} spent</span></div>
     </div>
     <div class="vcr-keys">
@@ -1567,7 +1635,7 @@ function stageBar(e){ const p = PHASES.find(x => x.id === state.phase); if (!p) 
     <div class="sb-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}" aria-label="${esc(p.name)} progress"><i style="width:${pct}%"></i></div>
     ${open ? `<div class="sb-note"><textarea id="sb-note" rows="3" placeholder="What should the desks do differently this time? Every desk in ${esc(p.name)} and after it reads this note until the run stops for your next turn.">${esc(STAGE_NOTE[e.key + p.id])}</textarea><div class="cl-f" style="padding:0"><button class="btn" data-stagenote="${p.id}">Cancel</button><button class="btn primary" data-stageredo="${p.id}" data-withnote>Redo ${esc(p.name)} with this note</button></div></div>` : ""}</div>`; }
 function flowHTML(e){
-  return `<nav class="flow" aria-label="Episode stages">${PHASES.map((p,i) => { const st = phaseStatus(e, p), pct = phasePct(e, p);
+  return `<nav class="flow" aria-label="Episode stages">${phasesOf(e).map((p,i) => { const st = phaseStatus(e, p), pct = phasePct(e, p);
     return `<button class="phase ${st} ${state.phase === p.id ? "sel" : ""}" data-phase="${p.id}" aria-pressed="${state.phase === p.id}">
       <span class="ph-top" aria-hidden="true"><span class="ph-n">${String(i + 1).padStart(2, "0")}</span><span class="ic ${st}"></span></span>
       <span class="folder-face"><b>${p.name}</b><span class="folder-status">
@@ -1582,9 +1650,9 @@ function actionBanner(e){
   if (!d) return "";
   if (d.id === "youdraft") { const T = TEACH[e.key], inScript = T && ES.teachAt === T.at;
     return `<div class="action"><div><b>Your turn: OK the first draft</b><span>Edit or skip individual blocks. Research reads the blocks you keep alongside the approved brief.</span></div>${!T ? "" : !inScript ? `<button class="btn primary" data-useteach>Open the first draft →</button>` : state.phase !== "draft" ? `<button class="btn primary" data-phase="draft">Open the first draft</button>` : `<button class="btn primary" data-draftok>OK first draft · Start Research 1 →</button>`}</div>`; }
-  if (d.id === "youwww") return `<div class="action"><div><b>Your turn: set the direction</b><span>Use, Skip or Edit the brief cards, then approve or rewrite What · Why · How and OK it. The Premise check runs after that.</span></div>${state.phase !== "brief" ? `<button class="btn primary" data-phase="brief">Open the brief</button>` : wwwNow(e) ? `<button class="btn primary" data-www="ok">OK direction · Check assumptions →</button>` : ""}</div>`;
-  if (d.id === "youbrief") return `<div class="action"><div><b>Your turn: check the brief</b><span>Use, Skip or Edit the brief cards and assumptions, then approve the written brief for the First draft.</span></div>${state.phase !== "brief" ? `<button class="btn primary" data-phase="brief">Open the brief</button>` : bwMD(e).trim() ? `<button class="btn primary" data-startres ${BW_EDIT === e.key || BW_WORKING[e.key] ? "disabled" : ""}>Approve brief and write first draft</button>` : `<button class="btn primary" data-briefwrite ${BW_WORKING[e.key] || (e.stability && !list("icp").some(x => selOf("icp", x.id) === "use") && state.phase === "brief") ? "disabled" : ""}>${BW_WORKING[e.key] ? "Writing…" : "Write the brief →"}</button>`}</div>`;
-  if (d.id === "your2") { const open = PART_KINDS[2].flatMap(k => researchCards(k,2).map(x => selOf(k,x.id))).filter(x => !x).length; return `<div class="action"><div><b>Your turn: pick from Research 2</b><span>Mark Use, Skip or Edit on what Research 2 found (an edit counts as Use). The dossier uses your approved cards.${open ? ` ${open} undecided stay open for later review.` : ""}</span></div>${state.phase === "research2" ? `<button class="btn primary" data-toangle>Carry forward · Make dossier →</button>` : `<button class="btn primary" data-phase="research2">Open Research 2</button>`}</div>`; }
+  if (d.id === "youwww") return `<div class="action"><div><b>Your turn: pick the brief cards</b><span>Switch on what you want, then check the assumptions. Each thing is decided once.</span></div>${state.phase !== "brief" ? `<button class="btn primary" data-phase="brief">Open the brief</button>` : wwwNow(e) ? `<button class="btn primary" data-www="ok">Check assumptions →</button>` : ""}</div>`;
+  if (d.id === "youbrief") return `<div class="action"><div><b>Your turn: check the brief</b><span>Use, Skip or Edit the brief cards and assumptions, then approve the written brief${noDraft(e) ? ". Story starts from it." : " for the First draft."}</span></div>${state.phase !== "brief" ? `<button class="btn primary" data-phase="brief">Open the brief</button>` : bwMD(e).trim() ? `<button class="btn primary" data-startres ${BW_EDIT === e.key || BW_WORKING[e.key] ? "disabled" : ""}>${noDraft(e) ? "Approve brief and go to Story" : "Approve brief and write first draft"}</button>` : `<button class="btn primary" data-briefwrite ${BW_WORKING[e.key] || (e.stability && !list("icp").some(x => selOf("icp", x.id) === "use") && state.phase === "brief") ? "disabled" : ""}>${BW_WORKING[e.key] ? "Writing…" : "Write the brief →"}</button>`}</div>`;
+  if (d.id === "your2") { const open = PART_KINDS[2].flatMap(k => researchCards(k,2).map(x => selOf(k,x.id))).filter(x => !x).length; return `<div class="action"><div><b>Your turn: pick from Research 2</b><span>Mark Use, Skip or Edit on what Research 2 found (an edit counts as Use). The dossier uses your approved cards.</span></div>${state.phase === "research2" ? `<button class="btn primary" data-toangle>Carry forward · Make dossier →</button>` : `<button class="btn primary" data-phase="research2">Open Research 2</button>`}</div>`; }
   if (research1Review(e)) {
     const n = hypothesesForReview().filter(card => selOf("problem",card.id) === "use").length;
     const button = state.phase !== "research" ? '<button class="btn primary" data-phase="research">Open hypotheses</button>' :
@@ -1594,7 +1662,7 @@ function actionBanner(e){
   }
   if (d.id === "youinput") return `<div class="action"><div><b>Your turn: Anjay input</b><span>Review Research 1, then add your own research or direction. The Input planner carries your Use selections into Research 2.</span></div>${state.phase === "research" ? `<button class="btn primary" data-researchdone>Carry forward · Anjay input →</button>` : state.phase === "input" ? "" : `<button class="btn primary" data-phase="research">Review Research 1</button>`}</div>`;
   // Stability mode: the angle slot is the Pattern Builder, approved at "you1".
-  if (e.stability && d.id === "angle") return `<div class="action run"><div><b>Pattern Builder is working</b><span>Opus builds the complete solution from your research and your own method: steps, real case, self-test, worksheet, DIY and help.</span></div>${state.phase === "story" ? "" : `<button class="btn" data-phase="story">Open the pattern</button>`}</div>`;
+  if (e.stability && d.id === "angle") return `<div class="action run"><div><b>Pattern Builder is working</b><span>Sonnet builds the complete solution from your research and your own method: steps, real case, self-test, worksheet, DIY and help.</span></div>${state.phase === "story" ? "" : `<button class="btn" data-phase="story">Open the pattern</button>`}</div>`;
   if (e.stability && d.id === "you1") return `<div class="action"><div><b>Your turn: approve the pattern</b><span>Use, Skip or edit each step and part. The hooks and the Writer build only on what you approve.</span></div>${state.phase === "story" ? "" : `<button class="btn primary" data-phase="story">Open the pattern</button>`}</div>`;
   if (d.id === "you1" || d.id === "angle") return `<div class="action"><div><b>The angle step is gone</b><span>The story is now one CB template, previewed from your dossier.</span></div><button class="btn primary" data-dosok>Preview the CBs →</button></div>`;
   if (d.id === "you1") return `<div class="action"><div><b>Your turn: pick the angle</b><span>The Angle desk scored ${(ANGLE_SETS[e.key] || ANGLES).length} angles from your dossier. The Story desk waits for your pick.</span></div>${state.phase === "angle" ? "" : `<button class="btn primary" data-phase="angle">Pick the angle</button>`}</div>`;
@@ -1604,10 +1672,10 @@ function actionBanner(e){
   if (d.id === "youedit") return `<div class="action"><div><b>Your turn: edit the script</b><span>Write in Markdown: blank lines stay, **bold**, lists, and // notes. Lines marked Needs research can be researched and rewritten one block at a time. Send it to Final when you're ready.</span></div>${state.phase === "script" ? "" : `<button class="btn primary" data-phase="script">Open the script</button>`}</div>`;
   if (d.id === "youcheck") { const open = gapList().filter(g => !(ES.gapState || {})[g.id]).length; return `<div class="action"><div><b>Your turn: answer the checks</b><span>${open ? open + " suggestion" + (open > 1 ? "s" : "") + " open" : "All answered"}. Nothing in your script changes until you pick.</span></div>${state.phase === "check" ? `<button class="btn primary" data-toassets>Send to Assets lab</button>` : `<button class="btn primary" data-phase="check">Open the checks</button>`}</div>`; }
   if (d.id === "youassets") return `<div class="action"><div><b>Your turn: pick the visuals</b><span>The Writer uses the visuals you mark Use.</span></div>${state.phase === "assets" ? "" : `<button class="btn primary" data-phase="assets">Open Assets</button>`}</div>`;
-  if (false) return `<div class="action"><div><b>Your turn: run the Opus final review</b><span>QA and Packaging are done. Opus runs only when you click (auto is off for this channel). You can also skip it and go straight to your edit.</span></div><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-opusskip>Skip to my edit</button><button class="btn primary" data-opusrun>Run Opus review</button></span></div>`;
+  if (false) return `<div class="action"><div><b>Your turn: run the Sonnet final review</b><span>QA and Packaging are done. Sonnet runs only when you click (auto is off for this channel). You can also skip it and go straight to your edit.</span></div><span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-opusskip>Skip to my edit</button><button class="btn primary" data-opusrun>Run Sonnet review</button></span></div>`;
   if (d.id === "you2") return `<div class="action"><div><b>Final: everything in one place</b><span>Export the script, download all assets as a ZIP, add it to the final scripts folder, then approve.</span></div>${state.phase === "approve" ? "" : `<button class="btn primary" data-phase="approve">Open Final</button>`}</div>`;
   if (d.id === "writer" && e.stability) return stabWriterBar(e);
-  if (d.id === "writer") return `<div class="action"><div><b>Your turn: write the script</b><span>The Writer writes from the dossier, your story and the visuals you picked.</span></div><button class="btn primary" data-writescript ${WRITING[e.key] ? "disabled" : ""}>${WRITING[e.key] ? "Writing…" : "Write the script →"}</button></div>`;
+  if (d.id === "writer") return `<div class="action"><div><b>Your turn: write the script</b><span>The Writer writes from the ${noDraft(e) ? "brief" : "dossier"}, your story and the visuals you picked.</span></div><button class="btn primary" data-writescript ${WRITING[e.key] ? "disabled" : ""}>${WRITING[e.key] ? "Writing…" : "Write the script →"}</button></div>`;
   const next = DESKS[e.progress + 1];
   return `<div class="action run"><div><b>${esc(d.name)} is working</b><span>${esc(d.job)}${next ? ` · next: ${esc(next.name)}` : ""}</span></div></div>`;
 }
@@ -1632,21 +1700,21 @@ function nextBar(e){
     : "";
   if (state.tab === "brief" || state.tab === "premise") return e.progress <= deskIdx("youbrief")
     ? "" // the Episode brief panel holds the one button here
-    : bar("Next: First draft", "The First draft uses your approved brief.", go("draft", "Open First draft"));
+    : noDraft(e) ? inSkipped(e) ? "" : bar("Next: Story", "Story works from your approved brief.", go("story", "Open Story")) : bar("Next: First draft", "The First draft uses your approved brief.", go("draft", "Open First draft"));
   if (state.tab === "research" || state.tab === "research2") { const r2 = state.tab === "research2", part = r2 ? 2 : 1, K = PART_KINDS[part];
     const choices = K.flatMap(k => researchCards(k,part).map(x => selOf(k,x.id)));
     const all = choices.length, open = choices.filter(x => !x).length;
     const nU = choices.filter(x => x === "use").length, nS = choices.filter(x => x === "skip").length;
-    const what = `Only cards marked Use go on to ${r2 ? "the dossier" : "the Input planner and Research 2"}, in your edited words.${open ? ` ${open} undecided stay open for later review.` : ""}`;
+    const what = `Only cards marked Use go on to ${r2 ? "the dossier" : "the Input planner and Research 2"}, in your edited words.`;
     if (!r2 && research1Review(e)) {
       const picked = hypothesesForReview().filter(card => selOf("problem",card.id) === "use").length;
       return R1_REVIEW[e.key] ? bar(`${picked} hypotheses selected`,"Search public discussions, official links and case leads for these picks.",r1ProofButton(picked)) : "";
     }
     if (r2 ? e.progress >= deskIdx("plan") && e.progress < deskIdx("your2") : e.progress >= deskIdx("data") && e.progress < deskIdx("youinput"))
       return bar(`Research ${r2 ? 2 : 1} is still running`, `The next step opens when the scouts finish.${all ? ` You can already Use or Skip the ${all} card${all > 1 ? "s" : ""} found so far.` : ""}`, "");
-    if (r2 && at("your2")) return bar(`${nU} Use · ${nS} Skip · ${open} not decided`, what, `<button class="btn primary" data-toangle>Carry forward · Make dossier →</button>`);
-    if (!r2 && at("youinput")) return bar(`${nU} Use · ${nS} Skip · ${open} not decided`, what, `<button class="btn primary" data-researchdone>Carry forward · Anjay input →</button>`);
-    return bar(all ? `${nU} Use · ${nS} Skip · ${open} not decided` : "Nothing found yet", what, `<span style="display:flex;gap:8px;flex-wrap:wrap">${skipBtns(K, open)}${go(r2 ? "dossier" : "input", `Next: ${r2 ? "Dossier" : "Anjay input"}`)}</span>`); }
+    if (r2 && at("your2")) return bar(`${nU} Use · ${nS + open} Skip`, what, `<button class="btn primary" data-toangle>Carry forward · Make dossier →</button>`);
+    if (!r2 && at("youinput")) return bar(`${nU} Use · ${nS + open} Skip`, what, `<button class="btn primary" data-researchdone>Carry forward · Anjay input →</button>`);
+    return bar(all ? `${nU} Use · ${nS + open} Skip` : "Nothing found yet", what, `<span style="display:flex;gap:8px;flex-wrap:wrap">${go(r2 ? "dossier" : "input", `Next: ${r2 ? "Dossier" : "Anjay input"}`)}</span>`); }
   if (state.tab === "input") return at("youinput") ? "" : bar("Next: Research 2", "The Input planner aims Research 2 with your input.", go("research2", "Next: Research 2"));
   if (state.tab === "angles") return ES.picked
     ? bar(`You picked Angle ${esc(ES.picked)}`, "Next, the Structure desk gives you story orders and openings for it.", at("you1") ? `<button class="btn primary" data-pick="${esc(ES.picked)}">Continue to Story →</button>` : go("story", "Next: Story"))
@@ -1655,9 +1723,9 @@ function nextBar(e){
   if (state.tab === "structure") { const todo = storyTodo().length;
     return e.progress > deskIdx("you3") && !todo ? bar("Next: Assets", "Changed the story? Find the visuals again; your earlier picks stay.", `<span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-makescript>Find the visuals again</button>${go("assets", "Next: Assets")}</span>`)
       : bar(todo ? `${todo} still to decide` : "Story decided", "The Assets lab finds screenshots, images, data and links for each beat, so you see the visuals before the script is written.", `<button class="btn primary" data-makescript ${todo ? "disabled" : ""}>Find the visuals →</button>`); }
-  if (state.tab === "dossier") return at("youdossier") ? bar("Next: Story", dosMD(e).trim() ? "The Story desk uses this dossier to preview the CBs." : "The Story desk can continue from your approved draft.", `<button class="btn primary" data-dosok ${DOS_EDIT === e.key ? "disabled" : ""}>Approve dossier and preview story orders</button>`) : e.progress > deskIdx("youdossier") ? bar("Next: Story", "Changed the dossier? The story and script show they're older than it.", go("story", "Open Story")) : "";
+  if (state.tab === "dossier") return at("youdossier") ? bar("Next: Story", dosMD(e).trim() ? "The Story desk uses this dossier to preview the CBs." : noDraft(e) ? "The Story desk can continue from your approved brief." : "The Story desk can continue from your approved draft.", `<button class="btn primary" data-dosok ${DOS_EDIT === e.key ? "disabled" : ""}>Approve dossier and preview story orders</button>`) : e.progress > deskIdx("youdossier") ? bar("Next: Story", "Changed the dossier? The story and script show they're older than it.", go("story", "Open Story")) : "";
   if (state.tab === "script" && e.progress < deskIdx("writer")) return bar("Next: " + curPhase(e).name, "Continue the current stage to update your draft.", go(curPhase(e).id, "Open " + curPhase(e).name));
-  if (state.tab === "script") return e.progress >= deskIdx("youedit") && ES.made ? bar("Next: Final", "Edit anything first. The Packaging desk writes the titles, thumbnails and hooks from this script.", `<button class="btn primary" data-tofinal>Send to Final →</button>`) : bar("No script yet", e.stability ? (stabWriterReady(e) || "The Stability Writer opens on your hook word for word and tells your approved pattern.") : "The Writer writes from the dossier, your story and the visuals you picked.", `<button class="btn primary" data-writescript ${WRITING[e.key] || e.stability && stabWriterReady(e) ? "disabled" : ""}>${WRITING[e.key] ? "Writing…" : "Write the script →"}</button>`);
+  if (state.tab === "script") return e.progress >= deskIdx("youedit") && ES.made ? bar("Next: Final", "Edit anything first. The Packaging desk writes the titles, thumbnails and hooks from this script.", `<button class="btn primary" data-tofinal>Send to Final →</button>`) : bar("No script yet", e.stability ? (stabWriterReady(e) || "The Stability Writer opens on your hook word for word and tells your approved pattern.") : `The Writer writes from the ${noDraft(e) ? "brief" : "dossier"}, your story and the visuals you picked.`, `<button class="btn primary" data-writescript ${WRITING[e.key] || e.stability && stabWriterReady(e) ? "disabled" : ""}>${WRITING[e.key] ? "Writing…" : "Write the script →"}</button>`);
   if (state.tab === "assetslab") return "";
   return "";
 }
@@ -1711,6 +1779,87 @@ function failCard(e){ const d = DESKS[e.progress], w = failWhy(e._fail), boost =
     : `<button class="btn sm primary" data-failrerun="1">Rerun ${esc(d?.name || "it")}</button>`;
   return `<div class="callout bad" data-fail style="margin-bottom:14px;flex-wrap:wrap;align-items:center"><span style="flex:1;min-width:220px"><b>${esc(d?.name || "A desk")} stopped: ${esc(w.title.toLowerCase())}</b><br>${esc(w.text)}${w.kind === "limit" && boost > 1 ? ` It already ran with ${boost}× the limit.` : ""}</span><span style="display:flex;gap:8px;flex-wrap:wrap">${btns}</span>
     <details style="flex-basis:100%;margin-top:6px"><summary class="note" style="cursor:pointer">What the desk said</summary><p class="note" style="margin:6px 0 0;word-break:break-word">${esc(e._fail || "")}</p></details></div>`; }
+/* OAS: the Helium brief of this tab (Tab 1 = the mother dossier). Every desk of the tab reads it; Skip keeps an item out of every desk. */
+const TB = {};
+function tabBriefPanel(e, phase){
+  if (state.ch !== "OAS" || !e || phase === "input") return "";
+  const tab = phase === "approve" ? "script" : phase, k = e.key + "|" + tab + "|" + e.progress, c = TB[k]; // refetched when the run moves on
+  if (!c) { TB[k] = {loading:true}; fetch(`/api/episodes/${e.key}/tabbrief?tab=${tab}&ch=OAS`).then(r => r.json()).then(j => { TB[k] = {brief:j.brief, refs:j.refs || []}; render(); }).catch(() => { TB[k] = {brief:null}; }); return ""; }
+  const b = c.brief; if (!b) return "";
+  const all = [...b.items, ...b.videos], sk = all.filter(x => x.skip).length;
+  const row = (x, label, extra) => `<div style="display:flex;gap:8px;align-items:flex-start;padding:4px 0;border-top:1px solid var(--line,#eee)">
+    ${usSwitch(!x.skip, `data-tbskip="${esc(x.key)}" data-tbtab="${esc(tab)}" data-tbon="${x.skip ? "0" : "1"}" data-tblabel="${esc(label.slice(0,200))}"`, esc(label.slice(0,80)), "us-lead")}
+    <span style="flex:1">${esc(label)}${extra}</span></div>`;
+  const link = u => u ? ` <a href="${esc(u)}" target="_blank" rel="noopener" class="note">link</a>` : "";
+  const items = b.items.map(i => row(i, i.claim, ` <span class="note">${esc([i.kind, i.confidence, i.source, i.year].filter(Boolean).join(" · "))}</span>${link(i.url)}`)).join("");
+  const vids = b.videos.map(v => row(v, v.title, ` <span class="note">${esc(v.channel || "")} ${esc(v.takeaway || "")}</span>${link(v.url)}`)).join("");
+  return `<details class="panel" data-tb style="margin-bottom:14px"${tab === "research" ? " open" : ""}><summary style="cursor:pointer;padding:10px 14px"><b>${tab === "brief" ? "Mother dossier (Tab 1 homework)" : "This tab's Helium brief"}</b> <span class="note">· ${b.items.length} items · ${b.videos.length} videos${sk ? ` · ${sk} skipped` : ""} · every desk here reads it; Skip keeps an item out</span></summary>
+    <div class="panel-b"><p><b>So what:</b> ${esc(b.so_what || "")}</p>${(b.blocks || []).map(k => `<section style="margin:10px 0;padding:8px 10px;border:1px solid var(--line);border-radius:6px"><b>${esc(k.name)}</b> <span class="note">· ${esc(k.status)}</span><div class="note"><b>North Star:</b> ${esc(k.north_star)}</div>${readable(k.analysis)}<div><b>Recommendation:</b> ${readable(k.recommendation)}</div><div class="note">Stands on: ${esc((k.items || []).join(", "))}</div></section>`).join("")}${items}${vids ? `<p style="margin-top:10px"><b>Videos</b></p>${vids}` : ""}${b.gaps?.length ? `<p style="margin-top:10px"><b>Still open</b></p><ul>${b.gaps.map(g => `<li>${esc(g)}</li>`).join("")}</ul>` : ""}</div></details>`;
+}
+/* The Brief's videos and links, with how many are saved for Assets. Same list the Assets desk loads. */
+const VID_WORKING = {};
+function refsPanel(e){
+  if (state.ch !== "OAS") return "";
+  const c = TB[e.key + "|brief|" + e.progress]; if (!c || c.loading || !c.brief) return "";
+  const R = c.refs || [], V = R.filter(x => x.kind === "video"), L = R.filter(x => x.kind === "link"), pl = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+  const row = x => `<li><a href="${esc(x.src)}" target="_blank" rel="noopener">${esc(x.title)}</a><span class="note"> · ${esc(domain(x.src) || "")}</span>${x.why ? `<div class="note">${esc(x.why)}</div>` : ""}</li>`;
+  return `<section class="panel refs"><div class="panel-h"><h2 class="grow">Videos and links</h2><span class="pill ${V.length && L.length ? "ok" : "warn"}">${pl(V.length, "video")} · ${pl(L.length, "link")} saved for Assets</span>${V.length < 3 ? `<button class="btn sm" data-findvids ${VID_WORKING[e.key] ? "disabled" : ""}>${VID_WORKING[e.key] ? "Searching…" : "Find videos"}</button>` : ""}</div>
+    <div class="panel-b"><h3>Videos on this topic</h3>${V.length ? `<ul>${V.map(row).join("")}</ul>` : `<p class="note">None saved yet.</p>`}${L.length ? `<details><summary style="cursor:pointer"><b>${pl(L.length, "link")}</b></summary><ul>${L.map(row).join("")}</ul></details>` : `<h3>Links</h3><p class="note">None saved yet.</p>`}</div></section>`;
+}
+document.addEventListener("click", ev => {
+  if (!ev.target.closest("[data-findvids]")) return;
+  const e = EPISODES.find(x => x.key === state.ep); if (!e || VID_WORKING[e.key]) return;
+  VID_WORKING[e.key] = true; render();
+  fetch(`/api/episodes/${e.key}/tabbrief?ch=OAS`, {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({videos:true})})
+    .then(r => r.json().then(j => { if (!r.ok) throw new Error(j.error || "HTTP " + r.status); return j; }))
+    .then(j => { delete TB[e.key + "|brief|" + e.progress]; toast(j.found ? `${j.found} video${j.found === 1 ? "" : "s"} found and saved for Assets.` : "The search found no more videos."); })
+    .catch(x => toast(String(x.message || x))).finally(() => { VID_WORKING[e.key] = false; render(); });
+});
+/* Research 2 re-apply (OAS): only the desks a change reaches run again, then mismatch cards the founder decides. */
+const RA = {};
+function reapplyPanel(e){
+  if (state.ch !== "OAS" || !e) return "";
+  const k = e.key + "|" + e.run_status + "|" + e.progress, c = RA[e.key];
+  if (!c || c.k !== k) { if (!c?.loading) { RA[e.key] = {k, loading:true}; fetch(`/api/episodes/${e.key}/reapply?ch=OAS`).then(r => r.json()).then(j => { RA[e.key] = {k, r:j.reapply, changes:j.changes || ""}; render(); }).catch(() => { RA[e.key] = {k}; }); } return ""; }
+  const r = c.r, busy = e.run_status === "running" || e.run_status === "pausing";
+  const cards = (r?.mismatches || []).map(m => `<div class="panel" style="padding:8px 10px;margin:6px 0${m.status !== "open" ? ";opacity:.6" : ""}"><b>${esc(m.id)} · ${esc(m.where)}</b> <span class="note">${esc(m.status)}</span>
+      <div><b>Clash:</b> ${readable(m.clash)}</div><div><b>Proposed fix:</b> ${readable(m.fix)}</div>
+      ${m.status === "open" ? `<textarea data-ranote="${esc(m.id)}" rows="2" style="width:100%" placeholder="Your own fix (optional, used instead of the proposed one)"></textarea>
+      <span style="display:flex;gap:8px"><button class="btn sm primary" data-radecide="${esc(m.id)}" data-raact="accept">Accept fix</button><button class="btn sm" data-radecide="${esc(m.id)}" data-raact="keep">Keep as is</button></span>` : m.note ? `<div class="note">Your fix: ${esc(m.note)}</div>` : ""}</div>`).join("");
+  const open = (r?.mismatches || []).filter(m => m.status === "open").length;
+  return `<details class="panel" data-ra style="margin-bottom:14px"${open || c.changes ? " open" : ""}><summary style="cursor:pointer;padding:10px 14px"><b>Re-apply your changes</b> <span class="note">· only the Research 2 desks your change reaches run again${open ? ` · ${open} mismatch card${open > 1 ? "s" : ""} to decide before the Dossier` : ""}</span></summary>
+    <div class="panel-b">
+      ${c.changes ? `<p><b>Changed since Research 2 ran:</b></p>${readable(c.changes)}` : `<p class="note">No changes since Research 2 ran. Change a card, or write what you want changed below.</p>`}
+      <textarea id="ra-note" rows="2" style="width:100%" placeholder="Anything else to change (optional)"></textarea>
+      <button class="btn sm primary" data-rago ${busy ? "disabled" : ""}>Re-apply only what this touches</button>
+      ${r ? `<p style="margin-top:10px"><b>Last re-apply</b> <span class="note">${esc(new Date(r.at).toLocaleString())} · ${esc(r.state === "nothing" ? "nothing needed re-running" : r.state)}</span></p>${(r.desks || []).map(d => `<div>• <b>${esc(d.desk)}</b>: ${esc(d.why)}</div>`).join("")}${cards}` : ""}
+    </div></details>`;
+}
+/* Ask Anjay (OAS): a failed desk leaves a card; the founder answers it here. Cached per episode, refetched after an action. */
+const ASK = {};
+function askCard(e){
+  if (state.ch !== "OAS") return "";
+  const d = DESKS[e.progress]; if (!d) return "";
+  const c = ASK[e.key];
+  if (!c || c.fail !== e._fail) {
+    if (!c || !c.loading) {
+      const slot = ASK[e.key] = {loading:true, fail:e._fail, cards:[]};
+      fetch(`/api/episodes/${e.key}/askanjay?ch=OAS`).then(r => r.json()).then(j => { slot.cards = j.cards || []; slot.loading = false; render(); }).catch(() => { slot.loading = false; });
+    }
+    return "";
+  }
+  const r = c.cards.find(x => x.desk === d.id); if (!r || !r.card) return "";
+  const k = r.card, sug = k.suggested || {}, mk = (a, label) => `<button class="btn sm${sug.action === a ? " primary" : ""}" data-askact="${a}" data-askdesk="${esc(d.id)}">${label}</button>`;
+  return `<div class="callout bad" data-fail data-ask style="margin-bottom:14px;flex-direction:column;align-items:stretch;gap:8px"><b>Ask Anjay · ${esc(d.name)} needs you</b>
+    <div><b>What failed:</b> ${esc(k.failed)}</div>
+    <div><b>Why it matters here:</b> ${esc(k.why_it_matters)}</div>
+    <div><b>What it tried:</b> ${esc(k.tried)}</div>
+    <div><b>What it has:</b> ${esc(k.have)}</div>
+    <div><b>What is missing:</b> ${esc(k.missing)}</div>
+    <div class="note"><b>Suggested: ${esc(sug.action || "retry")}</b> · ${esc(sug.why || "")}${k.research_query ? ` · Search: ${esc(k.research_query)}` : ""}</div>
+    <textarea id="ask-text" rows="3" placeholder="Your data or facts to add, or what to research (blank = use the suggested search)" style="width:100%"></textarea>
+    <span style="display:flex;gap:8px;flex-wrap:wrap">${mk("retry","Retry")}${mk("add","Add my data")}${mk("research","Research this")}${mk("skip","Skip")}</span>
+    <details><summary class="note" style="cursor:pointer">What the desk said</summary><p class="note" style="margin:6px 0 0;word-break:break-word">${esc(e._fail || "")}</p></details></div>`; }
 /* Live progress while desks work: which desk, what it's doing right now, and what finished in this run. live.js refreshes it. */
 const ago = ms => { const s_ = Math.max(0, Math.round(ms / 1000)); return s_ < 60 ? `${s_}s` : `${Math.floor(s_ / 60)}m ${s_ % 60}s`; };
 function liveBar(e){
@@ -1739,8 +1888,10 @@ function scopeRepair(e){
   const later = ["research2","dossier","story","assets","script","approve"].includes(state.phase);
   if (!later) return null;
   const steps = [
+    ...(noDraft(EPISODES.find(x => x.key === state.ep)) ? [] : [
     ["plan","Research 2 handoff",'data-stageredo="research2"',"Rebuild Research 2 from my approved Brief"],
     ["news","Dossier",'data-refresh="news"',"Rebuild dossier"],
+    ]),
     ["struct","Story options",'data-refresh="struct"',"Rebuild Story options"],
     ["assets","Assets",'data-refresh="assets"',"Rebuild Assets"],
     ["pack","Final packaging",'data-refresh="pack"',"Rebuild Final packaging"],
@@ -1752,8 +1903,15 @@ function scopeRepair(e){
   const [key,label,action,button] = stage, busy = ["running","pausing"].includes(runOf(e).status);
   return {key,html:`<div class="callout bad" role="status" style="margin-bottom:14px;align-items:center"><div class="grow"><b>${label} needs the current Brief</b><p style="margin:4px 0">This saved result used older scope instructions. Rebuild from your approved Brief to carry your topic and audience forward.</p></div><button class="btn primary" ${action} ${busy ? "disabled" : ""}>${busy ? "Updating…" : button}</button></div>`};
 }
+/* What the check of the brief's links found: shown on Story, where the facts are first used. */
+function sourceCheck(e, phase){
+  const F = phase === "story" && noDraft(e) ? (R("facts") || []).filter(f => f.from === "brief") : []; if (!F.length) return "";
+  const n = s => F.filter(f => f.status === s).length, row = f => `<li><b>${esc(f.id)}</b> ${esc(f.finding)}${f.status === "Dropped" ? `<br><span class="note">The brief says: ${esc(f.claim)}</span>` : f.note ? `<br><span class="note">${esc(f.note)}</span>` : ""}</li>`;
+  const part = (s, h) => { const L = F.filter(f => f.status === s); return L.length ? `<h3>${h}</h3><ul>${L.map(row).join("")}</ul>` : ""; };
+  return `<details class="panel" style="margin-bottom:14px"><summary style="cursor:pointer;padding:10px 14px"><b>Facts from your brief</b> <span class="note">· ${n("Verified")} found on their page · ${n("To verify")} not confirmed · ${n("Dropped")} where the page says something else</span></summary><div class="panel-b">${part("Dropped","The page says something else")}${part("To verify","Not confirmed")}${part("Verified","Found on their page")}</div></details>`;
+}
 function renderEpisode(){
-  const e = EPISODES.find(x => x.key === state.ep);
+  const e = settle(EPISODES.find(x => x.key === state.ep));
   if (!state.phase) state.phase = openFlags(e).length ? "script" : curPhase(e).id;
   const p = PHASES.find(x => x.id === state.phase);
   if (!p.tabs.some(t => t[0] === state.tab)) state.tab = p.tabs[0][0];
@@ -1768,12 +1926,13 @@ function renderEpisode(){
   else if (!e.full && state.tab === "brief") body = partialBrief(e);
   else body = TAB_FN()[state.tab](e);
   if (e.full && ["qa","package","review"].includes(state.tab) && !(ES.made && state.tab === "qa")) {
-    if (e.part === 2) body = `<div class="callout ok"><b>Queued</b><span>QA, Packaging and the Opus final review run on Part 2 after the split. The QA desk is working on it now.</span></div>`;
-    else if (ES.split || ES.version >= 5 || (ES.made && state.tab === "package")) body = `<div class="callout bad" style="margin-bottom:14px"><b>Out of date</b><span>These results are for ${ES.made ? "the desk's earlier draft, not your new script" : ES.version >= 5 ? "the desk's v2, not your v5 draft" : "the full script before the split"}. QA and Packaging are re-running on v${ES.version}.${state.tab === "review" ? " Opus doesn't re-run by itself." : ""}</span>${state.tab === "review" ? `<button class="btn sm primary" data-opusagain style="margin-left:auto;align-self:center">Run Opus on v${ES.version}</button>` : ""}</div>` + body;
+    if (e.part === 2) body = `<div class="callout ok"><b>Queued</b><span>QA, Packaging and the Sonnet final review run on Part 2 after the split. The QA desk is working on it now.</span></div>`;
+    else if (ES.split || ES.version >= 5 || (ES.made && state.tab === "package")) body = `<div class="callout bad" style="margin-bottom:14px"><b>Out of date</b><span>These results are for ${ES.made ? "the desk's earlier draft, not your new script" : ES.version >= 5 ? "the desk's v2, not your v5 draft" : "the full script before the split"}. QA and Packaging are re-running on v${ES.version}.${state.tab === "review" ? " Sonnet doesn't re-run by itself." : ""}</span>${state.tab === "review" ? `<button class="btn sm primary" data-opusagain style="margin-left:auto;align-self:center">Run Sonnet on v${ES.version}</button>` : ""}</div>` + body;
   } else if (e.part === 2 && ["brief","premise","research","angles","culture","structure"].includes(state.tab)) {
     body = `<div class="callout ok" style="margin-bottom:14px"><b>Shared</b><span>Part 2 uses the same brief, dossier, angle and culture research as <button class="linkish" data-ep="OAS-101">OAS-101</button>. Reviews here apply to both parts.</span></div>` + body;
   }
-  if (e._fail && p.desks?.includes(DESKS[e.progress]?.id)) body = body.includes("data-idle") ? failCard(e) : failCard(e) + body;
+  body = sourceCheck(e, p?.id) + tabBriefPanel(e, p?.id) + (p?.id === "research2" ? reapplyPanel(e) : "") + body;
+  if (e._fail && p.desks?.includes(DESKS[e.progress]?.id)) { const ac = askCard(e), fc = ac ? ac + (["limit","handoff","pattern"].includes(failWhy(e._fail).kind) ? failCard(e) : "") : failCard(e); body = body.includes("data-idle") ? fc : fc + body; }
   const repair = scopeRepair(e);
   if (repair) {
     if (["story","dossier","assets","script","approve"].includes(state.phase)) body = repair.html;
@@ -1787,19 +1946,50 @@ function renderEpisode(){
       <h1 class="ep-title">${esc(e.title)}</h1>
       <p class="sub">${[e.show,e.slot,e.date].filter(v => v && v !== "Not linked").map(esc).join(" · ")}</p>
       <div class="bd-at-data"><b>Script Desk now</b> · ${esc(deskCurrentStatus(e))}</div>${airtableReadout(e)}${stabilityBar(e)}</div>
-    ${flowHTML(e)}${vcrDeck(e)}${stageHeader(e)}
+    ${runProgress(e)}${flowHTML(e)}${vcrDeck(e)}${stageHeader(e)}
     <div class="ep"><div style="min-width:0">${deskDetail(e, p)}${sub}${body}</div>${rail(e)}</div>`;
 }
 function partialBrief(e){
-  if (BRIEFS[e.key]) return tabBrief(e);
+  if (BRIEFS[e.key]?.length) return nichePanel(e) + tabBrief(e);
+  if (state.ch === "OAS" && e.progress === 0) return nichePanel(e);
   const rows = [["Headline", e.title], ["Strategy job", e.job], ["Awareness", e.aware], ["Logline", e.progress > 0 ? "Written by the Brief desk (shown in full on OAS-101)" : "Brief desk is writing it"]];
   return `<div class="panel"><div class="panel-h"><h2 class="grow">Brief</h2><span class="note">From the Airtable record + your context</span></div><div class="panel-b"><dl class="fields" style="grid-template-columns:130px minmax(0,1fr)">${rows.map(([k,v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl></div></div>`;
 }
+/* Long desk text, made readable (founder: "I can't read wall of text"): breaks it into short paragraphs at its
+   own markers (H0–H6, "Owner =", "Channel rule:" …) and every two sentences, bolds the leading label, marks figures,
+   hypotheses, to-verify notes and weak/strong verdicts. Objects (e.g. the www field) are shown as label: value lines. */
+function readable(v){
+  if (v && typeof v === "object") v = Array.isArray(v) ? v.map(x => typeof x === "object" ? JSON.stringify(x) : x).join("\n") : Object.entries(v).map(([k, x]) => `${k}: ${typeof x === "object" ? (Array.isArray(x) ? x.join("; ") : JSON.stringify(x)) : x}`).join("\n");
+  let t = String(v ?? "").trim(); if (!t) return "";
+  t = t.replace(/\s+(?=(?:H[0-6]\s*\(|North Star\b|Channel rule:|Myth broken:|People in the room:|Owner =|End customer =|In scope:|Parked |After watching:|Hypothesis check|Note:|Lock status:|Brand promise:|Token exchanges|Even in-store|KPI:|Why:|How:|What:))/g, "\n");
+  const paras = t.split(/\n+/).flatMap(par => {
+    if (par.length < 300) return [par];
+    const sents = par.split(/(?<=[.!?])\s+/), out = []; // split only, never match: a match dropped the text before every link and decimal
+    for (let i = 0; i < sents.length; i += 2) out.push(sents.slice(i, i + 2).join(" ").trim());
+    return out.filter(Boolean);
+  });
+  const mark = h0 => { const U = []; const h1 = h0.replace(/https?:\/\/[^\s<>"')\]]+/g, u => { U.push(u); return "\u0001" + String.fromCharCode(65 + U.length - 1) + "\u0002"; }); return h1
+    .replace(/^([A-Z][A-Za-z0-9'’ ()\/&;-]{1,48}?)(:|\s=)(?=\s)/, '<b class="rd-k">$1$2</b>')
+    .replace(/\(?\b(H[0-6])\b\)?/g, '<span class="rd-h">$1</span>')
+    .replace(/\(([^()]{0,80}\bto[- ]verify\b[^()]{0,80})\)|\bto[- ]verify\b/gi, m => `<span class="rd-v">${m}</span>`)
+    .replace(/(=(?:<\/b>)?\s*)(WEAKEST(?: #\d)?|WEAK|weakest|weak)\b/g, '$1<span class="rd-weak">$2</span>')
+    .replace(/(=(?:<\/b>)?\s*)(medium-strong|strong|STRONG)\b/g, '$1<span class="rd-strong">$2</span>')
+    .replace(/(=(?:<\/b>)?\s*)(moderate|medium|hypothesis)\b/g, '$1<span class="rd-mid">$2</span>')
+    .replace(/(?<![&#\w-])((?:[₹$]|US\$|Rs\.?\s?)?\d[\d,.]*(?:\s?(?:%|percent|million|billion|crore|lakh|[BMK]\b|x\b))?)(?![\w;])/g, '<span class="rd-n">$1</span>')
+    .replace(/(→|-&gt;)/g, '<span class="rd-arrow">→</span>')
+    .replace(/\u0001([\s\S])\u0002/g, (m, c) => { const u = U[c.charCodeAt(0) - 65]; return u ? `<a href="${u}" target="_blank" rel="noopener">link</a>` : m; }); };
+  return `<div class="rd">${paras.map(x => `<p>${mark(esc(x))}</p>`).join("")}</div>`;
+}
 const PENCIL = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16Z"/><path d="m13.5 6.5 4 4"/></svg>';
+/* Cards that only said again what another card says: FOMO point has the before → after, the dossier has the facts, Videos and links has the videos.
+   An older brief still shows one the founder already put on Use. */
+const BRIEF_RETIRED = ["FOMO chain (before → after)","What the research says","Videos already on this"];
 const BRIEF_GROUPS = [
+  ["KPIs and format", ["KPIs","Format and framework"]],
   ["Who we're talking to", ["Persona","Awareness","Owner's desire","Buyer's desire"]],
-  ["What we say", ["Core message","Angle","Connection"]],
-  ["What we know", ["What's happening","Premise check"]],
+  ["What we say", ["Core message","Angle","Connection","Opportunity headlines"]],
+  ["Doubts", ["FOMO chain (before → after)","Objections"]],
+  ["What we know", ["What's happening","Premise check","What the research says","Videos already on this"]],
   ["What we ask for", ["Strategy job","Offer","CTA"]]
 ];
 /* The Brief writer turns your Use / Skip / edits / comments on Brief and Premise into the episode brief every later desk reads. */
@@ -1818,14 +2008,16 @@ function briefPanel(e){
   const needCard = e.stability && !list("icp").some(x => selOf("icp", x.id) === "use");
   const reapproval = e.progress > deskIdx("youbrief") && md.trim() !== (ES.approvedBrief?.md ?? "").trim();
   const cnt = v => BRIEF_CARD_KINDS.reduce((n, k) => n + live(k).filter(x => selOf(k, x.id) === v).length, 0);
-  const head = `<div class="panel-h"><h2 class="grow">Written episode brief</h2><span class="note">${all ? `${cnt("use")} Use · ${cnt("skip")} Skip · ${open} not decided` : ""}</span></div>`;
-  if (!md.trim()) return `<div class="panel" style="margin-top:14px">${head}<div class="panel-b"><p class="note" style="margin:0 0 10px">${b?.note ? esc(b.note) + " " : ""}Review the checked assumptions. You can add your own, edit the wording, or mark each card <b>Use</b> or <b>Skip</b>. Then choose <b>Write the brief</b> to create the episode brief from what you kept.${open ? ` The ${open} card${open > 1 ? "s" : ""} you haven't decided will be marked Skip and left out.` : ""}</p>
+  const head = `<div class="panel-h"><h2 class="grow">Written episode brief</h2><span class="note">${all ? `${cnt("use")} Use · ${cnt("skip") + open} Skip` : ""}</span></div>`;
+  const und = undecidedPanel(BRIEF_CARD_KINDS);
+  const against = b?.conflicts?.length ? `<div class="callout" style="display:block;margin:0 16px 10px"><b>These lines may still go against your decisions. Edit them, or write it again.</b><ul class="clash">${b.conflicts.map(x => `<li>${esc(x)}</li>`).join("")}</ul></div>` : "";
+  if (!md.trim()) return und + `<div class="panel" style="margin-top:14px">${head}<div class="panel-b"><p class="note" style="margin:0 0 10px">${b?.note ? esc(b.note) + " " : ""}Review the checked assumptions. You can add your own, edit the wording, or mark each card <b>Use</b> or <b>Skip</b>. Then choose <b>Write the brief</b> to create the episode brief from what you kept.</p>
     ${needCard ? `<div class="callout" style="margin:0 0 10px"><span><b>Approve the ICP Reality card first.</b> Make the card (pick an ICP sheet if none fits), then mark at least one line Use. The brief is built on it.</span></div>` : ""}
-    <div class="cl-f"><button class="btn primary" data-briefwrite ${working || needCard ? "disabled" : ""}>${working ? "The Brief writer is writing…" : open ? `Skip the ${open} undecided · Write the brief →` : "Write the brief →"}</button></div></div></div>`;
-  return `<div class="panel" style="margin-top:14px">${head}${stale ? `<div class="callout" style="margin:0 16px 10px;align-items:center"><span style="flex:1"><b>You changed the brief or premise cards after this brief was written.</b></span><button class="btn sm primary" data-briefwrite ${working || needCard ? "disabled" : ""}>${working ? "Writing…" : "Rewrite the brief"}</button></div>` : ""}
+    <div class="cl-f"><button class="btn primary" data-briefwrite ${working || needCard ? "disabled" : ""}>${working ? "The Brief writer is writing…" : open ? `Decide ${open} card${open > 1 ? "s" : ""} first` : "Write the brief →"}</button></div></div></div>`;
+  return und + `<div class="panel" style="margin-top:14px">${head}${against}${stale ? `<div class="callout" style="margin:0 16px 10px;align-items:center"><span style="flex:1"><b>You changed the brief or premise cards after this brief was written.</b></span><button class="btn sm primary" data-briefwrite ${working || needCard ? "disabled" : ""}>${working ? "Writing…" : "Rewrite the brief"}</button></div>` : ""}
     <div class="panel-b">${BW_EDIT === e.key ? `<textarea id="bw-md" rows="18" style="width:100%;box-sizing:border-box;font:inherit;line-height:1.55;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg)">${esc(md)}</textarea>` : `<div class="read md">${renderMD(md, true)}</div>`}
-    <div class="cl-f">${BW_EDIT === e.key ? `<button class="btn" data-bw="cancel">Cancel</button><button class="btn primary" data-bw="save">Save</button>` : `<button class="btn" data-bw="edit">Edit the brief</button><button class="btn" data-briefwrite ${working || needCard ? "disabled" : ""}>${working ? "Writing…" : "Write it again"}</button>${e.progress === deskIdx("youbrief") || reapproval ? `<button class="btn primary" data-startres ${working || stale ? "disabled" : ""}>${reapproval ? "Reapprove Brief and rebuild First Draft" : "Approve brief and write first draft"}</button>` : ""}`}</div>
-    <p class="note" style="margin:8px 0 0">Every desk from Research 1 to the Writer reads this brief, with your edits.</p></div></div>`;
+    <div class="cl-f">${BW_EDIT === e.key ? `<button class="btn" data-bw="cancel">Cancel</button><button class="btn primary" data-bw="save">Save</button>` : `<button class="btn" data-bw="edit">Edit the brief</button><button class="btn" data-briefwrite ${working || needCard ? "disabled" : ""}>${working ? "Writing…" : "Write it again"}</button>${e.progress === deskIdx("youbrief") || reapproval ? `<button class="btn primary" data-startres ${working || stale ? "disabled" : ""}>${noDraft(e) ? (reapproval ? "Reapprove brief and redo Story" : "Approve brief and go to Story") : reapproval ? "Reapprove Brief and rebuild First Draft" : "Approve brief and write first draft"}</button>` : ""}`}</div>
+    <p class="note" style="margin:8px 0 0">${noDraft(e) ? "This is the master copy. Story, Assets and the Writer work from it, with your edits." : "Every desk from Research 1 to the Writer reads this brief, with your edits."}</p></div></div>`;
 }
 /* ---------- Stability pipeline (phase 1): Stability mode, the ICP Library and the ICP Reality card ----------
    Off by default. An episode in Stability mode gets the ICP Reality card with its Brief (cards you Use / Skip / edit,
@@ -1836,7 +2028,7 @@ const ICP_CARD = {}, ICP_LIB = {}, ICP_WORKING = {}; let icpApi = null; // live:
 const ICP_STATUS_LABEL = {founder:["acc","Founder"], hypothesis:["","Hypothesis"], observed_once:["info","Observed once"], observed_repeatedly:["info","Observed repeatedly"], verified:["ok","Verified"], commercial:["ok","Commercial (our sales)"], conclusion:["warn","Our conclusion"]};
 const icpPill = st => { const [cls, label] = ICP_STATUS_LABEL[st] || ["", st || "Hypothesis"]; return `<span class="pill ${cls}" title="Evidence status">${esc(label)}</span>`; };
 function stabilityBar(e){
-  if (SAMPLE_EP(e)) return "";
+  if (SAMPLE_EP(e) || !e.stability) return ""; // every episode follows the one flow; the switch shows only where it is still on, so it can be turned off
   const lib = ICP_LIB[state.ch], sheets = lib?.sheets || [];
   const pick = e.stability ? `<label style="display:inline-flex;align-items:center;gap:6px;font-weight:400">ICP sheet <select data-stabicp style="width:auto;padding:2px 6px;font-size:12px"><option value="">Let the ICP Reality desk pick</option>${sheets.map(s => `<option value="${s.id}" ${String(e.icp) === String(s.id) ? "selected" : ""}>${esc(s.name)}</option>`).join("")}</select></label>${!sheets.length ? `<span class="note">No sheets yet: add one in the channel profile's ICP Library.</span>` : ""}<label style="display:inline-flex;align-items:center;gap:6px;font-weight:400" title="v2: an investigator searches the web itself before Research 2 (2 rounds, about $0.15–0.40 per episode, capped at $0.60); every claim is checked on its page. v1: today's scouts only. Takes effect the next time Research 2 starts.">Research <select data-stabres style="width:auto;padding:2px 6px;font-size:12px"><option value="v1" ${e.research !== "v2" ? "selected" : ""}>v1 (today)</option><option value="v2" ${e.research === "v2" ? "selected" : ""}>v2 (web investigator)</option></select></label>` : "";
   return `<div class="bd-ident"><b>Stability mode</b><button class="switch" role="switch" aria-checked="${!!e.stability}" aria-label="Stability mode" data-stab></button><span class="note">${e.stability ? "On: the Brief also makes the ICP Reality card, research labels its evidence, and the Pattern Builder builds the solution after the dossier." : "Off: this episode runs as before."}</span>${pick}</div>`;
@@ -1965,7 +2157,7 @@ function editIcpSheet(sheet){
     <label for="icp-name">Sub-niche <small>Who this sheet is about, in your words</small><input id="icp-name" type="text" value="${esc(cur.name)}" required></label>
     <label for="icp-about">Describe them <small>Their situation, what they've built, what they do today, what they want next. Haiku drafts every field from it: what you said is marked Founder, everything it infers is Hypothesis.</small><textarea id="icp-about" rows="3"></textarea></label>
     <div style="display:flex;justify-content:flex-end;margin:-4px 0 8px"><button type="button" class="btn sm" id="icp-draft">Draft from my description</button></div>
-    <div class="panel" style="margin:0 0 10px"><div class="panel-b" style="padding:10px 12px"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="flex:1">Research this ICP</b><label style="display:inline-flex;flex-direction:row;align-items:center;gap:6px;font-weight:400;margin:0"><input type="checkbox" id="icp-deep" style="width:auto;margin:0"> Deep (Opus, up to $${(ICP_BUDGET_PAGE.opus).toFixed(2)})</label><button type="button" class="btn sm primary" id="icp-research">Research this ICP</button></div>
+    <div class="panel" style="margin:0 0 10px"><div class="panel-b" style="padding:10px 12px"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b style="flex:1">Research this ICP</b><label style="display:inline-flex;flex-direction:row;align-items:center;gap:6px;font-weight:400;margin:0"><input type="checkbox" id="icp-deep" style="width:auto;margin:0"> Deep (Sonnet, up to $${(ICP_BUDGET_PAGE.opus).toFixed(2)})</label><button type="button" class="btn sm primary" id="icp-research">Research this ICP</button></div>
       <p class="note" style="margin:6px 0 0">Searches what ${state.ch === "OAS" ? "owners, and separately their customers," : "students and parents"} actually say, reads the pages, and attaches their exact words to the fields. A status only goes up with evidence; your Founder values never change, and anything that disagrees with them is listed for you to decide. Haiku by default, never more than $${(ICP_BUDGET_PAGE.haiku).toFixed(2)} a run. Nothing is saved until you click Save.</p><div id="icp-run"></div></div></div>
     <div id="icp-conf"></div>
     <div id="icp-fields"></div>
@@ -2003,7 +2195,7 @@ function editIcpSheet(sheet){
     if (!cur.name) { toast("Name the sub-niche first."); return; }
     if (!Object.keys(cur.fields).length) { toast("Draft or write the sheet first: research checks its hypotheses."); return; }
     const deep = s.querySelector("#icp-deep").checked;
-    if (!confirm(`Research "${cur.name}" on the web now?\n\n${deep ? `Opus reads the results: up to $${ICP_BUDGET_PAGE.opus.toFixed(2)} for this run.` : `Haiku reads the results: usually about a cent, never more than $${ICP_BUDGET_PAGE.haiku.toFixed(2)}.`}\nNothing is saved until you click Save.`)) return;
+    if (!confirm(`Research "${cur.name}" on the web now?\n\n${deep ? `Sonnet reads the results: up to $${ICP_BUDGET_PAGE.opus.toFixed(2)} for this run.` : `Haiku reads the results: usually about a cent, never more than $${ICP_BUDGET_PAGE.haiku.toFixed(2)}.`}\nNothing is saved until you click Save.`)) return;
     busy(b, true, "Researching…");
     try { const r = await icpApi.research({id:cur.id, name:cur.name, fields:cur.fields, language:cur.language, conflicts:cur.conflicts, deep});
       const before = cur.conflicts.length; cur = {...cur, fields:r.fields || cur.fields, language:r.language || cur.language, conflicts:r.conflicts || cur.conflicts, research:r.research || cur.research}; changed = new Set(r.changes || []); paint();
@@ -2184,7 +2376,7 @@ document.addEventListener("change", ev => {
   hlApi.update(id, {status:t.value}).then(candidate => { const D = HL_DATA[ch], i = D ? D.candidates.findIndex(c => c.id === id) : -1; if (i >= 0) D.candidates[i] = candidate; render(); toast("Status saved."); }).catch(x => { toast(String(x.message || x)); render(); });
 });
 /* ---------- Stability pipeline (phase 3): the Pattern Builder ----------
-   In Stability mode the dossier's OK runs the Angle slot as the Pattern Builder (Opus): the complete teachable solution,
+   In Stability mode the dossier's OK runs the Angle slot as the Pattern Builder (Sonnet): the complete teachable solution,
    built on your own method, before any hook or dialogue. Each part is a card you Use / Skip / edit (History as always),
    approved at "you1". The approval is saved in the History snapshot (approvedPattern) for the hooks and the Writer.
    Off mode never shows any of this: the angle step stays skipped and these kinds have no cards. */
@@ -2247,7 +2439,7 @@ const evIds = a => (a || []).map(id => inlineText(`[${id}]`)).join("") || `<span
 const patSig = () => JSON.stringify(patKinds().map(k => live(k).map(x => [x.id, selOf(k, x.id), x])));
 function patternSection(e){
   const P = PATTERN[e.key], working = ["running","pausing"].includes(runOf(e).status) && DESKS[e.progress]?.id === "angle";
-  const rebuild = `<button class="btn sm" data-refresh="angle" ${working || REFRESHING[e.key + "angle"] ? "disabled" : ""} title="Opus builds it again from your latest research, input and brief (one call, never more than $0.50). Your picks on the old version stay in History.">${P ? "Build it again" : "Build the pattern"}</button>`;
+  const rebuild = `<button class="btn sm" data-refresh="angle" ${working || REFRESHING[e.key + "angle"] ? "disabled" : ""} title="Sonnet builds it again from your latest research, input and brief (one call, never more than $0.50). Your picks on the old version stay in History.">${P ? "Build it again" : "Build the pattern"}</button>`;
   const head = `<div class="panel-h"><h2 class="grow">The pattern <span class="note" style="font-weight:400">· what this episode teaches · Pattern Builder</span></h2>${rebuild}</div>`;
   if (!P) return `<section class="panel" style="margin-bottom:14px">${head}<div class="panel-b note">${working ? "The Pattern Builder is building the complete solution from your research and your method." : "No pattern yet. In Stability mode it's built after the dossier, before the story: OK the dossier, or click Build the pattern."}</div></section>`;
   const items = live("pattern"), steps = live("pstep"), illus = patKinds().includes("illus") ? live("illus") : [], all = [...items.map(x => ["pattern", x]), ...steps.map(x => ["pstep", x]), ...illus.map(x => ["illus", x])];
@@ -2260,7 +2452,7 @@ function patternSection(e){
     return `<tr class="${selCls("pstep", x)}"><td><b>${esc(x.label)}</b><br><span class="pill ${c}">${l}</span>${x._you ? `<br><span class="tag-you">Edited by you</span>` : ""}</td><td><b>${inlineText(x.what)}</b><br><span class="note">Why:</span> ${inlineText(x.why)}</td><td>${inlineText(x.how)}</td>
       <td>${x.exampleSource === "illustration" ? `<span class="pill" title="A teaching example, never evidence">Illustration</span> ` : `<span class="pill ok">Real</span> `}${inlineText(x.example)}${x.exampleSource !== "illustration" ? evIds([x.exampleSource]) : ""}</td><td>${evIds(x.evidence)}</td><td>${inlineText(x.measure || "—")}</td><td>${inlineText(x.fails_when || "—")}</td><td style="white-space:nowrap">${ctl("pstep", x)}</td></tr>`; };
   const body = `<div class="panel-b">
-    <p class="note" style="margin:0 0 8px"><b>${esc(P.pattern_name)}</b> · a proposed method, not a proven sequence · ${esc(String(P.model || "").replace(/^anthropic\//, ""))} · up to $${Number(P.estimate || 0).toFixed(2)}${all.length ? ` · ${cnt("use")} Use · ${cnt("skip")} Skip · ${open} not decided` : ""}</p>
+    <p class="note" style="margin:0 0 8px"><b>${esc(P.pattern_name)}</b> · a proposed method, not a proven sequence · ${esc(String(P.model || "").replace(/^anthropic\//, ""))} · up to $${Number(P.estimate || 0).toFixed(2)}${all.length ? ` · ${cnt("use")} Use · ${cnt("skip") + open} Skip` : ""}</p>
     ${stale ? `<div class="callout" style="margin-bottom:10px"><b>${rebuilt ? "Built again since you approved it." : "Changed since you approved it."}</b> <span>${rebuilt ? "Decide the new version and approve it again" : "Approve it again to save your latest picks and edits"}; the Story desk, the hooks and the Writer read only the version you approved.</span></div>` : approved ? `<div class="callout ok" style="margin-bottom:10px"><b>Approved</b> <span>The hooks and the Writer read the parts you kept, in your words.</span></div>` : ""}
     ${(P.flags || []).length ? `<details class="callout" style="display:block;margin-bottom:10px"><summary><b>${P.flags.length} thing${P.flags.length === 1 ? "" : "s"} the honesty check removed or relabelled</b></summary><ul class="note" style="margin:6px 0 0">${P.flags.map(f => `<li>${esc(f)}</li>`).join("")}</ul></details>` : ""}
     <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Step</th><th>What · why</th><th>How</th><th>Example</th><th>Evidence</th><th>Measure</th><th>Fails when</th><th></th></tr></thead><tbody>${steps.map(row).join("")}</tbody></table></div>
@@ -2645,26 +2837,62 @@ function stabReviewPanel(){
 }
 /* What · Why · How: the episode's direction. The Brief desk drafts it; you approve or rewrite it, then the Premise check runs. */
 const WWW = {}, WWW_WORKING = {}; let WWW_EDIT = null, wwwApi = null; // live: {redraft(key)}
+/* The founder already wrote What · Why · How in the niche: it is decided there, so nothing asks for it again. */
+const wwwFromNiche = e => !(ES.www && ES.www.by === "you") && /(^|\n)\s*what\s*:[\s\S]+\n\s*why\s*:[\s\S]+\n\s*how\s*:/i.test(e.niche?.text || "");
 const wwwNow = e => (ES.www && ES.www.what) ? ES.www : WWW[e.key] || null;
 function wwwPanel(e){
   const w = wwwNow(e), gate = e.progress === deskIdx("youwww"), working = WWW_WORKING[e.key];
   const F = [["what","What this episode is about"],["why","Why it matters to them"],["how","How we solve it"]];
-  const tag = !w ? "" : ES.www && ES.www.ok ? `<span class="pill ok">Approved by you</span>` : ES.www && ES.www.by !== "desk" ? `<span class="pill acc">Edited by you</span>` : ES.www ? `<span class="pill">Drafted from your cards</span>` : `<span class="pill">Brief desk's draft</span>`;
+  const nic = w && wwwFromNiche(e) && WWW_EDIT !== e.key;
+  const tag = !w ? "" : nic ? `<span class="pill ok">Decided in your niche</span>` : ES.www && ES.www.ok ? `<span class="pill ok">Approved by you</span>` : ES.www && ES.www.by !== "desk" ? `<span class="pill acc">Edited by you</span>` : ES.www ? `<span class="pill">Drafted from your cards</span>` : `<span class="pill">Brief desk's draft</span>`;
   const body = !w ? `<p class="note" style="margin:0">${working ? "The Brief desk is drafting it from your cards…" : "Not drafted yet."}</p>`
     : WWW_EDIT === e.key ? F.map(([k, l]) => `<label for="www-${k}" style="display:block;font-weight:600;margin:0 0 4px">${l}</label><textarea id="www-${k}" rows="3" style="width:100%;box-sizing:border-box;font:inherit;line-height:1.5;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg);margin-bottom:10px">${esc(w[k] || "")}</textarea>`).join("")
-    : F.map(([k, l]) => `<div style="margin-bottom:10px"><div class="note" style="font-weight:600;margin-bottom:2px">${l}</div><p style="margin:0">${esc(w[k] || "")}</p></div>`).join("");
+    : (x => nic ? `<details><summary class="note" style="cursor:pointer">Read it</summary><div style="margin-top:8px">${x}</div></details>` : x)(F.map(([k, l]) => `<div style="margin-bottom:10px"><div class="note" style="font-weight:600;margin-bottom:2px">${l}</div><p style="margin:0;white-space:pre-line">${esc(w[k] || "")}</p></div>`).join(""));
   const btns = WWW_EDIT === e.key ? `<button class="btn" data-www="cancel">Cancel</button><button class="btn primary" data-www="save">Save</button>`
-    : `<button class="btn" data-www="edit" ${w ? "" : "disabled"}>Edit</button><button class="btn" data-www="redraft" ${working ? "disabled" : ""}>${working ? "Drafting…" : "Draft again from my cards"}</button>${gate && w ? `<button class="btn primary" data-www="ok">OK direction · Check assumptions →</button>` : ""}`;
+    : `<button class="btn" data-www="edit" ${w ? "" : "disabled"}>Edit</button>${nic || editSig() ? "" : `<button class="btn" data-www="redraft" ${working ? "disabled" : ""}>${working ? "Working…" : "Draft again from my cards"}</button>`}${gate && w ? `<button class="btn primary" data-www="ok" ${working ? "disabled" : ""}>${working ? "Matching to your edits…" : "Check assumptions →"}</button>` : ""}`;
   const late = !gate && ES.www && ES.www.changedAfter ? `<p class="note" style="margin:8px 0 0">You changed the direction after the Premise check. Use Redo ▾ → Redo Brief to check the assumptions again (your picks stay).</p>` : "";
-  return `<div class="panel" style="margin:14px 0"><div class="panel-h"><h2 class="grow">What · Why · How</h2>${tag}</div><div class="panel-b">${body}<div class="cl-f">${btns}</div>${late}</div></div>`;
+  return `<div class="panel" style="margin:14px 0"><div class="panel-h"><h2 class="grow">What · Why · How</h2>${tag}</div><div class="panel-b">${clashPanel(e)}${body}<div class="cl-f">${btns}</div>${late}</div></div>`;
 }
+/* Your edit wins (founder, 2026-12-22): the cards you edited, as one signature. If What · Why · How and the Logline weren't
+   matched to them yet, they are matched before the direction is OK'd or the brief is written, and the page says what changed. */
+const editSig = () => { const base = Object.fromEntries((BRIEFS[state.ep] || []).map(([k, v]) => [k, v]));
+  const E = Object.entries(ES.edit || {}).filter(([k, v]) => k.startsWith("brief:") && typeof v?.value === "string" && v.value.trim() && v.by !== "desk" && v.value !== base[k.slice(6)] && selOf("brief", k.slice(6)) !== "skip" && !(ES.drop || {})[k]).map(([k, v]) => [k, v.value]).sort((a, b) => a[0] < b[0] ? -1 : 1);
+  if (!E.length) return ""; let h = 5381; for (const c of JSON.stringify(E)) h = (h * 33 ^ c.codePointAt(0)) >>> 0; return E.length + "-" + h.toString(36); };
+const needsMatch = e => { const sig = editSig(); return !!(sig && wwwNow(e) && ES.www?.sig !== sig); };
+/* Resolves true when the direction now says what your edits say. */
 async function wwwRedraft(e){
-  if (!wwwApi) { toast("Drafting needs the live app."); return; }
-  WWW_WORKING[e.key] = true; render();
-  try { const w = await wwwApi.redraft(e.key); commit("Brief desk drafted What · Why · How from your cards", "Brief desk", s => { s.www = {...w, ok:false}; }); }
+  if (!wwwApi) { toast("Drafting needs the live app."); return false; }
+  if (WWW_WORKING[e.key]) return false;
+  WWW_WORKING[e.key] = true; render(); let ok = false; const sig = editSig(), wasOk = !!ES.www?.ok;
+  try { const r = await wwwApi.redraft(e.key), n = (r.clashes || []).length;
+    if (state.ep !== e.key) throw new Error("You opened another episode before this finished. Try again there.");
+    if (sig !== editSig()) throw new Error("You changed a card while this was running. Press it again.");
+    commit(sig ? n ? `Matched ${n} older line${n > 1 ? "s" : ""} to your edits` : "Checked against your edits: no clash" : "Brief desk drafted What · Why · How from your cards", "Brief desk", s => {
+      s.www = {...r.www, ok:sig ? wasOk : false, sig, clashes:r.clashes || []};
+      if (r.logline) (s.edit ||= {})["brief:Logline"] = {value:r.logline, by:"desk"}; }); ok = true; }
   catch (x) { toast(String(x.message || x)); }
-  WWW_WORKING[e.key] = false; render();
+  WWW_WORKING[e.key] = false; render(); return ok;
 }
+function clashPanel(e){
+  if (needsMatch(e)) return `<p class="note" style="margin:0 0 10px">You edited a card. The Logline and What · Why · How are matched to it for you when you move on.</p>`;
+  const C = ES.www?.sig ? ES.www.clashes || [] : [];
+  return C.length ? `<div class="callout ok" style="display:block;margin:0 0 12px"><b>Changed to match your edits</b><ul class="clash">${C.map(x => `<li><b>${esc(x.where)}</b> <s>${esc(x.was)}</s> → ${esc(x.now)}</li>`).join("")}</ul></div>` : "";
+}
+/* Nothing is skipped silently: every card you haven't decided, by name, before you move on. */
+const undecided = kinds => kinds.flatMap(k => visibleCards(k).filter(x => !selOf(k, x.id)).map(x => ({k, x})));
+function undecidedPanel(kinds){
+  const U = undecided(kinds), part = kinds.includes("brief") ? list("brief").map(b => ({id:b.id, P:selOf("brief", b.id) === "use" ? partsOf(b) : null})).filter(x => x.P && x.P.items.some(i => i.s === "use") && x.P.items.some(i => !i.s)) : [];
+  if (!U.length && !part.length) return "";
+  return `<section class="panel undec" id="undecided"><div class="panel-h"><h2 class="grow">${U.length ? `${U.length} card${U.length > 1 ? "s" : ""} still on Skip` : "Blocks on Skip"}</h2>${U.length ? `<button class="btn sm" data-rest="${kinds.join(",")}|use">Use the rest</button><button class="btn sm" data-rest="${kinds.join(",")}|skip">Skip the rest</button>` : ""}</div>
+    ${U.length ? `<p class="note" style="margin:8px 16px 0">You haven’t touched these. Switch on any you want, then press <b>Skip the rest</b>. Nothing is left out without you.</p><div class="undec-l">${U.map(({k, x}) => `<div class="undec-i"><span>${k === "brief" ? `<b>${esc(x.id)}</b>` : `<b>${esc(x.id)}</b> ${esc(String(x.text ?? x.value ?? "").slice(0, 160))}`}</span>${selBtns(k, x)}</div>`).join("")}</div>` : ""}
+    ${part.length ? `<p class="note" style="margin:8px 16px 12px">Also on Skip inside cards you use: ${part.map(x => `${esc(x.id)} (${x.P.items.filter(i => !i.s).length} blocks)`).join(" · ")}.</p>` : ""}</section>`;
+}
+const showUndecided = () => { document.getElementById("undecided")?.scrollIntoView({behavior:"smooth", block:"center"}); toast("Check this list first: switch on what you want, then Skip the rest."); };
+document.addEventListener("click", ev => {
+  const t = ev.target.closest("[data-rest]"); if (!t) return;
+  const [ks, v] = t.dataset.rest.split("|"), U = undecided(ks.split(","));
+  commit(`${v === "use" ? "Used" : "Skipped"} the ${U.length} cards left`, "You", s => { s.sel ||= {}; U.forEach(({k, x}) => { s.sel[ek(k, x.id)] = v; }); markStale(s); }); render();
+});
 document.addEventListener("click", ev => {
   const t = ev.target.closest("[data-www]"); if (!t || t.disabled) return;
   const e = EPISODES.find(x => x.key === state.ep); if (!e) return;
@@ -2673,15 +2901,22 @@ document.addEventListener("click", ev => {
   else if (a === "cancel") { WWW_EDIT = null; render(); }
   else if (a === "save") { const v = k => (document.getElementById("www-" + k)?.value || "").trim();
     if (!v("what")) { toast("Write what the episode is about first."); return; }
-    WWW_EDIT = null; commit("You edited What · Why · How", "You", s => { s.www = {what:v("what"), why:v("why"), how:v("how"), ok:!gate, at:Date.now(), ...(gate ? {} : {changedAfter:true})}; }); render(); }
+    WWW_EDIT = null; commit("You edited What · Why · How", "You", s => { s.www = {what:v("what"), why:v("why"), how:v("how"), by:"you", ok:!gate, at:Date.now(), ...(gate ? {} : {changedAfter:true})}; }); render(); }
   else if (a === "redraft") wwwRedraft(e);
-  else if (a === "ok") { const w = wwwNow(e); if (!w || !gate) return;
+  else if (a === "ok") { const w = wwwNow(e); if (!w || !gate || WWW_WORKING[e.key]) return;
+    if (undecided(["brief"]).length) { showUndecided(); return; }
     saveFounderKnowledge();
+    if (needsMatch(e)) { toast("Matching the direction to your edits first."); wwwRedraft(e).then(ok => { if (ok && state.ep === e.key && e.progress === deskIdx("youwww")) checkAssumptions(e); }); return; }
+    checkAssumptions(e); }
+});
+/* The founder's picks are in and the direction says what their edits say: the Premise check starts. */
+function checkAssumptions(e){
+    const w = wwwNow(e);
     commit("Direction is right: check the assumptions", "You", s => { s.www = {...w, ok:true, at:w.at || Date.now()}; });
     e.progress = deskIdx("premise"); e.gate = "run"; render();
     toast("The Premise checker is judging every assumption: knowledge, your past facts, the library and Google.");
-    advance(e, deskIdx("youbrief")); }
-});
+    advance(e, deskIdx("youbrief"));
+}
 /* Start over: the whole episode runs again from the Brief with today's desks. The server keeps a backup first. */
 /* Hook variants: other ways to open, from the Writer. The founder swaps one in by hand. */
 function hookPanel(){ const H = ES.hookVariants || []; if (!H.length) return "";
@@ -2790,20 +3025,121 @@ function saveFounderKnowledge(){
 document.addEventListener("click", ev => {
   if (ev.target.closest("[data-knowledge-save]")) saveFounderKnowledge();
 });
+/* A Brief field with several lines is a list of blocks (founder, 2026-12-22): each line has its own Use, Skip and Edit.
+   ES.parts[field] keeps the blocks and your marks. The field's own value (ES.edit) is rebuilt from them, so every desk,
+   the Brief writer and the KPI library read exactly what you kept. If the field changes elsewhere, it is split again. */
+let PART_EDIT = null;
+const splitParts = (id, v) => {
+  const t = String(v ?? "");
+  if (id === "Connection" && !/\n/.test(t.trim())) return {sep:" · ", items:t.split(/ · (?=[^·]*→)/).map(x => x.trim()).filter(Boolean)};
+  const out = []; t.split("\n").forEach(l => { if (!l.trim()) return; if (/^\s/.test(l) && out.length) out[out.length - 1] += "\n" + l; else out.push(l.trimEnd()); });
+  return {sep:"\n", items:out};
+};
+/* PMF and GTM blocks: the claim first, its evidence folded below. */
+function fitBody(t){
+  const m = /^((?:H[0-6]\b[^:]{0,90}|\d+[.)]\s*[^:]{0,110}|[^:]{0,60})):\s*([\s\S]*)$/.exec(t.trim()); if (!m) return readable(t);
+  const cut = m[2].search(/\s·\s*(status|evidence|missing)\b/i), first = cut > 0 ? m[2].slice(0, cut) : (/^[\s\S]{20,}?[.!?](?=\s+[A-Z₹"“(•[])/.exec(m[2]) || [m[2]])[0], more = m[2].slice(first.length).replace(/^\s*·\s*/, "").replace(/\s·\s(?=(?:status|evidence|missing)\b)/gi, "\n").trim();
+  return `<div class="note">${esc(m[1])}</div><p class="claim">${esc(first.trim())}</p>${more ? `<details><summary>Evidence and details</summary>${readable(more)}</details>` : ""}`;
+}
+/* One episode, one niche (OAS): picked before any desk runs. nicheApi is set by the live page. */
+const nicheText = n => [n.name, n.covers, n.what && n.now && n.how ? `\nWhat: ${n.what}\nWhy: ${n.now}\nHow: ${n.how}` : ""].filter(Boolean).join("\n");
+let nicheApi = null, NICHE_EDIT = null; const NICHE_BUSY = {};
+const nicheTurn = e => state.ch === "OAS" && e.progress === 0 && !e.niche?.text && !["running","pausing"].includes(RUN[e.key]?.status);
+function nichePanel(e){
+  if (state.ch !== "OAS") return "";
+  const now = e.niche?.text, L = e.niches || [], ed = NICHE_EDIT?.key === e.key ? NICHE_EDIT : null, run = ["running","pausing"].includes(runOf(e).status), wait = NICHE_BUSY[e.key];
+  const box = ed ? `<label for="niche-text"><b>${now ? "New niche" : "Your niche"}</b></label><textarea id="niche-text" rows="10" placeholder="The one thing this whole episode is about&#10;&#10;What: the stage the owner is at&#10;Why: the trend that makes it matter now (your main FOMO)&#10;How: the essentials or steps">${esc(ed.text)}</textarea><div class="cl-f" style="padding:8px 0 0"><button class="btn sm" data-niche="cancel">Cancel</button><button class="btn sm primary" data-niche="save" ${wait ? "disabled" : ""}>${e.progress ? "Use it and start over" : "Use this niche"}</button></div>` : "";
+  if (now) return `<section class="panel niche"><div class="panel-h"><h2 class="grow">Niche</h2><span class="pill ok">Everything follows this</span>${ed || run ? "" : `<button class="btn sm" data-niche="change">Change</button>`}</div><div class="panel-b"><p class="niche-now">${esc(now)}</p>${box}</div></section>`;
+  if (run && e.progress === 0 && !L.length) return `<section class="panel niche"><div class="panel-h"><h2 class="grow">Niche</h2></div><div class="panel-b"><p class="note">Reading the headline for possible niches…</p></div></section>`;
+  if (e.progress > 0 && !L.length && !ed) return `<section class="panel niche"><div class="panel-h"><h2 class="grow">Niche</h2><span class="pill warn">Not set</span><button class="btn sm" data-niche="suggest" ${wait || run ? "disabled" : ""}>${wait ? "Finding…" : "Suggest niches"}</button><button class="btn sm" data-niche="own" ${run ? "disabled" : ""}>Write my own</button></div></section>`;
+  return `<section class="panel niche"><div class="panel-h"><h2 class="grow">Pick one niche</h2><button class="btn sm" data-niche="suggest" ${wait || run ? "disabled" : ""}>${wait ? "Working…" : L.length ? "Suggest others" : "Suggest niches"}</button>${L.some(n => !n.skip) ? `<button class="btn sm" data-niche="skipall">Skip all</button>` : ""}<button class="btn sm ${L.length ? "" : "primary"}" data-niche="own" ${run ? "disabled" : ""}>+ Add my own</button></div>
+    <div class="panel-b"><p class="note" style="margin:0">All the research, opportunity gap, FOMO point, PMF, GTM and the story come from it. ${e.progress ? "This episode already ran, so choosing one starts it over. A backup is kept." : "Nothing runs until you choose."}</p>${box}
+    <div class="niche-l">${L.map((n, i) => `<div class="niche-c ${n.skip ? "skipped" : ""}"><b>${esc(n.name)}</b>${n.covers ? `<p>${esc(n.covers)}</p>` : ""}${n.who ? `<p class="note">For: ${esc(n.who)}</p>` : ""}${n.what ? `<p class="niche-k"><b>What</b> ${esc(n.what)}</p>` : ""}${n.now ? `<p class="niche-k"><b>Why now</b> ${esc(n.now)}</p>` : ""}${n.how ? `<p class="niche-k"><b>How</b> ${esc(n.how)}</p>` : ""}${n.gap ? `<p class="niche-k"><b>Opportunity gap</b> ${esc(n.gap)}</p>` : ""}${n.fomo ? `<p class="niche-k"><b>FOMO point</b> ${esc(n.fomo)}</p>` : ""}${n.leaves ? `<p class="note">Leaves out: ${esc(n.leaves)}</p>` : ""}<div class="niche-b"><button class="btn sm primary" data-niche="use|${i}" ${wait || run ? "disabled" : ""}>Use</button><button class="btn sm" data-niche="skip|${i}">${n.skip ? "Undo skip" : "Skip"}</button><button class="btn sm" data-niche="edit|${i}" ${run ? "disabled" : ""}>Edit</button></div></div>`).join("")}</div></div></section>`;
+}
+document.addEventListener("click", ev => {
+  const t = ev.target.closest("[data-niche]"); if (!t || t.disabled) return;
+  const e = EPISODES.find(x => x.key === state.ep); if (!e) return;
+  const [a, i0] = t.dataset.niche.split("|"), i = Number(i0), n = (e.niches || [])[i];
+  const open = (text, from) => { NICHE_EDIT = {key:e.key, text, from}; render(); document.getElementById("niche-text")?.focus(); };
+  if (a === "cancel") { NICHE_EDIT = null; render(); return; }
+  if (a === "own") return open(""); if (a === "change") return open(e.niche.text); if (a === "edit") return open(nicheText(n), i);
+  if (!nicheApi) { toast("Niches need the live app."); return; }
+  const go_ = (p, done) => { NICHE_BUSY[e.key] = true; render(); p.then(done).catch(x => toast(String(x.message || x))).finally(() => { delete NICHE_BUSY[e.key]; render(); }); };
+  if (a === "suggest") return go_(nicheApi.suggest(e), r => { e.niches = r.niches; });
+  if (a === "skip" || a === "skipall") return go_(nicheApi.skip(e, a === "skip" ? i : null), r => { e.niches = r.niches; });
+  if (a === "cards") return go_(nicheApi.cards(e), r => { BRIEFS[e.key] = r.rows; toast("Opportunity gap and FOMO point are in the Brief."); });
+  const from = a === "save" ? NICHE_EDIT?.from : i;
+  const text = a === "save" ? document.getElementById("niche-text").value.trim() : nicheText(n);
+  if (!text) { toast("Write the niche first."); return; }
+  if (e.progress > 0 && !confirm(`Start ${e.key} over from this niche?\n\n${text}\n\nThe desks run again from the Brief. Your picks, edits and the current brief are cleared. A backup of everything is kept.`)) return;
+  go_(nicheApi.use(e, text, from), () => { NICHE_EDIT = null; });
+});
+function partsOf(b){
+  if (!b || b.channel || b.id === "Logline" || typeof b.value !== "string") return null;
+  const rec = (ES.parts || {})[b.id], whole = selOf("brief", b.id); // a page-wide Use all / Skip all marks the field: show it on its blocks
+  if (rec && rec.out === b.value) return whole === "skip" ? {...rec, items:rec.items.map(x => ({...x, s:"skip"}))} : whole === "use" && !rec.items.some(x => x.s === "use") ? {...rec, items:rec.items.map(x => ({...x, s:x.s || "use"}))} : rec;
+  const {sep, items} = splitParts(b.id, b.value); if (items.length < 2) return null;
+  const st = selOf("brief", b.id);
+  return {sep, base:b.value, out:b.value, items:items.map(t => ({t, ...(st ? {s:st} : {})}))};
+}
+function setParts(id, label, fn){
+  const b = list("brief").find(x => x.id === id), was = partsOf(b); if (!was) return;
+  const rec = clone(was); fn(rec.items);
+  const used = rec.items.filter(x => x.s === "use"), all = rec.items.length && rec.items.every(x => x.s === "skip");
+  // Some marked Use: the field is those. None yet: everything you haven't skipped. All skipped: the field itself is skipped.
+  rec.out = all ? rec.base : (used.length ? used : rec.items.filter(x => x.s !== "skip")).map(x => x.t).join(rec.sep);
+  commit(label, "You", s => { const k = ek("brief", id); (s.parts ||= {})[id] = rec; s.edit ||= {}; s.sel ||= {};
+    if (rec.out === rec.base) { if (s.edit[k]) s.edit[k] = {...s.edit[k], value:rec.out}; } else s.edit[k] = {...(s.edit[k] || {}), value:rec.out};
+    if (all) s.sel[k] = "skip"; else if (used.length) s.sel[k] = "use"; else delete s.sel[k];
+    markStale(s); });
+}
+/* The one Use / Skip control: an on/off switch. On = Use, off = Skip; a card nobody touched is off, because only Use goes forward.
+   `attr` is the open data attribute, up to the choice a click makes. */
+const usSwitch = (on, attrs, what, cls = "") => `<button type="button" role="switch" aria-checked="${on}" aria-label="Use ${what}" class="us ${on ? "is-use" : "is-skip"} ${cls}" ${attrs}><span class="us-now">${on ? "Use" : "Skip"}</span><span class="us-track" aria-hidden="true"><img src="/switch-knob.svg" alt=""></span></button>`;
+const useSkip = (attr, v, what) => usSwitch(v === "use", `${attr}${v === "use" ? "skip" : "use"}"`, what);
+function partsHTML(b, P){
+  const open = P.items.filter(x => !x.s).length, n = P.items.length, used = P.items.filter(x => x.s === "use").length;
+  const body = t => { const x = t.replace(/^\s*(?:[•*-]|\d+[.)])\s+/, ""), seg = x.split(" · "); return seg.length > 1 && seg[0].length < 180 ? `<p class="fpart-t">${esc(seg[0])}</p>${readable(seg.slice(1).join(" · "))}` : readable(x); };
+  const card = (x, i) => { const at = b.id + "|" + i;
+    if (PART_EDIT === at) return `<div class="fpart"><textarea id="part-text" rows="${Math.min(12, Math.max(3, Math.ceil(x.t.length / 90) + 1))}" aria-label="Edit block ${i + 1} of ${esc(b.id)}">${esc(x.t)}</textarea><div class="cl-f" style="padding:0"><button class="btn sm" data-part="${esc(at)}|cancel">Cancel</button><button class="btn sm primary" data-part="${esc(at)}|save">Save</button></div></div>`;
+    return `<div class="fpart ${x.s === "use" ? "used" : x.s === "skip" ? "skipped" : ""}"><div class="fpart-h"><span class="fpart-n">${i + 1}</span>${x.mine ? `<span class="tag-you">${x.added ? "Added" : "Edited"} by you</span>` : ""}<span class="grow"></span>${useSkip(`data-part="${esc(at)}|`, x.s, `block ${i + 1} of ${esc(b.id)}`)}<button class="btn sm" data-part="${esc(at)}|edit">Edit</button></div>${/^(Opportunity gap|FOMO point|PMF|GTM)/.test(b.id) ? fitBody(x.t) : body(x.t)}</div>`; };
+  return `<div class="bf-item bf-split"><div class="bf-l"><span>${esc(b.id)}</span><span class="note">${used} Use · ${n - used} Skip</span><span class="grow"></span><button class="btn sm" data-part="${esc(b.id)}|0|useall">Use all</button><button class="btn sm" data-part="${esc(b.id)}|0|skipall">Skip all</button><button class="btn sm" data-part="${esc(b.id)}|0|add">+ Add</button></div>
+    <div class="fpart-list">${P.items.map(card).join("")}${PART_EDIT === b.id + "|" + n ? card({t:""}, n) : ""}</div></div>`;
+}
+document.addEventListener("click", ev => {
+  const t = ev.target.closest("[data-part]"); if (!t) return;
+  const [id, i0, how] = t.dataset.part.split("|"), i = Number(i0), n = partsOf(list("brief").find(x => x.id === id))?.items.length ?? 0;
+  if (how === "edit" || how === "add") { PART_EDIT = id + "|" + (how === "add" ? n : i); render(); document.getElementById("part-text")?.focus(); return; }
+  if (how === "cancel") { PART_EDIT = null; render(); return; }
+  if (how === "save") { const v = document.getElementById("part-text").value.trim(); if (!v) return toast("Write something, or press Cancel and Skip the block.");
+    PART_EDIT = null; return setParts(id, `${i >= n ? "Added to" : "Edited"} ${id} · block ${i + 1}`, a => { a[i] = {...(a[i] || {added:true}), t:v, s:"use", mine:true}; }); }
+  if (how === "useall" || how === "skipall") { const v = how === "useall" ? "use" : "skip"; return setParts(id, `${v === "use" ? "Use" : "Skip"} all of ${id}`, a => a.forEach(x => { x.s = v; })); }
+  setParts(id, `${how === "use" ? "Use" : "Skip"} ${id} · block ${i + 1}`, a => { if (a[i].s === how) delete a[i].s; else a[i].s = how; });
+});
+/* A brief written before these two cards existed: write just them, from the niche. Picks and edits stay. */
+function gapFill(e, get){
+  const miss = ["Opportunity gap", "FOMO point"].filter(k => !get(k)); if (state.ch !== "OAS" || !miss.length || !list("brief").length) return "";
+  const wait = NICHE_BUSY[e.key], run = ["running","pausing"].includes(runOf(e).status);
+  return `<section class="panel niche"><div class="panel-h"><h2 class="grow">${miss.join(" and ")}</h2><button class="btn sm primary" data-niche="cards" ${wait || run ? "disabled" : ""}>${wait ? "Writing…" : "Write from the niche"}</button></div><div class="panel-b"><p class="note" style="margin:0">This brief doesn't have ${miss.length > 1 ? "these" : "this"} yet. Your other cards, picks and edits stay as they are.</p></div></section>`;
+}
 function tabBrief(e){
   const f = list("brief"), get = k => f.find(b => b.id === k || b.id.startsWith(k + " "));
   const used = new Set(["Logline"]);
-  const item = b => { used.add(b.id);
+  const item = b => { used.add(b.id); const P = partsOf(b); if (P) return partsHTML(b, P);
     const tag = !b.channel ? you("brief", b.id) : b._you ? `<span class="tag-you">Set for this episode</span>` : `<span class="tag-ch">From channel profile</span>`;
-    const val = b.channel && !b._you ? `<ul class="bf-ul">${CHANNEL.icp.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : `<p>${esc(b.value)}</p>`;
+    const val = b.channel && !b._you ? `<ul class="bf-ul">${CHANNEL.icp.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : readable(b.value);
     const reset = b.channel && b._you ? `<button class="ed" data-reset="brief|${esc(b.id)}" style="margin-left:auto">Use channel profile</button>` : "";
     return `<div class="bf-item ${selCls("brief", b)}"><div class="bf-l"><span>${esc(b.id)}</span>${tag}${selBtns("brief", b)}<button class="bf-ed" data-edit="brief|${esc(b.id)}" aria-label="Edit ${esc(b.id)}" title="${b.channel ? "Narrow it for this episode" : "Edit"}">${PENCIL}</button>${reset}</div>${val}</div>`; };
-  const groups = BRIEF_GROUPS.map(([name, keys]) => { const items = keys.map(get).filter(Boolean); return items.length ? `<section class="panel bf-group"><h3>${name}</h3>${items.map(item).join("")}</section>` : ""; }).join("");
+  const groups = BRIEF_GROUPS.map(([name, keys]) => { const items = keys.map(get).filter(Boolean); const kpi = name === "KPIs and format";
+    return items.length ? `<section class="panel bf-group${kpi ? " bf-kpi" : ""}"><h3>${name}</h3>${kpi ? `<p class="note" style="margin:0 0 4px">Saved to R2 and the library when you approve the brief, as you left them (your edits win, Skip saves nothing). Later episodes on a close topic start from these.</p>` : ""}${items.map(item).join("")}</section>` : ""; }).join("");
+  const fit = [["FOMO point", "FOMO point", "Why now, with the proof. The cards below build on this one"], ["Opportunity gap", "Opportunity gap", "What the owner is missing because of that. Pick what leads"], ["PMF hypothesis", "PMF hypothesis", "Why this episode fits the owner and their customer"], ["GTM (how we tell it)", "GTM", "How you talk with this owner: position, what you lead with, tone, doubts and the ask"]].map(([k, h, sub]) => { const b = get(k); return b ? `<section class="panel bf-group fit"><h3>${h} <span class="note">${sub}</span></h3>${item(b)}</section>` : ""; }).join("");
   const rest = f.filter(b => !used.has(b.id));
   const log = get("Logline");
   return `<div class="panel bf-hero ${log ? selCls("brief", log) : ""}"><div class="bf-l"><span>Logline</span>${log ? you("brief", "Logline") + selBtns("brief", log) : ""}${log ? `<button class="bf-ed" data-edit="brief|Logline" aria-label="Edit logline" title="Edit">${PENCIL}</button>` : ""}<span class="note" style="margin-left:auto">Brief desk · from your headline and context</span></div>
       <p>${esc(log?.value || "")}</p>
-      ${e.context ? `<div class="bf-ctx"><b>Your context</b> ${esc(e.context)}</div>` : ""}</div>
+      ${e.context ? `<div class="bf-ctx"><b>Your context</b> ${readable(e.context)}</div>` : ""}</div>
+    ${gapFill(e, get)}${fit}
+    ${refsPanel(e)}
     <div class="bf-grid">${groups}${rest.length ? `<section class="panel bf-group"><h3>Other</h3>${rest.map(item).join("")}</section>` : ""}</div>
     ${icpCardSection(e)}
     <section class="panel" style="margin:14px 0"><div class="panel-h"><h2>Your knowledge</h2></div><div class="panel-b">
@@ -2813,8 +3149,9 @@ function tabBrief(e){
       <div class="cl-f"><button class="btn" data-knowledge-save>Save my knowledge</button></div>
       <p class="note">Your observations can carry into the story as your experience. The desks look for evidence for claims you want checked.</p>
     </div></section>
+    ${e.progress <= deskIdx("youwww") ? undecidedPanel(["brief"]) : ""}
     ${wwwPanel(e)}
-    ${e.progress <= deskIdx("youwww") ? `<h2 class="sec-h">Assumptions</h2><p class="note">The Premise check runs after you OK What · Why · How. It judges every assumption with its own knowledge, facts you kept in past episodes, the library and a few Google searches.</p>` : `<h2 class="sec-h">Assumptions <span class="note">the Premise checker's read of your approved direction and kept brief, with the source for each</span></h2>${premiseSection()}${briefPanel(e)}`}`;
+    ${e.progress <= deskIdx("youwww") ? `<h2 class="sec-h">Assumptions</h2><p class="note">What you put on Use is decided and isn't asked again. The check only looks at facts your cards lean on that have no source.</p>` : `<h2 class="sec-h">Assumptions <span class="note">the Premise checker's read of your approved direction and kept brief, with the source for each</span></h2>${premiseSection()}${briefPanel(e)}`}`;
 }
 /* Card list used by Premise, Research and Culture: one item per card, quiet edit icon */
 /* Research it: one card goes to the scout that owns its section; what it finds is added, marked "Found for" the card. */
@@ -2839,11 +3176,12 @@ const factCheck = f => f.status === "Verified" ? `<span class="pill ok">Verified
 function tabPremise(){ return premiseSection() + briefPanel(EPISODES.find(x => x.key === state.ep)); }
 function premiseSection(){
   const all = list("premise");
-  const groups = [["reject","Rejected","Can't be used anywhere in the script."],["evidence","Needs evidence","Usable only as a hypothesis until proven."],["ok","Supported","Backed by a dossier source."]];
-  const sec = groups.map(([v, name, hint]) => { const items = all.filter(p => p.verdict === v); if (!items.length) return "";
+  const mineNow = p => p.verdict === "evidence" && !p._drop && selOf("premise", p.id) === "use";
+  const groups = [["decided","Decided by you","You marked these Use. They go forward as your decision and no desk asks you for proof. Add your own data if you have better."],["reject","Rejected","Can't be used anywhere in the script."],["evidence","Not proven by the desk","The desk found no proof. Mark Use if you know it's right, and add your own data if you have it."],["ok","Supported","Backed by a dossier source."]];
+  const sec = groups.map(([v, name, hint]) => { const items = all.filter(p => v === "decided" ? mineNow(p) : p.verdict === v && !mineNow(p)); if (!items.length) return "";
     return `<div class="rc-sec"><h3>${name} <span>${items.length}</span></h3><p class="note">${hint}</p></div>
-      ${items.map(p => `<div class="rc ${selCls("premise", p)}"><div><div class="rc-top"><span class="key">${p.id}</span>${verdict(p.verdict)}${you("premise", p.id)}</div><p class="main">${esc(p.text)}</p><p class="why">${esc(p.why)}</p></div>${selActs("premise", p, "premise-" + p.id)}</div>`).join("")}`; }).join("");
-  return `<div class="panel"><div class="panel-h"><h2 class="grow">Use the ones that are right. Rejected ones become "never claim" rules.</h2>${secTools("premise")}</div>${scoutThread("premise")}<div class="rc-list">${sec}</div></div>`;
+      ${items.map(p => `<div class="rc ${selCls("premise", p)}"><div><div class="rc-top"><span class="key">${p.id}</span>${v === "decided" ? `<span class="pill ok">Decided by you</span>` : verdict(p.verdict)}${you("premise", p.id)}</div><div class="main">${readable(p.text)}</div>${p.data ? `<div class="own-data"><b>Your data</b>${readable(p.data)}</div>` : ""}${v === "decided" ? "" : `<div class="why">${readable(p.why)}</div>`}${v === "decided" || v === "evidence" ? `<button class="btn sm" data-edit="premise|${esc(p.id)}">${p.data ? "Edit my data" : "+ Add my data"}</button>` : ""}</div>${selActs("premise", p, "premise-" + p.id)}</div>`).join("")}`; }).join("");
+  return `<div class="panel"><div class="panel-h"><h2 class="grow">Use the ones that are right. Rejected ones become "never claim" rules.</h2>${secTools("premise")}</div>${scoutThread("premise")}<div class="rc-list">${sec || `<p class="note" style="padding:0 16px 12px">Nothing left to check: everything on Use is decided by you or has its source.</p>`}</div></div>`;
 }
 const selActs = (kind, x, rvKey) => `<div class="rc-side">${x._drop ? "" : selBtns(kind, x)}${acts(kind, x.id, rvKey)}</div>`;
 const factChip = f => f.status === "Dropped" ? `<span class="pill bad">Contradicted</span>` : f.type === "interp" ? `<span class="pill" title="A reading of the facts, not a fact. Say it as “a lot of people”, never as a number.">Interpretation</span>` : f.status === "Verified" ? `<span class="pill ok">Verified</span>` : `<span class="vdot" title="Not checked against its source yet. The Writer can't cite it until it is.">to verify</span>`;
@@ -3077,8 +3415,8 @@ function researchCoverage(e, part){
   if (part === 2 && !active("refs").some(x => x.mode === "Parallel"))
     add("Find a parallel for a specific story beat", "parallels", "parallel", "Find a plain spoken parallel for the approved brief's main point, or a new step from Anjay input. Compare the same action or trade-off.");
   const chip = (n, label, cls = "") => `<span class="pill ${cls}">${n} ${label}</span>`;
-  return `<section class="panel research-review" aria-labelledby="research-review-title"><div class="panel-h"><h2 class="grow" id="research-review-title">Research review</h2>${chip(used,"Use","ok")}${chip(open,"undecided",open ? "warn" : "")}${chip(decisions.filter(v => v === "skip").length,"Skip")}</div><div class="panel-b">
-    <p class="note">The approved brief sets the assignment. Only Use carries forward. Undecided cards stay available here.</p>
+  return `<section class="panel research-review" aria-labelledby="research-review-title"><div class="panel-h"><h2 class="grow" id="research-review-title">Research review</h2>${chip(used,"Use","ok")}${chip(open + decisions.filter(v => v === "skip").length,"Skip")}</div><div class="panel-b">
+    <p class="note">The approved brief sets the assignment. Only Use carries forward. You can switch the others on here any time.</p>
     ${gaps.length ? `<h3>Coverage gaps</h3><ul>${gaps.map(g => `<li><span>${esc(g.label)}</span><button class="btn sm" data-rescout="${g.kind}" data-desk="${g.desk}" data-research-note="${esc(g.note)}">Draft search request</button></li>`).join("")}</ul>` : ""}
   </div></section>`;
 }
@@ -3326,7 +3664,7 @@ function inlineMD(t, read){ let out = "", last = 0;
   for (const m of String(t).matchAll(ASK_RE)) { out += inlineText(t.slice(last, m.index), read) + (read ? "" : askChip(m[1], m[2])); last = m.index + m[0].length; }
   return out + inlineText(t.slice(last), read); }
 function inlineText(t, read){
-  let h = esc(t).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\*(.+?)\*/g, "<em>$1</em>");
+  let h = esc(t).replace(/https?:\/\/[^\s<>"')\]]+/g, u => read ? `<a href="${u}" target="_blank" rel="noopener">${domain(u) || "link"}</a>` : u).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\*(.+?)\*/g, "<em>$1</em>");
   return h.replace(/\s*\[(F\d+|C\d+|R\d+|E\d{3,4})\]/g, (m, id) => {
     // An evidence id ([E004], Stability mode) is a citation only when the episode's register has it; any other [E…] stays text.
     if (id[0] === "E") { const r = evById(id); return !r ? m : read ? "" : ` <button class="cite ev" data-cite="${id}" title="Evidence ${id}">${id}</button>`; }
@@ -3602,7 +3940,9 @@ function dosDemo(e){ let P = []; try { P = curPlan(e); } catch { P = []; } const
   return [`**Logline:** ${B[0]?.value || e.title || ""}`, B.map(x => x.value).join(" "), (ES.input || "").trim() && `In the founder's words: ${ES.input.trim()}`, P.length && P.map(it => `${it.beat}: ${it.logline || ""}`).join(" "), `## What we picked\n\n- Story order: ${FRAMES.find(f => f.id === st.frame)?.name || "not picked"}\n- Research marked Use: ${Object.keys(ES.sel || {}).filter(k => ES.sel[k] === "use").map(k => k.split(":")[1]).join(", ") || "none"}`].filter(Boolean).join("\n\n"); }
 const dosAt = e => (DOSSIER[e.key] || {}).at || 0;
 const cleanHeads = md => String(md || "").replace(/^(##\s+[^:\n]{2,60}):[^\n]*$/gm, "$1"); // a heading the model padded with the section's instructions
-const dosMD = e => ES.dos && ES.dos.at === dosAt(e) && typeof ES.dos.md === "string" ? ES.dos.md : DOSSIER[e.key] ? cleanHeads(DOSSIER[e.key].md) : dosDemo(e);
+/* OAS: the approved Brief is the dossier, unless an older dossier was made from this same brief. */
+const briefIsDossier = e => noDraft(e) && !!ES.approvedBrief?.md && (!DOSSIER[e.key]?.md || DOSSIER[e.key].scopeBrief !== ES.approvedBrief.md);
+const dosMD = e => briefIsDossier(e) ? ES.approvedBrief.md : ES.dos && ES.dos.at === dosAt(e) && typeof ES.dos.md === "string" ? ES.dos.md : DOSSIER[e.key] ? cleanHeads(DOSSIER[e.key].md) : dosDemo(e);
 function dosAct(how){ const e = EPISODES.find(x => x.key === state.ep);
   if (how === "edit") { DOS_EDIT = e.key; render(); document.getElementById("dos-md")?.focus({preventScroll:true}); }
   else if (how === "cancel") { DOS_EDIT = null; render(); }
@@ -3636,7 +3976,7 @@ function readAloudHTML(){ const WPS = 2.5, rows = ES.layout.map((n, i) => { cons
   const words = rows.reduce((a, r) => a + r.words, 0), sec = Math.round(words / WPS), flags = rows.flatMap(r => [...r.long.map(x => [r, "Long sentence", x]), ...r.breath.filter(x => !r.long.includes(x)).map(x => [r, "No place to breathe", x])]);
   return `<div class="panel" style="margin-top:14px"><div class="panel-h"><h2 class="grow">Read-aloud check <span class="note" style="font-weight:400">· ${words} spoken words · about ${sec} seconds at a talking pace</span></h2><span class="pill ${flags.length ? "warn" : "ok"}">${flags.length ? `${flags.length} to read again` : "Reads clean"}</span></div>${flags.length ? `<div class="rc-list">${flags.slice(0, 8).map(([r, k, x]) => `<div class="rc"><div><div class="rc-top"><span class="key">Block ${r.i + 1}</span><span class="pill warn">${k}</span></div><p class="main said">${esc(x)}</p></div></div>`).join("")}</div>` : ""}<div class="panel-b note">${rows.map(r => `Block ${r.i + 1} · ${esc(r.name)}: ${r.words} words, about ${Math.round(r.words / WPS)}s`).join(" · ")}</div></div>`; }
 /* An episode that got past the dossier step before the dossier moved ahead of Angle: make it now, nothing else is redone. */
-function dosMissingBar(e){ if (!e || isSample(e.key) || DOSSIER[e.key]?.md || e.progress <= deskIdx("youdossier")) return "";
+function dosMissingBar(e){ if (!e || noDraft(e) || isSample(e.key) || DOSSIER[e.key]?.md || e.progress <= deskIdx("youdossier")) return "";
   return `<div class="callout" style="margin-bottom:12px;align-items:center"><span style="flex:1"><b>The dossier now comes before Angle.</b> This episode got past that step before it moved. Make it now: it lays out everything you kept, and your angle and story stay as they are.</span><button class="btn sm primary" data-refresh="news" ${REFRESHING[e.key + "news"] ? "disabled" : ""}>${REFRESHING[e.key + "news"] ? "Making it…" : "Make the dossier now"}</button></div>`; }
 /* What the script was written from, besides the dossier: the story picks and the visuals you chose. */
 const writerPicksSig = () => JSON.stringify([ES.picked || "", (ES.structure || {}).frame || "", (ES.structure || {}).device || "", (ES.myVersion || "").trim(), (ES.cbInput || "").trim(), (ES.structure || {}).rungs || [], chosenAssets().map(a => [a.id,a.for,a.title,a.src,a.status,a.why,a.manual]).sort((a,b) => a[0].localeCompare(b[0]))]);
@@ -3844,11 +4184,71 @@ async function updateApprovedDraft(e, approved, useDeepSeek = false, handoff = a
   state.phase = "script"; state.tab = "script"; state.scriptMode = "edit"; render();
   toast(edited.size ? "Updated " + edited.size + " beats. Review the changes before Final." : "The approved story is ready for your edit.");
 }
+/* No first draft: the Writer tells the whole story itself from the approved Brief, the dossier and your story order.
+   No word limit (shortening is a later step). Blocks you edited stay word for word when it writes again. */
+async function writeFullScript(e, useDeepSeek, handoff){
+  const start = cur, s = ES, rejected = rejectedCitations(s), excluded = excludedPhrases(s);
+  const clean = text => removeRejected(String(text || ""),rejected).split("\n").filter(line => !containsExcluded(line,excluded)).join("\n").trim();
+  if (!briefIsDossier(e) && changedSince(DOSSIER[e.key]?.histAt)) throw new Error("Your picks changed after the dossier was made. Rebuild the dossier, then write the script.");
+  const beats = (handoff.story?.beats || []).map(b => ({...b,line:clean(b.line)}));
+  if (!beats.length) throw new Error("Pick a story order first: the Writer follows its beats.");
+  const dossier = clean(dosMD(e)), selected = ["facts","problem","cases","refs","pain","buyer","counter","leads"].flatMap(kind => list(kind).filter(x => !x._drop && !x.ask && selOf(kind,x.id) === "use" && !rejected.has(x.id) && !containsExcluded(x,excluded)).map(x => ({...x,kind})));
+  const ok = new Set(selected.map(x => x.id)), W = s.writtenBlocks || {};
+  const mine = s.made ? draftSnapshot(s).blocks.filter(b => W[b.id] != null && W[b.id] !== b.md).map((b,i) => ({...b,at:draftSnapshot(s).blocks.findIndex(x => x.id === b.id)})) : [];
+  // The founder's own words: a figure in them never needs a source.
+  const own = [e.niche?.text, s.input, s.knowledge?.experience, s.cbInput, s.myVersion, ...Object.values(s.edit || {}).filter(x => x?.by !== "desk").flatMap(x => [x?.value, x?.data])].filter(x => typeof x === "string").join(" ");
+  const input = {episode:e.title, niche:e.niche?.text || "", story:{...handoff.story,beats}, dossier:briefIsDossier(e) ? "The approved Brief above is the dossier: every fact, brand and link in it is approved material." : dossier, selected,
+    sourceDisagrees:list("facts").filter(x => x.from === "brief" && x.status === "Dropped").map(x => ({briefSays:x.claim, pageSays:x.finding})), firsthand:s.knowledge?.experience || "", anjayInput:s.input || "", founderStory:s.cbInput || "", founderVersion:s.myVersion || "",
+    visuals:handoff.visuals, keepWordForWord:mine.map(b => ({beat:b.beat,md:b.md}))};
+  const sampler = await getSampler();
+  if (!sampler) throw new Error("The Writer needs the live app.");
+  const prompt = `Full script
+${writerVoice("a full short-video script")}
+Write the whole spoken script from the approved Brief, the dossier and the chosen story order. There is no earlier draft. Everything serves the episode's one niche.
+Follow the story beats in order and do the job of each. A beat may be one block or more. Where the Brief names the founder's steps or essentials, teach exactly those, in their order, in their words.
+Tell the full story with all the approved research in it. There is no word limit: never shorten, never drop an approved fact, case, objection or parallel that serves the niche. Shortening is a later step. Give each idea its context and its why.
+Open on the viewer's desire and a genuine opportunity, never fear. A verified fact earns the claim; a relatable parallel or a concrete moment makes it stick. Answer each kept objection where the viewer would think it.
+${noDraft(e) ? `The Brief's GTM section is how the founder talks with this viewer: keep its position, what it leads with, its tone and its one ask all the way through. Use every brand in "What other brands are doing" that fits a beat, by name. Where sourceDisagrees lists a figure, use what the page says or leave it out, unless it is the founder's own data.\n` : ""}Evidence: put the id of the selected card right after the claim, like [F2]. Never invent a figure, study, brand, case or quote. The founder's own statements and data are final: say them plainly, and never mark them for proof. Mark any other unsupported figure [confirm: what to check].
+Blocks in keepWordForWord are the founder's edits: do not rewrite them, and write the rest so it flows around them. Visual notes, shots and the CTA stay out: the app adds them.
+Also give 3 to 5 other openings for the first block, each a different type (curiosity gap, desire, lived moment, belief to break, opportunity), first line 4 to 10 words, built only from this material.
+Return JSON only: {"blocks":[{"beat":"the story beat's name exactly","name":"2–5 word block name","md":"the spoken block in Markdown"}],"hooks":[{"type":"","line":""}]}
+
+${JSON.stringify(input)}`;
+  const out = await sampler.json(prompt, {modelTier:useDeepSeek ? "deepseek" : "complex", cache:false});
+  if (state.ep !== e.key || cur !== start) return;
+  const nums = t => (String(t).match(/\d[\d,.]*/g) || []).map(n => n.replace(/[,.]+$/,"").replace(/,/g,"")), known = new Set(nums(own));
+  const cite = md => md.replace(/\s*\[([A-Z]{1,2}\d+)\]/g,(m,id) => ok.has(id) ? m : "").split("\n").filter(l => !l.trim().startsWith("//")).map(line => line.split(/(?<=[.!?])\s+(?!\[)/).map(x => STAB_NUM.test(x) && !citationIds(x).length && !/\[confirm:/i.test(x) && nums(x).some(n => !known.has(n)) ? `${x} [confirm: needs a source]` : x).join(" ")).join("\n");
+  let id = Math.max(700,...Object.keys(s.defs || {}).map(Number).filter(Number.isFinite)) + 1;
+  const blocks = (Array.isArray(out?.blocks) ? out.blocks : []).map(b => ({beat:String(b?.beat || "Beat"), name:String(b?.name || b?.beat || "Block").slice(0,40), md:cite(clean(b?.md))})).filter(b => b.md).map(b => ({...b,id:id++}));
+  if (!blocks.length) throw new Error("The Writer didn't return a script. Nothing changed. Try again.");
+  // Your edited blocks go back in, word for word, in place of the new block for the same beat.
+  for (const m of mine) { const i = blocks.findIndex(b => !b.mine && normalizeEditorialText(b.beat) === normalizeEditorialText(m.beat)), keep = {id:m.id,beat:m.beat,name:m.name,md:m.md,mine:true}; if (i >= 0) blocks[i] = keep; else blocks.splice(Math.min(m.at,blocks.length),0,keep); }
+  placeApprovedVisuals(blocks.filter(b => !b.mine),beats,handoff.visuals,[]);
+  const version = s.version + 1;
+  e.progress = deskIdx("youedit"); e.stage = "edit"; e.gate = "wait";
+  commit("v" + version + " · Full script from the brief, dossier and story", "Writer", next => {
+    const defs = {...next.defs}, script = {...next.blocks}, cta = next.layout.filter(n => defs[n]?.tags?.includes("CTA"));
+    next.scriptScopeBrief = s.approvedBrief?.md || ""; next.scriptHandoffVersion = 2;
+    next.layout = blocks.map(b => b.id);
+    for (const b of blocks) { script[b.id] = [b.md]; if (!b.mine || !defs[b.id]) defs[b.id] = {name:b.name,tags:[b.beat]}; }
+    const closing = blocks.at(-1).md; let n = Math.max(0,...Object.keys(defs).map(Number)) + 1;
+    rungsFor().filter(r => (next.structure?.rungs || []).includes(r.id)).forEach(r => {
+      const line = fillRung(r,next.structure); if (closingHasCTA(closing,line)) return;
+      const had = cta.find(x => defs[x]?.name === r.name), at = had ?? n++;
+      next.layout.push(at); if (had == null) { script[at] = [line]; defs[at] = {name:r.name,tags:["CTA"]}; }
+    });
+    next.hookVariants = (Array.isArray(out.hooks) ? out.hooks : []).filter(h => typeof h?.line === "string" && h.line.trim() && !containsExcluded(h.line,excluded)).slice(0,5).map(h => ({type:String(h.type || ""),line:h.line.trim()}));
+    // An edited block keeps its old written text on record, so it still counts as yours next time.
+    Object.assign(next,{blocks:script,defs,version,writtenBlocks:Object.fromEntries(blocks.map(b => [b.id,b.mine ? W[b.id] : b.md])),fromDraft:false,updated:true,made:true,stale:false,writtenDos:dosMD(e),writtenFromPicks:writerPicksSig(),writtenStoryFrame:handoff.story?.frame ?? null});
+  });
+  state.phase = "script"; state.tab = "script"; state.scriptMode = "edit"; render();
+  toast(`The full script is ready: ${blocks.length} blocks${mine.length ? `, with your ${mine.length} edited kept as you wrote them` : ""}.`);
+}
 async function writeFromDossier(e, useDeepSeek = false){
   if (!e || WRITING[e.key] || e.progress < deskIdx("youassets")) return;
   if (e.stability) return writeStability(e, useDeepSeek); // Stability mode (phase 4): the pattern and the chosen hook, not the old draft
-  const approved = approvedDraft();
-  if (!approved) { toast("Approve a first draft before writing the script."); return; }
+  const full = noDraft(e) && !ES.approvedDraft?.blocks?.length, approved = full ? null : approvedDraft();
+  if (!full && !approved) { toast("Approve a first draft before writing the script."); return; }
   const handoff = approvedAssetHandoff(e);
   if (JSON.stringify(ES.assetHandoff) !== JSON.stringify(handoff)) {
     commit("Approved visuals for the Writer", "You", s => { s.assetHandoff = handoff; });
@@ -3859,7 +4259,7 @@ async function writeFromDossier(e, useDeepSeek = false){
     await persistHandoff(e.key);
     if (state.ep !== e.key || cur !== start) return;
     delete WRITE_ERR[e.key];
-    await updateApprovedDraft(e,approved,useDeepSeek,handoff);
+    if (full) await writeFullScript(e,useDeepSeek,handoff); else await updateApprovedDraft(e,approved,useDeepSeek,handoff);
   } catch (error) {
     WRITE_ERR[e.key] = error.message;
     toast(error.message);
@@ -4038,7 +4438,7 @@ function tabScript(){
           ${mode === "edit" ? blockVisualsHTML(b, i) : ""}
           ${mode === "edit" && b.flag ? `<div class="block-flag">⚠ ${esc(b.flag)}</div>` : ""}
           ${mode === "edit" ? (DRAFT_FLAGS[state.ep] || []).filter(f => f.block === b.n && ES.flagState && !ES.flagState[f.id]).map(f => `<div class="block-flag">⚠ ${esc(f.desk)}: ${esc(f.issue)} · see checks above</div>`).join("") : ""}
-          ${mode === "edit" ? notes.map(([,t]) => `<div class="opus-note"><span class="model">Opus</span>${esc(t)}</div>`).join("") : ""}
+          ${mode === "edit" ? notes.map(([,t]) => `<div class="opus-note"><span class="model">Sonnet</span>${esc(t)}</div>`).join("") : ""}
           ${mode === "edit" && last ? `<button class="last-msg" data-rv="${k}"><b>${esc(last.who)}:</b> ${esc(last.text.length > 110 ? last.text.slice(0,110) + "…" : last.text)}${th.length > 1 ? ` <span>· ${th.length} comments</span>` : ""}</button>` : ""}
         </div></div>`;
     }).join("");
@@ -4108,7 +4508,7 @@ function tabReview(){
   const fp = v => v === "Pass" ? "ok" : v === "Fail" ? "bad" : "warn";
   return `<div class="callout" style="margin-bottom:14px"><b>Revise</b><span>${esc(OPUS.verdict)}</span></div>
   <div class="gates">
-    <div class="panel"><div class="panel-h"><h2 class="grow">Strength</h2><span class="model">Opus 5.5 · one pass</span></div><div class="panel-b">
+    <div class="panel"><div class="panel-h"><h2 class="grow">Strength</h2><span class="model">Sonnet 5.5 · one pass</span></div><div class="panel-b">
       <div class="meter"><span class="big">${avg}</span><span class="note">/ 10 average</span></div>
       ${OPUS.scores.map(([k,v,w],i) => `<div class="check"><span>${esc(k)}</span><span class="end"><span class="pill ${v >= 7 ? "ok" : v >= 5 ? "warn" : "bad"}">${v}</span></span><small>${esc(w)}</small></div>`).join("")}</div></div>
     <div class="panel"><div class="panel-h"><h2>Formula fit</h2></div><div class="panel-b">
@@ -4201,7 +4601,7 @@ const rungsFor = () => { const X = CTA_EP[state.ep];
   return base.map(([id, name, line, rec]) => ({id, name, line:id === "comment" || id === "follow" ? line : R[id]?.line || line, rec:R[id]?.rec && id !== "comment" && id !== "follow" ? R[id].rec : [rec, rec === "use" ? "Part of the CTA ladder: do it yourself → follow → help." : "Off by default; tick it to add it."]})); };
 const fillRung = (c, pick) => { if (!c) return ""; const E = CTA_EP[state.ep] || EP_CTA[state.ep] || {kw:"", next:""};
   return c.line.replace("{asset}", assetShort(pick) || "free checklist").replace("{kw}", E.kw || "the keyword").replace("{next}", E.next ? ` Next, we're talking about ${E.next}.` : ""); };
-/* Flow & gaps desk output (DeepSeek by default; Opus adds its own when asked). op: insert (at index or "end"), replace (find), move (first line of block "from" to the end of "block") */
+/* Flow & gaps desk output (DeepSeek by default; Sonnet adds its own when asked). op: insert (at index or "end"), replace (find), move (first line of block "from" to the end of "block") */
 const GAPS = {
   "OAS-102": [
     {id:"G1", block:34, type:"Proof", issue:"Streetwear has no proof number", why:"Block 4 proves the furniture side (F1, F2, F3). The streetwear claim rests on Gymshark alone.", op:"insert", at:1, options:["And more than half of shoppers go straight to the photos the moment a product page opens. [F8]"], note:"F8 still needs its source opened."},
@@ -4216,8 +4616,8 @@ const GAPS = {
 };
 GAPS["OAS-107"] = [];
 const OPUS_GAPS = {
-  "OAS-102": [{id:"O1", block:31, type:"Desire", desk:"Opus 5.5", issue:"The hook sells the idea but not the stakes", why:"One line on what a silent page costs makes the escalation hit harder.", op:"insert", at:"end", options:["Every question your page doesn't answer is a customer you never meet."]}],
-  "OAS-101": [{id:"O1", block:26, type:"CTA", desk:"Opus 5.5", issue:"The formula's last beat is missing", why:"“Tag us when it works” turns viewers into proof for the next episode.", op:"insert", at:"end", options:["When it works, tag us."]}]
+  "OAS-102": [{id:"O1", block:31, type:"Desire", desk:"Sonnet 5.5", issue:"The hook sells the idea but not the stakes", why:"One line on what a silent page costs makes the escalation hit harder.", op:"insert", at:"end", options:["Every question your page doesn't answer is a customer you never meet."]}],
+  "OAS-101": [{id:"O1", block:26, type:"CTA", desk:"Sonnet 5.5", issue:"The formula's last beat is missing", why:"“Tag us when it works” turns viewers into proof for the next episode.", op:"insert", at:"end", options:["When it works, tag us."]}]
 };
 const FLOW_PROMPT = `You are the Flow & gaps desk for OAS Shorts. You read a finished draft and find what's missing or out of order. You do not rewrite the script.
 
@@ -4243,8 +4643,8 @@ function applyGap(s, g, text){
 function tabGaps(e){
   if (!ES.checkedV) return `<div class="panel"><div class="panel-b note">No check yet. In the Script step, click <b>Done, check it</b>.</div></div>`;
   const G = gapList(), st = ES.gapState || {}, open = G.filter(g => !st[g.id]).length, pos = n => ES.layout.indexOf(n) + 1;
-  return `<div class="callout" style="margin-bottom:14px;align-items:center"><span style="flex:1"><b>Checked v${ES.checkedV}.</b> ${G.length} suggestion${G.length === 1 ? "" : "s"}; ${open} open. The desk suggests, it never rewrites. Your words stay unless you pick an option.</span>${ES.opusAsked ? `<span class="pill info">Opus added its notes</span>` : `<button class="btn sm" data-askopus>Ask Opus too</button>`}</div>
-  <div class="panel"><div class="panel-h"><h2 class="grow">Flow & gaps</h2><span class="model">DeepSeek V4.1 Flash${ES.opusAsked ? " + Opus 5.5" : ""}</span></div><div class="rc-list">
+  return `<div class="callout" style="margin-bottom:14px;align-items:center"><span style="flex:1"><b>Checked v${ES.checkedV}.</b> ${G.length} suggestion${G.length === 1 ? "" : "s"}; ${open} open. The desk suggests, it never rewrites. Your words stay unless you pick an option.</span>${ES.opusAsked ? `<span class="pill info">Sonnet added its notes</span>` : `<button class="btn sm" data-askopus>Ask Sonnet too</button>`}</div>
+  <div class="panel"><div class="panel-h"><h2 class="grow">Flow & gaps</h2><span class="model">DeepSeek V4.1 Flash${ES.opusAsked ? " + Sonnet 5.5" : ""}</span></div><div class="rc-list">
   ${G.map(g => { const v = st[g.id], inLayout = ES.layout.includes(g.block);
     return `<div class="rc"><div><div class="rc-top">${inLayout ? `<button class="linkish key" data-phase="script" data-jumpafter="${g.block}">Block ${pos(g.block)}</button>` : `<span class="key">Block removed</span>`}<span class="pill ${g.type === "Proof" ? "warn" : g.type === "Order" || g.type === "Flow" ? "info" : "acc"}">${esc(g.type)}</span><span class="pill">${esc(g.desk)}</span>${v ? `<span class="pill ${v === "kept" ? "ok" : "acc"}">${{used:"Suggestion used", own:"Your version", kept:"Kept yours"}[v]}</span>` : ""}</div>
       <h3 class="rc-h">${esc(g.issue)}</h3><p class="why" style="margin-top:0">${esc(g.why)}${g.note ? ` <span style="color:var(--warn)">${esc(g.note)}</span>` : ""}</p>
@@ -4314,18 +4714,18 @@ function tabAssets(){
     return `<div class="asset ${v === "use" ? "used" : v === "skip" ? "skipped" : ""}">${a.thumb ? `<a class="asset-pic" href="${esc(a.thumb.startsWith("/api/") ? a.thumb : a.src || a.thumb)}" target="_blank" rel="noopener"><img src="${esc(a.thumb)}" alt="${esc(a.title)}" loading="lazy" referrerpolicy="no-referrer">${a.kind === "video" ? `<span class="asset-play" aria-hidden="true">▶</span>` : ""}</a>` : `<div class="asset-prev ${a.kind}"><span aria-hidden="true">${KIND_ICON[a.kind] || "🔗"}</span>${a.src ? `<small>${esc(domain(a.src))}</small>` : `<small>${esc(a.status)}</small>`}</div>`}
       <div class="asset-b"><div class="rc-top"><span class="pill">${esc(a.kind)}</span><span class="pill ${a.status === "Ready" ? "ok" : "warn"}">${esc(a.status)}</span>${a.rec === "use" ? `<span class="pill">Desk suggests</span>` : ""}</div>
       <b>${esc(a.title)}</b><p class="note" style="margin:4px 0 0">${esc(a.for)} · ${esc(a.why)}</p>${a.credit ? `<p class="note" style="margin:2px 0 0;font-size:11.5px">Credit: ${esc(a.credit)}</p>` : ""}${manualOf(a) ? `<p class="hand-note">By hand: ${esc(manualOf(a))}</p>` : ""}
-      <div class="asset-f">${a.src ? `<a class="linkish" href="${esc(a.src)}" target="_blank" rel="noopener">Open</a>` : ""}<div class="seg selseg" role="group" aria-label="Keep ${esc(a.title)}?"><button data-asel="${esc(a.id)}|use" aria-pressed="${v === "use"}">Use</button><button data-asel="${esc(a.id)}|skip" aria-pressed="${v === "skip"}">Skip</button></div></div></div></div>`; };
+      <div class="asset-f">${a.src ? `<a class="linkish" href="${esc(a.src)}" target="_blank" rel="noopener">Open</a>` : ""}${useSkip(`data-asel="${esc(a.id)}|`, v, esc(a.title))}</div></div></div>`; };
   const e = EPISODES.find(x => x.key === state.ep), AA = ASSET_AT[state.ep], early = e.progress <= deskIdx("writer");
   const late = e && !items.length && e.progress > deskIdx("youassets") ? `<div class="callout" style="margin-bottom:12px;align-items:center"><span style="flex:1"><b>The visuals now come before the script.</b> This episode's script was written before that. Find visuals for it now; nothing in the script changes.</span><button class="btn sm primary" data-refresh="assets" ${REFRESHING[state.ep + "assets"] ? "disabled" : ""}>${REFRESHING[state.ep + "assets"] ? "Looking…" : "Find the visuals"}</button></div>` : "";
   return `${late}${AA && AA.from === "story" ? staleBar(AA.at, "the Assets lab looked", "assets", "Find the visuals again") : ""}<p class="res-purpose">${early ? "The visuals for each beat of your story, found before the script is written: screenshots from the leads you kept, the sources, images, clips and data. Everything you <b>Use</b> goes to the Writer, who writes around it, then to Final and the ZIP." : "What the script needs, found from your story, your @ asks, your // notes and the reference folders. Everything you <b>Use</b> goes to Final and into the ZIP."}</p>
-    <div class="lane-h" style="margin:0 0 12px"><div class="grow"><h2>${items.length} assets · ${items.filter(a => sel[a.id] === "use").length} Use · ${open} not decided</h2></div><span class="sec-tools"><button class="btn sm ghost" data-aselall="rec" title="Of the ones you haven't decided: Use on the desk's suggestions, Skip on the rest. Your own Use and Skip stay.">Use the desk's suggestions</button><button class="btn sm ghost" data-addasset>+ Add your own</button><button class="btn sm ghost" data-askassets>↻ Ask for more</button><button class="btn sm" data-export="assetzip" title="Every asset marked Use: files in assets/, plus a list of what you do by hand">Download selected (ZIP)</button></span></div>
+    <div class="lane-h" style="margin:0 0 12px"><div class="grow"><h2>${items.length} assets · ${items.filter(a => sel[a.id] === "use").length} Use · ${items.filter(a => sel[a.id] !== "use").length} Skip</h2></div><span class="sec-tools"><button class="btn sm ghost" data-aselall="rec" title="Of the ones you haven't decided: Use on the desk's suggestions, Skip on the rest. Your own Use and Skip stay.">Use the desk's suggestions</button><button class="btn sm ghost" data-addasset>+ Add your own</button><button class="btn sm ghost" data-askassets>↻ Ask for more</button><button class="btn sm" data-export="assetzip" title="Every asset marked Use: files in assets/, plus a list of what you do by hand">Download selected (ZIP)</button></span></div>
     ${scoutThread("assets")}
     ${(() => { const asks = items.filter(a => a.group), rest = items.filter(a => !a.group), seen = new Set();
       const groups = asks.map(a => a.group).filter(g => !seen.has(g.id) && seen.add(g.id));
       return (groups.length ? `<h3 style="margin:4px 0 8px">Your asks <span class="note" style="font-weight:400">· from @ asks and your // notes, at the line you wrote them</span></h3><div class="assets" style="margin-bottom:18px">${groups.map(g => { const its = asks.filter(a => a.group.id === g.id), pend = its[0].pending;
         return `<div class="ask-group" id="ask-${g.id}"><h3>${esc({image:"Image",video:"Video",link:"Link",doc:"File"}[g.kind])}: ${esc(g.what)}</h3><q>${esc(its[0].for)}</q>${state.findingAsk === g.id ? `<span class="note">Looking…</span>` : `<button class="btn sm" data-findask="${g.id}|${encodeURIComponent(g.raw)}|${encodeURIComponent(g.what)}">${pend ? "Find now" : "Find again"}</button>`}</div>${pend ? "" : its.map(card).join("")}`; }).join("")}</div>` : "")
         + `<div class="assets">${rest.slice().sort((x, y) => (parseInt((x.for.match(/(?:Beat|Block) (\d+)/) || [])[1]) || 99) - (parseInt((y.for.match(/(?:Beat|Block) (\d+)/) || [])[1]) || 99)).map(card).join("") || (groups.length ? "" : `<p class="note">Nothing yet. Type @ in a script block, add // notes, or ask the lab for more.</p>`)}</div>`; })()}
-    <div class="action next-big" style="margin-top:14px"><div><b>${items.filter(a => sel[a.id] === "use").length} Use · ${items.filter(a => sel[a.id] === "skip").length} Skip · ${open} not decided</b><span>Only assets marked Use go ${early ? "to the Writer and then " : ""}to Final.${open ? ` ${open} undecided stay open for later review.` : ""}</span></div>${early ? `<button class="btn primary" data-writescript ${e.progress < deskIdx("youassets") || WRITING[e.key] ? "disabled" : ""}>${WRITING[e.key] ? "Writing…" : "Use selected visuals and write script"}</button>` : `<button class="btn primary" data-phase="script">Open Script</button>`}</div>`;
+    <div class="action next-big" style="margin-top:14px"><div><b>${items.filter(a => sel[a.id] === "use").length} Use · ${items.filter(a => sel[a.id] !== "use").length} Skip</b><span>Only assets marked Use go ${early ? "to the Writer and then " : ""}to Final.</span></div>${early ? `<button class="btn primary" data-writescript ${e.progress < deskIdx("youassets") || WRITING[e.key] ? "disabled" : ""}>${WRITING[e.key] ? "Writing…" : "Use selected visuals and write script"}</button>` : `<button class="btn primary" data-phase="script">Open Script</button>`}</div>`;
 }
 /* Final: everything in one place */
 /* Asset files: a chosen asset is downloaded only when it's a real file (an image, a clip file or a PDF). Pages stay links. */
@@ -4578,7 +4978,7 @@ function tabStructure(e){
   };
   return `${pat}${dosMissingBar(e)}${staleBar(STRUCT_AT[e.key], "the Story desk previewed these", "struct", "Preview again")}
     <h2 class="s-h" id="s-frame">1 · Pick a CB${ta ? ` <span class="note" style="font-weight:400">· topic awareness: <b>${ta[0]}</b></span>` : ""}</h2>
-    ${STRUCT_BELIEF[e.key] ? `<p class="note" style="margin:-4px 0 8px"><b>The belief this episode breaks:</b> ${esc(STRUCT_BELIEF[e.key])}</p>` : ""}<p class="note" style="margin:-4px 0 10px">Compare each story’s logline and beats below. Each option uses your approved dossier. <mark class="slot">[your story: …]</mark> marks a moment only you can give.</p>
+    ${STRUCT_BELIEF[e.key] ? `<p class="note" style="margin:-4px 0 8px"><b>The belief this episode breaks:</b> ${esc(STRUCT_BELIEF[e.key])}</p>` : ""}<p class="note" style="margin:-4px 0 10px">Compare each story’s logline and beats below. Each option uses your approved ${noDraft(e) ? "brief" : "dossier"}. <mark class="slot">[your story: …]</mark> marks a moment only you can give.</p>
     ${old ? `<p class="note">This episode was planned with <b>${esc(old.name)}</b>. Pick a CB to use the new way.</p>` : ""}
     <div class="angles cbs">${CB.map(card).join("")}</div>
     <h2 class="s-h" id="s-input">2 · Your input <span class="note" style="font-weight:400">· optional · moments only you know, points you want made</span></h2>
@@ -4691,7 +5091,7 @@ function tabBlocks(e){ const fr = FRAMES.find(f => f.id === planFrame(e)), picke
   const changed = !ES.made || planKey(P) !== ES.writtenFrom, auto = CHANNEL.autoScript;
   const okBtn = !ES.made ? `<button class="btn primary" data-writeok>OK, write the script</button>` : changed ? `<button class="btn primary" data-writeok>OK, write v${ES.version + 1}</button>` : `<span class="pill ok">Script v${ES.version} matches these blocks</span><button class="btn" data-phase="script">Open Script</button>`;
   return `<div class="panel"><div class="panel-h"><h2 class="grow">Blocks · ${esc(fr.name)}</h2><span class="note">${P.length} blocks · expected ${est ? "≈" : "~"}${tcode(total / WPS)}</span></div>
-    <div class="panel-b bp-bar"><div class="form-tog" style="flex:1"><div><b>Write the script automatically</b><small>${auto ? "On: the Writer writes as soon as the blocks are set, and a new version each time you change them." : "Off: the Writer waits for your OK."} Channel setting, like Ask Opus.</small></div><button class="switch" role="switch" aria-checked="${auto}" aria-label="Write the script automatically from Blocks" data-autoscript></button></div>${auto && changed ? `<span class="note">Writing in a moment…</span>` : okBtn}</div>
+    <div class="panel-b bp-bar"><div class="form-tog" style="flex:1"><div><b>Write the script automatically</b><small>${auto ? "On: the Writer writes as soon as the blocks are set, and a new version each time you change them." : "Off: the Writer waits for your OK."} Channel setting, like Ask Sonnet.</small></div><button class="switch" role="switch" aria-checked="${auto}" aria-label="Write the script automatically from Blocks" data-autoscript></button></div>${auto && changed ? `<span class="note">Writing in a moment…</span>` : okBtn}</div>
     ${storyTodo().length ? `<div class="panel-b" style="padding-top:0"><p class="note" style="margin:0"><b>Story isn't finished</b> (${storyTodo().length} open). This is the skeleton so far; you can shape it now.</p></div>` : ""}${picked ? "" : `<div class="panel-b" style="padding-top:0"><p class="note" style="margin:0">Laid out from the recommended story order, <b>${esc(fr.name)}</b>. Pick another in <button class="linkish" data-phase="story">Story</button> and the blocks follow it.</p></div>`}
     <div class="panel-b"><p class="note" style="margin:0 0 6px">One block per beat of your story order: ${esc((FRAME_BEATS[fr.id] || []).map(x => x[0]).join(" → "))}. Your approved lines sit in their beat unchanged. Each logline says what will be said; the Writer writes from it. Expected timeline is spoken words at ~155 a minute${est ? " (blocks to write counted at ~30 words)" : ""}; set the final timing in your NLE.</p>
       <ol class="bp-list">${rows}</ol>
@@ -4878,7 +5278,7 @@ const DECISION_FIELDS = [
   ["workaround","What they might already try","area"], ["workaroundLimit","Where it helps or falls short","area"]
 ];
 const KINDS = {
-  brief:{desk:"Brief desk", noun:"brief field", base:() => { const rows = (BRIEFS[state.ep] || []).map(([k,v]) => ({id:k, value:v}));
+  brief:{desk:"Brief desk", noun:"brief field", base:() => { const rows = (BRIEFS[state.ep] || []).filter(([k]) => !BRIEF_RETIRED.includes(k) || (ES.sel || {})[ek("brief", k)] === "use").map(([k,v]) => ({id:k, value:v}));
       rows.splice(1, 0, {id:"Persona", value:CHANNEL.icp.join("; "), channel:true}); return rows; },
     fields:[["value","Value","area"]], noAdd:true},
   icp:{desk:"ICP Reality desk", noun:"ICP Reality field", base:() => EPISODES.find(x => x.key === state.ep)?.stability ? ((ICP_CARD[state.ep] || {}).rows || []).map(x => ({...x})) : [],
@@ -4891,7 +5291,7 @@ const KINDS = {
   illus:{desk:"Pattern Builder", noun:"example numbers", prefix:"Y", addLabel:"Add example numbers", base:illusItems, fields:[["title","What it shows (for example: two universities, cost against salary)","text"],["md","The example numbers (a small table, | a | b |, or calculator lines): made-up round numbers and placeholder names (University A / B) to show the method. A real figure belongs in a step with its evidence id.","area"],["exclusions","What these numbers leave out (required: for example loan interest, lost income, currency changes)","area"]]},
   pstep:{desk:"Pattern Builder", noun:"pattern step", base:patternSteps, fields:[["what","What to do","area"],["why","Why it matters","area"],["how","How to do it","area"],["example","Example (keep it an illustration unless it cites a kept evidence id)","area"],["measure","What to measure","area"],["fails_when","Fails when","area"]], noAdd:true},
   premise:{desk:"Premise checker", noun:"assumption", prefix:"P", base:() => (R("premise") || PREMISE).map(([text,verdict,why],i) => ({id:"P" + (i + 1), text, verdict, why})),
-    fields:[["text","Assumption","area"],["verdict","Verdict",SEL(["ok","Supported"],["evidence","Needs evidence"],["reject","Reject"])],["why","Why","area"]],
+    fields:[["text","Assumption","area"],["data","Your own data or source (it wins over the desk's)","area"],["verdict","Verdict",SEL(["ok","Supported"],["evidence","Needs evidence"],["reject","Reject"])],["why","Why","area"]],
     blank:{verdict:"evidence"}},
   facts:{desk:"Fact checker", scout:"Official data scout", noun:"fact", prefix:"F", addPrefix:"FY", addLabel:"Add fact or ask for one", base:() => R("facts") || FACTS,
     fields:[["finding","Finding","area"],["src","Source link · leave it empty and the Official data scout searches for it","text"],["type","Type",SEL(["fact","Fact"],["interp","Interpretation"],["unknown","Unknown"])],["status","Check",SEL(["Verified","Verified"],["To verify","To verify"],["Interpretation","Hypothesis"])]],
@@ -4968,14 +5368,15 @@ function recOf(kind, x){
   if (kind === "cases") return x.origin !== "Original" ? ["hold","Not from the original source. Find the business's own post or the first publisher before it can be used."] : /india/i.test(x.country || "") ? ["use","Indian, from the original source."] : ["optional","Original source, but outside India: the script must say where it's from."];
   return ["optional","Your call."];
 }
-const selOf = (kind, id) => (ES.sel || {})[ek(kind, id)];
+/* Facts taken from the approved Brief were decided there, so they count as Use unless you skip them. */
+const selOf = (kind, id) => (ES.sel || {})[ek(kind, id)] ?? (kind === "facts" && (R("facts") || []).find(f => f.id === id)?.from === "brief" ? "use" : undefined);
 const visibleCards = kind => list(kind).filter(x => !x._drop);
 const researchCards = (kind, part) => visibleCards(kind).filter(x => kind !== "facts" || factPart(x) === part);
 const live = kind => ["research", "research2"].includes(state.phase) ? researchCards(kind, state.phase === "research" ? 1 : 2) : visibleCards(kind);
 const openIn = kinds => kinds.reduce((n, k) => n + live(k).filter(x => !selOf(k, x.id)).length, 0);
 function selBtns(kind, x){
   const v = selOf(kind, x.id);
-  return `<div class="seg selseg" role="group" aria-label="Use ${esc(x.id)}?"><button data-sel="${kind}|${esc(x.id)}|use" aria-pressed="${v === "use"}">Use</button><button data-sel="${kind}|${esc(x.id)}|skip" aria-pressed="${v === "skip"}">Skip</button></div>`;
+  return `${useSkip(`data-sel="${kind}|${esc(x.id)}|`, v, esc(x.id))}`;
 }
 function recLine(kind, x){
   const [v, why] = recOf(kind, x), label = {use:"Use", optional:"Optional", hold:"Hold"}[v] || v;
@@ -4986,7 +5387,7 @@ const selCls = (kind, x) => x._drop ? "dropped" : selOf(kind, x.id) === "skip" ?
    (verified facts, real posts, original sources) get their own button that keeps them. */
 const backedOpen = kinds => kinds.reduce((n, k) => n + live(k).filter(x => !selOf(k, x.id) && recOf(k, x)[0] === "use").length, 0);
 function skipBtns(K, open, sm){
-  return open ? `<button class="${sm ? "btn sm" : "btn"} skip-choice" data-selall="${K.join(",")}|picked" title="Keeps your Use and Skip picks and marks the ${open} you haven't decided as Skip.">Skip the ${open} not decided</button>` : "";
+  return open ? `<button class="${sm ? "btn sm" : "btn"} skip-choice" data-selall="${K.join(",")}|picked" title="Keeps your Use and Skip picks and marks the ${open} you haven't decided as Skip.">Skip the rest (${open})</button>` : "";
 }
 function bulk(kinds){
   const k = kinds.join(",");
@@ -4996,7 +5397,7 @@ function list(kind){
   const K = KINDS[kind], edit = ES.edit || {}, drop = ES.drop || {};
   return [...K.base(), ...((ES.add || {})[kind] || [])].map(x => ({...x, ...(edit[ek(kind, x.id)] || {}), _drop:!!drop[ek(kind, x.id)], _you:!!edit[ek(kind, x.id)] || !!x._added}));
 }
-const you = (kind, id) => { const x = list(kind).find(y => y.id === id), ff = (FOUND_FOR[state.ep] || {})[`${kind}:${id}`]; return (x?.forAngle ? `<span class="pill info">Found for Angle ${esc(x.forAngle)}</span>` : "") + (ff ? `<span class="pill info" title="Research it found this for ${esc(ff.split(":")[1])}">Found for ${esc(ff.split(":")[1])}</span>` : "") + (x?._you ? `<span class="tag-you">${x._added ? "Added" : "Edited"} by you</span>` : ""); };
+const you = (kind, id) => { const x = list(kind).find(y => y.id === id), ff = (FOUND_FOR[state.ep] || {})[`${kind}:${id}`]; return (x?.forAngle ? `<span class="pill info">Found for Angle ${esc(x.forAngle)}</span>` : "") + (ff ? `<span class="pill info" title="Research it found this for ${esc(ff.split(":")[1])}">Found for ${esc(ff.split(":")[1])}</span>` : "") + (x?._you ? `<span class="tag-you">${x.by === "desk" ? "Matched to your edit" : x._added ? "Added by you" : "Edited by you"}</span>` : ""); };
 const ed = (kind, id) => list(kind).find(x => x.id === id)?._drop
   ? `<button class="ed" data-restore="${kind}|${esc(id)}">Restore</button>` : `<button class="ed" data-edit="${kind}|${esc(id)}">Edit</button>`;
 function secTools(kind, deskId){
@@ -5063,7 +5464,7 @@ function openEditor(kind, id, mode){
     } else {
       const changed = Object.keys(vals).filter(k => String(item[k] ?? "") !== vals[k]);
       if (!changed.length) return;
-      commit(`Edited ${kind === "brief" ? id : K.noun + " " + id}`, "You", s => { (s.edit ||= {})[ek(kind, id)] = {...((s.edit || {})[ek(kind, id)] || {}), ...Object.fromEntries(changed.map(k => [k, vals[k]]))}; if (USE_KINDS.includes(kind)) (s.sel ||= {})[ek(kind, id)] = "use"; markStale(s); });
+      commit(`Edited ${kind === "brief" ? id : K.noun + " " + id}`, "You", s => { (s.edit ||= {})[ek(kind, id)] = {...((s.edit || {})[ek(kind, id)] || {}), ...Object.fromEntries(changed.map(k => [k, vals[k]]))}; delete s.edit[ek(kind, id)].by; if (USE_KINDS.includes(kind)) (s.sel ||= {})[ek(kind, id)] = "use"; markStale(s); });
     }
   });
 }
@@ -5109,19 +5510,19 @@ function itemInfo(k){
   if (kind === "title") return {desk:"Packaging desk", title:"Title option " + (+id + 1), body:PACK.titles[+id][0]};
   if (kind === "struct") { const o = [...FRAMES, ...DEVICES].find(x => x.id === id); return {desk:"Structure desk", title:o.name, body:o.order + " " + ((STRUCT_OPTS[state.ep] || {})[id] || [,""])[1]}; }
   if (kind === "culture") { const c = list("culture").find(x => x.id === id); return {desk:"Culture scout", title:c.ref, body:c.why + " Use: " + c.use + "."}; }
-  if (kind === "craft") { const c = OPUS.craft[+id]; return {desk:"Final review · Opus", title:"Shorts craft · " + c[0], body:c[2]}; }
-  if (kind === "opus") return {desk:"Final review · Opus", title:"Note on block " + OPUS.notes[+id][0], body:OPUS.notes[+id][1]};
+  if (kind === "craft") { const c = OPUS.craft[+id]; return {desk:"Final review · Sonnet", title:"Shorts craft · " + c[0], body:c[2]}; }
+  if (kind === "opus") return {desk:"Final review · Sonnet", title:"Note on block " + OPUS.notes[+id][0], body:OPUS.notes[+id][1]};
   const [g, n] = id.split("-"); const row = QA[g][+n];
   return {desk:"QA desk", title:{six:"Six-field gate",copy:"Copy score",mdea:"MDEA gate",oas:state.ch + " voice gate",green:"Greenlight",mech:"Code checks"}[g] + " · " + row[0], body:row[0] + (typeof row[2] === "string" ? ". " + row[2] : "")};
 }
-const initials = w => w === "You" ? "You" : w.includes("Opus") ? "O" : w.split(/\s+/).filter(x => /^[A-Za-z]/.test(x)).slice(0,2).map(x => x[0].toUpperCase()).join("");
+const initials = w => w === "You" ? "You" : w.includes("Sonnet") ? "O" : w.split(/\s+/).filter(x => /^[A-Za-z]/.test(x)).slice(0,2).map(x => x[0].toUpperCase()).join("");
 function drawerHTML(){
   const k = state.thread, info = itemInfo(k), st = ES.reviews[k], th = ES.threads[k] || [];
   const stP = st ? `<span class="pill ${{approved:"ok",rejected:"bad",changes:"warn"}[st]}">${{approved:"Approved",rejected:"Rejected",changes:"Changes requested"}[st]}</span>` : `<span class="pill">No decision yet</span>`;
   return `<aside class="drawer" aria-label="Review thread">
     <div class="drawer-h"><div style="flex:1;min-width:0"><span class="note">${esc(info.desk)}</span><h2>${esc(info.title)}</h2></div><button class="icon-btn" data-close aria-label="Close thread">×</button></div>
     <div class="drawer-b"><div class="quote">${esc(info.body)}</div><div>${stP}</div>
-      ${th.map(m => `<div class="msg"><span class="av ${m.who === "You" ? "you" : m.who.includes("Opus") ? "opus" : ""}">${initials(m.who)}</span><div><b>${esc(m.who)}</b><time>${esc(m.t)}</time><p>${esc(m.text)}</p></div></div>`).join("") || `<p class="note" style="margin:0">No comments yet.</p>`}
+      ${th.map(m => `<div class="msg"><span class="av ${m.who === "You" ? "you" : m.who.includes("Sonnet") ? "opus" : ""}">${initials(m.who)}</span><div><b>${esc(m.who)}</b><time>${esc(m.t)}</time><p>${esc(m.text)}</p></div></div>`).join("") || `<p class="note" style="margin:0">No comments yet.</p>`}
     </div>
     <div class="drawer-f"><label for="reply" style="font-weight:500">Reply<textarea id="reply" placeholder="Comment, or tell the desk what to change" style="min-height:70px"></textarea></label>
       <div class="acts"><button class="btn sm ok" data-act="approved" aria-pressed="${st === "approved"}">Approve</button><button class="btn sm warn" data-act="changes" aria-pressed="${st === "changes"}">Request change</button><button class="btn sm bad" data-act="rejected" aria-pressed="${st === "rejected"}">Reject</button><button class="btn sm primary" data-act="reply" style="margin-left:auto">Reply</button></div>
@@ -5176,7 +5577,7 @@ function renderChannel(){
     <div class="panel"><div class="panel-h"><h2>Who we talk to</h2></div><div class="panel-b"><ul>${(c.icp || []).map(i => `<li>${esc(i)}</li>`).join("")}</ul><p class="note" style="margin:10px 0 4px">Not for</p><ul class="note">${(c.notIcp || []).map(i => `<li>${esc(i)}</li>`).join("")}</ul></div></div>
     <div class="panel"><div class="panel-h"><h2>Voice</h2></div><div class="panel-b"><p style="margin:0">${esc(c.voice)}</p></div></div>
     <div class="panel"><div class="panel-h"><h2>CTAs</h2></div><div class="panel-b">${(c.ctas || []).map(([j,t]) => `<div class="check"><span>${esc(t)}</span><span class="pill acc">${j}</span></div>`).join("")}</div></div>
-    <div class="panel" style="grid-column:1/-1"><div class="panel-h"><h2 class="grow">Automation</h2></div><div class="panel-b"><div class="form-tog"><div><b>Ask Opus automatically in Check</b><small>Off: the Flow & gaps desk runs on DeepSeek, and Opus gives a second opinion only when you click “Ask Opus too”. On: Opus runs with every check. Opus is the costly pass, so it's off by default.</small></div><button class="switch" role="switch" aria-checked="${c.autoOpus}" aria-label="Ask Opus automatically in Check" data-autoopus></button></div></div></div>
+    <div class="panel" style="grid-column:1/-1"><div class="panel-h"><h2 class="grow">Automation</h2></div><div class="panel-b"><div class="form-tog"><div><b>Ask Sonnet automatically in Check</b><small>Off: the Flow & gaps desk runs on DeepSeek, and Sonnet gives a second opinion only when you click “Ask Sonnet too”. On: Sonnet runs with every check. Sonnet is the costly pass, so it's off by default.</small></div><button class="switch" role="switch" aria-checked="${c.autoOpus}" aria-label="Ask Sonnet automatically in Check" data-autoopus></button></div></div></div>
     ${icpLibraryPanel()}
     ${renderMemory()}
     <div class="panel" style="grid-column:1/-1"><div class="panel-h"><h2 class="grow">Formulas</h2><span class="note">Locked ones can't be switched off</span></div><div class="panel-b">${forms}</div></div>
@@ -5278,6 +5679,7 @@ function openCreate(){
     <div class="modal-h"><h2 id="mt" style="flex:1">New episode</h2><span class="pill">Channel: OAS</span></div>
     <div class="modal-b">
       <label for="f-head">Headline<input id="f-head" type="text" required value="Your Website Needs to Sell, Not Just Look Good"></label>
+      ${state.ch === "OAS" ? `<label for="f-niche">Niche <small>The one thing this episode is about. Leave it empty to choose from 5–6 suggestions</small><textarea id="f-niche" rows="2"></textarea></label>` : ""}
       <label for="f-ctx">Context and brainstorm <small>What you're looking for, your ideas, what not to assume</small>
         <textarea id="f-ctx">Showroom owners already know a good salesperson answers questions before the price. A pretty website often doesn't. Find real buyer questions for furniture and a real case where a product page change was measured. Don't claim their site is bad.</textarea></label>
       <div class="row2">
@@ -5376,7 +5778,7 @@ const RUN_WORD = {idle:"Ready", running:"Running", pausing:"Pausing after this d
 const hypothesesForReview = () => visibleCards("problem").filter(card => !/^E\d+$/.test(card.id) && (card._added || card.status === "Hypothesis"));
 const r1ProofButton = count => `<button class="btn primary" data-r1proof ${count ? "" : "disabled"}>Search selected hypotheses →</button>`;
 const research1Review = e => e?.progress === deskIdx("buyer") && !["running","pausing"].includes(runOf(e).status);
-const youTurn = e => DESKS[e.progress]?.model === "you" || research1Review(e);
+const youTurn = e => nicheTurn(e) || DESKS[e.progress]?.model === "you" || research1Review(e);
 function runStep(e){ const r = runOf(e);
   if (r.status !== "running") return;
   if (e._adv) { r.timer = setTimeout(() => runStep(e), 600); return; }
@@ -5416,7 +5818,7 @@ function runLive(e){ const r = runOf(e), d = r.desk ? DESKS[deskIdx(r.desk)] : n
   if (r.status === "stopped") return `Stopped at ${esc(DESKS[e.progress]?.name || "the end")} · ${usd(r.cost)} spent`;
   if (e.progress >= DESKS.length) return "Approved";
   return youTurn(e) ? esc(epLabel(e)) : `Next: ${esc(DESKS[e.progress].name)}`; }
-const redoOpts = maxIdx => PHASES.filter(p => deskIdx(p.desks[0]) <= maxIdx).map(p => `<option value="${p.id}">Redo from ${p.name}</option>`).join("");
+const redoOpts = maxIdx => newRoute(EPISODES.find(x => x.key === state.ep)).filter(p => deskIdx(p.desks[0]) <= maxIdx).map(p => `<option value="${p.id}">Redo from ${p.name}</option>`).join("");
 function runBar(e){ const r = runOf(e), st = r.status, busy = st === "running" || st === "pausing", fin = e.progress >= DESKS.length;
   return `<div class="runbar" role="group" aria-label="Run ${e.key}"><div class="rb-btns">
       <button data-run="play|${e.key}" class="${busy ? "on" : ""}" ${busy || fin ? "disabled" : ""} aria-label="Play: run the desks until your next turn" title="Play: run the desks until your next turn">▶</button>
@@ -5430,7 +5832,7 @@ function channelRunBar(){ const open = EPISODES.filter(e => e.progress < DESKS.l
       <button data-run="playall" ${!open.length ? "disabled" : ""} class="${running ? "on" : ""}" aria-label="Play all: run every open episode to its next turn" title="Play all: run every open episode to its next turn">▶ All</button>
       <button data-run="pauseall" ${!running ? "disabled" : ""} aria-label="Pause all" title="Pause all">⏸</button>
       <button data-run="stopall" ${!R.some(r => ["running","pausing","paused","waiting"].includes(r.status)) ? "disabled" : ""} aria-label="Stop all" title="Stop all">⏹</button></div>
-    <div class="rb-live" aria-live="polite"><span class="rb-dot ${running ? "running" : ""}"></span><b>${running ? running + " running" : "Nothing running"} · ${waiting} waiting on you</b><small>${usd(cost)} spent this session · ${open.length} open episode${open.length === 1 ? "" : "s"} · Opus never runs from Play all</small></div>
+    <div class="rb-live" aria-live="polite"><span class="rb-dot ${running ? "running" : ""}"></span><b>${running ? running + " running" : "Nothing running"} · ${waiting} waiting on you</b><small>${usd(cost)} spent this session · ${open.length} open episode${open.length === 1 ? "" : "s"} · Sonnet never runs from Play all</small></div>
     <select data-redosel="__all" aria-label="Step to redo all open episodes from">${redoOpts(DESKS.length)}</select><button class="btn sm" data-run="redoall">↻ Redo all</button></div>`; }
 setInterval(() => document.querySelectorAll("[data-vcrclock]").forEach(el => { el.textContent = hms(Date.now() - Number(el.dataset.vcrclock)); }), 1000);
 setInterval(() => document.querySelectorAll("[data-runclock]").forEach(el => { const r = RUN[el.dataset.runclock]; if (r?.desk) el.textContent = fmtS(Date.now() - r.deskStart); }), 1000);
@@ -5538,7 +5940,7 @@ document.addEventListener("change", ev => {
   else { if (v === (BOARD.context[id] || "")) return; BOARD.context[id] = v; boardSaved(id, "Context"); }
 });
 document.addEventListener("click", ev => {
-  const t = ev.target.closest("[data-stageredo],[data-stagenote],[data-toangle],[data-briefwrite],[data-bw],[data-startres],[data-chedit],[data-r2redo],[data-refresh],[data-dos],[data-doswrite],[data-dosok],[data-writescript],[data-gapres],[data-gaprew],[data-inputread],[data-inputsend],[data-spreview],[data-cbsave],[data-cbpreview],[data-go],[data-ep],[data-tab],[data-lib],[data-pick],[data-abuild],[data-abuse],[data-cite],[data-toast],[data-sw],[data-rv],[data-hist],[data-undo],[data-redo],[data-act],[data-close],[data-savev],[data-smode],[data-jump],[data-phase],[data-struct],[data-structgo],[data-flag],[data-flagundo],[data-flagown],[data-totab],[data-promote],[data-reset],[data-opusrun],[data-opusskip],[data-opusagain],[data-autoopus],[data-rerun],[data-ch],[data-go-ep],[data-edit],[data-restore],[data-rescout],[data-sel],[data-selall],[data-storyrec],[data-makescript],[data-asset],[data-rung],[data-scrollto],[data-findorig],[data-blk],[data-run],[data-parpick],[data-toblocks],[data-writeok],[data-autoscript],[data-bp],[data-plan],[data-jumpid],[data-jumpcard],[data-myver],[data-pc],[data-libadd],[data-sug],[data-sugadd],[data-sugoff],[data-libsrc],[data-libclose],[data-findask],[data-goasset],[data-addfile],[data-mdopen],[data-checkit],[data-askopus],[data-gap],[data-gapown],[data-gapundo],[data-toassets],[data-asel],[data-aselall],[data-askassets],[data-addasset],[data-tofinal],[data-export],[data-finalsave],[data-approve],[data-lencap],[data-trim],[data-useteach],#create");
+  const t = ev.target.closest("[data-stageredo],[data-stagenote],[data-toangle],[data-briefwrite],[data-bw],[data-startres],[data-chedit],[data-r2redo],[data-refresh],[data-dos],[data-doswrite],[data-dosok],[data-writescript],[data-gapres],[data-gaprew],[data-inputread],[data-inputsend],[data-spreview],[data-cbsave],[data-cbpreview],[data-go],[data-ep],[data-tab],[data-lib],[data-pick],[data-abuild],[data-abuse],[data-cite],[data-toast],[data-sw],[data-rv],[data-hist],[data-undo],[data-redo],[data-act],[data-close],[data-savev],[data-smode],[data-jump],[data-phase],[data-struct],[data-structgo],[data-flag],[data-flagundo],[data-flagown],[data-totab],[data-promote],[data-reset],[data-opusrun],[data-opusskip],[data-opusagain],[data-autoopus],[data-rerun],[data-ch],[data-go-ep],[data-edit],[data-restore],[data-rescout],[data-sel],[data-selall],[data-storyrec],[data-makescript],[data-asset],[data-rung],[data-scrollto],[data-findorig],[data-blk],[data-run],[data-parpick],[data-toblocks],[data-writeok],[data-autoscript],[data-bp],[data-plan],[data-jumpid],[data-jumpcard],[data-myver],[data-pc],[data-libadd],[data-sug],[data-sugadd],[data-sugoff],[data-libsrc],[data-libclose],[data-findask],[data-goasset],[data-addfile],[data-mdopen],[data-checkit],[data-askopus],[data-gap],[data-gapown],[data-gapundo],[data-toassets],[data-asel],[data-aselall],[data-askassets],[data-addasset],[data-tofinal],[data-export],[data-finalsave],[data-approve],[data-lencap],[data-trim],[data-useteach],[data-askact],[data-tbskip],[data-rago],[data-radecide],#create");
   if (!ev.target.closest(".pop") && !ev.target.closest("[data-cite]")) document.querySelector(".pop")?.remove();
   if (!t) return;
   if (t.dataset.go) { state.thread = null; go(t.dataset.go); }
@@ -5552,10 +5954,10 @@ document.addEventListener("click", ev => {
     const e = EPISODES.find(x => x.key === state.ep), v = ES.version + 1;
     commit(`v${v} · sent to check`, "You", s => { s.version = v; s.checkedV = v; s.gapState = {}; s.gapPrev = {}; s.opusAsked = !!CHANNEL.autoOpus; }, `v${v} · You`);
     e.progress = deskIdx("gaps"); e.stage = "qa"; e.gate = "run"; state.phase = "check"; state.tab = "gaps"; render();
-    toast(`v${v} saved and sent to the Flow & gaps desk${CHANNEL.autoOpus ? " and Opus" : ""}.`); advance(e, deskIdx("youcheck"));
+    toast(`v${v} saved and sent to the Flow & gaps desk${CHANNEL.autoOpus ? " and Sonnet" : ""}.`); advance(e, deskIdx("youcheck"));
   }
-  else if (t.hasAttribute("data-askopus")) { commit("Asked Opus for a second opinion", "You", s => {}); toast("Opus is reading it.");
-    timers.push(setTimeout(() => commit("Opus added its notes", "Final review · Opus", s => { s.opusAsked = true; }), 1400)); }
+  else if (t.hasAttribute("data-askopus")) { commit("Asked Sonnet for a second opinion", "You", s => {}); toast("Sonnet is reading it.");
+    timers.push(setTimeout(() => commit("Sonnet added its notes", "Final review · Sonnet", s => { s.opusAsked = true; }), 1400)); }
   else if (t.dataset.gap) {
     const [id, how, k] = t.dataset.gap.split("|"), g = gapList().find(x => x.id === id);
     const text = how === "used" ? g.options[+k || 0] : how === "own" ? document.getElementById("owng-" + id).value.trim() : null;
@@ -5688,6 +6090,36 @@ document.addEventListener("click", ev => {
   else if (t.dataset.scrollto) { document.getElementById(t.dataset.scrollto)?.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block:"start"}); }
   else if (t.dataset.refresh) refreshDesk(EPISODES.find(x => x.key === state.ep), t.dataset.refresh);
   else if (t.hasAttribute("data-r2redo")) { const e = EPISODES.find(x => x.key === state.ep); runRedo(e, "research2"); toast("Research 2 runs again with your new input. Your picks stay."); }
+  else if (t.dataset.rago !== undefined) {
+    const e = EPISODES.find(x => x.key === state.ep); t.disabled = true;
+    fetch(`/api/episodes/${e.key}/reapply?ch=OAS`, {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({note:document.getElementById("ra-note")?.value || ""})})
+      .then(r => r.json().then(j => { if (!r.ok) throw new Error(j.error || "HTTP " + r.status); return j; }))
+      .then(j => { delete RA[e.key]; toast("Finding which Research 2 desks your change reaches, then re-running only those."); if (j.id) window.askAnjayAfter?.(e); else render(); })
+      .catch(x => { t.disabled = false; toast(String(x.message || x)); });
+  }
+  else if (t.dataset.radecide) {
+    const e = EPISODES.find(x => x.key === state.ep), id = t.dataset.radecide; t.disabled = true;
+    fetch(`/api/episodes/${e.key}/reapply?ch=OAS`, {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({decide:id, action:t.dataset.raact, text:document.querySelector(`[data-ranote="${id}"]`)?.value || ""})})
+      .then(r => r.json().then(j => { if (!r.ok) throw new Error(j.error || "HTTP " + r.status); return j; }))
+      .then(j => { RA[e.key] = {...RA[e.key], r:j.reapply}; render(); })
+      .catch(x => { t.disabled = false; toast(String(x.message || x)); });
+  }
+  else if (t.dataset.tbskip) {
+    const e = EPISODES.find(x => x.key === state.ep), skip = t.dataset.tbon === "1", k = e.key + "|" + t.dataset.tbtab + "|" + e.progress;
+    t.disabled = true;
+    fetch(`/api/episodes/${e.key}/tabbrief?ch=OAS`, {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({keys:[t.dataset.tbskip], skip, label:t.dataset.tblabel})})
+      .then(r => { if (!r.ok) throw new Error("HTTP " + r.status); const c = TB[k]; for (const x of [...(c?.brief?.items || []), ...(c?.brief?.videos || [])]) if (x.key === t.dataset.tbskip) x.skip = skip; render(); setTimeout(() => document.querySelector("[data-tb]")?.setAttribute("open", ""), 0); })
+      .catch(x => { t.disabled = false; toast(String(x.message || x)); });
+  }
+  else if (t.dataset.askact) {
+    const e = EPISODES.find(x => x.key === state.ep), act = t.dataset.askact, text = (document.getElementById("ask-text")?.value || "").trim();
+    if (act === "add" && !text) return toast("Write your data in the box first.");
+    t.disabled = true;
+    fetch(`/api/episodes/${e.key}/askanjay?ch=OAS`, {method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({desk:t.dataset.askdesk, action:act, text})})
+      .then(async r => { const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || "HTTP " + r.status); return j; })
+      .then(j => { delete ASK[e.key]; toast(act === "skip" ? "Skipped. Moving on to the next desk." : act === "research" ? `Found ${(j.items || []).length} items. Running the desk again.` : "Running the desk again."); if (act === "skip") { e.progress = (e.progress || 0) + 1; } if (j.id && window.askAnjayAfter) window.askAnjayAfter(e); else { delete e._fail; render(); } })
+      .catch(x => { t.disabled = false; toast(String(x.message || x)); });
+  }
   else if (t.dataset.inputsend) {
     const e = EPISODES.find(x => x.key === state.ep), how = t.dataset.inputsend, v = how === "skip" ? "" : (document.getElementById("anjay-input")?.value || "").trim();
     delete INPUT_DRAFT[e.key]; draftKeep(e.key, null);
@@ -5762,16 +6194,16 @@ document.addEventListener("click", ev => {
     e.progress = deskIdx("writer"); state.phase = "script"; state.tab = "script"; render();
     toast("The Writer is drafting in your structure.");
   }
-  else if (t.hasAttribute("data-autoopus")) { CHANNEL.autoOpus = !CHANNEL.autoOpus; render(); toast(CHANNEL.autoOpus ? "Opus now runs automatically after QA and Packaging on OAS episodes." : "Opus now waits for your click."); }
+  else if (t.hasAttribute("data-autoopus")) { CHANNEL.autoOpus = !CHANNEL.autoOpus; render(); toast(CHANNEL.autoOpus ? "Sonnet now runs automatically after QA and Packaging on OAS episodes." : "Sonnet now waits for your click."); }
   else if (t.hasAttribute("data-opusrun")) {
     const e = EPISODES.find(x => x.key === state.ep); e.opusGo = true;
-    commit("Ran the Opus final review", "You", s => {}); state.phase = "approve"; state.tab = "review";
-    toast("Opus is reviewing the script."); advance(e, deskIdx("you2"));
+    commit("Ran the Sonnet final review", "You", s => {}); state.phase = "approve"; state.tab = "review";
+    toast("Sonnet is reviewing the script."); advance(e, deskIdx("you2"));
   }
-  else if (t.hasAttribute("data-opusskip")) { const e = EPISODES.find(x => x.key === state.ep); commit("Skipped the Opus review", "You", s => {}); e.progress = deskIdx("you2"); state.phase = "approve"; state.tab = "script"; render(); }
+  else if (t.hasAttribute("data-opusskip")) { const e = EPISODES.find(x => x.key === state.ep); commit("Skipped the Sonnet review", "You", s => {}); e.progress = deskIdx("you2"); state.phase = "approve"; state.tab = "script"; render(); }
   else if (t.hasAttribute("data-opusagain")) {
-    commit(`Ran Opus on v${ES.version}`, "You", s => {}); toast("Opus is reviewing this version.");
-    timers.push(setTimeout(() => commit(`Final review · Opus on v${ES.version}`, "Final review · Opus", s => { (s.threads["opus-0"] ||= []).push({who:"Final review · Opus", t:now(), text:"In the live app the new review replaces the scores and notes here, and the old one stays in History."}); }), 1500));
+    commit(`Ran Sonnet on v${ES.version}`, "You", s => {}); toast("Sonnet is reviewing this version.");
+    timers.push(setTimeout(() => commit(`Final review · Sonnet on v${ES.version}`, "Final review · Sonnet", s => { (s.threads["opus-0"] ||= []).push({who:"Final review · Sonnet", t:now(), text:"In the live app the new review replaces the scores and notes here, and the old one stays in History."}); }), 1500));
   }
   else if (t.dataset.reset) { const [k, id] = t.dataset.reset.split("|"); commit(`${id} back to the channel profile`, "You", s => { delete s.edit[ek(k, id)]; }); }
   else if (t.dataset.promote) {
@@ -5821,9 +6253,9 @@ document.addEventListener("click", ev => {
   else if (t.hasAttribute("data-dosok")) { if (t.disabled) return; const e = EPISODES.find(x => x.key === state.ep); if (!e) return; okDossier(e); }
   else if (t.hasAttribute("data-briefwrite")) { if (t.disabled) return; const e = EPISODES.find(x => x.key === state.ep); if (!e || BW_WORKING[e.key]) return;
     saveFounderKnowledge();
-    if (openIn(BRIEF_CARD_KINDS)) commit("Skipped the brief cards I didn't decide", "You", s => { s.sel ||= {}; BRIEF_CARD_KINDS.forEach(k => live(k).forEach(x => { if (!s.sel[ek(k, x.id)]) s.sel[ek(k, x.id)] = "skip"; })); });
-    BW_WORKING[e.key] = true; render(); toast("The Brief writer is reading your picks, edits and comments.");
-    writeBriefFor(e.key).then(b => { if (b) { EBRIEF[e.key] = b; commit(b.md ? "The Brief writer wrote the episode brief" : "Brief writer: nothing marked Use", "Brief writer", s => {}); } }).catch(x => toast("The brief didn't come back: " + (x && x.message || x))).finally(() => { BW_WORKING[e.key] = false; render(); }); }
+    if (undecided(BRIEF_CARD_KINDS).length) { showUndecided(); return; }
+    BW_WORKING[e.key] = true; render(); toast(needsMatch(e) ? "Matching the direction to your edits, then writing the brief." : "The Brief writer is reading your picks, edits and comments.");
+    (needsMatch(e) && wwwApi ? wwwRedraft(e).then(ok => { if (!ok) throw new Error("the direction couldn't be matched to your edits. Try again."); }) : Promise.resolve()).then(() => writeBriefFor(e.key)).then(b => { if (b) { EBRIEF[e.key] = b; delete TB[e.key + "|brief|" + e.progress]; commit(b.md ? "The Brief writer wrote the episode brief" : "Brief writer: nothing marked Use", "Brief writer", s => {}); } }).catch(x => toast("The brief didn't come back: " + (x && x.message || x))).finally(() => { BW_WORKING[e.key] = false; render(); }); }
   else if (t.dataset.bw) { const e = EPISODES.find(x => x.key === state.ep), how = t.dataset.bw;
     if (how === "edit") { BW_EDIT = e.key; render(); document.getElementById("bw-md")?.focus({preventScroll:true}); }
     else if (how === "cancel") { BW_EDIT = null; render(); }
@@ -5841,8 +6273,13 @@ document.addEventListener("click", ev => {
     const kept = BRIEF_CARD_KINDS.flatMap(kind => visibleCards(kind)
       .filter(card => selOf(kind,card.id) === "use")
       .map(card => kind === "brief" ? `- ${card.id}: ${card.value ?? ""}` : kind === "icp" ? `- ICP Reality · ${card.id} [${card._you ? "founder" : card.status}]: ${card.value ?? ""}`
-        : `- ${card.id} [${card.verdict === "reject" ? "never claim" : card.verdict === "evidence" ? "needs evidence" : "supported"}]: ${card.text}${card.why ? ` — ${card.why}` : ""}`)).join("\n");
-    commit("Approved the brief for the first draft", "You", s => { s.approvedBrief = {md,baseline,logline,kept}; });
+        : `- ${card.id} [${card.verdict === "reject" ? "never claim" : card.verdict === "evidence" ? "decided by the founder" : "supported"}]: ${card.text}${card.data ? ` · the founder's data: ${card.data}` : ""}${card.why && card.verdict !== "evidence" ? ` — ${card.why}` : ""}`)).join("\n");
+    const direct = noDraft(e);
+    commit(direct ? "Approved the brief for Story" : "Approved the brief for the first draft", "You", s => { s.approvedBrief = {md,baseline,logline,kept}; if (direct) { delete s.approvedDraft; delete s.draftOk; } });
+    if (direct) { state.phase = "story"; state.tab = "structure";
+      if (redo) { runRedo(e,"story"); return; }
+      e.progress = deskIdx("teach"); e.stage = "angle"; e.gate = "run"; // advance() renders
+      toast("Checking the brief's sources, then Story starts."); advance(e, deskIdx("you3")); return; }
     state.phase = "draft"; state.tab = "script";
     if (redo) { runRedo(e,"draft"); return; }
     e.progress = deskIdx("teach"); e.stage = "brief"; e.gate = "run"; render();

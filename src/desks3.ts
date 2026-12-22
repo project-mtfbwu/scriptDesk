@@ -5,7 +5,7 @@ import { assetRefs } from "./tabbrief";
 // stay "To shoot" or "To make". Found images and clips are someone else's work: every one says so until you check rights.
 
 import { askJson } from "./ai";
-import { DESK_IDS, PLAIN, TRUTH, RESEARCH_SCOPE, exclusionRules, excludesContent, omitExcluded, briefText, dossierMd, draftText, mine, type Ctx, type DeskId } from "./desks";
+import { factUsed, DESK_IDS, PLAIN, TRUTH, RESEARCH_SCOPE, exclusionRules, excludesContent, omitExcluded, briefText, dossierMd, draftText, mine, type Ctx, type DeskId } from "./desks";
 import { FRAMES, snapOf, scriptText } from "./desks2";
 import { serperImages, serperVideos, serperWeb } from "./serper";
 import { hostOf } from "./util";
@@ -51,7 +51,7 @@ const hash = (s: string) => { let h = 0; for (const ch of s) h = (h * 31 + ch.ch
  *  episode's assets folder (R2 final/…/assets/) and shown in the lab as pictures. */
 async function proofShots(c: Ctx, s: any, beatOf: (id: string) => string, have: Set<string>): Promise<Omit<Asset, "id">[]> {
   const f = await c.get<{ facts?: { id: string; finding: string; src: string; status?: string }[] }>("fact");
-  const kept = (f?.facts ?? []).filter((x) => s.sel?.[`facts:${x.id}`] === "use" && !s.drop?.[`facts:${x.id}`] && x.status === "Verified" && srcUrl(x.src));
+  const kept = (f?.facts ?? []).filter((x) => factUsed(s.sel, x) && !s.drop?.[`facts:${x.id}`] && x.status === "Verified" && srcUrl(x.src));
   const seen = new Set<string>(), out: Omit<Asset, "id">[] = [];
   const reader = new Reader(c.env, c.ep.key);
   try {
@@ -125,7 +125,7 @@ async function assets(c: Ctx) {
   const before = c.note ? previous : [];
   // The official sites: where the facts you kept come from (hku.hk, a government portal …).
   const f = await c.get<{ facts?: { id: string; src: string; status?: string }[] }>("fact");
-  const sites = [...new Set((f?.facts ?? []).filter((x) => s.sel?.[`facts:${x.id}`] === "use" && !s.drop?.[`facts:${x.id}`] && x.status === "Verified").map((x) => { try { return rootOf(new URL(srcUrl(x.src)).hostname); } catch { return ""; } }).filter((h) => h && !/google\.|youtube\.|wikipedia\./.test(h)))].slice(0, 3);
+  const sites = [...new Set((f?.facts ?? []).filter((x) => factUsed(s.sel, x) && !s.drop?.[`facts:${x.id}`] && x.status === "Verified").map((x) => { try { return rootOf(new URL(srcUrl(x.src)).hostname); } catch { return ""; } }).filter((h) => h && !/google\.|youtube\.|wikipedia\./.test(h)))].slice(0, 3);
   const plan = await askJson<{ wants: Want[] }>(c.env, {
     episode: c.ep.key, what: "assets plan", model: c.env.MODEL_CHECK, maxTokens: 3000,
     system: `You are the photo and media desk. ${RESEARCH_SCOPE} ${exclusionRules(s)} You plan what to look for; you never invent an asset. ${st ? "The script isn't written yet: read the story (one beat per step, with what each beat says), the founder's own version and the dossier. Use the beat id for \"block\"." : "Read the script (lines starting // are the founder's notes to you). Use the block id for \"block\"."}

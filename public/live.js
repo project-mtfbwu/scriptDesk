@@ -98,7 +98,7 @@
     const r = runOf(e), was = r.status;
     r.status = RUNMAP[st] || "idle";
     if (cost != null) r.cost = cost;
-    const d = r.status === "running" || r.status === "pausing" ? DESKS[e.progress]?.id : null;
+    const d = r.status === "running" || r.status === "pausing" ? inSkipped(e) ? "fact" : DESKS[e.progress]?.id : null;
     if (d !== r.desk) { r.desk = d; r.deskStart = Date.now(); }
     if (r.status !== "idle" && !r.started) r.started = Date.now();
     return was !== r.status;
@@ -187,9 +187,17 @@
         const s = await api(`/episodes/${e.key}/status`);
         const moved = s.progress !== e.progress;
         e.progress = s.progress;
-        e._live = s.live; e._events = s.events;
+        e._live = s.live; e._events = s.events; e.niche = s.niche; e.niches = s.niches;
         const changed = setRunState(e, s.run_status, s.cost) || moved;
         if (!changed && state.ep === e.key) {
+          // The progress bar: update in place, so its animation doesn't restart on every poll.
+          const bar = document.getElementById("runprog");
+          if (bar) {
+            const t = document.createElement("template"); t.innerHTML = runProgress(e); const next = t.content.firstElementChild;
+            const steps = (el) => el.querySelector(".runprog-track")?.innerHTML;
+            if (steps(bar) && steps(bar) === steps(next)) bar.querySelector(".runprog-top").replaceWith(next.querySelector(".runprog-top"));
+            else bar.replaceWith(next);
+          }
           const screen = document.querySelector("#vcr .vcr-screen");
           if (screen) {
             const deck = document.createElement("template");
@@ -265,7 +273,7 @@
   window.askAnjayAfter = (e) => { delete e._fail; setRunState(e, "running"); render(); poll(e); };
   /** The failure card's rerun: from the desk that failed, with 2× or 3× the length limit when that was the reason. */
   function failRerun(e, boost) {
-    const from = e.progress, d = DESKS[from];
+    const from = /^fact:/.test(e._fail || "") && noDraft(e) ? deskIdx("teach") : e.progress, d = DESKS[from];
     delete e._fail; e._boost = boost > 1 ? boost : 1;
     setRunState(e, "running");
     if (state.ep === e.key) commit(`Rerun ${d?.name || "the desk"}${boost > 1 ? ` with ${boost}× the limit` : ""}`, "You", () => {}); else render();
@@ -504,11 +512,11 @@
   document.addEventListener("submit", (ev) => {
     if (ev.target.id !== "cform") return;
     const v = (id) => document.getElementById(id)?.value ?? "";
-    draft = { title: v("f-head").trim(), context: v("f-ctx").trim(), job: v("f-job") };
+    draft = { title: v("f-head").trim(), context: v("f-ctx").trim(), job: v("f-job"), niche: v("f-niche").trim() };
   }, true);
   simulate = function (e) {
     const b = { ...(draft || { title: e.title }), key: e.key }; draft = null;
-    hydrate(e.key); e.context = b.context;
+    hydrate(e.key); e.context = b.context; if (b.niche) e.niche = { text: b.niche };
     setRunState(e, "running");
     api("/episodes", { method: "POST", body: b }).then((d) => {
       if (d.airtable) toast(d.airtable);
@@ -646,7 +654,13 @@
   };
   const loadIcp = () => icpApi.list().then(() => render()).catch(() => { ICP_LIB[state.ch] = null; });
   loadIcp();
-  wwwApi = { redraft: (key) => flush(key).then(() => api(`/episodes/${key}/www`, { method: "POST" })).then((d) => d.www) };
+  nicheApi = {
+    suggest: (e) => api(`/episodes/${e.key}/niche`, { method: "POST", body: { op: "suggest" } }),
+    skip: (e, i) => api(`/episodes/${e.key}/niche`, { method: "POST", body: { op: "skip", i } }),
+    cards: (e) => flush(e.key).then(() => api(`/episodes/${e.key}/briefcards`, { method: "POST" })),
+    use: (e, text, i) => flush(e.key).then(() => api(`/episodes/${e.key}/niche`, { method: "POST", body: { op: "use", text, i, again: e.progress > 0 } })).then((r) => { if (e.progress > 0) { location.hash = "#ep-" + e.key; location.reload(); return; } e.niche = { text }; setRunState(e, "running"); poll(e); }),
+  };
+  wwwApi = { redraft: (key) => flush(key).then(() => api(`/episodes/${key}/www`, { method: "POST" })) };
   restartApi = (key) => api(`/episodes/${key}/restart`, { method: "POST" });
   attentionApi = (key) => flush(key).then(() => api(`/episodes/${key}/attention`, { method: "POST" })).then((d) => d.attention);
   memApi = {

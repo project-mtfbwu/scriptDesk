@@ -1,4 +1,5 @@
 import { planText } from "./channelplan";
+import { nicheLeads, FORMULA, wwhOf, nicheLine } from "./niche";
 import { draftToResearch1 } from "./research1-handoff";
 import { requireCurrentHandoff, internshipScope, researchOnlyInternship } from "./brief-scope";
 import { storyConnectionText } from "./story-connection";
@@ -17,7 +18,7 @@ import { recallRefs } from "./library";
 import { lensFor } from "./lens";
 import { formatLibrary } from "./formats";
 import { pastKpis } from "./kpis";
-import { type Episode } from "./store";
+import { type Episode, saveOutput } from "./store";
 import { hostOf, liveStep } from "./util";
 import { snapOf, type DraftApproval, type Snap } from "./desks2";
 import { sourceHabits } from "./memory";
@@ -90,12 +91,18 @@ export function channelText(ch: Record<string, any>): string {
 }
 export function episodeText(c: Ctx): string {
   const m = c.ep.meta as Record<string, string>;
-  return [`Episode ${c.ep.key}`, `Headline: ${c.ep.title}`, c.ep.context && `Context from the founder (their first note; their later edits and picks win where they differ): ${c.ep.context}`, m.show && `Show: ${m.show}`, m.job && m.job !== "TBD" && `Strategy job (set by founder): ${m.job}`,
+  return [`Episode ${c.ep.key}`, `Headline: ${c.ep.title}`, nicheLine(c.ep.meta), c.ep.context && `Context from the founder (their first note; their later edits and picks win where they differ): ${c.ep.context}`, m.show && `Show: ${m.show}`, m.job && m.job !== "TBD" && `Strategy job (set by founder): ${m.job}`,
     m.aware && !/decides/i.test(m.aware) && `Awareness (set by founder): ${m.aware}`, c.note && `Founder's note for this run: ${c.note}`].filter(Boolean).join("\n");
 }
+/** The approved Brief hands over straight to Research 1: no First draft step. */
+/** A checked fact goes forward when the founder kept it. Facts taken from the approved Brief were already decided there: only a Skip stops them. */
+export const factUsed = (sel: Record<string, string> | undefined, f: { id: string; from?: string }) => { const v = sel?.[`facts:${f.id}`]; return v === "use" || f.from === "brief" && v !== "skip"; };
+export const noDraftStep = (e: { key: string; meta: unknown }) => e.key.startsWith("OAS-") && !(e.meta as any)?.stability;
 /** The First draft as the founder left it: their edited script version while it is still the draft (before the
  *  Writer's update pass), else the First draft desk's own blocks. CTA lines and "//" notes are left out. */
 export async function draftBlocks(c: Ctx): Promise<{ beat: string; md: string }[]> {
+  // OAS has no first draft any more (founder, 2026-12-22): only an older episode that still carries its approved draft uses it.
+  if (noDraftStep(c.ep)) return ((await snapOf(c)).approvedDraft?.blocks ?? []).map(({ beat, md }) => ({ beat, md }));
   const all = await keptDraftBlocks(c);
   if (!isStab(c)) return all;
   // Stability mode: only the "what they already know" note (as the founder left it) is the kept draft. An older lesson
@@ -157,10 +164,10 @@ export async function briefText(c: Ctx, withPremise = true, withDir = true, scop
   // the founder has decided any card; before that, the desk's cards are all there is.
   const sel = ((s as any).sel ?? {}) as Record<string, string>, decided = Object.keys(sel).some((k) => k.startsWith("brief:"));
   const kept = (k: string) => !(s as any).drop?.[`brief:${k}`] && sel[`brief:${k}`] !== "skip" && (!decided || sel[`brief:${k}`] === "use" || ed(k) != null);
-  const rows = (b?.rows ?? []).filter(([k]) => kept(k)).map(([k, v]) => { const mine = ed(k); return `- ${k}: ${mine ?? v}${mine != null && mine !== v ? " [the founder's own words: this wins]" : ""}`; });
+  const rows = (b?.rows ?? []).filter(([k]) => kept(k)).map(([k, v]) => { const mine = ed(k); return `- ${k}: ${mine ?? v}${mine != null && mine !== v ? (s.edit?.[`brief:${k}`] as any)?.by === "desk" ? " [matched to the founder's edit]" : " [the founder's own words: this wins]" : ""}`; });
   const persona = ed("Persona"); if (persona && kept("Persona")) rows.splice(1, 0, `- Persona for this episode: ${persona} [set by the founder]`);
   const prem = withPremise && !scopeOnly ? mine(s, "premise", (p?.rows ?? []).map(([text, verdict, why], i) => ({ id: `P${i + 1}`, text, verdict, why }))).filter(row => sel[`premise:${row.id}`] === "use") : [];
-  const pl = prem.length ? `\nAssumptions (Premise check, as the founder left them; "reject" = never claim it, "evidence" = only with proof):\n${prem.map((x: any) => `- ${x.id} [${x.verdict}] ${x.text}${x._added ? " [added by the founder]" : s.edit?.[`premise:${x.id}`] ? " [edited by the founder]" : ""}`).join("\n")}` : "";
+  const pl = prem.length ? `\nAssumptions (Premise check, as the founder left them; "reject" = never claim it, "decided" = the founder's decision, final, never ask them for proof):\n${prem.map((x: any) => `- ${x.id} [${x.verdict === "evidence" ? "decided" : x.verdict}] ${x.text}${String(x.data ?? "").trim() ? ` · the founder's data (wins over any desk figure): ${String(x.data).trim()}` : ""}${x._added ? " [added by the founder]" : s.edit?.[`premise:${x.id}`] ? " [edited by the founder]" : ""}`).join("\n")}` : "";
   const dir = withDir ? await wwwText(c) : "";
   return omitExcluded(s,(dir ? dir + "\n\n" : "") + (rows.length ? "Brief cards the founder kept (their latest decisions: they override the headline and the first context wherever they differ):\n" + rows.join("\n") + pl : pl.trim()));
 }
@@ -239,7 +246,7 @@ async function editorialScope(c: Ctx) {
     draftSourceIds: new Set(draft.match(/\bW\d+\b/g) ?? []),
     keptBlocks,
     handoff: { brief, blocks:keptBlocks.map(b => b.beat), draft },
-    text: `Approved brief:\n${brief}\n\nApproved draft, kept beats:\n${draft || "(none)"}\n\n${RESEARCH_SCOPE}\n${RESEARCH_ANCHORS}${rules ? "\n\n" + rules : ""}`,
+    text: `Approved brief:\n${brief}\n\n${draft || !noDraftStep(c.ep) ? `Approved draft, kept beats:\n${draft || "(none)"}` : "There is no draft: the approved Brief is the whole assignment. Anchor on its exact phrases."}\n\n${RESEARCH_SCOPE}\n${RESEARCH_ANCHORS}${rules ? "\n\n" + rules : ""}`,
     accepts, inputLayer, layers,
     acceptsFollowUp: (anchor: unknown, briefAnchor?: unknown) => accepts(anchor, briefAnchor) || !!inputLayer(anchor) ||
       (inBrief(briefAnchor) && typeof anchor === "string" && anchor.length <= 220 && quoteMatches([input,knowledge,...first.verification].join("\n"),anchor)),
@@ -343,6 +350,9 @@ export async function search(c: Ctx, what: string, ask: string, max = 4, targets
 export const hitsText = (hits: WebResult[]) => hits.map((h, i) => `[${i + 1}] ${h.title}\n${h.url}${h.date ? ` (${h.date})` : ""}\n${h.snippet}`).join("\n\n") || "(no search results: everything you return is a hypothesis, and \"facts\" must be [])";
 
 /* ---------- 1. Brief desk ---------- */
+/** Parent → child: each group is written from all the groups before it. */
+const BRIEF_CHAIN = [["Logline", "Awareness", "Strategy job", "Core message", "Owner's desire", "Buyer's desire", "Connection", "Offer", "CTA"], ["FOMO point", "Opportunity gap"], ["PMF hypothesis"], ["GTM (how we tell it)", "Format and framework", "KPIs", "Objections", "Opportunity headlines"]];
+const NO_REPEAT = `NO REPEATS. The cards above are finished. Build on them; never tell their point, figure or link again. Where you need one, name the card that has it (for example "FOMO point, line 2"). Within your own cards, each fact, figure and link appears once, in the card where it matters most. A line that only says again what a card above says is left out. Keep to the job of each card.`;
 async function brief(c: Ctx) {
   const L = lensFor(c.ch), labels = ["Logline", "Awareness", "Strategy job", "Core message", ...L.brief.map(([k]) => k)];
   // Stability mode only: the ICP Reality card is made alongside the Brief (its own call, so the Brief prompt stays as it was).
@@ -350,26 +360,61 @@ async function brief(c: Ctx) {
   // The format library and the KPI/framework registry: past episodes' picks on a close topic (kinds kpi, framework).
   const fw = labels.includes("Format and framework");
   const past = fw ? await pastKpis(c.env, c.ep.channel, c.ep.key, `${c.ep.title}. ${c.ep.context ?? ""}`.slice(0, 1500)) : "";
-  const ask = () => askJson<{ rows: [string, string][] }>(c.env, {
-    episode: c.ep.key, what: "brief", model: c.env.MODEL_WRITE, maxTokens: c.ch.key === "OAS" ? 32000 : 1800,
+  // OAS: the cards are a chain (founder, 2026-12-22). Each step is written from the finished cards above it and may not
+  // repeat them. Other channels write the whole brief in one go.
+  const chain = c.ch.key === "OAS" ? BRIEF_CHAIN.map((g) => g.filter((l) => labels.includes(l))).concat([labels.filter((l) => !BRIEF_CHAIN.flat().includes(l))]).filter((g) => g.length) : [labels];
+  const ask = (labels: string[], above: [string, string][], first: boolean) => askJson<{ rows: [string, string][] }>(c.env, {
+    episode: c.ep.key, what: first ? "brief" : `brief: ${labels[0]}`, model: c.env.MODEL_WRITE, maxTokens: c.ch.key === "OAS" ? 32000 : 1800,
     system: `You are the Brief desk of a short-video script desk. Turn the headline, the founder's context and the channel profile into the episode brief. The persona defaults to the channel ICP. ${TRUTH} ${PLAIN}
-Return JSON {"rows": [[label, value], …] with exactly these labels in this order: ${labels.map((l) => `"${l}"`).join(", ")}, ${WWW_RULES}}.
-- Logline: one sentence: for whom, what they learn, what they get.
+Return JSON {"rows": [[label, value], …] with exactly these labels in this order: ${labels.map((l) => `"${l}"`).join(", ")}${first ? `, ${WWW_RULES}` : ""}}.
+${first ? `- Logline: one sentence: for whom, what they learn, what they get.
 - Awareness: one of Unaware / Problem aware / Solution aware / Product aware / Most aware, then a colon and why. Add "Topic awareness: high/medium/low".
 - Strategy job: LEAD, SELL or SCALE → what the CTA must do. Keep the founder's job if set.
-${L.brief.filter(([, h]) => h).map(([k, h]) => `- ${k}: ${h}`).join("\n")}${fw ? `\n\n${formatLibrary()}` : ""}`,
+` : ""}${L.brief.filter(([k, h]) => h && labels.includes(k)).map(([k, h]) => `- ${k}: ${h}`).join("\n")}${labels.includes("Format and framework") ? `\n\n${formatLibrary()}` : ""}${c.ch.key === "OAS" ? `\n\n${FORMULA}\nIf a row leads with a detail of one essential, rewrite it.${above.length ? `\n${NO_REPEAT}` : ""}` : ""}`,
     // Stability mode (phase 5): an episode developed on the Headline Desk carries its intelligence record ("" otherwise).
-    user: `${channelText(c.ch)}\n\n${episodeText(c)}${(i => i ? `\n\n${i}` : "")(intelText(c.ep.meta))}${past ? `\n\nKPIS AND FRAMEWORKS THE FOUNDER APPROVED ON PAST EPISODES WITH A CLOSE TOPIC (reuse what fits this episode, name the episode; add new KPIs where this topic needs them)\n${past}` : ""}`,
+    user: `${channelText(c.ch)}\n\n${episodeText(c)}${nicheLeads(c.ep.meta) ? `\n\n${nicheLeads(c.ep.meta)}` : ""}${(i => i ? `\n\n${i}` : "")(intelText(c.ep.meta))}${above.length ? `\n\nTHE CARDS ABOVE (finished; your cards are their children):\n${above.map(([k, v]) => `## ${k}\n${v}`).join("\n\n")}` : ""}${past && labels.includes("Format and framework") ? `\n\nKPIS AND FRAMEWORKS THE FOUNDER APPROVED ON PAST EPISODES WITH A CLOSE TOPIC (reuse what fits this episode, name the episode; add new KPIs where this topic needs them)\n${past}` : ""}`,
   });
   // Every label must come back: a long brief can run out of room and drop the last rows, so ask once more if any is missing.
-  const missing = (x: { rows?: unknown[] }) => labels.filter((l) => !(x.rows ?? []).some((row) => Array.isArray(row) && String(row[0]).trim() === l));
-  let r = await ask();
-  if (missing(r).length) { const again = await ask(); if (missing(again).length < missing(r).length) r = again; }
+  const missing = (x: { rows?: unknown[] }, want: string[]) => want.filter((l) => !(x.rows ?? []).some((row) => Array.isArray(row) && String(row[0]).trim() === l));
+  let r: { rows: [string, string][] } = { rows: [] };
+  for (const [i, group] of chain.entries()) {
+    const above = i ? r.rows.filter((x) => Array.isArray(x) && typeof x[1] === "string") : [];
+    let part = await ask(group, above, !i);
+    if (missing(part, group).length) { const again = await ask(group, above, !i); if (missing(again, group).length < missing(part, group).length) part = again; }
+    // A child can't be written from a parent that isn't there: stop with its name instead of guessing.
+    if (chain.length > 1 && missing(part, group).length) throw new Error(`The Brief desk didn't return: ${missing(part, group).join(", ")}.`);
+    r = i ? { ...r, rows: [...r.rows, ...(part.rows ?? []).filter((x) => Array.isArray(x) && group.includes(String(x[0]).trim()))] } : part;
+  }
   // Some models put What · Why · How inside the rows (["www", {...}]) instead of beside them: take it from there, never show it as a card.
   const wRow = (r.rows ?? []).find((x) => Array.isArray(x) && /^(www|what\s*[·.\/-]?\s*why\s*[·.\/-]?\s*how)$/i.test(String(x[0]).trim()));
   const w = (r as any).www ?? (wRow && typeof wRow[1] === "object" ? wRow[1] : {});
-  const icp = card ? await card : null;
+  const icp = card ? await card : null, own = wwhOf(c.ep.meta); // the founder's own What · Why · How is the direction, word for word
+  if (own) Object.assign(w, own);
   return { rows: (r.rows ?? []).filter((x) => Array.isArray(x) && x.length >= 2 && x !== wRow && typeof x[1] !== "object").map(([k, v]) => [String(k), String(v)]), ...(String(w.what ?? "").trim() ? { www: { what: String(w.what).trim(), why: String(w.why ?? "").trim(), how: String(w.how ?? "").trim(), at: Date.now() } } : {}), ...(icp ? { icp } : {}) };
+}
+/** Writes Brief rows an older brief doesn't have yet, from its niche and the cards already there. Every other card stays as it is. */
+/** `fresh` writes cards the brief already has again (a changed definition); the founder's picks and edits stay. */
+export async function fillBriefRows(c: Ctx, want: string[], fresh = false): Promise<[string, string][]> {
+  const b = await c.get<{ rows?: [string, string][] }>("brief"), have = b?.rows ?? [], L = lensFor(c.ch);
+  const ask = L.brief.filter(([k, how]) => want.includes(k) && how && (fresh || !have.some(([x]) => x === k)));
+  if (!b || !ask.length) return have;
+  const s = (await snapOf(c)) as any, now = have.filter(([k]) => s?.sel?.[`brief:${k}`] !== "skip" && !ask.some(([a]) => a === k)).map(([k, v]) => `## ${k}\n${s?.edit?.[`brief:${k}`]?.value ?? v}`).join("\n\n");
+  const r = await askJson<{ rows?: [string, string][] }>(c.env, {
+    episode: c.ep.key, what: "brief: missing cards", model: c.env.MODEL_WRITE, maxTokens: 8000,
+    system: `You are the Brief desk. This episode's brief is written, but some cards are missing. Write only the missing ones, so they fit the niche and agree with the cards already there. ${TRUTH} ${PLAIN} ${exclusionRules(s)}
+Return JSON {"rows": [[label, value], …]} with exactly these labels: ${ask.map(([k]) => `"${k}"`).join(", ")}. Each value is one string, one option per line. Use only facts and links found in the material below.
+${ask.map(([k, how]) => `- ${k}: ${how}`).join("\n")}`,
+    user: `${channelText(c.ch)}\n\n${omitExcluded(s, episodeText(c))}${nicheLeads(c.ep.meta) ? `\n\n${nicheLeads(c.ep.meta)}` : ""}\n\nTHE BRIEF SO FAR (this is the research file):\n${omitExcluded(s, now)}`,
+  });
+  const got = new Map((r.rows ?? []).filter((x) => Array.isArray(x) && typeof x[1] === "string" && x[1].trim()).map(([k, v]) => [String(k).trim(), v.trim()]));
+  const missing = ask.filter(([k]) => !got.has(k)).map(([k]) => k);
+  if (missing.length) throw new Error(`The Brief desk didn't return: ${missing.join(", ")}. Nothing changed. Try again.`);
+  // Read again: the desk or the founder may have changed the brief while the model was thinking.
+  const latest = await c.get<Record<string, unknown> & { rows?: [string, string][] }>("brief"), rows = (latest?.rows ?? have).map(([k, v]) => [k, fresh && got.get(k) || v] as [string, string]);
+  const add = ask.filter(([k]) => !rows.some(([x]) => x === k)).map(([k]) => [k, got.get(k)!] as [string, string]);
+  const at = rows.findIndex(([k]) => k === "PMF hypothesis"), next = at < 0 ? [...rows, ...add] : [...rows.slice(0, at), ...add, ...rows.slice(at)];
+  await saveOutput(c.env, c.ep.key, "brief", "01-brief.json", { ...(latest ?? b), rows: next });
+  return next;
 }
 /** The ICP Reality card for a Stability-mode episode. A card that fails never stops the Brief: it says why instead,
  *  and the founder can make it again from the Brief tab. */
@@ -385,7 +430,7 @@ async function research1Assignment(c: Ctx, scope: Awaited<ReturnType<typeof edit
   const handoff = await draftToResearch1(c,snap,{...scope.handoff,beats:scope.keptBlocks});
   const tasks = [...(handoff?.audience ?? []),...(handoff?.problem ?? [])].map(row => `- "${row.anchor}" → ${row.task}`).join("\n");
   const connections = storyConnectionText(handoff?.storyConnections);
-  return [connections && `Draft handoff connections to test with the approved audience:\n${connections}`, tasks && `Draft handoff assignment:\n${tasks}`].filter(Boolean).join("\n\n");
+  return [connections && `${scope.handoff.draft ? "Draft" : "Brief"} handoff connections to test with the approved audience:\n${connections}`, tasks && `${scope.handoff.draft ? "Draft" : "Brief"} handoff assignment:\n${tasks}`].filter(Boolean).join("\n\n");
 }
 
 async function approvedDraftSources(c: Ctx, scope: Awaited<ReturnType<typeof editorialScope>>, snap: Snap) {
@@ -658,7 +703,7 @@ function detail(x: any, skip: string[]): string {
 }
 export function researchLines(s: Snap, r: { facts?: any[]; problem?: any[]; buyer?: any[]; cases?: any[]; refs?: any[]; counter?: any[]; yours?: Record<string, { status: string; finding?: string; note?: string }> }, useOnly = true, full = false): string[] {
   const more = (x: any, skip: string[]) => { if (!full) return ""; const d = detail(x, skip); return d ? `\n    ${d}` : ""; };
-  const keep = (k: string, x: any) => !useOnly || x._added || s.sel?.[`${k}:${x.id}`] === "use", tag = (k: string, x: any) => (s.sel?.[`${k}:${x.id}`] === "use" ? " [marked Use]" : "") + (x._added ? " [added by the founder]" : s.edit?.[`${k}:${x.id}`] ? " [edited by the founder]" : "");
+  const keep = (k: string, x: any) => !useOnly || x._added || (k === "facts" ? factUsed(s.sel, x) : s.sel?.[`${k}:${x.id}`] === "use"), tag = (k: string, x: any) => (s.sel?.[`${k}:${x.id}`] === "use" ? " [marked Use]" : "") + (x._added ? " [added by the founder]" : s.edit?.[`${k}:${x.id}`] ? " [edited by the founder]" : "");
   return [
     // A search request (a fact added with no link) is not a fact: the Official data scout searched it, and what it found comes as facts.
     // A fact the founder added is only "Verified" once the Fact checker opened its link (r.yours); with no link it's the founder's note.
@@ -1047,6 +1092,7 @@ function cands(a: unknown, hits: WebResult[]): Cand[] {
 
 /* ---------- 6. Fact checker: code opens every source (the page reader), Haiku compares ---------- */
 async function fact(c: Ctx) {
+  if (noDraftStep(c.ep)) return factFromBrief(c);
   const scope = await editorialScope(c);
   const before = await c.get<{ facts?: any[]; yours?: Record<string,{status:string;finding:string;note:string}>; revision?: number; firstRevision?: number; firstReviewId?: string; lastId?: number; firstChecked?: boolean }>("fact");
   const first = (desk: string) => desk === "data" || desk === "buyer";
@@ -1093,6 +1139,48 @@ async function fact(c: Ctx) {
     firstReviewId:c.researchFirst ? firstReviewId : before?.firstReviewId,
     firstRevision:c.researchFirst ? scope.firstRevision : before?.firstRevision, firstChecked:!!(c.researchFirst || before?.firstChecked),
     lastId:next - 1, dropped: eligible.length - out.length, read: { pages: eligible.length, viaBrowser, unread } };
+}
+
+/** OAS: the approved Brief is the master copy (founder, 2026-12-22). Every figure and brand in it, plus the rest of the research
+ *  file, becomes a citable fact; each linked page is opened once. Nothing is dropped: what can't be confirmed stays, labelled. */
+async function factFromBrief(c: Ctx) {
+  const s = await snapOf(c), brief = String(s.approvedBrief?.md ?? "").trim();
+  if (!brief) throw new Error("Approve the brief first: Story works from it.");
+  type Row = { finding: string; src: string; type: "fact"; from: "brief" };
+  const rows: Row[] = [], nums = (t: string) => (t.match(/\d[\d,.]*/g) ?? []).map((n) => n.replace(/[,.]+$/, "").replace(/,/g, ""));
+  let section = "", head = "";
+  for (const line of brief.split("\n")) {
+    if (/^## /.test(line)) { section = line.slice(3).trim(); head = ""; continue; }
+    if (/^### /.test(line)) { head = /other brands/i.test(section) ? line.slice(4).split(":")[0].trim() : ""; continue; }
+    if (/^(Videos and links|Parked angles|Never claim)/i.test(section) || /founder[’']s data/i.test(line)) continue;
+    const src = line.match(/https?:\/\/[^\s)\]>"'|]+/)?.[0].replace(/[.,;]+$/, "");
+    if (!src || /youtube\.com|youtu\.be/.test(src)) continue;
+    const text = line.replace(/\[([^\]]*)\]\(https?:[^)]*\)/g, "$1").replace(/https?:\/\/\S+/g, "").replace(/\*\*/g, "").replace(/^\s*(?:[-*]|\d+[.)])\s*/, "").replace(/[\s·|(]+$/, "").trim();
+    if (text.length > 15) rows.push({ finding: head && !text.includes(head) ? `${head}: ${text}` : text, src, type: "fact", from: "brief" });
+  }
+  const { motherItems } = await import("./tabbrief");
+  for (const i of await motherItems(c.env, c.ep.key)) {
+    if (["gap", "objection", "video"].includes(i.kind)) continue;
+    const url = String(i.url ?? "").trim(), said = rows.some((r) => url && r.src === url && nums(i.claim).every((n) => nums(r.finding).includes(n)));
+    if (!said) rows.push({ finding: `${i.claim}${i.source && !i.claim.includes(i.source) ? ` (${i.source}${i.year ? ` ${i.year}` : ""})` : ""}`, src: url, type: "fact", from: "brief" });
+  }
+  const seen = new Set<string>(), list = rows.filter((r) => { const k = r.finding.toLowerCase(); if (seen.has(k) || excludesContent(s, r)) return false; seen.add(k); return true; });
+  let sig = 2166136261; for (const ch of JSON.stringify(list)) sig = Math.imul(sig ^ ch.charCodeAt(0), 16777619);
+  const before = await c.get<{ facts?: any[]; lastId?: number; briefSig?: number; unchecked?: boolean }>("fact");
+  if (before?.briefSig === sig && !before.unchecked) return before as Record<string, any>; // same brief, already checked
+  const open = (r: Row, note: string) => ({ claim: r.finding, finding: r.finding, src: r.src ? hostOf(r.src) + " · " + r.src : "— no source yet", type: "unknown", status: "To verify", date: "—", note, from: "brief" });
+  const toCheck = list.filter((r) => /^https?:\/\//.test(r.src)).slice(0, 40);
+  let unchecked = false, done: any[] = [], against: any[] = [];
+  try { const r = await checkClaims(c, toCheck); done = r.out; against = r.contradicted; }
+  catch (e) { unchecked = true; console.warn("brief sources", c.ep.key, String(e).slice(0, 200)); }
+  const facts = list.map((r) => {
+    const x = against.find((a) => a.claim === r.finding && a.src.endsWith(r.src));
+    if (x) return { ...open(r, x.note), finding: x.finding || r.finding, status: "Dropped" };
+    return done.find((d) => d.claim === r.finding && String(d.src).endsWith(r.src)) ?? open(r, !r.src ? "No link saved." : unchecked ? "The source check didn't run." : "Not checked against its page.");
+  });
+  // Ids carry on from any older check, so an old Use or Skip never lands on a different fact.
+  const prev = before?.facts ?? []; let next = Math.max(before?.lastId ?? 0, ...prev.map((f) => +String(f.id ?? "").replace(/\D/g, "") || 0)) + 1;
+  return { facts: facts.map((f) => ({ id: prev.find((p) => p.from === "brief" && p.claim === f.claim && p.src === f.src)?.id ?? `F${next++}`, ...f })), yours: {}, briefSig: sig, lastId: next - 1, ...(unchecked ? { unchecked } : {}) };
 }
 
 /** Opens each claim's page and checks the claim against it. Claims with `yid` (the founder's) come back in `yours`. */
@@ -1161,6 +1249,8 @@ export const RUNNERS1: Partial<Record<DeskId, (c: Ctx) => Promise<Record<string,
 /** The dossier as the founder approved it: their edit of the Newsroom's dossier when it's on that dossier, else the Newsroom's. */
 export async function dossierMd(c: Ctx): Promise<string> {
   const [s, n] = await Promise.all([snapOf(c), c.get<{ md?: string; at?: number; handoffVersion?:number; scopeBrief?:string }>("news")]);
+  // OAS: the approved Brief is the dossier. An older episode's dossier counts only while it was made from this same brief.
+  if (noDraftStep(c.ep) && s.approvedBrief?.md && (!n?.md || n.scopeBrief !== s.approvedBrief.md)) return omitExcluded(s, s.approvedBrief.md).trim();
   requireCurrentHandoff(s.approvedBrief?.md ?? "",n,"Dossier");
   const mineDos = (s as any).dos && (s as any).dos.at === (n?.at ?? 0) ? String((s as any).dos.md ?? "") : "";
   const skipped = new Set(Object.entries(s.sel ?? {}).filter(([,v])=>v === "skip").map(([key])=>key.split(":")[1]));

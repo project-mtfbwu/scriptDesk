@@ -1,6 +1,6 @@
 // Runs one desk for an episode and saves its file. Stage 1 desks are in desks.ts, stage 2 in desks2.ts.
 
-import { FILE, RUNNERS1, assertResearch2Handoff, checkClaims, excludesContent, type Ctx, type DeskId } from "./desks";
+import { noDraftStep, FILE, RUNNERS1, assertResearch2Handoff, checkClaims, excludesContent, type Ctx, type DeskId } from "./desks";
 import { RUNNERS2, snapOf } from "./desks2";
 import { RUNNERS3 } from "./desks3";
 import { RUNNERS_T } from "./teach";
@@ -106,7 +106,7 @@ export async function runDesk(env: Env, key: string, desk: DeskId, note = "", op
     news:["plan","pain","official","case","culture","parallel","counter"],
     struct:["news"],assets:["news","struct"],pack:["news","struct","assets"],
   };
-  for (const parent of parents[desk] ?? []) requireCurrentHandoff(initialBrief,await context.get(parent),parent);
+  for (const parent of (parents[desk] ?? []).filter((p) => !noDraftStep(ep) || p === "struct" || p === "assets")) requireCurrentHandoff(initialBrief,await context.get(parent),parent);
   if (desk === "pack") {
     const snap = await snapOf(context);
     requireCurrentHandoff(initialBrief,{scopeBrief:snap.scriptScopeBrief,handoffVersion:snap.scriptHandoffVersion},"Script");
@@ -115,7 +115,7 @@ export async function runDesk(env: Env, key: string, desk: DeskId, note = "", op
   const oas = key.startsWith("OAS-");
   try {
     // OAS: the tab's Helium brief (and the mother it builds on) is ready before the desk starts.
-    if (oas && !desk.startsWith("you")) {
+    if (oas && !desk.startsWith("you") && !(desk === "fact" && noDraftStep(ep))) {
       const tab = tabOf(desk);
       if (tab) { if (tab !== "brief") await ensureTabBrief(env, key, "brief"); await ensureTabBrief(env, key, tab); }
     }

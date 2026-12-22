@@ -2,6 +2,7 @@ import { requireCurrentHandoff } from "./brief-scope";
 // The page's API. Everything the page shows comes from /api/bootstrap; run controls start, pause and stop the
 // episode's Workflow; History (every choice you make on the page) is saved to R2 per episode.
 
+import { saveNiches, setNiche, startOver, suggestNiches, type NicheIdea } from "./niche";
 import { learnEpisode, memoryText, memoryList, memoryForget } from "./memory";
 import { readLeads } from "./leadread";
 import { FOCUS_DESK, type Focus } from "./run";
@@ -19,14 +20,14 @@ import { runWww } from "./www";
 import { runAttention } from "./attention";
 import { draftChannel } from "./chdraft";
 import { lensFor } from "./lens";
-import { DESK_IDS, RESEARCH_SCOPE, SERVER, STAGE1, approvedResearchBrief, channelText, exclusionRules, excludesContent, stabilityCard, type Ctx, type DeskId } from "./desks";
+import { factUsed, noDraftStep, DESK_IDS, RESEARCH_SCOPE, SERVER, STAGE1, approvedResearchBrief, channelText, exclusionRules, excludesContent, fillBriefRows, stabilityCard, type Ctx, type DeskId } from "./desks";
 import { channelExists, costOf, createEpisode, getChannel, getEpisode, getOutput, saveOutput, setRun } from "./store";
 import { cleanOffers, planOf, planText } from "./channelplan";
 import { ICP_FIELDS, ICP_STATUS, cleanConflicts, cleanFields, deleteSheet, draftSheet, getSheet, listSheets, saveSheet, stabilityRules } from "./icp";
 import { ICP_BUDGET, researchSheet } from "./icpresearch";
 import { fileKpis } from "./kpis";
 import { linksOf } from "./newsroom/links";
-import { briefForPage, setSkips } from "./tabbrief";
+import { briefForPage, findVideos, savedRefs, setSkips } from "./tabbrief";
 import { changesSince, readReapply, saveReapply } from "./reapply2";
 import { event as runEvent } from "./store";
 import { closeCard, fileFounderAnswer, getCard, openCards, researchForCard } from "./askanjay";
@@ -125,11 +126,11 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
   }
 
   if (p === "/api/episodes" && m === "POST") {
-    const b = await body<{ key?: string; title?: string; context?: string; slot?: string; job?: string }>(req);
+    const b = await body<{ key?: string; title?: string; context?: string; slot?: string; job?: string; niche?: string }>(req);
     const title = String(b.title ?? "").trim().slice(0, 200);
     if (!title) return json({ error: "A headline is needed." }, 400);
     const job = ["LEAD", "SELL", "SCALE"].includes(String(b.job)) ? String(b.job) : "TBD";
-    const key = await createEpisode(env, { channel: chKey, key: b.key, title, context: b.context, meta: { slot: "Not scheduled", job } });
+    const key = await createEpisode(env, { channel: chKey, key: b.key, title, context: b.context, meta: { slot: "Not scheduled", job, ...(String(b.niche ?? "").trim() ? { niche: { text: String(b.niche).trim(), by: "you", at: Date.now() } } : {}) } });
     const airtable = await addExtra(env, chKey, key, { title, context: String(b.context ?? "").slice(0, 4000), job }).catch((x) => `Airtable skipped: ${String(x).slice(0, 160)}`);
     await start(env, key);
     return json({ key, airtable });
@@ -147,7 +148,7 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
       const status = await settle(env, e);
       const { results } = await env.DB.prepare("SELECT desk, what, note, at FROM run_events WHERE episode = ? ORDER BY id DESC LIMIT 20").bind(key).all();
       const done = await env.DB.prepare("SELECT desk, updated_at FROM desk_outputs WHERE episode = ?").bind(key).all<{ desk: string; updated_at: string }>();
-      return json({ progress: e.progress, run_status: status, run_note: e.run_note, live: (e.meta as any).live ?? null, events: results, cost: await costOf(env, key), outputs: Object.fromEntries(done.results.map((r) => [r.desk, r.updated_at])) });
+      return json({ progress: e.progress, run_status: status, run_note: e.run_note, live: (e.meta as any).live ?? null, niche: (e.meta as any).niche ?? null, niches: (e.meta as any).niches ?? null, events: results, cost: await costOf(env, key), outputs: Object.fromEntries(done.results.map((r) => [r.desk, r.updated_at])) });
     }
 
     // V2 P9: what each step of this episode cost, read from ai_usage (grouped by the step's own label). Read-only, no model calls.
@@ -271,9 +272,10 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
       await saveReapply(env, key, r as any);
       return json({ reapply: r, id: await start(env, key, { reapply: { change } }) });
     }
-    if (sub === "tabbrief" && m === "GET") return json({ brief: await briefForPage(env, key, String(url.searchParams.get("tab") || "brief")) });
+    if (sub === "tabbrief" && m === "GET") return json({ brief: await briefForPage(env, key, String(url.searchParams.get("tab") || "brief")), refs: await savedRefs(env, key) });
     if (sub === "tabbrief" && m === "POST") {
-      const b = await body<{ keys?: string[]; skip?: boolean; label?: string }>(req);
+      const b = await body<{ keys?: string[]; skip?: boolean; label?: string; videos?: boolean }>(req);
+      if (b.videos) return json({ ok: true, found: await findVideos(env, key) });
       return json({ ok: true, skipped: await setSkips(env, key, (b.keys ?? []).map(String), !!b.skip, String(b.label ?? "")) });
     }
     if (sub === "askanjay" && m === "GET") return json({ cards: await openCards(env, key) });
@@ -315,19 +317,33 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
     // Start over: back up the history and every desk's output, clear them, and run again from the Brief.
     if (sub === "restart" && m === "POST") {
       await kill(env, e.run_id);
-      const stamp = new Date().toISOString().replace(/[:.]/g, "-"), h = await env.FILES.get(histKey(key));
-      const { results: outs } = await env.DB.prepare("SELECT desk, data, file FROM desk_outputs WHERE episode = ?").bind(key).all<Record<string, string>>();
-      const backup = `episodes/${key}/backups/${stamp}.json`;
-      await env.FILES.put(backup, JSON.stringify({ at: new Date().toISOString(), by: me, history: h ? await h.json() : null, outputs: outs ?? [], meta: e.meta, progress: e.progress }), { httpMetadata: { contentType: "application/json" } });
-      await env.DB.prepare("DELETE FROM desk_outputs WHERE episode = ?").bind(key).run();
-      const base = { version: 0, picked: null, layout: [], blocks: {}, reviews: {}, threads: {}, edit: {}, add: {}, drop: {} };
-      await env.FILES.put(histKey(key), JSON.stringify({ HIST: [{ t: new Date().toISOString().slice(11, 16), who: "You", label: "Started over from the Brief", snap: base }], cur: 0, at: new Date().toISOString(), by: me }), { httpMetadata: { contentType: "application/json" } });
-      const { runNote: _n, boost: _b, ...meta } = (e.meta ?? {}) as Record<string, unknown>;
-      await env.DB.prepare("UPDATE episodes SET meta = ?, updated_at = datetime('now') WHERE key = ?").bind(JSON.stringify({ ...meta, stage: "brief", gate: "run" }), key).run();
-      await setRun(env, key, { progress: 0, run_status: "idle", run_note: "" });
+      const backup = await startOver(env, key, me);
       return json({ ok: true, backup, id: await start(env, key) });
     }
-    if (sub === "www" && m === "POST") return json({ www: await runWww(env, key) });
+    // One episode, one niche: suggest some, skip some, or lock one. Locking starts the desks; on an episode that already ran it starts over (backup kept).
+    if (sub === "niche" && m === "POST") {
+      const b = await body<{ op?: string; text?: string; i?: number; again?: boolean }>(req);
+      const busy = e.run_status === "running" || e.run_status === "pausing", list = ((e.meta as any).niches ?? []) as NicheIdea[];
+      if (b.op === "suggest") return json({ niches: await suggestNiches(env, key) });
+      if (b.op === "skip") { const next = list.map((n, i) => (b.i == null ? { ...n, skip: true } : i === Number(b.i) ? { ...n, skip: !n.skip } : n)); await saveNiches(env, key, next); return json({ niches: next }); }
+      if (b.op !== "use") return json({ error: "Unknown niche action." }, 400);
+      const text = String(b.text ?? "").trim();
+      if (!text) return json({ error: "Write the niche first." }, 400);
+      if (busy) return json({ error: "Desks are running. Stop the run, then choose the niche." }, 409);
+      if (e.progress > 0 && !b.again) return json({ error: "This episode already ran. A new niche starts it over." }, 409);
+      await kill(env, e.run_id);
+      const from = b.i == null ? undefined : list[Number(b.i)];
+      const backup = e.progress > 0 ? await startOver(env, key, me, { niche: text }) : null;
+      await setNiche(env, key, text, from);
+      return json({ ok: true, backup, id: await start(env, key) });
+    }
+    // Write the Brief cards an older brief doesn't have (Opportunity gap, FOMO point). Picks and edits stay.
+    if (sub === "briefcards" && m === "POST") {
+      if (e.run_status === "running" || e.run_status === "pausing") return json({ error: "Desks are running. Try again when they stop." }, 409);
+      if (!(await getOutput(env, key, "brief"))) return json({ error: "The Brief desk hasn't run yet." }, 409);
+      return json({ rows: await fillBriefRows({ env, ep: e, ch: await getChannel(env, e.channel), note: "", get: (d) => getOutput(env, key, d) }, ["Opportunity gap", "FOMO point"]) });
+    }
+    if (sub === "www" && m === "POST") return json(await runWww(env, key));
     // Stability mode (off by default) and the episode's ICP sheet. Only these two meta keys change.
     if (sub === "stability" && m === "PUT") {
       const b = await body<{ stability?: boolean; icp?: number | null; research?: string }>(req);
@@ -551,15 +567,16 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
       const b = await body<{ prompt?: string; tier?: string; json?: boolean }>(req);
       const prompt = String(b.prompt ?? "");
       if (!prompt.trim()) return json({ error: "The page sent an empty request." }, 400);
-      if (prompt.length > 120000) return json({ error: `The request is too long (${prompt.length} characters, the limit is 120000). Shorten the dossier and try again.` }, 400);
+      const most = /^\s*Full script\b/.test(prompt) ? 400000 : 120000;
+      if (prompt.length > most) return json({ error: `The request is too long (${prompt.length} characters, the limit is ${most}). Shorten the dossier and try again.` }, 400);
       const check = /^\s*You are the Fact checker/.test(prompt);
-      let what = check ? "parallel check" : /polish one block/i.test(prompt) ? "polish" : /write one block/i.test(prompt) ? "writer draft" : /short-video script update/i.test(prompt) ? "writer update" : "page ask";
-      const writer = what === "writer update";
+      let what = check ? "parallel check" : /polish one block/i.test(prompt) ? "polish" : /write one block/i.test(prompt) ? "writer draft" : /short-video script update/i.test(prompt) ? "writer update" : /^\s*Full script\b/.test(prompt) ? "full script" : "page ask";
+      const writer = what === "writer update", full = what === "full script";
       // Stability mode (phase 4): the Stability Writer's first draft (spec stage 9) is a whole script, not a patch list,
       // so it gets its own label, the script model and more room. Only a Stability episode can send this marker.
       const stabDraft = !!(e.meta as any)?.stability && !writer && /^Stability script draft\b/m.test(prompt);
       if (stabDraft) what = "stability writer";
-      const model = writer || stabDraft ? (b.tier === "deepseek" ? env.MODEL_DRAFT : env.MODEL_SCRIPT) : check ? env.MODEL_CHECK : env.MODEL_WRITE;
+      const model = writer || stabDraft || full ? (b.tier === "deepseek" ? env.MODEL_DRAFT : env.MODEL_SCRIPT) : check ? env.MODEL_CHECK : env.MODEL_WRITE;
       const accepts = writer ? (text: string, cut: boolean) => {
         if (cut) return false;
         try {
@@ -568,17 +585,17 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
         } catch { return false; }
       } : undefined;
       try {
-        const editorial = writer || stabDraft || what === "writer draft" || what === "polish";
+        const editorial = writer || stabDraft || full || what === "writer draft" || what === "polish";
         const context: Ctx = { env, ep:e, ch:{}, note:"", get:d => getOutput(env,key,d) };
         const snap = editorial ? await snapOf(context) : {};
-        if (writer || stabDraft) for (const parent of ["news","struct","assets"] as DeskId[]) {
+        if (writer || stabDraft || full) for (const parent of (noDraftStep(e) ? ["struct","assets"] : ["news","struct","assets"]) as DeskId[]) {
           requireCurrentHandoff(snap.approvedBrief?.md ?? "",await context.get(parent),parent);
         }
         const brief = editorial && (await approvedResearchBrief(context,snap)).text;
         // Stability mode: the stage-0 rules and the channel rule go into every writing prompt too (phase 4).
         const system = (editorial ? [RESEARCH_SCOPE,exclusionRules(snap),(e.meta as any)?.stability ? stabilityRules(e.channel) : ""].filter(Boolean).join("\n\n") : "Follow the instructions in the user message exactly.") + (b.json ? " Return only the JSON asked for." : "");
         const user = brief ? `APPROVED BRIEF:\n${brief}\n\nSCRIPT TASK:\n${prompt}` : prompt;
-        const r = await complete(env, { episode: key, what, system, user, model, maxTokens: writer ? 2200 : stabDraft ? 7000 : 3000, accepts, fallback: (writer || stabDraft) && model !== env.MODEL_DRAFT ? env.MODEL_DRAFT : undefined });
+        const r = await complete(env, { episode: key, what, system, user, model, maxTokens: writer ? 2200 : stabDraft ? 7000 : full ? 16000 : 3000, accepts, fallback: (writer || stabDraft || full) && model !== env.MODEL_DRAFT ? env.MODEL_DRAFT : undefined });
         const value = b.json ? parseJson(r.text) : undefined;
         if (writer && value && typeof value === "object" && "patches" in value && Array.isArray(value.patches)) {
           value.patches = value.patches.filter(patch => !excludesContent(snap,patch?.to));
@@ -586,7 +603,7 @@ export async function handleApi(req: Request, env: Env, ctx: ExecutionContext, m
         return json({ text: r.text, model: r.model, value });
       } catch (x) {
         console.error("sample failed", what, String(x));
-        return json({ error: `The ${what === "writer update" ? "Writer" : "model"} failed: ${String((x as Error)?.message ?? x).slice(0, 300)}` }, 502);
+        return json({ error: `The ${writer || full ? "Writer" : "model"} failed: ${String((x as Error)?.message ?? x).slice(0, 300)}` }, 502);
       }
     }
   }
@@ -811,7 +828,7 @@ async function fileFinalScript(env: Env, key: string, channel: string): Promise<
   // The facts the founder kept (Use) in this episode's research go to the reusable library, approved, once per fact id.
   const f = await getOutput<{ facts?: { id: string; status?: string; finding: string; src?: string }[] }>(env, key, "fact").catch(() => null);
   const sel: Record<string, string> = (snap as any).sel ?? {};
-  const kept = (f?.facts ?? []).filter(x => sel[`facts:${x.id}`] === "use" && !snap.drop?.[`facts:${x.id}`] && x.status !== "Dropped");
+  const kept = (f?.facts ?? []).filter(x => factUsed(sel, x) && !snap.drop?.[`facts:${x.id}`] && x.status !== "Dropped");
   for (const x of kept.slice(0, 80)) {
     const fid = `K-${x.id}`, claim = String(x.finding).slice(0, 2000);
     const r = await env.DB.prepare(`INSERT INTO kb_filings (channel, episode, fid, kind, layer, category, claim, excerpt, url, source_tier, grade, verified, tags, expires, status)

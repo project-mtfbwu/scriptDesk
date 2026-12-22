@@ -4,6 +4,7 @@
 import { askJson, newsroomRules } from "./ai";
 import { RUN_CTX } from "./util";
 import { getEpisode, getOutput } from "./store";
+import { nicheLine, nicheOf } from "./niche";
 
 export type TabItem = { id: string; kind: "fact" | "study" | "case" | "quote" | "video" | "link" | "parallel" | "objection" | "gap"; claim: string; source?: string; url?: string; year?: string; confidence: "high" | "medium" | "lead" };
 export type TabBlock = { name: string; north_star: string; analysis: string; recommendation: string; items: string[]; status: "confirmed" | "partial" | "open" };
@@ -79,13 +80,13 @@ export async function handoverFor(env: Env, key: string, tab: string): Promise<s
     const s: any = await snapOf({ env, ep: { key } } as any).catch(() => ({}));
     const rowOf = async (l: string) => ((await getOutput<any>(env, key, "brief").catch(() => null))?.rows ?? []).find((r: string[]) => r[0] === l)?.[1] ?? "";
     const logline = s.approvedBrief?.logline || await rowOf("Logline"), core = await rowOf("Core message");
-    const star = [`Episode: ${ep?.title ?? key}`, ep?.context && `Context: ${cut(ep.context, 6000)}`, logline && `Logline: ${cut(logline, 3000)}`, core && `Core message: ${cut(core, 400)}`].filter(Boolean).join("\n");
+    const star = [`Episode: ${ep?.title ?? key}`, nicheLine(ep?.meta), ep?.context && `Context: ${cut(ep.context, 6000)}`, logline && `Logline: ${cut(logline, 3000)}`, core && `Core message: ${cut(core, 400)}`].filter(Boolean).join("\n");
     const hyp = (s.research1Approval?.cards ?? []).map((c: any) => `${c.id} ${cut(c.text, 200)}`).join("\n");
     const used = Object.entries(s.sel ?? {}).filter(([, v]) => v === "use").map(([k]) => k).join(", ");
     // The founder's edits go over whole: their own words win, so they are never shortened.
     const edits = Object.entries(s.edit ?? {}).map(([k, v]) => `${k}: ${String((v as any)?.value ?? JSON.stringify(v))}`).join("\n");
     const anjay = String(s.input ?? "").trim(), exp = String(s.knowledge?.experience ?? "").trim();
-    const decisions = [anjay && `ANJAY INPUT (the founder's own research and direction; it leads, research follows it):\n${cut(anjay, 8000)}`, exp && `Founder's firsthand experience:\n${cut(exp, 4000)}`, s.approvedBrief?.md && `Approved brief:\n${cut(s.approvedBrief.md, 6000)}`, s.approvedDraft && `Approved draft:\n${cut((s.approvedDraft as any).md ?? (s.approvedDraft as any).text ?? JSON.stringify(s.approvedDraft), 6000)}`,
+    const decisions = [anjay && `ANJAY INPUT (the founder's own research and direction; it leads, research follows it):\n${cut(anjay, 8000)}`, exp && `Founder's firsthand experience:\n${cut(exp, 4000)}`, s.approvedBrief?.md && `Approved brief:\n${cut(s.approvedBrief.md, 16000)}`, s.approvedDraft && `Approved draft:\n${cut((s.approvedDraft as any).md ?? (s.approvedDraft as any).text ?? JSON.stringify(s.approvedDraft), 6000)}`,
       hyp && `Research 1 approved hypotheses:\n${hyp}`, used && `Marked Use: ${used}`, edits && `Founder edits:\n${edits}`,
       await import("./reapply2").then((m) => m.mismatchDecisions(env, key)).then((t) => t && `Research 2 mismatch decisions (the founder's call; follow them):\n${t}`).catch(() => "")].filter(Boolean).join("\n");
     const before = ORDER.slice(0, Math.max(0, ORDER.indexOf(tab)));
@@ -99,7 +100,7 @@ export async function handoverFor(env: Env, key: string, tab: string): Promise<s
     const own = fo.map((i) => `[${i.id}|${i.kind}${/^F-R/.test(i.id) ? "|research, not checked" : "|founder"}] ${cut(i.claim, 240)}${i.url ? ` <${i.url}>` : ""}`).join("\n");
     const notes = await env.DB.prepare("SELECT desk, note FROM run_events WHERE episode = ? AND note != '' AND what LIKE '%note%' ORDER BY id DESC LIMIT 30").bind(key).all<{ desk: string; note: string }>().then((r) => r.results.map((x) => `${x.desk}: ${cut(x.note, 1500)}`).join("\n")).catch(() => "");
     const skipped = Object.values(await readSkips(env, key)).filter((v) => v !== "skipped").map((v) => `- ${cut(v, 160)}`).join("\n");
-    return [`NORTH STAR\n${star}`, skipped && `FOUNDER SKIPPED (do not bring these back)\n${skipped}`, decisions && `FOUNDER DECISIONS\n${decisions}${notes ? `\nFounder notes:\n${notes}` : ""}`, gaps && `OPEN GAPS\n${gaps}`, concl && `EARLIER TABS CONCLUDED\n${concl}`, own && `FOUNDER'S OWN DATA\n${own}`].filter(Boolean).join("\n\n");
+    return [`NORTH STAR\n${star}`, skipped && `FOUNDER SKIPPED (do not bring these back, unless one directly proves the WHY in the founder's niche above: then it is needed)\n${skipped}`, decisions && `FOUNDER DECISIONS\n${decisions}${notes ? `\nFounder notes:\n${notes}` : ""}`, gaps && `OPEN GAPS\n${gaps}`, concl && `EARLIER TABS CONCLUDED\n${concl}`, own && `FOUNDER'S OWN DATA\n${own}`].filter(Boolean).join("\n\n");
   } catch (e) { console.warn("handoverFor", key, tab, String(e).slice(0, 200)); return ""; }
 }
 
@@ -122,13 +123,13 @@ async function build(env: Env, key: string, tab: string): Promise<TabBrief | nul
     // the mother rebuilds only when the episode itself or the founder's own data changes, not on every later pick
     const fo = tab === "brief" ? JSON.stringify((await readJson<any>(env, brKey(key, "founder")))?.items ?? []) : "";
     const ep0 = tab === "brief" ? await getEpisode(env, key) : null;
-    const inputHash = hash(tab === "brief" ? `${ep0?.title}|${ep0?.context}|${fo}` : handover + (mother?.at ?? ""));
+    const inputHash = hash(tab === "brief" ? `why-first|${ep0?.title}|${ep0?.context}|${fo}${nicheOf(ep0?.meta)}` : handover + (mother?.at ?? ""));
     if (stored?.inputHash === inputHash) return stored;
     const ep = await getEpisode(env, key);
     const grounded = GROUNDED.has(tab);
     const system = `${newsroomRules()}\n\nYou are the Helium homework desk for the tab "${tab}" of one episode. Return ONLY JSON: {"items":[{"id":"short id","kind":"fact|study|case|quote|video|link|parallel|objection|gap","claim":"","source":"publisher","url":"","year":"","confidence":"high|medium|lead"}],"videos":[{"title":"","channel":"","url":"","takeaway":""}],"gaps":["what is still open"],"so_what":"what this means for the episode"}. Never invent a URL or a figure; unsure = confidence "lead". Give each claim in full, with its figure, source and year.${BLOCKS[tab] ? `\nThe items must give enough to build these blocks afterwards: ${BLOCKS[tab].map(([n, ns]) => `${n} (${ns})`).join("; ")}.` : ""}`;
     const user = tab === "brief"
-      ? `EPISODE: ${ep?.title ?? key}\n${cut(ep?.context, 2500)}\n\n${handover}\n\nYOUR JOB: ${JOB.brief}.\nFIRST write everything you already know from pre-training about this topic for this ICP: real studies/reports with publisher+year, Indian cases first, figures, objections, parallels, and the top YouTube videos (Shorts or long form) other creators made on this exact topic with what each said, ranked only by how closely they match the topic (not by the creator's city, region, size or views); give links when known; never invent a URL or figure; unsure = confidence "lead".\nTHEN use Google to verify and update the key figures and find missing links.\nReturn the TabBrief JSON (items, videos, gaps, so_what = one line on what this means for the episode).`
+      ? `EPISODE: ${ep?.title ?? key}\n${cut(ep?.context, 2500)}\n\n${handover}\n\nYOUR JOB: ${JOB.brief}.\nTHE WHY COMES FIRST: at least half of the items must prove the episode's WHY, the shift in how the end customer buys, with Indian data where it exists. Cover each part of it on its own: how many people now shop online and how fast it grows; how many look online before they buy in a shop; how wishlists, saved posts, WhatsApp and social shares, online word of mouth and PR steer an offline sale. Only then the items for the HOW. A part with no source goes in gaps, by name; never fill it with a detail of one essential (reviews, checkout, carts, page speed).\nFIRST write everything you already know from pre-training about this topic for this ICP: real studies/reports with publisher+year, Indian cases first, figures, objections, parallels, and the top YouTube videos (Shorts or long form) other creators made on this exact topic with what each said, ranked only by how closely they match the topic (not by the creator's city, region, size or views); give links when known; never invent a URL or figure; unsure = confidence "lead".\nTHEN use Google to verify and update the key figures and find missing links.\nReturn the TabBrief JSON (items, videos, gaps, so_what = one line on what this means for the episode).`
       : `EPISODE: ${ep?.title ?? key}\n\nMOTHER DOSSIER (Tab 1 homework):\n${mother ? compact(mother, 14000) : "(not built)"}\n\nHANDOVER PACKET:\n${handover}\n\nYOUR JOB for tab ${tab}: ${JOB[tab]}.\nUPDATE the mother dossier for this job: add what this tab needs, correct what is wrong, and mark what is still open in gaps. Do not start from zero and do not drop mother items this tab still needs.${grounded ? " Use Google to verify figures and find missing links." : " Do not search: reorganise and recall from what is already known."}\nReturn the TabBrief JSON.`;
     const r = await RUN_CTX.run({ episode: key, desk: "tabbrief" }, () => askJson<Partial<TabBrief>>(env, { episode: key, what: `${tab} brief`, system, user, model: "google/gemini-helium", fallback: "anthropic/claude-haiku-5.5", maxTokens: grounded ? 16000 : 32000, exact: grounded, grounding: grounded }));
     const b: TabBrief = { tab, at: new Date().toISOString(), model: "google/gemini-helium", inputHash, items: (r.items ?? []).filter((i) => i?.claim).map((i, n) => ({ ...i, id: String(i.id || `${tab[0].toUpperCase()}${n + 1}`), confidence: (["high", "medium"] as const).find((c) => c === i.confidence) ?? "lead" })),
@@ -144,12 +145,15 @@ async function build(env: Env, key: string, tab: string): Promise<TabBrief | nul
     // a Google redirect link that did not resolve is useless to the founder: try once more, else leave the url empty
     const fix = async (u?: string) => !u || !u.includes("vertexaisearch.cloud.google.com") ? u : await fetch(u, { redirect: "manual" }).then((r) => r.headers.get("location") || "").catch(() => "");
     await Promise.all([...b.items, ...b.videos].map(async (x) => { x.url = await fix(x.url); }));
+    // Helium may name no video, or none with a link: the Brief always gets the top 3 real ones from the search.
+    if (tab === "brief") b.videos = await searchVideos(env, key, ep?.title ?? key, b.videos).catch((e) => { console.warn("video search", key, String(e).slice(0, 200)); return b.videos; });
     await env.FILES.put(brKey(key, tab), JSON.stringify(b), { httpMetadata: { contentType: "application/json" } });
     return b;
   } catch (e) { console.warn("ensureTabBrief", key, tab, String(e).slice(0, 300)); return stored; }
 }
 
 const ctxCache = new Map<string, { at: number; text: string }>();
+export const forgetContext = () => ctxCache.clear();
 /** What complete() appends for an OAS desk: handover, this tab's brief, and the mother's so_what and gaps. Cached ≤60s; reads only. */
 export async function briefContextFor(env: Env, key: string, desk: string): Promise<string> {
   const tab = tabOf(desk);
@@ -191,6 +195,36 @@ export async function assetRefs(env: Env, key: string): Promise<{ kind: "video" 
   for (const [, b] of briefs) {
     for (const v of (b.videos ?? []) as TabBrief["videos"]) if (v.url && !out.has(v.url)) out.set(v.url, { kind: "video", title: v.title, src: v.url, why: cut(tops.find((x) => x.url === v.url)?.takeaway || v.takeaway, 400) });
     for (const i of (b.items ?? []) as TabItem[]) if (i.url && !out.has(i.url)) out.set(i.url, { kind: i.kind === "video" ? "video" : "link", title: cut(`${i.source ? i.source + ": " : ""}${i.claim}`, 140), src: i.url, why: cut(i.claim, 300) });
+  }
+  return [...out.values()];
+}
+
+const isYT = (u?: string) => !!u && /youtube\.com\/(watch|shorts)|youtu\.be\//.test(u);
+/** The top 3 YouTube videos Google returns for the episode's topic: real links only, in search order (no region or view-count preference). */
+async function searchVideos(env: Env, key: string, title: string, have: TabBrief["videos"]): Promise<TabBrief["videos"]> {
+  if (!env.SERPER_API_KEY || have.filter((v) => isYT(v.url)).length >= 3) return have;
+  const { serperVideos } = await import("./serper");
+  const q = `${title.split(/(?<=[?.!])\s/)[0]} site:youtube.com`;
+  const hits = (await RUN_CTX.run({ episode: key, desk: "tabbrief" }, () => serperVideos(env, q))).filter((h) => isYT(h.url) && !have.some((v) => v.url === h.url));
+  const need = 3 - have.filter((v) => isYT(v.url)).length;
+  return [...have, ...hits.slice(0, need).map((h) => ({ title: h.title, channel: h.channel, url: h.url, takeaway: h.snippet }))];
+}
+/** Finds the videos for an episode whose dossier has fewer than 3 with a link, and saves them in it. */
+export async function findVideos(env: Env, key: string): Promise<number> {
+  const b = await readJson<TabBrief>(env, brKey(key, "brief")), ep = await getEpisode(env, key);
+  if (!b || !ep) return 0;
+  const videos = await searchVideos(env, key, ep.title, b.videos ?? []), n = videos.length - (b.videos ?? []).length;
+  if (n) { await env.FILES.put(brKey(key, "brief"), JSON.stringify({ ...b, videos }), { httpMetadata: { contentType: "application/json" } }); ctxCache.clear(); }
+  return n;
+}
+export type SavedRef = { kind: "video" | "link"; title: string; src: string; why: string };
+/** Every link and video saved for the episode so far: exactly what the Assets desk loads (without watching the videos). */
+export async function savedRefs(env: Env, key: string): Promise<SavedRef[]> {
+  const sk = await readSkips(env, key), out = new Map<string, SavedRef>();
+  for (const t of [...ORDER.filter((x) => x !== "approve"), "founder"]) {
+    const b = unskipped(await readJson<TabBrief>(env, brKey(key, t)), sk); if (!b) continue;
+    for (const v of b.videos ?? []) if (v.url && !out.has(v.url)) out.set(v.url, { kind: "video", title: `${v.title}${v.channel ? ` · ${v.channel}` : ""}`, src: v.url, why: cut(v.takeaway) });
+    for (const i of b.items ?? []) if (i.url && !out.has(i.url)) out.set(i.url, { kind: i.kind === "video" ? "video" : "link", title: `${i.source || "Source"}${i.year ? ` ${i.year}` : ""}`, src: i.url, why: cut(i.claim) });
   }
   return [...out.values()];
 }
