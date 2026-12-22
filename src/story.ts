@@ -37,7 +37,7 @@ export async function storyFromBrief(c: Ctx) {
   const rules = `The Brief is finished and approved. Your only job is to reorganise it into a story: you invent no angle, lesson, theory, step, problem or formula, and you leave none of the founder's choices out. ${exclusionRules(s)}
 The niche and the logline are WHAT we are telling. The beats are HOW we tell it. The North Star is how it connects the viewer's desire with the opportunity gap and the FOMO point the founder selected.
 FOMO here is a real shift with an open door, said calmly: never doom, never blame, never "you are falling behind". Obey the Brief's "Never claim" list, and ignore any list of things research must still find.
-"To verify" facts were kept by the founder: use them, saying whose figure it is. Never ask for proof and never write a needs-source mark.
+"To verify" facts were kept by the founder: use them. In spoken lines name the source in two or three words ("BCG says") and move on. Never say research notes out loud: no "to be verified", "vendor case", "self-reported", "proxy", "it is a lead", "sample size", "that is their figure". Where a figure is not about India or covers one group, one natural phrase is enough ("in the US", "among Gen Z"). Never ask for proof and never write a needs-source mark.
 ${moment ? "The founder gave a real moment: use it, in their words, where it does the most." : "The founder has not given a real moment yet: never invent one or fake a person."}
 The founder speaks as "I", in the ${L.voiceOf} voice, and never states credentials or years. ${TRUTH} ${PLAIN}`;
   const material = `${channelText(c.ch)}\n\nWhat we are telling (the founder's cards):\n${top}\n\n${brief}\n\nThe facts the founder kept (cite only these ids):\n${facts}${moment ? `\n\nA real moment from the founder:\n${moment}` : ""}${more ? `\n\nThe founder's input for this story (it comes first; put it where it belongs):\n${more}` : ""}${own ? `\n\nThe founder's own version of the script (keep their lines and words):\n${own}` : ""}`;
@@ -68,7 +68,7 @@ ${STORY_BEATS.map(([n, job], i) => `${i + 1}. ${n}: ${job}.`).join("\n")}
 Each beat is a pre-script: the lines the founder would say, ready for the Writer to develop. No labels, no notes about what the beat should do, and never name the framework.
 - Take each beat from its own part of the Brief. Use the founder's own sentences for the FOMO point, the gap and the message; smooth the grammar, keep the meaning.
 - Say each idea and each figure once, in the beat where it does the most work. A later beat may point back to it, never retell it.
-- Carry all the kept facts and every brand that serves the niche, most of them in the validation beat. Name each brand, what it did and what came of it, then the small version this viewer can do. Put the fact's id right after its claim, like [F2].
+- Carry all the kept facts and every brand that serves the niche, most of them in the validation beat. Tell them as things that happened to people, never as a list of studies: two figures that make the same point go in one sentence. Name each brand, what it did and what came of it, then the small version this viewer can do. Put the fact's id right after its claim, like [F2].
 - Teach exactly the founder's steps, in their order and their words. Add no step.
 - Follow the Brief's GTM: the founder's position, what they lead with, their tone and the one ask.
 - No word limit. Tell it in full; shortening is a later step.
