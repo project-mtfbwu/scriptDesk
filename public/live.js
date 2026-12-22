@@ -67,7 +67,7 @@
     if (out.angle?.angles) { ANGLE_SETS[key] = out.angle.angles; if (typeof out.angle.input === "string") ANGLE_INPUT[key] = out.angle.input.trim(); ANGLE_FLAGS[key] = out.angle.inputFlags || []; }
     if (fresh) CTA_EP[key] ||= {};
     if (out.struct?.cta) CTA_EP[key] = out.struct.cta;
-    if (out.struct?.opts) { ASSETS_BY[key] = [...(out.struct.assets || []).map((a, i) => ({ id: "a" + (i + 1), name: a.name, short: a.short, note: a.note, rec: !!a.rec })), NO_ASSET]; STRUCT_OPTS[key] = out.struct.opts; DEVICE_BRIEF[key] = out.struct.devices || {}; TOPIC_AWARE[key] = out.struct.aware; STRUCT_PREVIEW[key] = out.struct.preview || {}; STORY_LOGLINES[key] = out.struct.loglines || {}; STRUCT_FLOW[key] = out.struct.flow || {}; STRUCT_BELIEF[key] = out.struct.belief || ""; }
+    if (out.struct?.opts) { ASSETS_BY[key] = [...(out.struct.assets || []).map((a, i) => ({ id: "a" + (i + 1), name: a.name, short: a.short, note: a.note, rec: !!a.rec })), NO_ASSET]; STRUCT_OPTS[key] = out.struct.opts; DEVICE_BRIEF[key] = out.struct.devices || {}; TOPIC_AWARE[key] = out.struct.aware; STRUCT_PREVIEW[key] = out.struct.preview || {}; STORY_LOGLINES[key] = out.struct.loglines || {}; STRUCT_FLOW[key] = out.struct.flow || {}; STRUCT_BELIEF[key] = out.struct.belief || ""; STORY_PLAY[key] = { pulls: out.struct.pulls, openings: out.struct.openings || {}, plays: out.struct.plays || {}, missing: out.struct.missing || [] }; }
     if (out.gaps?.gaps) GAPS[key] = out.gaps.gaps;
     if (out.gapsOpus?.gaps) OPUS_GAPS[key] = out.gapsOpus.gaps;
     if (out.qa?.rows) QAX[key] = out.qa;
@@ -362,10 +362,10 @@
   };
 
   /* ---------- Something changed since a desk ran: ask it again with your latest research and input ---------- */
-  refreshDesk = function (e, desks) {
+  refreshDesk = function (e, desks, ask) {
     if (!e || REFRESHING[e.key + desks]) return; const list_ = String(desks).split(","), desk = list_[0], name = list_.map((d) => DESKS[deskIdx(d)]?.name || d).join(" and ");
     REFRESHING[e.key + desks] = true; render();
-    const note = "Update from the founder's latest brief, research picks, additions, edits and input.";
+    const note = ask || "Update from the founder's latest brief, research picks, additions, edits and input.";
     // Several desks (Research 1 = Problem + Buyer scouts): the first runs now, the rest queue behind it.
     flush(e.key).then(() => list_.reduce((p, d) => p.then((first) => api(`/episodes/${e.key}/rescout`, { method: "POST", body: { desk: d, note } }).then((r) => first ?? r)), Promise.resolve(undefined)))
       .then((d) => { setRunState(e, "running"); if (!d.queued) runOf(e).desk = desk; toast(d.queued ? `Queued: ${name} updates as soon as the desk working now finishes.` : `${name} is updating from your latest.`); poll(e); })

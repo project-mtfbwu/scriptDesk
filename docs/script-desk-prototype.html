@@ -160,6 +160,7 @@ tr.dropped td:last-child{opacity:1;text-decoration:none}
 .assets{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
 .asset{background:var(--surface);border:1px solid var(--hair);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
 .asset.used{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.st-row{display:grid;grid-template-columns:130px minmax(0,1fr);gap:4px 14px;padding:7px 0;border-top:1px solid var(--line)}.st-row:first-child{border-top:0}.st-row b{font-size:12.5px;color:var(--muted)}.st-row p{margin:0;line-height:1.5}@media(max-width:640px){.st-row{grid-template-columns:1fr}}.st-cast{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px;margin-bottom:18px}.st-card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:11px 13px}.st-card p{margin:5px 0 0;line-height:1.5}.st-card ul{margin:8px 0 0;padding-left:18px;font-size:13px}.st-need{grid-column:1/-1}.st-beat{margin-bottom:10px}.st-say{margin-top:6px;font-size:15px;line-height:1.6;white-space:pre-line}.st-runs{margin:0;padding-left:20px;line-height:1.45}.st-runs li{margin-bottom:3px}.st-open{margin:0;line-height:1.5}.st-run{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-bottom:12px}.st-run span{display:block;width:35%;height:100%;background:var(--accent);animation:strun 1.4s ease-in-out infinite alternate}@keyframes strun{from{margin-left:0}to{margin-left:65%}}@media(prefers-reduced-motion:reduce){.st-run span{animation:none;width:100%}}.st-ta{width:100%;box-sizing:border-box;margin-top:8px;font:inherit;line-height:1.55;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:inherit}.st-act{display:flex;gap:6px;justify-content:flex-end;margin-top:6px}
 .cbs{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}.angle.cb{display:flex;flex-direction:column;gap:8px}
 .cb-prev summary{cursor:pointer;font-weight:600;font-size:13px}.len-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 12px}.len-bar .len-now{font-size:13px;flex:1 1 220px}.len-bar .seg button{padding:4px 10px}
 mark.slot{background:#fff1c2;color:#6b4e00;padding:0 3px;border-radius:3px}
@@ -911,7 +912,7 @@ ins{background:var(--ok-soft);color:var(--ok);text-decoration:none;border-radius
 .research-controls span{font-size:13px}
 .research-control-buttons{display:flex;flex-wrap:wrap;gap:8px}
 .research-controls .btn:disabled{opacity:1;background:var(--sunk);color:var(--muted);border-color:var(--hair)}
-.cb-logline{font-size:15px;line-height:1.55;margin:0;font-weight:600}.cb-beats{margin:4px 0 12px;padding-left:22px}.cb-beats li{margin-bottom:10px}.cb-beats b,.cb-beats span{display:block}.angles.cbs{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}</style>
+.cb-logline{font-size:15px;line-height:1.55;margin:0;font-weight:600}.cb-beats{margin:4px 0 12px;padding-left:22px}.cb-beats li{margin-bottom:10px}.cb-beats b,.cb-beats span{display:block}.angles.cbs{grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}.angles.st-three{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));margin-bottom:18px}</style>
 </head>
 <body>
 <div class="app">
@@ -1506,7 +1507,7 @@ const PHASES = [
   {id:"input", name:"Anjay input", desks:["youinput"], tabs:[["input","Anjay input"]]},
   {id:"research2", name:"Research 2", desks:["plan","pain","official","case","culture","parallel","counter","fact","your2"], tabs:[["research2","Research 2"]]},
   {id:"dossier", name:"Dossier", desks:["news","youdossier"], tabs:[["dossier","Dossier"]]},
-  {id:"story", name:"Story", desks:["angle","you1","struct","you3"], tabs:[["structure","Pick a CB"]]},
+  {id:"story", name:"Story", desks:["angle","you1","struct","you3"], tabs:[["structure","Pick the story"]]},
   {id:"assets", name:"Assets", desks:["assets","youassets"], tabs:[["assetslab","Assets lab"]]},
   {id:"script", name:"Script", desks:["writer","youedit"], tabs:[["script","Script"]]},
   {id:"approve", name:"Final", desks:["pack","you2"], tabs:[["final","Final"],["package","Packaging"]]}
@@ -3498,7 +3499,7 @@ function readbackHTML(e){ const r = INPUT_READ[e.key]; if (!r || !(r.took || [])
   return `<div class="panel" style="margin-top:12px"><div class="panel-h"><h2 class="grow">What the planner will take from it</h2>${stale ? `<span class="pill warn">Your input changed</span>` : ""}<button class="btn sm ghost" data-inputread ${READING[e.key] ? "disabled" : ""}>${READING[e.key] ? "Checking…" : "↻ Check again"}</button></div><div class="panel-b">
     <ul style="margin:0 0 4px;padding-left:18px;display:grid;gap:4px">${r.took.map(t => `<li>${esc(t)}</li>`).join("")}</ul>
     ${(r.missing || []).length ? `<p class="note" style="margin:12px 0 0">Not backed by research yet: Research 2 looks for these, and anything it can't back stays your view</p><ul style="margin:4px 0 0;padding-left:18px;display:grid;gap:4px">${r.missing.map(m => `<li><b>${esc(m.step)}</b>: ${esc(m.need)}</li>`).join("")}</ul>` : ""}</div></div>`; }
-const STRUCT_FLOW = {}, STRUCT_BELIEF = {};
+const STRUCT_FLOW = {}, STRUCT_BELIEF = {}, STORY_PLAY = {};
 const REF_DISCOVERY = {}, BUILDING = {}, STRUCT_PREVIEW = {}, STORY_LOGLINES = {}, ANGLE_INPUT = {}, ANGLE_FLAGS = {}, PREVIEWING = {}, INPUT_DRAFT = {};
 /* Anjay input: what you have in mind, between Research and Angle. The Angle desk, Story and the Writer follow it. */
 function tabInput(e){
@@ -3525,7 +3526,9 @@ function tabInput(e){
 /* Pain points and your input, as the page's model calls see them (same as the server's founderText). */
 const founderCtx = () => { const P = live("pain").filter(x => selOf("pain", x.id) !== "skip"), U = P.filter(x => selOf("pain", x.id) === "use"), S = U.length ? U : P, inp = (ES.input || "").trim();
   return [S.length ? `Pain points the viewer lives through:\n${S.map(x => `- ${x.who || ""}: "${x.words}" · when: ${x.moment || ""} · costs: ${x.cost || ""} [${x.status || "Hypothesis"}]`).join("\n")}` : "", inp ? `The founder's own direction for this episode (follow it, keep the founder's wording where it fits; a claim the facts don't back is the founder's view, never a fact):\n${inp}` : ""].filter(Boolean).join("\n\n"); };
-const previewOf = (e, id) => (ES.preview || {})[id] || (STRUCT_PREVIEW[e.key] || {})[id];
+/* Beats you rewrote stay yours, also after the desk writes the stories again. */
+const previewOf = (e, id) => { const p = (ES.preview || {})[id] || (STRUCT_PREVIEW[e.key] || {})[id], mine = (ES.storyEdit || {})[id]; return p && mine ? p.map((x, i) => mine[i] ?? x) : p; };
+const castOf = (e, id, k) => k === "moment" ? (ES.storyCards || {}).moment || "" : ((ES.storyCards || {})[id] || {})[k] ?? (((STORY_PLAY[e.key] || {}).plays || {})[id] || {})[k] ?? "";
 async function previewFrame(id){
   const e = EPISODES.find(x => x.key === state.ep), fr = framesFor().find(f => f.id === id), beats = FRAME_BEATS[id] || [];
   const sm = await getSampler(); if (!sm || !fr) { toast("Previews need the live app."); return; }
@@ -4069,7 +4072,8 @@ function storyHandoff(e){
     belief:STRUCT_BELIEF[e.key] || "",
     beats:(FRAME_BEATS[frame.id] || []).map(([name, job],i) => ({number:i+1, name, job, line:String(preview[i] || ""), flow:String(((STRUCT_FLOW[e.key] || {})[frame.id] || [])[i] || "")})),
     toAssets:"Work through the chosen beats in order. Find material that helps show the specific point or evidence in each beat. Say what each visual shows and whether it is ready, needs a rights check, or needs to be shot or made.",
-    toWriter:"Follow the chosen beat order and do the job of each beat. Preserve the approved teaching and use the founder's notes when they develop it. Each beat's flow tag gives its awareness stage, F (spike) or B (let it land) and how it hands off: keep the gold rule, a heavy F beat is followed by a B beat. The belief is what the episode breaks: a belief the viewer can beat, never a threat."
+    ...(isStory(frame.id) ? {screenplay:Object.fromEntries([...SCREENPLAY, ["moment", "A real moment from the founder"]].map(([k, n]) => [n, castOf(e, frame.id, k)]).filter(([, v]) => v))} : {}),
+    toWriter:isStory(frame.id) ? "These beats are the pre-script the founder approved, made from the approved Brief. Develop them into the final script: keep their order, their point, their facts and their wording, and build them out. Do not swap in another structure. The screenplay names the hero, the villain, the fight, the turn and the change: make the viewer feel them, never label them out loud. Each beat's flow says which desire, FOMO point or opportunity it connects to." : "Follow the chosen beat order and do the job of each beat. Preserve the approved teaching and use the founder's notes when they develop it. Each beat's flow tag gives its awareness stage, F (spike) or B (let it land) and how it hands off: keep the gold rule, a heavy F beat is followed by a B beat. The belief is what the episode breaks: a belief the viewer can beat, never a threat."
   };
 }
 function approvedAssetHandoff(e){
@@ -4205,7 +4209,7 @@ async function writeFullScript(e, useDeepSeek, handoff){
   const prompt = `Full script
 ${writerVoice("a full short-video script")}
 Write the whole spoken script from the approved Brief, the dossier and the chosen story order. There is no earlier draft. Everything serves the episode's one niche.
-Follow the story beats in order and do the job of each. A beat may be one block or more. Where the Brief names the founder's steps or essentials, teach exactly those, in their order, in their words.
+${isStory(handoff.story?.frame) ? "The story beats are the approved pre-script, already in the founder's order. Develop the final script from them: every line of the pre-script stays in, in its beat, built out with its context, its why and the moments between. Add no new angle, step or structure. Tell it in the way of the chosen variation (" + handoff.story.title + ": " + handoff.story.direction + "). Let the viewer side with the hero early, make the villain felt before the answer, let each beat cause the next, and let the end mirror the opening.\n" : ""}Follow the story beats in order and do the job of each. A beat may be one block or more. Where the Brief names the founder's steps or essentials, teach exactly those, in their order, in their words.
 Tell the full story with all the approved research in it. There is no word limit: never shorten, never drop an approved fact, case, objection or parallel that serves the niche. Shortening is a later step. Give each idea its context and its why.
 Open on the viewer's desire and a genuine opportunity, never fear. A verified fact earns the claim; a relatable parallel or a concrete moment makes it stick. Answer each kept objection where the viewer would think it.
 ${noDraft(e) ? `The Brief's GTM section is how the founder talks with this viewer: keep its position, what it leads with, its tone and its one ask all the way through. Use every brand in "What other brands are doing" that fits a beat, by name. Where sourceDisagrees lists a figure, use what the page says or leave it out, unless it is the founder's own data.\n` : ""}Evidence: put the id of the selected card right after the claim, like [F2]. Never invent a figure, study, brand, case or quote. The founder's own statements and data are final: say them plainly, and never mark them for proof. Mark any other unsupported figure [confirm: what to check].
@@ -4887,7 +4891,19 @@ const SV = {rec:["","Desk suggests"], fits:["ok","Fits"], hold:["bad","Hold"], n
 /* "Shorts by Anjay" orders are written for OAS (shop owners); other channels don't get them, unless an episode already picked one. */
 const OAS_ONLY = ["escal", "anjay"];
 const isCB = id => /^cb/.test(id || "");
-const framesFor = () => FRAMES.filter(f => isCB(f.id) || f.id === (ES.structure || {}).frame);
+/* OAS Story (founder, 2026-12-22): Story only reorganises the approved Brief. First pick what pulls the viewer in (yap, FOMO or
+   opportunity), then the framework; the screenplay and the nine beats are written for that pair. Same lists as src/storyframes.ts. */
+const STORY_BEATS = [["Hook · The story we're telling", "What story this is, opened the way this option opens, at the stage the viewer is in now"], ["The FOMO point", "Why now: the FOMO point the founder selected, with its figures"], ["The opportunity gap", "What the viewer can take because of that shift: the gap the founder selected"], ["The message", "The one message of the episode, in the founder's words"], ["The problem we solve", "What keeps the viewer stuck today, said with respect"], ["The validation", "The proof: the data, and what other brands did, each by name with its result"], ["How to do it yourself", "The founder's steps in their order, each with what it is, why it matters and the first thing to do"], ["Before → After", "The viewer's world before, and the same world after the steps"], ["Conclusion and CTA", "The takeaway in one line, then the one ask"]];
+const PULLS = [["yap", "Yapping", "The founder just talks: a curious, everyday chat that opens on something both of them recognise and wanders into the point. Curiosity carries it, always tied to hope."], ["fomo", "FOMO", "Triggers the shift: what customers already do now. Every beat comes back to why now."], ["gap", "Opportunity", "Triggers what is there to take. Every beat comes back to the opportunity gap."]];
+const WAYS = [["mac", "MacGuffin", "One object or goal everyone wants carries the story from the first line to the last. The object pulls them; what it stands for is the lesson.", "CB Wonder Drop"], ["imr", "In medias res", "Opens in the middle of a moment already happening, then steps back to show how we got here and where it goes.", "CB Personal Stake"], ["herring", "Red herring", "Opens on the answer everyone expects, follows it fairly, then shows the real one. The viewer is surprised, never tricked with a false claim.", "CB Misconception Flip"], ["villain", "Fight the villain", "The hero against what stands in the way. Each step wins a round, and the turn wins the fight.", "CB Founder Education"], ["loop", "Open loop", "Asks a question and holds the answer back. Each answer opens the next question, until the pattern clicks.", "CB Looping Deep Dive"], ["spine", "Story spine", "Once upon a time, every day, until one day, because of that, until finally: an ordinary routine, the day it changes, and what follows.", "CB Optimistic Explainer"], ["reverse", "Outcome first", "Starts from a real result in the Brief and walks back, step by step, to where the viewer is today.", "What a real brand did, told backwards"]];
+const STORIES = PULLS.flatMap(([p, pn, pr]) => WAYS.map(([w, wn, wr]) => [`st_${p}_${w}`, `${pn} · ${wn}`, `${pr} ${wr}`]));
+const pullOf = id => isStory(id) ? id.split("_")[1] : "", wayOf = id => isStory(id) ? id.split("_")[2] : "";
+const SCREENPLAY = [["hero", "Hero"], ["want", "What they want"], ["why", "Why it matters to them"], ["villain", "Villain"], ["fight", "The fight"], ["turn", "The turn"], ["change", "The change"]];
+STORIES.forEach(([id, name, rule]) => FRAMES.push({id, name, full:STORY_BEATS.map(b => b[0]).join(" → "), order:rule, rule}));
+const isStory = id => /^st_/.test(id || "");
+const storyEp = () => noDraft(EPISODES.find(x => x.key === state.ep));
+const isOpt = id => storyEp() ? isStory(id) : isCB(id);
+const framesFor = () => FRAMES.filter(f => isOpt(f.id) || f.id === (ES.structure || {}).frame);
 const FRAME_BEATS = {
   cbopt:[["What · Warm entry and topic", "Friendly and calm: what this is about, in the viewer's words"], ["What · Where this goes", "A quick promise of what they'll know by the end"], ["Why · The problem, simply", "The first problem, explained like to a 15-year-old"], ["Why · Data and real life", "The official numbers and one real person's own words", "Buyer's desire"], ["How · Solve it", "The steps they can do themselves today"], ["How · The bigger problem", "What the steps reveal: the harder layer, confusion not doom"], ["Sell · The framework", "Your mental model, named, as the answer to the bigger problem", "Core message"], ["Sell · Hopeful close", "Where you help, and a hopeful last line", "CTA"]],
   cbwonder:[["What · The striking fact, said plainly", "One checked fact, no build-up", "Core message"], ["Why · Why it matters to you", "What it means for this viewer's plan", "Buyer's desire"], ["How · At the source: what it really says", "The page itself: conditions, dates, fine print"], ["How · Your steps", "What they do with it, step by step"], ["Sell · Back to the fact, now earned", "The same fact, now understood"], ["Sell · Where we come in", "Where you help", "CTA"]],
@@ -4909,6 +4925,7 @@ const FRAME_BEATS = {
 /* The teaching spine (every channel): the CB sets the opening beat and how it is told; the lesson underneath is the same.
    Pain and future are not beats: they make each teaching point relatable. Same list as SPINE in src/desks2.ts. */
 const SPINE_BEATS = [["What · What it is", "The fundamentals, simply: what it really is, opened on the viewer's worry or wish", "Core message"], ["What · Who it's for and where", "Who gives it and who it's for (levels, streams, fields), with a real case or an everyday parallel"], ["Why · The kinds and their catch", "The kinds as a numbered list: each with a real named example and the catch most people miss", "Buyer's desire"], ["How · Do it yourself", "Numbered steps they can do today, each with its real detail"], ["How · Before → After", "Before: what they do now. After: what they know and can do. The future they want"], ["Sell · Two paths: yourself or with help", "What doing it yourself takes and where it breaks; what to tell the help and 2–3 things to check"], ["Sell · Your rule and the offer", "The founder's rule, named, then the offer by name"]];
+STORIES.forEach(([id]) => { FRAME_BEATS[id] = STORY_BEATS; });
 Object.keys(FRAME_BEATS).filter(isCB).forEach(id => { FRAME_BEATS[id] = [FRAME_BEATS[id][0], ...SPINE_BEATS]; const f = FRAMES.find(x => x.id === id); if (f) f.full = FRAME_BEATS[id].map(b => b[0]).join(" → "); });
 function storyOverview(e, pick){
   const b = k => list("brief").find(x => x.id === k || x.id.startsWith(k + " "))?.value;
@@ -4932,13 +4949,13 @@ function storyOverview(e, pick){
 }
 /* Story checklist: Make script unlocks only when every item is decided */
 const STORY_CHECKS = [
-  ["frame","CB picked", "", () => !!(ES.structure || {}).frame, "s-frame"],
+  ["frame","Story picked", "", () => { const f = (ES.structure || {}).frame; return !!f && (!isStory(f) || !!previewOf(EPISODES.find(x => x.key === state.ep), f)); }, "s-frame"],
   ["asset","Free asset", "", () => !!(ES.structure || {}).asset, "s-asset"],
   ["cta","CTA rungs", "At least one", () => ((ES.structure || {}).rungs || []).length > 0, "s-cta"]
 ];
 const storyTodo = () => storyChecks().filter(c => !c[3]());
 /* What each story pick is and who made it: you, or the Story desk's recommendation. */
-const STORY_KEYS = [["frame","CB"],["asset","free asset"],["rungs","CTA rungs"]];
+const STORY_KEYS = [["frame","story"],["asset","free asset"],["rungs","CTA rungs"]];
 const storyMissing = () => { const st = ES.structure || {}; return STORY_KEYS.filter(([k]) => k === "rungs" ? !(st.rungs || []).length : !st[k]); };
 function storyPickLine(k){ const st = ES.structure || {}, by = (st.by || {})[k];
   const val = k === "hook" ? ((ES.chosenHook || {}).text || "").split("\n")[0].slice(0, 90) : k === "device" ? DEVICES.find(x => x.id === st.device)?.name : k === "frame" ? FRAMES.find(x => x.id === st.frame)?.name
@@ -4959,7 +4976,68 @@ function checklist(e){
     ${storyMissing().length ? `<div class="cl-f"><button class="btn" data-storyrec>Fill the ${storyMissing().length} missing with the Story desk's picks</button></div>` : ""}
     <p class="note" style="margin:${storyMissing().length ? "0" : "10px"} 16px 14px">${todo.length ? "Nothing is written until everything above is decided." : "Your Story picks are ready. Carry them forward to Assets."}</p></div>`;
 }
+/* Your input, the free asset and the CTA rungs: the same on every Story tab. */
+function storyExtras(e, pick, rungs){
+  return `<h2 class="s-h" id="s-input">2 · Your input <span class="note" style="font-weight:400">· optional · moments only you know, points you want made</span></h2>
+    <div class="panel"><div class="panel-b">
+      <textarea id="cbinput" rows="5" placeholder="e.g. A family I guided last year read “first-year only” too late… Fill the [your story] slots here, or add a point you want made." style="width:100%;box-sizing:border-box;font:inherit;line-height:1.55;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)">${esc(ES.cbInput || "")}</textarea>
+      <div class="cl-f" style="padding:8px 0 0"><span class="note grow">${ES.cbInput ? `Saved · ${(ES.cbInput.match(/\S+/g) || []).length} words` : "Not written yet"}</span><button class="btn" data-cbsave>Save</button><button class="btn primary" data-cbpreview ${REFRESHING[e.key + "struct"] ? "disabled" : ""}>${REFRESHING[e.key + "struct"] ? "Previewing…" : "Save and preview again"}</button></div>
+    </div></div>
+    <h2 class="s-h" id="s-asset">3 · Free asset</h2>
+    <div class="opts">${assetsFor().map(a => `<button class="opt ${pick.asset === a.id ? "on" : ""}" data-asset="${a.id}" aria-pressed="${pick.asset === a.id}"><b>${esc(a.name)}</b>${a.rec ? `<span class="pill">Desk suggests</span>` : ""}<small>${esc(a.note)}</small></button>`).join("")}
+      <div class="opt own ${pick.asset === "own" ? "on" : ""}"><b>Your own</b><input type="text" id="own-asset" placeholder="e.g. Review-reply templates (PDF)" value="${esc(pick.assetOwn || "")}"><button class="btn sm" data-asset="own">Use mine</button></div></div>
+    <h2 class="s-h" id="s-cta">4 · CTA rungs <span class="note" style="font-weight:400">· pick for this episode; QA only flags rungs you didn't pick</span></h2>
+    <div class="panel"><div class="rc-list">${rungsFor().map(c => { const on = rungs.includes(c.id), off = c.id === "comment" && pick.asset === "none";
+      return `<label class="rc rung ${off ? "dropped" : ""}"><div><div class="rc-top"><input type="checkbox" data-rung="${c.id}" ${on ? "checked" : ""} ${off ? "disabled" : ""}><b>${esc(c.name)}</b></div><p class="main said">${esc(fillRung(c, pick))}</p><p class="rec-why">${off ? "Pick a free asset first." : `Desk suggests <b class="rec-${c.rec[0]}">${({use:"Use", optional:"Optional", hold:"Hold"})[c.rec[0]] || c.rec[0]}</b> · ${esc(c.rec[1])}`}</p></div></label>`; }).join("")}</div></div>`;
+}
+/* OAS: the approved Brief on top, the screenplay read out of it, then three ways to tell it as an editable pre-script. */
+const briefPart = (md, re) => { const p = String(md || "").split(/^## /m).find(x => re.test(x.split("\n")[0])); return p ? p.split("\n").slice(1).join("\n").trim() : ""; };
+const plainLead = t => { const x = String(t || "").split("\n").map(l => l.trim()).find(l => l && !/^#+ /.test(l)) || ""; return x.replace(/\*\*(Main FOMO point|Lead|Message)[^*]*\*\*:?/i, "").replace(/\*\*/g, "").replace(/^[-*]\s+/, "").replace(/\s*\([^()]*(https?:|\b20\d\d\b)[^()]*\)/g, "").trim(); };
+function storyBriefTop(e){
+  const md = ES.approvedBrief?.md || "", b = k => list("brief").find(x => x.id === k)?.value || "", one = briefPart(md, /one message/i);
+  const row = (n, v) => v ? `<div class="st-row"><b>${n}</b><p>${esc(v)}</p></div>` : "";
+  return `<section class="panel" style="margin-bottom:14px"><div class="panel-h"><h2 class="grow">From your brief</h2><button class="btn sm" data-phase="brief">Change it in Brief</button></div><div class="panel-b">
+    ${row("Niche", e.niche?.text)}${row("Logline", b("Logline"))}${row("The message", plainLead((one.match(/^.*\bMessage:.*$/mi) || [one])[0].replace(/^[-*]\s*\*\*Message:\*\*/i, "")))}${row("FOMO point", plainLead(briefPart(md, /^FOMO point/i)))}${row("Opportunity gap", plainLead(briefPart(md, /^Opportunity gap/i)))}${row("The problem", plainLead(briefPart(md, /stuck on/i)))}${row("What they want", b("Owner's desire"))}</div></section>`;
+}
+/* Asks the Story desk for one pair of picks only; the pairs already written stay. */
+function writeStory(e, id){ state.stWait = {ep:e.key, id, at:Date.now()}; refreshDesk(e, "struct", `Write the pre-script: ${id}`); }
+const stRuns = xs => (xs || []).length ? `<ol class="st-runs">${xs.map(x => `<li>${inlineMD(x)}</li>`).join("")}</ol>` : "";
+function tabStoryBrief(e){
+  const O = STRUCT_OPTS[e.key] || {}, S = STORY_PLAY[e.key] || {}, pick = ES.structure || {}, L = STORY_LOGLINES[e.key] || {};
+  const run = RUN[e.key] || {}, live_ = REFRESHING[e.key + "struct"] || run.status === "running" && (run.desk === "struct" || ["struct", "angle"].includes(DESKS[e.progress]?.id));
+  const runs = `<div class="st-run" role="status"><span></span></div>`;
+  if (!S.pulls) return `${storyBriefTop(e)}<div class="panel"><div class="panel-b"><p style="margin:0 0 10px">${live_ ? "The Story desk is working out how your brief opens for yapping, FOMO and opportunity." : "This episode has no stories from your brief yet."}</p>${live_ ? runs : '<button class="btn primary" data-refresh="struct">Show me the story options</button>'}</div></div>`;
+  const ed = state.stEdit && state.stEdit.ep === e.key ? state.stEdit : null;
+  const box = (key, text) => `<textarea id="st-edit" rows="${Math.min(14, Math.max(3, Math.ceil(text.length / 80) + 1))}" class="st-ta">${esc(text)}</textarea><div class="st-act"><button class="btn sm" data-st="cancel">Cancel</button><button class="btn sm primary" data-st="save|${key}">Save</button></div>`;
+  const mo = castOf(e, "", "moment"), need = `<div class="st-card st-need"><div class="bf-l"><span>A real moment only you can give</span>${mo ? '<span class="pill ok">Added</span>' : '<span class="pill warn">Missing</span>'}<span style="flex:1"></span>${ed?.key === "moment" ? "" : `<button class="linkish" data-st="edit|moment">${mo ? "Edit" : "Add it"}</button>`}</div>${ed?.key === "moment" ? box("moment", ed.text) : `<p>${mo ? esc(mo) : "One owner you met: what happened, and what they said. The desk never makes one up."}</p>`}
+    ${(S.missing || []).length ? `<p class="note" style="margin-top:8px">What else would make the screenplay stronger. Add what you have here, or under Your input:</p><ul>${S.missing.map(m => `<li><b>${esc(m.need)}</b>${m.why ? ` · ${esc(m.why)}` : ""}</li>`).join("")}</ul>` : ""}</div>`;
+  const pull = pick.pull || pullOf(pick.frame), id = isStory(pick.frame) && pullOf(pick.frame) === pull ? pick.frame : "";
+  const one = PULLS.map(([p, n, d]) => { const x = S.pulls[p] || {}, on = p === pull; return `<div class="angle cb ${on ? "picked" : ""}"><div style="display:flex;gap:8px;align-items:start"><h3 style="flex:1">${esc(n)}</h3>${on ? '<span class="pill ok">Your pick</span>' : x.rec ? '<span class="pill acc">Desk suggests</span>' : ""}</div>${x.headline ? `<p class="cb-logline">${esc(x.headline)}</p>` : ""}${stRuns(x.runs)}<p class="note" style="margin:0">${esc(x.why || d)}</p><div style="margin-top:auto">${on ? "" : `<button class="btn sm primary" data-st="pull|${p}">Use ${esc(n)}</button>`}</div></div>`; }).join("");
+  const two = !pull ? "" : WAYS.filter(([w]) => L[`st_${pull}_${w}`]).map(([w, n, d, cb]) => { const k = `st_${pull}_${w}`, on = k === id, done = !!previewOf(e, k), o = (S.openings || {})[k] || {}; return `<div class="angle cb ${on ? "picked" : ""}"><div style="display:flex;gap:8px;align-items:start"><h3 style="flex:1">${esc(n)}</h3>${on ? '<span class="pill ok">Your pick</span>' : S.pulls[pull]?.best === w ? '<span class="pill acc">Desk suggests</span>' : done ? '<span class="pill">Written</span>' : ""}</div>
+      ${o.headline ? `<p class="cb-logline">${esc(o.headline)}</p>` : ""}<p class="st-open"><b>Opens:</b> “${inlineMD(o.open || "")}”</p>${stRuns(o.runs)}<details class="note"><summary style="cursor:pointer">How this framework works</summary>${esc(d)} Real-world version: ${esc(cb)}.</details><div style="margin-top:auto">${on ? "" : `<button class="btn sm primary" data-st="way|${k}" ${live_ && !done ? "disabled" : ""}>${done ? "Use this one" : "Use this and write it"}</button>`}</div></div>`; }).join("");
+  const pv = id && previewOf(e, id), wait = state.stWait && state.stWait.ep === e.key && state.stWait.id === id && Date.now() - state.stWait.at < 8000;
+  const name = id && STORIES.find(x => x[0] === id)[1];
+  let three = `<p class="note">${pull ? "Pick a framework above and the desk writes the screenplay and the pre-script here." : "Pick what pulls them in first."}</p>`;
+  if (id && !pv) three = `<div class="panel"><div class="panel-b">${live_ || wait ? `<p style="margin:0 0 10px">The Story desk is writing <b>${esc(name)}</b> from your brief.</p>${runs}` : `<p style="margin:0 0 10px"><b>${esc(name)}</b> isn't written yet.</p><button class="btn primary" data-st="write|${id}">Write it</button>`}</div></div>`;
+  if (pv) {
+    const cast = SCREENPLAY.map(([k, n]) => { const key = `card|${id}|${k}`, mine = ((ES.storyCards || {})[id] || {})[k] != null;
+      return `<div class="st-card"><div class="bf-l"><span>${n}</span>${mine ? '<span class="pill">Your words</span>' : ""}<span style="flex:1"></span>${ed?.key === key ? "" : `${mine ? `<button class="linkish" data-st="undo|${key}">Use the desk's</button>` : ""}<button class="linkish" data-st="edit|${key}">Edit</button>`}</div>${ed?.key === key ? box(key, ed.text) : `<p>${esc(castOf(e, id, k)) || '<span class="note">Not found in the brief</span>'}</p>`}</div>`; }).join("");
+    const fl = (STRUCT_FLOW[e.key] || {})[id] || [], mineB = (ES.storyEdit || {})[id] || {};
+    const beats = STORY_BEATS.map(([n], i) => { const key = `beat|${id}|${i}`;
+      return `<section class="panel st-beat"><div class="panel-b"><div class="bf-l"><span>${i + 1} · ${esc(n)}</span>${mineB[i] != null ? '<span class="pill">Your words</span>' : ""}<span style="flex:1"></span>${ed?.key === key ? "" : `${mineB[i] != null ? `<button class="linkish" data-st="undo|${key}">Use the desk's</button>` : ""}<button class="linkish" data-st="edit|${key}">Edit</button>`}</div>${ed?.key === key ? box(key, ed.text) : `<div class="st-say">${inlineMD(pv[i] || "")}</div>${fl[i] ? `<p class="note" style="margin:6px 0 0">Connects to: ${esc(fl[i])}</p>` : ""}`}</div></section>`; }).join("");
+    const cited = new Set(citationIds(pv.join("\n"))), left = list("facts").filter(f => !f._drop && !f.ask && f.status !== "Dropped" && selOf("facts", f.id) === "use" && !cited.has(f.id));
+    three = `${live_ ? runs : ""}<div class="st-cast">${cast}</div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 10px"><h3 style="margin:0">The pre-script</h3><span class="note" style="flex:1;margin:0">The Writer builds the final script from these blocks, with your edits.</span><button class="btn sm" data-st="write|${id}" ${live_ ? "disabled" : ""}>Write it again</button></div>${beats}
+    ${left.length ? `<details class="panel" style="margin-bottom:14px"><summary style="cursor:pointer;padding:10px 14px"><b>${left.length} kept fact${left.length > 1 ? "s" : ""} not said in this story</b> <span class="note">· the Writer still gets ${left.length > 1 ? "them" : "it"}</span></summary><div class="panel-b"><ul>${left.map(f => `<li>${esc(f.id)} · ${esc(f.finding)}</li>`).join("")}</ul></div></details>` : ""}`;
+  }
+  return `${staleBar(STRUCT_AT[e.key], "the stories were written", "struct", "Write them again")}${storyBriefTop(e)}<div class="st-cast">${need}</div>
+    <h2 class="s-h" id="s-frame">1 · What pulls them in</h2><div class="angles cbs st-three">${one}</div>
+    <h2 class="s-h">2 · How you tell it</h2>${two ? `<div class="angles cbs st-three">${two}</div>` : '<p class="note">Pick yapping, FOMO or opportunity first. The frameworks then open with it.</p>'}
+    <h2 class="s-h">3 · The story${pv ? ` · ${esc(name)}` : ""}</h2>${three}
+    ${storyExtras(e, pick, pick.rungs || []).replace(/>([234]) · /g, (m, n) => `>${+n + 2} · `)}`;
+}
+document.addEventListener("input", ev => { if (ev.target.id === "st-edit" && state.stEdit) state.stEdit.text = ev.target.value; });
 function tabStructure(e){
+  if (noDraft(e)) return tabStoryBrief(e);
   // Stability mode: the pattern comes first; until it's approved at "you1" it is the whole Story tab.
   if (e.stability && patEarly(e)) return patternSection(e);
   const pat = e.stability ? patternSection(e) + hookSection(e) : "";
@@ -4981,17 +5059,7 @@ function tabStructure(e){
     ${STRUCT_BELIEF[e.key] ? `<p class="note" style="margin:-4px 0 8px"><b>The belief this episode breaks:</b> ${esc(STRUCT_BELIEF[e.key])}</p>` : ""}<p class="note" style="margin:-4px 0 10px">Compare each story’s logline and beats below. Each option uses your approved ${noDraft(e) ? "brief" : "dossier"}. <mark class="slot">[your story: …]</mark> marks a moment only you can give.</p>
     ${old ? `<p class="note">This episode was planned with <b>${esc(old.name)}</b>. Pick a CB to use the new way.</p>` : ""}
     <div class="angles cbs">${CB.map(card).join("")}</div>
-    <h2 class="s-h" id="s-input">2 · Your input <span class="note" style="font-weight:400">· optional · moments only you know, points you want made</span></h2>
-    <div class="panel"><div class="panel-b">
-      <textarea id="cbinput" rows="5" placeholder="e.g. A family I guided last year read “first-year only” too late… Fill the [your story] slots here, or add a point you want made." style="width:100%;box-sizing:border-box;font:inherit;line-height:1.55;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)">${esc(ES.cbInput || "")}</textarea>
-      <div class="cl-f" style="padding:8px 0 0"><span class="note grow">${ES.cbInput ? `Saved · ${(ES.cbInput.match(/\S+/g) || []).length} words` : "Not written yet"}</span><button class="btn" data-cbsave>Save</button><button class="btn primary" data-cbpreview ${REFRESHING[e.key + "struct"] ? "disabled" : ""}>${REFRESHING[e.key + "struct"] ? "Previewing…" : "Save and preview again"}</button></div>
-    </div></div>
-    <h2 class="s-h" id="s-asset">3 · Free asset</h2>
-    <div class="opts">${assetsFor().map(a => `<button class="opt ${pick.asset === a.id ? "on" : ""}" data-asset="${a.id}" aria-pressed="${pick.asset === a.id}"><b>${esc(a.name)}</b>${a.rec ? `<span class="pill">Desk suggests</span>` : ""}<small>${esc(a.note)}</small></button>`).join("")}
-      <div class="opt own ${pick.asset === "own" ? "on" : ""}"><b>Your own</b><input type="text" id="own-asset" placeholder="e.g. Review-reply templates (PDF)" value="${esc(pick.assetOwn || "")}"><button class="btn sm" data-asset="own">Use mine</button></div></div>
-    <h2 class="s-h" id="s-cta">4 · CTA rungs <span class="note" style="font-weight:400">· pick for this episode; QA only flags rungs you didn't pick</span></h2>
-    <div class="panel"><div class="rc-list">${rungsFor().map(c => { const on = rungs.includes(c.id), off = c.id === "comment" && pick.asset === "none";
-      return `<label class="rc rung ${off ? "dropped" : ""}"><div><div class="rc-top"><input type="checkbox" data-rung="${c.id}" ${on ? "checked" : ""} ${off ? "disabled" : ""}><b>${esc(c.name)}</b></div><p class="main said">${esc(fillRung(c, pick))}</p><p class="rec-why">${off ? "Pick a free asset first." : `Desk suggests <b class="rec-${c.rec[0]}">${({use:"Use", optional:"Optional", hold:"Hold"})[c.rec[0]] || c.rec[0]}</b> · ${esc(c.rec[1])}`}</p></div></label>`; }).join("")}</div></div>`;
+    ${storyExtras(e, pick, rungs)}`;
 }
 /* Your version: any time from Anjay input on, you write the script your way (rough is fine). The dossier keeps it as
    your thinking; the Story desk lays your lines onto the beats in your order; the Writer keeps your lines and voice. */
@@ -5056,7 +5124,7 @@ ${need.map(it => `${it.id} (${it.beat}): ${spoken(it.lines || [it.md]).slice(0, 
   const L = out && out.loglines; if (!L || typeof L !== "object") return; if (state.ep !== e.key) return;
   commit("Block desk wrote the loglines", "Block desk", s => { s.bplan = (s.bplan || []).map(x => typeof L[x.id] === "string" && L[x.id].trim() && !x._loggedByYou ? {...x, logline:L[x.id].trim()} : x); }); }
 /* The frame the blocks follow: the story order you picked, else the Structure desk's recommended one */
-const planFrame = e => { const st = ES.structure || {}; if (st.frame) return st.frame; const O = STRUCT_OPTS[e.key] || {}; return (framesFor().find(f => isCB(f.id) && (O[f.id] || [])[0] === "rec") || framesFor().find(f => f.id === "cbopt") || framesFor()[0]).id; };
+const planFrame = e => { const st = ES.structure || {}; if (st.frame) return st.frame; const O = STRUCT_OPTS[e.key] || {}; return (framesFor().find(f => isOpt(f.id) && (O[f.id] || [])[0] === "rec") || framesFor().find(f => f.id === "cbopt") || framesFor()[0]).id; };
 function curPlan(e){ const fr = planFrame(e); if (ES.bplan && ES.bplan.length && ES.bplanFrame === fr) return ES.bplan;
   const saved = ES.structure, sv = saved || {}, O = STRUCT_OPTS[e.key] || {}, recDev = (DEVICES.find(d => (O[d.id] || [])[0] === "rec") || DEVICES[0]).id;
   ES.structure = {...sv, frame:fr, device:sv.device || recDev, rungs:sv.rungs && sv.rungs.length ? sv.rungs : rungsFor().filter(c => c.rec[0] === "use").map(c => c.id)};
@@ -5940,11 +6008,27 @@ document.addEventListener("change", ev => {
   else { if (v === (BOARD.context[id] || "")) return; BOARD.context[id] = v; boardSaved(id, "Context"); }
 });
 document.addEventListener("click", ev => {
-  const t = ev.target.closest("[data-stageredo],[data-stagenote],[data-toangle],[data-briefwrite],[data-bw],[data-startres],[data-chedit],[data-r2redo],[data-refresh],[data-dos],[data-doswrite],[data-dosok],[data-writescript],[data-gapres],[data-gaprew],[data-inputread],[data-inputsend],[data-spreview],[data-cbsave],[data-cbpreview],[data-go],[data-ep],[data-tab],[data-lib],[data-pick],[data-abuild],[data-abuse],[data-cite],[data-toast],[data-sw],[data-rv],[data-hist],[data-undo],[data-redo],[data-act],[data-close],[data-savev],[data-smode],[data-jump],[data-phase],[data-struct],[data-structgo],[data-flag],[data-flagundo],[data-flagown],[data-totab],[data-promote],[data-reset],[data-opusrun],[data-opusskip],[data-opusagain],[data-autoopus],[data-rerun],[data-ch],[data-go-ep],[data-edit],[data-restore],[data-rescout],[data-sel],[data-selall],[data-storyrec],[data-makescript],[data-asset],[data-rung],[data-scrollto],[data-findorig],[data-blk],[data-run],[data-parpick],[data-toblocks],[data-writeok],[data-autoscript],[data-bp],[data-plan],[data-jumpid],[data-jumpcard],[data-myver],[data-pc],[data-libadd],[data-sug],[data-sugadd],[data-sugoff],[data-libsrc],[data-libclose],[data-findask],[data-goasset],[data-addfile],[data-mdopen],[data-checkit],[data-askopus],[data-gap],[data-gapown],[data-gapundo],[data-toassets],[data-asel],[data-aselall],[data-askassets],[data-addasset],[data-tofinal],[data-export],[data-finalsave],[data-approve],[data-lencap],[data-trim],[data-useteach],[data-askact],[data-tbskip],[data-rago],[data-radecide],#create");
+  const t = ev.target.closest("[data-stageredo],[data-stagenote],[data-toangle],[data-briefwrite],[data-bw],[data-startres],[data-chedit],[data-r2redo],[data-refresh],[data-dos],[data-doswrite],[data-dosok],[data-writescript],[data-gapres],[data-gaprew],[data-inputread],[data-inputsend],[data-spreview],[data-cbsave],[data-cbpreview],[data-st],[data-go],[data-ep],[data-tab],[data-lib],[data-pick],[data-abuild],[data-abuse],[data-cite],[data-toast],[data-sw],[data-rv],[data-hist],[data-undo],[data-redo],[data-act],[data-close],[data-savev],[data-smode],[data-jump],[data-phase],[data-struct],[data-structgo],[data-flag],[data-flagundo],[data-flagown],[data-totab],[data-promote],[data-reset],[data-opusrun],[data-opusskip],[data-opusagain],[data-autoopus],[data-rerun],[data-ch],[data-go-ep],[data-edit],[data-restore],[data-rescout],[data-sel],[data-selall],[data-storyrec],[data-makescript],[data-asset],[data-rung],[data-scrollto],[data-findorig],[data-blk],[data-run],[data-parpick],[data-toblocks],[data-writeok],[data-autoscript],[data-bp],[data-plan],[data-jumpid],[data-jumpcard],[data-myver],[data-pc],[data-libadd],[data-sug],[data-sugadd],[data-sugoff],[data-libsrc],[data-libclose],[data-findask],[data-goasset],[data-addfile],[data-mdopen],[data-checkit],[data-askopus],[data-gap],[data-gapown],[data-gapundo],[data-toassets],[data-asel],[data-aselall],[data-askassets],[data-addasset],[data-tofinal],[data-export],[data-finalsave],[data-approve],[data-lencap],[data-trim],[data-useteach],[data-askact],[data-tbskip],[data-rago],[data-radecide],#create");
   if (!ev.target.closest(".pop") && !ev.target.closest("[data-cite]")) document.querySelector(".pop")?.remove();
   if (!t) return;
   if (t.dataset.go) { state.thread = null; go(t.dataset.go); }
   else if (t.hasAttribute("data-rerun")) writeFromDossier(EPISODES.find(x => x.key === state.ep));
+  else if (t.dataset.st) {
+    const e = EPISODES.find(x => x.key === state.ep), [how, ...k] = t.dataset.st.split("|"), key = k.join("|"), [type, id, at] = k;
+    const text = () => type === "beat" ? (previewOf(e, id) || [])[at] || "" : castOf(e, id, type === "card" ? at : "moment");
+    const put = v => commit(v == null ? "Took the desk's story line back" : "Edited the story", "You", s => {
+      const o = type === "moment" ? (s.storyCards ||= {}) : type === "card" ? ((s.storyCards ||= {})[id] ||= {}) : ((s.storyEdit ||= {})[id] ||= {}), at_ = type === "moment" ? "moment" : at;
+      if (v == null) delete o[at_]; else o[at_] = v;
+      if (s.storyHandoff && (type === "moment" || s.storyHandoff.frame === id)) { const was = ES; ES = s; try { s.storyHandoff = {...storyHandoff(e), notes:s.storyHandoff.notes}; } finally { ES = was; } } // Assets and the Writer read the edit
+      markStale(s); });
+    if (how === "pull") commit(`Story pull: ${PULLS.find(x => x[0] === type)[1]}`, "You", s => { const st = s.structure = {...(s.structure || {}), pull:type}; if (pullOf(st.frame) !== type) delete st.frame; markStale(s); });
+    else if (how === "way") { commit(`Picked story: ${STORIES.find(x => x[0] === type)[1]}`, "You", s => { s.structure = {...(s.structure || {}), pull:pullOf(type), frame:type, by:{...((s.structure || {}).by || {}), frame:"you"}}; markStale(s); }); if (!previewOf(e, type)) writeStory(e, type); }
+    else if (how === "write") writeStory(e, type);
+    else if (how === "cancel") { state.stEdit = null; render(); }
+    else if (how === "edit") { state.stEdit = {ep:e.key, key, text:text()}; render(); document.getElementById("st-edit")?.focus({preventScroll:true}); }
+    else if (how === "undo") put(null);
+    else { const v = (document.getElementById("st-edit")?.value || "").trim(); state.stEdit = null; if (v) put(v); else if (type === "moment") put(null); else render(); }
+  }
   else if (t.dataset.struct) {
     const [g, id] = t.dataset.struct.split("|"), o = [...FRAMES, ...DEVICES].find(x => x.id === id);
     commit(`Picked ${g === "frame" ? "story order" : "opening"}: ${o.name}`, "You", s => { s.structure = {...(s.structure || {}), [g]:id, by:{...((s.structure || {}).by || {}), [g]:"you"}}; markStale(s); });
@@ -6153,12 +6237,13 @@ document.addEventListener("click", ev => {
   }
   else if (t.hasAttribute("data-storyrec")) {
     const e = EPISODES.find(x => x.key === state.ep), O = STRUCT_OPTS[e.key] || {};
-    const recId = list_ => (list_.find(o => isCB(o.id) && (O[o.id] || [])[0] === "rec") || list_.find(o => o.id === "cbopt") || list_.find(o => (O[o.id] || [])[0] === "rec") || list_[0]).id; // the Story desk's CB
+    const recId = list_ => (list_.find(o => isOpt(o.id) && (O[o.id] || [])[0] === "rec") || list_.find(o => o.id === (storyEp() ? "st_fomo_villain" : "cbopt")) || list_.find(o => (O[o.id] || [])[0] === "rec") || list_[0]).id; // the Story desk's CB
     const miss = storyMissing(); if (!miss.length) { toast("All story picks are already made. Nothing changed."); return; }
     commit(`Story desk filled ${miss.length} missing pick${miss.length > 1 ? "s" : ""}: ${miss.map(m => m[1]).join(", ")}`, "Structure desk", s => {
       const cur_ = s.structure || {}, by = {...(cur_.by || {})}; miss.forEach(([k]) => by[k] = "desk");
       s.structure = {...cur_, frame:cur_.frame || recId(FRAMES), asset:cur_.asset || (assetsFor().find(a => a.rec) || NO_ASSET).id, rungs:cur_.rungs && cur_.rungs.length ? cur_.rungs : rungsFor().filter(c => c.rec[0] === "use").map(c => c.id), by};
     });
+    if (isStory(ES.structure.frame) && !previewOf(e, ES.structure.frame)) writeStory(e, ES.structure.frame);
     toast(`The Story desk filled: ${miss.map(m => m[1]).join(", ")}. Your own picks didn't change.`);
   }
   else if (t.dataset.asset) {

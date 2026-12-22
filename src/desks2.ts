@@ -5,6 +5,8 @@
 import type { BriefApproval } from "./draft-handoff";
 import type { StoryHandoff } from "./desks3";
 import { voicesText } from "./leadread";
+import { STORIES } from "./storyframes";
+import { storyFromBrief } from "./story";
 import flowPrompt from "../docs/prompts/flow-gaps.md";
 import { lensFor } from "./lens";
 import { approvedPatternMd, type Pattern } from "./pattern";
@@ -41,6 +43,7 @@ export const FRAMES: [string, string, string, string[]][] = [
  * Pain and future are not beats of their own: they make each teaching point relatable. */
 export const SPINE = ["What · What it is", "What · Who it's for and where", "Why · The kinds and their catch", "How · Do it yourself", "How · Before → After", "Sell · Two paths: yourself or with help", "Sell · Your rule and the offer"];
 for (const f of FRAMES) if (f[0].startsWith("cb")) f[3] = [f[3][0], ...SPINE];
+FRAMES.push(...STORIES); // OAS: three ways to tell the approved Brief (see story.ts)
 
 const DEVICES: [string, string, string][] = [
   ["imr", "In medias res", "High-awareness topics everyone has heard of: open mid-framework."],
@@ -70,7 +73,7 @@ export function scriptText(s: Snap): { text: string; blocks: { n: number; name: 
   const blocks = (s.layout ?? []).map((n, i) => ({ n, name: s.defs?.[n]?.name || `Block ${i + 1}`, md: md(s.blocks?.[n]) }));
   return { blocks, text: blocks.map((b, i) => `### Block ${i + 1} · id ${b.n} · ${b.name}\n${b.md}`).join("\n\n") };
 }
-async function dossier(c: Ctx): Promise<string> {
+export async function dossier(c: Ctx): Promise<string> {
   // Only the facts the founder kept: skipped means skipped, so a skipped fact never reaches the story or the script.
   const [f, sn] = await Promise.all([c.get<{ facts?: { id: string; status: string; finding: string; claim?: string; from?: string }[] }>("fact"), snapOf(c)]);
   const sel = (sn as any).sel ?? {};
@@ -91,6 +94,7 @@ async function angleText(c: Ctx, s: Snap): Promise<string> {
 
 /* ---------- Structure desk ---------- */
 async function struct(c: Ctx) {
+  if (noDraftStep(c.ep)) return storyFromBrief(c); // OAS: Story only reorganises the approved Brief
   const s = await snapOf(c);
   // Stability mode: the story orders tell the pattern the founder approved at "you1"; without one there is nothing to tell.
   const patternMd = isStab(c) ? approvedPatternMd(s, (await c.get<{ pattern?: Pattern }>("angle"))?.pattern) : "";

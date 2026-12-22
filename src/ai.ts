@@ -155,9 +155,11 @@ export async function complete(env: Env, a00: Ask): Promise<{ text: string; mode
     // The handover packet, this tab's Helium brief and the mother's gaps (src/tabbrief.ts); a failure never blocks the desk.
     const epKey = a00.episode ?? RUN_CTX.getStore()!.episode;
     const { briefContextFor } = await import("./tabbrief");
-    const bc = await briefContextFor(env, epKey, desk).catch(() => "");
+    // The OAS Story desk works from the approved Brief alone: no second copy, old gaps or past episodes' beats to pull it away.
+    const storyDesk = /You are the Story desk/.test(a00.system);
+    const bc = storyDesk ? "" : await briefContextFor(env, epKey, desk).catch(() => "");
     if (bc) system += `\n\n${bc}`;
-    if (desk === "struct" || desk === "writer") {
+    if (!storyDesk && (desk === "struct" || desk === "writer")) {
       const { getEpisode } = await import("./store"), { pastBeats } = await import("./newsroom/links");
       const ep = await getEpisode(env, epKey).catch(() => null);
       const beats = ep ? await pastBeats(env, ep.channel, epKey, `${ep.title}. ${ep.context.slice(0, 1200)}`, 10) : "";

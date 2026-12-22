@@ -15,7 +15,7 @@ export async function readInput(c: Ctx) {
   if (!input) return { input: "", took: [], next: "No input yet. Write what you have in mind, or send it on with nothing to add." };
   const [a, f, founder] = await Promise.all([c.get<{ angles?: { id: string; name: string; line: string; hold?: boolean }[] }>("angle"), c.get<{ facts?: { id: string; status: string; finding: string }[] }>("fact"), founderText(c)]);
   const angles = [...(a?.angles ?? []), ...((s.add?.angles ?? []) as any[])];
-  const frames = lensFor(c.ch).anjayOrders ? FRAMES : FRAMES.filter((x) => !["escal", "anjay"].includes(x[0]));
+  const frames = FRAMES.filter((x) => !x[0].startsWith("st_") && (lensFor(c.ch).anjayOrders || !["escal", "anjay"].includes(x[0])));
   const r = await askJson<{ took: string[]; angle?: { id: string; why: string }; order?: { id: string; why: string }; missing?: { step: string; need: string; desk: string }[]; next: string }>(c.env, {
     episode: c.ep.key, what: "input reader", model: c.env.MODEL_CHECK, maxTokens: 1500,
     system: `You are the Input reader. The founder wrote what they have in mind for this episode. Read it against the episode and say back:
